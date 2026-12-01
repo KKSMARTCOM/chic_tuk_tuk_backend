@@ -23,6 +23,8 @@ final class CreatePaymentData extends BaseData
         public ?string $referenceNumber = null,
         /** Le contrat agent, en cours OU terminé, d'un paiement de contrat (2026-10-01). */
         public ?string $driverContractId = null,
+        /** L'abonnement rémunéré, obligatoire pour un paiement de revenus d'abonnement. */
+        public ?string $subscriptionBookingId = null,
     ) {}
 
     /** @return array<string, mixed> */
@@ -37,6 +39,13 @@ final class CreatePaymentData extends BaseData
             'notes' => ['nullable', 'string', 'max:500'],
             'reference_number' => ['nullable', 'string', 'max:100', 'unique:payments,reference_number'],
             'driver_contract_id' => ['nullable', 'uuid', 'exists:driver_contracts,id'],
+            'subscription_booking_id' => [
+                'nullable',
+                'required_if:payment_type,subscription_revenue',
+                'prohibited_unless:payment_type,subscription_revenue',
+                'uuid',
+                'exists:bookings,id',
+            ],
         ];
     }
 
@@ -53,6 +62,8 @@ final class CreatePaymentData extends BaseData
             'payment_method.required' => 'La méthode de paiement est obligatoire.',
             'payment_date.required' => 'La date de paiement est obligatoire.',
             'reference_number.unique' => 'Le numéro de référence existe déjà pour un autre paiement.',
+            'subscription_booking_id.required_if' => 'Choisissez l’abonnement concerné par ce paiement.',
+            'subscription_booking_id.exists' => 'L’abonnement sélectionné est invalide.',
         ];
     }
 
@@ -68,6 +79,7 @@ final class CreatePaymentData extends BaseData
             'notes' => $this->notes,
             'reference_number' => $this->referenceNumber,
             'driver_contract_id' => $this->driverContractId,
+            'subscription_booking_id' => $this->subscriptionBookingId,
         ];
     }
 }

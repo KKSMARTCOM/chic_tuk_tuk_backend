@@ -150,10 +150,14 @@ class DriverSubscriptionRevenueTest extends TestCase
         $createPayment([
             'driver_id' => $driver->id,
             'payment_type' => 'subscription_revenue',
+            'subscription_booking_id' => $parent->id,
             'amount' => 3000,
             'payment_method' => 'cash',
             'payment_date' => now()->toDateString(),
         ]);
+        $revenue = app(ComputeDriverSubscriptionRevenue::class)($driver->id);
+        $this->assertSame(3000.0, $revenue['subscriptions'][0]['paid']);
+        $this->assertSame(2000.0, $revenue['subscriptions'][0]['balance_due']);
 
         // Le solde restant est de 2000 : au-delà, le paiement est refusé.
         $this->expectException(\Exception::class);
@@ -162,6 +166,7 @@ class DriverSubscriptionRevenueTest extends TestCase
         $createPayment([
             'driver_id' => $driver->id,
             'payment_type' => 'subscription_revenue',
+            'subscription_booking_id' => $parent->id,
             'amount' => 2001,
             'payment_method' => 'cash',
             'payment_date' => now()->toDateString(),

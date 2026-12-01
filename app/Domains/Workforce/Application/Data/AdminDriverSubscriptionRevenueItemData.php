@@ -12,5 +12,7 @@ final class AdminDriverSubscriptionRevenueItemData extends BaseData
         public string $bookingNumber,
         public int $bookingsCount,
         public float $amount,
+        public float $paid,
+        public float $balanceDue,
     ) {}
 }

@@ -682,6 +682,7 @@ completed_bookings: number;
 due: number;
 paid: number;
 balance: number;
+unallocated_paid: number;
 };
 export type AdminPaymentData = {
 id: string;
@@ -748,6 +749,11 @@ pending_payments_count: number;
 cancelled_payments_amount: number;
 cancelled_payments_count: number;
 };
+export type AdminPaymentSubscriptionOptionData = {
+subscription_booking_id: string;
+booking_number: string;
+balance_due: number;
+};
 export type AdminRemunerationStatementListItemData = {
 id: string;
 number: string | null;
@@ -805,6 +811,7 @@ payment_date: string;
 notes: string | null;
 reference_number: string | null;
 driver_contract_id: string | null;
+subscription_booking_id: string | null;
 };
 export type DisbursableContractData = {
 id: string;
@@ -820,6 +827,42 @@ export type DisbursementSummaryData = {
 net_earned: number;
 disbursed: number;
 outstanding: number;
+};
+export type DriverFinanceData = {
+unique_booking_earnings: number;
+commission_due: number;
+commission_paid: number;
+commission_balance: number;
+subscription_due: number;
+subscription_paid: number;
+subscription_balance: number;
+unallocated_subscription_paid: number;
+subscriptions: Array<App.Domains.Finance.Application.Data.DriverSubscriptionFinanceData>;
+payment_history: App.Domains.Finance.Application.Data.DriverPaymentHistoryPageData;
+};
+export type DriverPaymentHistoryData = {
+id: string;
+payment_type: 'commission' | 'subscription_revenue';
+amount: number;
+payment_date: string;
+payment_method: string;
+subscription_booking_number: string | null;
+reference_number: string | null;
+};
+export type DriverPaymentHistoryPageData = {
+data: Array<App.Domains.Finance.Application.Data.DriverPaymentHistoryData>;
+current_page: number;
+last_page: number;
+per_page: number;
+total: number;
+};
+export type DriverSubscriptionFinanceData = {
+subscription_id: string;
+booking_number: string;
+bookings_count: number;
+amount: number;
+paid: number;
+balance_due: number;
 };
 export type GenerateContractPaymentsData = {
 from: string;
@@ -1934,6 +1977,7 @@ export type AdminDriverSubscriptionRevenueData = {
 total_due: number;
 total_paid: number;
 balance_due: number;
+unallocated_paid: number;
 subscriptions: Array<App.Domains.Workforce.Application.Data.AdminDriverSubscriptionRevenueItemData>;
 };
 export type AdminDriverSubscriptionRevenueItemData = {
@@ -1941,6 +1985,8 @@ subscription_id: string;
 booking_number: string;
 bookings_count: number;
 amount: number;
+paid: number;
+balance_due: number;
 };
 export type AdminLeaveRequestData = {
 id: string;

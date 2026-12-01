@@ -2,6 +2,7 @@
 
 use App\Domains\Booking\Presentation\Api\V1\Driver\BookingController;
 use App\Domains\Booking\Presentation\Api\V1\Driver\DashboardController;
+use App\Domains\Finance\Presentation\Api\V1\Driver\FinanceController;
 use App\Domains\Workforce\Presentation\Api\V1\Driver\LeaveController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +46,9 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:driver'])
             Route::get('/dashboard', DashboardController::class)
                 ->name('dashboard');
         });
+
+        Route::get('/finance', FinanceController::class)
+            ->name('finance');
 
         /*
          * Les congés de l'agent.

@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Booking;
+use App\Models\Commission;
 use App\Models\Driver;
 use App\Models\LeaveRequest;
 use App\Models\Notification;
@@ -98,7 +99,7 @@ class AgentPresentationSeeder extends Seeder
             'pickup_date' => now()->toDateString(),
             'started_at' => now()->subMinutes(18),
         ]);
-        $this->creerCourse($driver, 'terminee', [
+        $terminee = $this->creerCourse($driver, 'terminee', [
             'status' => 'completed',
             'pickup_date' => now()->toDateString(),
             'started_at' => now()->subMinutes(55),
@@ -106,6 +107,15 @@ class AgentPresentationSeeder extends Seeder
             'commission' => 750,
             'driver_earning' => 4250,
         ]);
+        Commission::firstOrCreate(
+            ['booking_id' => $terminee->id],
+            [
+                'driver_id' => $driver->id,
+                'amount' => $terminee->commission,
+                'status' => 'active',
+                'date' => $terminee->completed_at?->toDateString() ?? now()->toDateString(),
+            ]
+        );
         $this->creerCourse($driver, 'annulee', [
             'status' => 'cancelled',
             'pickup_date' => now()->subDays(2)->toDateString(),

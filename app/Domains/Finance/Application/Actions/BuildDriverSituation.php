@@ -93,6 +93,7 @@ final class BuildDriverSituation
             due: (float) $revenue['total_due'],
             paid: (float) $revenue['total_paid'],
             balance: (float) $revenue['balance_due'],
+            unallocatedPaid: (float) $revenue['unallocated_paid'],
         );
     }
 }

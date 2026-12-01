@@ -133,7 +133,8 @@ class DriverSituationTest extends TestCase
             ->assertJsonPath('driver_situation.subscriptions.completed_bookings', 2)
             ->assertJsonPath('driver_situation.subscriptions.due', 1600)
             ->assertJsonPath('driver_situation.subscriptions.paid', 1000)
-            ->assertJsonPath('driver_situation.subscriptions.balance', 600);
+            ->assertJsonPath('driver_situation.subscriptions.balance', 600)
+            ->assertJsonPath('driver_situation.subscriptions.unallocated_paid', 1000);
     }
 
     /** Périmètre décidé le 2026-10-02 : le contrat EN COURS ; un ancien contrat ne compte pas. */

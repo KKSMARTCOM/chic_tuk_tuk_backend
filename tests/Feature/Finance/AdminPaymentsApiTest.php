@@ -232,6 +232,32 @@ class AdminPaymentsApiTest extends TestCase
         $this->assertNotContains($without->id, $ids);
     }
 
+    public function test_subscription_payment_options_include_only_drivers_with_a_remaining_balance(): void
+    {
+        $driver = Driver::factory()->create();
+        $subscription = Booking::factory()->create([
+            'driver_id' => $driver->id,
+            'is_recurring' => true,
+            'status' => 'completed',
+            'driver_earning' => 5000,
+        ]);
+        $otherDriver = Driver::factory()->create();
+        $token = $this->login(['create-payments']);
+
+        $drivers = $this->asBearer($token)
+            ->getJson('/api/v1/admin/payments/payable-drivers?type=subscription_revenue')
+            ->assertOk()
+            ->json();
+        $this->assertContains($driver->id, collect($drivers)->pluck('id'));
+        $this->assertNotContains($otherDriver->id, collect($drivers)->pluck('id'));
+
+        $this->asBearer($token)
+            ->getJson("/api/v1/admin/payments/payable-drivers/{$driver->id}/subscriptions")
+            ->assertOk()
+            ->assertJsonPath('0.subscription_booking_id', $subscription->id)
+            ->assertJsonPath('0.balance_due', 5000);
+    }
+
     // ----- Création ----------------------------------------------------------------------
 
     public function test_a_commission_payment_is_completed_and_attached_to_the_active_contract(): void
@@ -276,6 +302,71 @@ class AdminPaymentsApiTest extends TestCase
 
         $this->asBearer($token)
             ->postJson('/api/v1/admin/payments', $this->payload(['driver_id' => $contract->driver_id, 'amount' => 200]))
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'PAYMENT_EXCEEDS_BALANCE');
+    }
+
+    public function test_subscription_revenue_payments_are_assigned_to_one_of_the_drivers_earned_subscriptions(): void
+    {
+        $driver = Driver::factory()->create();
+        $subscription = Booking::factory()->create([
+            'driver_id' => $driver->id,
+            'is_recurring' => true,
+            'status' => 'completed',
+            'driver_earning' => 5000,
+        ]);
+        $otherDriver = Driver::factory()->create();
+        $otherSubscription = Booking::factory()->create([
+            'driver_id' => $otherDriver->id,
+            'is_recurring' => true,
+            'status' => 'completed',
+            'driver_earning' => 5000,
+        ]);
+        $token = $this->login(['create-payments']);
+
+        $this->asBearer($token)
+            ->postJson('/api/v1/admin/payments', $this->payload([
+                'driver_id' => $driver->id,
+                'payment_type' => 'subscription_revenue',
+                'amount' => 3000,
+            ]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('subscription_booking_id');
+
+        $this->asBearer($token)
+            ->postJson('/api/v1/admin/payments', $this->payload([
+                'driver_id' => $driver->id,
+                'payment_type' => 'subscription_revenue',
+                'subscription_booking_id' => $otherSubscription->id,
+                'amount' => 1000,
+            ]))
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'SUBSCRIPTION_REVENUE_NOT_FOUND');
+
+        $this->asBearer($token)
+            ->postJson('/api/v1/admin/payments', $this->payload([
+                'driver_id' => $driver->id,
+                'payment_type' => 'subscription_revenue',
+                'subscription_booking_id' => $subscription->id,
+                'amount' => 3000,
+            ]))
+            ->assertCreated()
+            ->assertJsonPath('payment.payment_type', 'subscription_revenue');
+
+        $this->assertDatabaseHas('payments', [
+            'driver_id' => $driver->id,
+            'subscription_booking_id' => $subscription->id,
+            'payment_type' => 'subscription_revenue',
+            'amount' => 3000,
+        ]);
+
+        $this->asBearer($token)
+            ->postJson('/api/v1/admin/payments', $this->payload([
+                'driver_id' => $driver->id,
+                'payment_type' => 'subscription_revenue',
+                'subscription_booking_id' => $subscription->id,
+                'amount' => 2001,
+            ]))
             ->assertStatus(409)
             ->assertJsonPath('code', 'PAYMENT_EXCEEDS_BALANCE');
     }

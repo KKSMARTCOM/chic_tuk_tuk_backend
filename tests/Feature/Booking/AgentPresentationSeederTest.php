@@ -8,6 +8,7 @@ use App\Domains\Booking\Application\Actions\ListBookingHistory;
 use App\Domains\Notification\Application\Actions\ListNotifications;
 use App\Domains\Workforce\Application\Actions\ListDriverLeaves;
 use App\Models\Booking;
+use App\Models\Commission;
 use App\Models\Driver;
 use App\Models\DriverContract;
 use App\Models\LeaveRequest;
@@ -89,6 +90,13 @@ class AgentPresentationSeederTest extends TestCase
                 ->map(fn (string $value) => substr($value, strrpos($value, ' ') + 1))
                 ->all()
         );
+        $terminee = Booking::where('special_requests', '[PRESENTATION] '.$agent->id.' terminee')->firstOrFail();
+        $commission = Commission::where('booking_id', $terminee->id)->firstOrFail();
+        $this->assertSame($agent->id, $commission->driver_id);
+        $this->assertSame(750.0, (float) $commission->amount);
+        $this->assertSame('active', $commission->status);
+        $this->assertSame($terminee->completed_at->toDateString(), $commission->date->toDateString());
+        $this->assertSame(1, Commission::where('booking_id', $terminee->id)->count());
 
         $pauses = LeaveRequest::where('driver_id', $agent->id)
             ->where('source', 'LIKE', 'presentation:'.$agent->id.':%');

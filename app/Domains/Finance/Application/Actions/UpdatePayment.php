@@ -38,6 +38,7 @@ final class UpdatePayment
             'amount' => $data['amount'],
             'driver_contract_id' => $payment->driver_contract_id,
             'vehicle_contract_id' => $payment->vehicle_contract_id,
+            'subscription_booking_id' => $payment->subscription_booking_id,
         ];
         ($this->checkPaymentData)($check, $payment->id);
 

@@ -88,6 +88,7 @@ final class CreatePayment
             'status' => 'completed',
             'vehicle_contract_id' => $data['vehicle_contract_id'] ?? null,
             'driver_contract_id' => $data['driver_contract_id'] ?? null,
+            'subscription_booking_id' => $data['subscription_booking_id'] ?? null,
             'net_amount' => $data['net_amount'] ?? null,
             // Il naît validé : encaissé à sa date (2026-10-01).
             'collected_on' => $data['payment_date'],

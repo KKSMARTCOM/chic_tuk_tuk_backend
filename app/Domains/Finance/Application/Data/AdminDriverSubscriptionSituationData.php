@@ -13,5 +13,6 @@ final class AdminDriverSubscriptionSituationData extends BaseData
         public float $due,
         public float $paid,
         public float $balance,
+        public float $unallocatedPaid,
     ) {}
 }

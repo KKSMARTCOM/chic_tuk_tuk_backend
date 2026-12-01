@@ -36,18 +36,32 @@ final class ComputeDriverSubscriptionRevenue
             ->get()
             ->filter(fn ($booking) => $booking->is_subscription_parent || $booking->is_subscription_child);
 
+        $paidBySubscription = Payment::query()
+            ->where('driver_id', $driverId)
+            ->where('payment_type', 'subscription_revenue')
+            ->where('status', 'completed')
+            ->whereNotNull('subscription_booking_id')
+            ->selectRaw('subscription_booking_id, SUM(amount) as paid')
+            ->groupBy('subscription_booking_id')
+            ->get()
+            ->keyBy('subscription_booking_id');
+
         $subscriptions = $bookings
             ->groupBy(fn ($booking) => $booking->is_subscription_parent ? $booking->id : $booking->parent_booking_id)
-            ->map(function ($group) {
+            ->map(function ($group) use ($paidBySubscription) {
                 $reference = $group->first()->is_subscription_parent
                     ? $group->first()
                     : $group->first()->parentBooking;
+                $amount = (float) $group->sum('driver_earning');
+                $paid = (float) ($paidBySubscription->get($reference->id)?->paid ?? 0);
 
                 return [
                     'subscription_id' => $reference->id,
                     'booking_number' => $reference->booking_number,
                     'bookings_count' => $group->count(),
-                    'amount' => (float) $group->sum('driver_earning'),
+                    'amount' => $amount,
+                    'paid' => $paid,
+                    'balance_due' => $amount - $paid,
                 ];
             })
             ->values();
@@ -57,12 +71,19 @@ final class ComputeDriverSubscriptionRevenue
             ->where('payment_type', 'subscription_revenue')
             ->where('status', 'completed')
             ->sum('amount');
+        $unallocatedPaid = (float) Payment::query()
+            ->where('driver_id', $driverId)
+            ->where('payment_type', 'subscription_revenue')
+            ->where('status', 'completed')
+            ->whereNull('subscription_booking_id')
+            ->sum('amount');
 
         return [
             'subscriptions' => $subscriptions,
             'total_due' => $totalDue,
             'total_paid' => $totalPaid,
             'balance_due' => $totalDue - $totalPaid,
+            'unallocated_paid' => $unallocatedPaid,
         ];
     }
 }

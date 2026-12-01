@@ -8,6 +8,7 @@ use App\Domains\Finance\Application\Actions\CancelPaymentsBatch;
 use App\Domains\Finance\Application\Actions\CorrectCollectionDate;
 use App\Domains\Finance\Application\Actions\CreatePayment;
 use App\Domains\Finance\Application\Actions\DeletePayment;
+use App\Domains\Finance\Application\Actions\ListDriverSubscriptionPaymentOptions;
 use App\Domains\Finance\Application\Actions\ListPayableDrivers;
 use App\Domains\Finance\Application\Actions\ListPayments;
 use App\Domains\Finance\Application\Actions\PurgeCancelledPayments;
@@ -55,6 +56,12 @@ final class PaymentController
     {
         return $this->guard($request, 'la liste des agents payables', 'Les agents n\'ont pas pu être chargés. Réessayez.', 'PAYABLE_DRIVERS_FAILED',
             fn () => response()->json($list($request->query('type'))));
+    }
+
+    public function payableDriverSubscriptions(Request $request, string $driverId, ListDriverSubscriptionPaymentOptions $list): JsonResponse
+    {
+        return $this->guard($request, 'les abonnements payables de l’agent', 'Les abonnements payables n\'ont pas pu être chargés. Réessayez.', 'PAYABLE_SUBSCRIPTIONS_FAILED',
+            fn () => response()->json($list($driverId)));
     }
 
     public function show(Request $request, string $paymentId, ShowPaymentDetail $show): JsonResponse

@@ -372,6 +372,8 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
          */
         Route::get('/payments/payable-drivers', [PaymentController::class, 'payableDrivers'])
             ->middleware('permission:create-payments')->name('payments.payable-drivers');
+        Route::get('/payments/payable-drivers/{driver}/subscriptions', [PaymentController::class, 'payableDriverSubscriptions'])
+            ->middleware('permission:create-payments')->name('payments.payable-driver-subscriptions');
 
         Route::middleware('permission:view-payments')->group(function () {
             Route::get('/payments', [PaymentController::class, 'index'])->name('payments.index');

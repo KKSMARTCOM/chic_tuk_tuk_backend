@@ -13,6 +13,7 @@ class Payment extends Model
 
     protected $fillable = [
         'driver_id',
+        'subscription_booking_id',
         'payment_type',         // nouveau
         'vehicle_contract_id',  // nouveau
         'driver_contract_id',   // nouveau
@@ -39,6 +40,11 @@ class Payment extends Model
     public function driver()
     {
         return $this->belongsTo(Driver::class);
+    }
+
+    public function subscriptionBooking()
+    {
+        return $this->belongsTo(Booking::class, 'subscription_booking_id');
     }
 
     public function vehicleContract()

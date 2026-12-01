@@ -53,18 +53,51 @@ final class CheckPaymentData
         }
 
         if ($data['payment_type'] === 'subscription_revenue') {
-            $remaining = ($this->computeRevenue)($data['driver_id'])['balance_due'];
+            $revenue = ($this->computeRevenue)($data['driver_id']);
+            $existingPayment = $existingPaymentId ? Payment::find($existingPaymentId) : null;
+            $subscriptionId = $data['subscription_booking_id'] ?? $existingPayment?->subscription_booking_id;
 
-            if ($existingPaymentId) {
-                $previousAmount = Payment::where('id', $existingPaymentId)->value('amount') ?? 0;
-                $remaining += $previousAmount;
+            if ($subscriptionId === null && $existingPayment && $existingPayment->subscription_booking_id === null) {
+                $remaining = $revenue['balance_due'] + (float) $existingPayment->amount;
+                if ($data['amount'] > $remaining) {
+                    throw new ApiException(
+                        409,
+                        'PAYMENT_EXCEEDS_BALANCE',
+                        "Le montant saisi ({$data['amount']}) dépasse le revenu abonnement restant dû ({$remaining})."
+                    );
+                }
+
+                return;
             }
 
-            if ($data['amount'] > $remaining) {
+            if ($subscriptionId === null) {
+                throw new ApiException(409, 'SUBSCRIPTION_REQUIRED', 'Choisissez l’abonnement concerné par ce paiement.');
+            }
+
+            $subscription = $revenue['subscriptions']->firstWhere('subscription_id', $subscriptionId);
+            if ($subscription === null) {
+                throw new ApiException(409, 'SUBSCRIPTION_REVENUE_NOT_FOUND', 'Cet abonnement ne présente aucun revenu payable pour cet agent.');
+            }
+
+            if ($existingPayment && $existingPayment->subscription_booking_id !== null
+                && $existingPayment->subscription_booking_id !== $subscriptionId) {
+                throw new ApiException(409, 'PAYMENT_SUBSCRIPTION_IMMUTABLE', 'L’abonnement rattaché à ce paiement ne peut pas être modifié.');
+            }
+
+            $subscriptionRemaining = (float) $subscription['balance_due'];
+            $remaining = (float) $revenue['balance_due'];
+            if ($existingPayment) {
+                $previousAmount = (float) $existingPayment->amount;
+                $remaining += $previousAmount;
+                $subscriptionRemaining += $previousAmount;
+            }
+
+            $maximum = min($subscriptionRemaining, $remaining);
+            if ($data['amount'] > $maximum) {
                 throw new ApiException(
                     409,
                     'PAYMENT_EXCEEDS_BALANCE',
-                    "Le montant saisi ({$data['amount']}) dépasse le revenu abonnement restant dû ({$remaining})."
+                    "Le montant saisi ({$data['amount']}) dépasse le revenu abonnement restant dû pour cet abonnement ou le solde global ({$maximum})."
                 );
             }
 
