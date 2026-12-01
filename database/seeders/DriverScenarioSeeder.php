@@ -78,7 +78,7 @@ class DriverScenarioSeeder extends Seeder
 
         $total = Booking::where('special_requests', 'LIKE', self::MARQUE.' '.$driver->id.' %')->count();
 
-        $this->command->info("{$total} courses de scénario créées pour l'agent {$driver->id}.");
+        $this->command->info("{$total} courses de scénario créées ou actualisées pour l'agent {$driver->id}.");
         $this->command->info('Elles portent « '.self::MARQUE.' » dans special_requests.');
         $this->command->info(
             'Pour les retirer : DELETE FROM bookings WHERE special_requests LIKE \''.self::MARQUE.'%\';'
@@ -92,78 +92,91 @@ class DriverScenarioSeeder extends Seeder
     private function creerLesFormes(Driver $driver, Driver $autre): void
     {
         // 1 — course unique aller simple : visible de tous.
-        $this->course('unique_simple', ['pickup_time' => $this->heure(1)]);
+        $this->course('unique_simple', $this->horaireEtTrajet(1, '07:30', 'Cadjehoun', 'Fidjrossè'));
 
         // 2 et 3 — course unique aller-retour, et sa course retour cachée sans titulaire.
-        $allerRetour = $this->course('unique_aller_retour', [
-            'pickup_time' => $this->heure(2),
-            'round_trip' => true,
-            'return_time' => '20:00',
-        ]);
-        $this->courseRetour('retour_cachee_libre', $allerRetour, ['pickup_time' => $this->heure(3)]);
+        $allerRetour = $this->course('unique_aller_retour', array_merge(
+            $this->horaireEtTrajet(2, '08:00', 'Akpakpa', 'Dantokpa'),
+            ['round_trip' => true, 'return_time' => '18:00']
+        ));
+        $this->courseRetour('retour_cachee_libre', $allerRetour);
 
         // 4 et 5 — un aller déjà accepté, et sa course retour réservée à cet agent.
-        $allerPris = $this->course('aller_pris', [
-            'pickup_time' => $this->heure(4),
-            'round_trip' => true,
-            'return_time' => '21:00',
-            'status' => 'confirmed',
-            'driver_id' => $driver->id,
-        ]);
+        $allerPris = $this->course('aller_pris', array_merge(
+            $this->horaireEtTrajet(3, '08:30', 'Hêvié', 'Agla'),
+            [
+                'round_trip' => true,
+                'return_time' => '19:00',
+                'status' => 'confirmed',
+                'driver_id' => $driver->id,
+            ]
+        ));
         $this->courseRetour('retour_cachee_prise', $allerPris, [
-            'pickup_time' => $this->heure(5),
             'subscription_driver_id' => $driver->id,
         ]);
 
         // 6 — abonnement parent sans titulaire : visible de tous.
-        $this->abonnement('abo_parent_libre', ['pickup_time' => $this->heure(6)]);
+        $aboLibre = $this->abonnement('abo_parent_libre', $this->horaireEtTrajet(
+            4,
+            '09:00',
+            'Godomey',
+            'Ganhi'
+        ));
 
         // 7 — abonnement parent lié à l'agent de test : lui seul.
-        $aboLie = $this->abonnement('abo_parent_lie', [
-            'pickup_time' => $this->heure(7),
-            'subscription_driver_id' => $driver->id,
-        ]);
+        $aboLie = $this->abonnement('abo_parent_lie', array_merge(
+            $this->horaireEtTrajet(5, '09:00', 'Abomey-Calavi', 'Aéroport de Cotonou'),
+            ['subscription_driver_id' => $driver->id]
+        ));
 
         // 8 — enfant d'abonnement lié à l'agent de test : lui seul.
-        $this->course('abo_enfant_lie', [
-            'pickup_time' => $this->heure(8),
-            'parent_booking_id' => $aboLie->id,
-            'subscription_driver_id' => $driver->id,
-        ]);
+        $this->course('abo_enfant_lie', array_merge(
+            $this->horaireEtTrajet(6, '09:00', 'Zogbo', 'Cocotomey'),
+            ['parent_booking_id' => $aboLie->id, 'subscription_driver_id' => $driver->id]
+        ));
 
         // 9 — enfant d'abonnement révoqué : redevenu libre.
-        $this->course('abo_enfant_revoque', [
-            'pickup_time' => $this->heure(9),
-            'parent_booking_id' => $aboLie->id,
-            'is_revoked' => true,
-            'revoked_at' => now()->subHour(),
-        ]);
+        $this->course('abo_enfant_revoque', array_merge(
+            $this->horaireEtTrajet(7, '10:00', 'Cocotomey', 'Ouidah'),
+            [
+                'parent_booking_id' => $aboLie->id,
+                'is_revoked' => true,
+                'revoked_at' => now()->subHour(),
+            ]
+        ));
 
         // 10 — course retour d'abonnement liée à l'agent de test.
-        $this->courseRetour('abo_retour_lie', $aboLie, [
-            'pickup_time' => $this->heure(10),
-            'subscription_driver_id' => $driver->id,
-        ]);
+        $this->courseRetour('abo_retour_lie', $aboLie, array_merge(
+            $this->horaireEtTrajet(8, '09:00', 'Aéroport de Cotonou', 'Abomey-Calavi'),
+            ['subscription_driver_id' => $driver->id]
+        ));
 
         // 11 — course retour d'abonnement révoquée : libre.
-        $this->courseRetour('abo_retour_revoque', $aboLie, [
-            'pickup_time' => $this->heure(11),
-            'is_revoked' => true,
-            'revoked_at' => now()->subHour(),
-        ]);
+        $this->courseRetour('abo_retour_revoque', $aboLibre, array_merge(
+            $this->horaireEtTrajet(9, '09:00', 'Ganhi', 'Godomey'),
+            [
+                'is_revoked' => true,
+                'revoked_at' => now()->subHour(),
+            ]
+        ));
 
         // 12 — l'abonnement d'un AUTRE agent. C'est lui qui prouve, en ligne, qu'aucune
         // course ne fuit : il ne doit jamais apparaître à l'agent de test.
-        $this->abonnement('abo_d_un_autre_agent', [
-            'pickup_time' => $this->heure(12),
-            'subscription_driver_id' => $autre->id,
-        ]);
+        $this->abonnement('abo_d_un_autre_agent', array_merge(
+            $this->horaireEtTrajet(10, '09:00', 'Ouidah', 'Cotonou Centre'),
+            ['subscription_driver_id' => $autre->id]
+        ));
     }
 
-    /** Une heure de prise en charge distincte par forme, pour un ordre déterministe. */
-    private function heure(int $n): string
+    /** @return array{pickup_date: string, pickup_time: string, from_location: string, to_location: string} */
+    private function horaireEtTrajet(int $jours, string $heure, string $depart, string $arrivee): array
     {
-        return sprintf('%02d:00', 6 + $n);
+        return [
+            'pickup_date' => now()->addDays($jours)->toDateString(),
+            'pickup_time' => $heure,
+            'from_location' => $depart,
+            'to_location' => $arrivee,
+        ];
     }
 
     /**
@@ -179,7 +192,7 @@ class DriverScenarioSeeder extends Seeder
     {
         $marque = self::MARQUE.' '.$this->agentIdPourScenario.' '.$forme;
 
-        return Booking::firstOrCreate(['special_requests' => $marque], array_merge([
+        $attributes = array_merge([
             'from_location' => 'Cadjehoun',
             'to_location' => 'Fidjrosse',
             'distance' => 5,
@@ -204,7 +217,22 @@ class DriverScenarioSeeder extends Seeder
             'driver_id' => null,
             'commission' => 0,
             'driver_earning' => 0,
-        ], $attributs));
+        ], $attributs);
+        $booking = Booking::firstOrNew(['special_requests' => $marque]);
+
+        // Une relance rafraîchit le parcours sans écraser l'état métier ou financier.
+        $booking->fill($booking->exists
+            ? array_intersect_key($attributes, array_flip([
+                'from_location',
+                'to_location',
+                'pickup_date',
+                'pickup_time',
+                'return_time',
+            ]))
+            : $attributes);
+        $booking->save();
+
+        return $booking;
     }
 
     /**
@@ -220,6 +248,7 @@ class DriverScenarioSeeder extends Seeder
             'trip_type' => 'return',
             'round_trip' => true,
             'return_time' => null,
+            'pickup_time' => $parent->return_time ?? $parent->pickup_time,
             'from_location' => $parent->to_location,
             'to_location' => $parent->from_location,
             'pickup_date' => $parent->pickup_date,

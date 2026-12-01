@@ -17,6 +17,7 @@ use App\Models\User;
 use Database\Seeders\AgentPresentationSeeder;
 use Faker\Generator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use RuntimeException;
 use Tests\TestCase;
@@ -27,6 +28,7 @@ class AgentPresentationSeederTest extends TestCase
 
     public function test_le_seeder_est_additif_rejouable_et_tourne_sans_faker(): void
     {
+        Carbon::setTestNow('2026-12-01 12:00:00');
         $agent = Driver::factory()->create();
         Driver::factory()->create();
         DriverContract::factory()->create([
@@ -45,7 +47,20 @@ class AgentPresentationSeederTest extends TestCase
         );
 
         $this->lancerPour($agent);
+        $confirmee = Booking::where('special_requests', '[PRESENTATION] '.$agent->id.' confirmee')->firstOrFail();
+        $confirmee->update([
+            'pickup_date' => now()->addDays(90)->toDateString(),
+            'pickup_time' => '23:00',
+            'from_location' => 'Ancien départ',
+            'to_location' => 'Ancienne destination',
+        ]);
         $this->lancerPour($agent);
+
+        $confirmee->refresh();
+        $this->assertSame(now()->addDays(12)->toDateString(), $confirmee->pickup_date->toDateString());
+        $this->assertSame('08:00', substr($confirmee->pickup_time, 0, 5));
+        $this->assertSame('Togbin', $confirmee->from_location);
+        $this->assertSame('Cotonou Centre', $confirmee->to_location);
 
         $dashboard = app(BuildDriverDashboard::class)($agent);
         $this->assertSame(2, $dashboard['confirmed_trips']);
@@ -98,6 +113,23 @@ class AgentPresentationSeederTest extends TestCase
         $this->assertSame($terminee->completed_at->toDateString(), $commission->date->toDateString());
         $this->assertSame(1, Commission::where('booking_id', $terminee->id)->count());
 
+        $coursesAssignees = Booking::query()
+            ->where('driver_id', $agent->id)
+            ->whereIn('status', ['confirmed', 'in_progress'])
+            ->get();
+        $creneaux = $coursesAssignees->map(fn (Booking $booking) => implode('|', [
+            $booking->pickup_date->toDateString(),
+            substr($booking->pickup_time, 0, 5),
+        ]));
+        $trajetsPresentation = Booking::where('special_requests', 'LIKE', '[PRESENTATION] '.$agent->id.' %')
+            ->get()
+            ->map(fn (Booking $booking) => $booking->from_location.'|'.$booking->to_location);
+        $enCours = Booking::where('special_requests', '[PRESENTATION] '.$agent->id.' en_cours')->firstOrFail();
+
+        $this->assertCount($coursesAssignees->count(), $creneaux->unique());
+        $this->assertCount(4, $trajetsPresentation->unique());
+        $this->assertTrue($terminee->completed_at->lt($enCours->started_at));
+
         $pauses = LeaveRequest::where('driver_id', $agent->id)
             ->where('source', 'LIKE', 'presentation:'.$agent->id.':%');
 
@@ -108,6 +140,42 @@ class AgentPresentationSeederTest extends TestCase
         );
         $this->assertSame($coursesExistantes, Booking::where('special_requests', 'À conserver')->count());
         $this->assertSame($utilisateursAvant, User::count());
+    }
+
+    public function test_une_relance_preserve_statut_et_montants_des_courses_deja_marquees(): void
+    {
+        Carbon::setTestNow('2026-12-01 12:00:00');
+        $agent = Driver::factory()->create();
+        Driver::factory()->create();
+        DriverContract::factory()->create([
+            'driver_id' => $agent->id,
+            'start_date' => now()->subMonths(6)->toDateString(),
+            'status' => 'active',
+        ]);
+
+        $this->lancerPour($agent);
+
+        $terminee = Booking::where('special_requests', '[PRESENTATION] '.$agent->id.' terminee')->firstOrFail();
+        $terminee->update([
+            'pickup_date' => now()->addDays(90)->toDateString(),
+            'pickup_time' => '23:00',
+            'from_location' => 'Ancien départ',
+            'to_location' => 'Ancienne destination',
+            'status' => 'cancelled',
+            'commission' => 321,
+            'driver_earning' => 987,
+        ]);
+
+        $this->lancerPour($agent);
+        $terminee->refresh();
+
+        $this->assertSame(now()->subHours(4)->toDateString(), $terminee->pickup_date->toDateString());
+        $this->assertSame(now()->subHours(4)->format('H:i'), substr($terminee->pickup_time, 0, 5));
+        $this->assertSame('Dantokpa', $terminee->from_location);
+        $this->assertSame('Abomey-Calavi', $terminee->to_location);
+        $this->assertSame('cancelled', $terminee->status);
+        $this->assertSame(321.0, (float) $terminee->commission);
+        $this->assertSame(987.0, (float) $terminee->driver_earning);
     }
 
     public function test_le_seeder_refuse_la_production_avant_toute_ecriture(): void
@@ -143,5 +211,12 @@ class AgentPresentationSeederTest extends TestCase
                 putenv('SCENARIO_DRIVER='.$precedent);
             }
         }
+
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
     }
 }

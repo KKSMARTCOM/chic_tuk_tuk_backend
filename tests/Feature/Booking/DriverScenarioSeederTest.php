@@ -94,6 +94,16 @@ class DriverScenarioSeederTest extends TestCase
 
         putenv("SCENARIO_DRIVER={$agent->id}");
         Artisan::call('db:seed', ['--class' => DriverScenarioSeeder::class, '--no-interaction' => true]);
+        $course = Booking::where('special_requests', '[SCENARIO] '.$agent->id.' unique_simple')->firstOrFail();
+        $course->update([
+            'pickup_date' => now()->addDays(45)->toDateString(),
+            'pickup_time' => '23:00',
+            'from_location' => 'Ancien départ',
+            'to_location' => 'Ancienne destination',
+            'status' => 'completed',
+            'commission' => 456,
+            'driver_earning' => 1234,
+        ]);
         Artisan::call('db:seed', ['--class' => DriverScenarioSeeder::class, '--no-interaction' => true]);
         putenv('SCENARIO_DRIVER');
 
@@ -101,6 +111,44 @@ class DriverScenarioSeederTest extends TestCase
             12,
             Booking::where('special_requests', 'LIKE', '[SCENARIO] '.$agent->id.' %')->count()
         );
+        $course->refresh();
+        $this->assertSame(now()->addDay()->toDateString(), $course->pickup_date->toDateString());
+        $this->assertSame('07:30', substr($course->pickup_time, 0, 5));
+        $this->assertSame('Cadjehoun', $course->from_location);
+        $this->assertSame('Fidjrossè', $course->to_location);
+        $this->assertSame('completed', $course->status);
+        $this->assertSame(456.0, (float) $course->commission);
+        $this->assertSame(1234.0, (float) $course->driver_earning);
+    }
+
+    public function test_les_courses_de_scenario_ont_des_trajets_et_creneaux_distincts(): void
+    {
+        $agent = Driver::factory()->create();
+        Driver::factory()->create();
+
+        putenv("SCENARIO_DRIVER={$agent->id}");
+        Artisan::call('db:seed', ['--class' => DriverScenarioSeeder::class, '--no-interaction' => true]);
+        putenv('SCENARIO_DRIVER');
+
+        $courses = Booking::where('special_requests', 'LIKE', '[SCENARIO] '.$agent->id.' %')->get();
+        $creneaux = $courses->map(fn (Booking $booking) => implode('|', [
+            $booking->pickup_date->toDateString(),
+            substr($booking->pickup_time, 0, 5),
+        ]));
+        $trajets = $courses->map(fn (Booking $booking) => $booking->from_location.'|'.$booking->to_location);
+
+        $this->assertCount(12, $creneaux->unique());
+        $this->assertCount(12, $trajets->unique());
+
+        foreach (['retour_cachee_libre' => 'unique_aller_retour', 'retour_cachee_prise' => 'aller_pris'] as $retourNom => $allerNom) {
+            $retour = $courses->firstWhere('special_requests', '[SCENARIO] '.$agent->id.' '.$retourNom);
+            $aller = $courses->firstWhere('special_requests', '[SCENARIO] '.$agent->id.' '.$allerNom);
+
+            $this->assertNotNull($aller);
+            $this->assertNotNull($retour);
+            $this->assertSame($aller->pickup_date->toDateString(), $retour->pickup_date->toDateString());
+            $this->assertSame(substr($aller->return_time, 0, 5), substr($retour->pickup_time, 0, 5));
+        }
     }
 
     public function test_l_agent_se_designe_par_son_email(): void

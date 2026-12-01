@@ -18,9 +18,8 @@ use RuntimeException;
  *
  *     SCENARIO_DRIVER=agent@exemple.bj php artisan db:seed --class=AgentPresentationSeeder
  *
- * N'efface et ne modifie aucune donnée existante. Les lignes ajoutées sont marquées
- * dans `special_requests` ou `source`, afin d'être repérables et de rendre le seeder
- * relançable sans créer de doublons.
+ * Les courses marquées sont actualisées en horaire et itinéraire à chaque lancement.
+ * Leurs statuts et montants, ainsi que toute donnée non marquée, restent inchangés.
  */
 class AgentPresentationSeeder extends Seeder
 {
@@ -69,7 +68,7 @@ class AgentPresentationSeeder extends Seeder
             ->where('user_id', $driver->user_id)
             ->where('data->presentation_key', 'LIKE', self::LEAVE_SOURCE_PREFIX.$driver->id.':notification:%')
             ->count());
-        $this->command->line('Aucune donnée existante n’a été supprimée ou modifiée.');
+        $this->command->line('Seuls les horaires et itinéraires des courses marquées ont été actualisés.');
     }
 
     private function creerMatriceDesCoursesDisponibles(Driver $driver): void
@@ -90,22 +89,35 @@ class AgentPresentationSeeder extends Seeder
 
     private function creerCoursesAssigneesEtHistorique(Driver $driver): void
     {
+        $debutTerminee = now()->subHours(4);
+        $finTerminee = $debutTerminee->copy()->addMinutes(30);
+        $debutEnCours = now()->subMinutes(20);
+
         $this->creerCourse($driver, 'confirmee', [
             'status' => 'confirmed',
-            'pickup_date' => now()->addDay()->toDateString(),
+            'pickup_date' => now()->addDays(12)->toDateString(),
+            'pickup_time' => '08:00',
+            'from_location' => 'Togbin',
+            'to_location' => 'Cotonou Centre',
         ]);
         $this->creerCourse($driver, 'en_cours', [
             'status' => 'in_progress',
-            'pickup_date' => now()->toDateString(),
-            'started_at' => now()->subMinutes(18),
+            'pickup_date' => $debutEnCours->toDateString(),
+            'pickup_time' => $debutEnCours->format('H:i'),
+            'started_at' => $debutEnCours,
+            'from_location' => 'Bohicon',
+            'to_location' => 'Dantokpa',
         ]);
         $terminee = $this->creerCourse($driver, 'terminee', [
             'status' => 'completed',
-            'pickup_date' => now()->toDateString(),
-            'started_at' => now()->subMinutes(55),
-            'completed_at' => now()->subMinutes(25),
+            'pickup_date' => $debutTerminee->toDateString(),
+            'pickup_time' => $debutTerminee->format('H:i'),
+            'started_at' => $debutTerminee,
+            'completed_at' => $finTerminee,
             'commission' => 750,
             'driver_earning' => 4250,
+            'from_location' => 'Dantokpa',
+            'to_location' => 'Abomey-Calavi',
         ]);
         Commission::firstOrCreate(
             ['booking_id' => $terminee->id],
@@ -119,8 +131,11 @@ class AgentPresentationSeeder extends Seeder
         $this->creerCourse($driver, 'annulee', [
             'status' => 'cancelled',
             'pickup_date' => now()->subDays(2)->toDateString(),
+            'pickup_time' => '14:00',
             'cancelled_at' => now()->subDays(2),
             'cancellation_reason' => 'Scénario de présentation : client indisponible.',
+            'from_location' => 'Sèmè-Kpodji',
+            'to_location' => 'Akpakpa',
         ]);
     }
 
@@ -131,7 +146,7 @@ class AgentPresentationSeeder extends Seeder
     {
         $marker = self::BOOKING_MARKER.' '.$driver->id.' '.$scenario;
 
-        return Booking::firstOrCreate(['special_requests' => $marker], array_merge([
+        $attributes = array_merge([
             'from_location' => 'Cadjehoun',
             'to_location' => 'Fidjrosse',
             'distance' => 5,
@@ -154,7 +169,21 @@ class AgentPresentationSeeder extends Seeder
             'subscription_driver_id' => null,
             'commission' => 0,
             'driver_earning' => 0,
-        ], $attributs));
+        ], $attributs);
+        $booking = Booking::firstOrNew(['special_requests' => $marker]);
+
+        $booking->fill($booking->exists
+            ? array_intersect_key($attributes, array_flip([
+                'from_location',
+                'to_location',
+                'pickup_date',
+                'pickup_time',
+                'return_time',
+            ]))
+            : $attributes);
+        $booking->save();
+
+        return $booking;
     }
 
     private function creerScenariosDePause(Driver $driver, string $contratId): void
