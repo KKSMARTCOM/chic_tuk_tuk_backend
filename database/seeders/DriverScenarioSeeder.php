@@ -44,6 +44,8 @@ class DriverScenarioSeeder extends Seeder
     /** Repère posé dans `special_requests`, seul champ libre qu'aucune requête de visibilité ne lit. */
     private const MARQUE = '[SCENARIO]';
 
+    private string $agentIdPourScenario;
+
     public function run(): void
     {
         if (app()->isProduction() || app()->environment(['production', 'prod'])) {
@@ -71,9 +73,10 @@ class DriverScenarioSeeder extends Seeder
             return;
         }
 
+        $this->agentIdPourScenario = $driver->id;
         $this->creerLesFormes($driver, $autre);
 
-        $total = Booking::where('special_requests', 'LIKE', self::MARQUE.'%')->count();
+        $total = Booking::where('special_requests', 'LIKE', self::MARQUE.' '.$driver->id.' %')->count();
 
         $this->command->info("{$total} courses de scénario créées pour l'agent {$driver->id}.");
         $this->command->info('Elles portent « '.self::MARQUE.' » dans special_requests.');
@@ -174,7 +177,9 @@ class DriverScenarioSeeder extends Seeder
      */
     private function course(string $forme, array $attributs = []): Booking
     {
-        return Booking::create(array_merge([
+        $marque = self::MARQUE.' '.$this->agentIdPourScenario.' '.$forme;
+
+        return Booking::firstOrCreate(['special_requests' => $marque], array_merge([
             'from_location' => 'Cadjehoun',
             'to_location' => 'Fidjrosse',
             'distance' => 5,
@@ -199,7 +204,6 @@ class DriverScenarioSeeder extends Seeder
             'driver_id' => null,
             'commission' => 0,
             'driver_earning' => 0,
-            'special_requests' => self::MARQUE.' '.$forme,
         ], $attributs));
     }
 

@@ -94,9 +94,13 @@ class DriverScenarioSeederTest extends TestCase
 
         putenv("SCENARIO_DRIVER={$agent->id}");
         Artisan::call('db:seed', ['--class' => DriverScenarioSeeder::class, '--no-interaction' => true]);
+        Artisan::call('db:seed', ['--class' => DriverScenarioSeeder::class, '--no-interaction' => true]);
         putenv('SCENARIO_DRIVER');
 
-        $this->assertSame(12, Booking::where('special_requests', 'LIKE', '[SCENARIO]%')->count());
+        $this->assertSame(
+            12,
+            Booking::where('special_requests', 'LIKE', '[SCENARIO] '.$agent->id.' %')->count()
+        );
     }
 
     public function test_l_agent_se_designe_par_son_email(): void
@@ -137,7 +141,10 @@ class DriverScenarioSeederTest extends TestCase
         Artisan::call('db:seed', ['--class' => DriverScenarioSeeder::class, '--no-interaction' => true]);
         putenv('SCENARIO_DRIVER');
 
-        $forme = fn (string $nom) => Booking::where('special_requests', '[SCENARIO] '.$nom)->firstOrFail()->id;
+        $forme = fn (string $nom) => Booking::where(
+            'special_requests',
+            '[SCENARIO] '.$agent->id.' '.$nom
+        )->firstOrFail()->id;
 
         $vuParLAgent = app(ListAvailableBookings::class)($agent->id)
             ->pluck('id')->all();
