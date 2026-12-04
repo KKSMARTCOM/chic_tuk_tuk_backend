@@ -18,7 +18,6 @@ use App\Models\VehicleContractPreparationStep;
 use App\Models\VehiclePause;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 
@@ -69,7 +68,7 @@ use Illuminate\Support\Facades\Mail;
  */
 final class Notifier
 {
-    public function __construct(private readonly PushSender $push) {}
+    public function __construct(private readonly NotificationChannel $channel) {}
 
     // ----- Réservations ------------------------------------------------------
 
@@ -91,7 +90,7 @@ final class Notifier
 
         // `kind` et `booking_id` (2026-10-27) : la notification disparaît de la liste des
         // agents dès que la course n'est plus libre (`Notification::scopeVisible`).
-        $this->versLesAgents(
+        $this->channel->versLesAgents(
             'Nouvelle réservation disponible',
             $trajet,
             'info',
@@ -99,7 +98,7 @@ final class Notifier
             ['kind' => Notification::KIND_BOOKING_AVAILABLE, 'booking_id' => $booking->id],
         );
 
-        $this->versLesAdmins(
+        $this->channel->versLesAdmins(
             'Nouvelle réservation',
             $booking->booking_number.' — '.$trajet,
             'info',
@@ -117,7 +116,7 @@ final class Notifier
      */
     public function bookingReopened(Booking $booking): void
     {
-        $this->vers(
+        $this->channel->vers(
             $booking->driver?->user,
             'Course rouverte',
             'La course '.$booking->booking_number.' a été rouverte : son gain et sa commission ont été annulés.',
@@ -129,9 +128,9 @@ final class Notifier
     /** Un agent a pris une course. */
     public function bookingAccepted(Booking $booking, User $agent): void
     {
-        $this->versLesAdmins(
+        $this->channel->versLesAdmins(
             'Course acceptée',
-            $this->nomDe($agent).' a accepté la course '.$booking->booking_number,
+            $this->channel->nomDe($agent).' a accepté la course '.$booking->booking_number,
             'success',
             "/admin/bookings/{$booking->id}",
         );
@@ -139,27 +138,27 @@ final class Notifier
 
     public function bookingStarted(Booking $booking, User $agent): void
     {
-        $this->versLesAdmins(
+        $this->channel->versLesAdmins(
             'Course démarrée',
-            $this->nomDe($agent).' a démarré la course '.$booking->booking_number,
+            $this->channel->nomDe($agent).' a démarré la course '.$booking->booking_number,
             'info',
         );
     }
 
     public function bookingCompleted(Booking $booking, User $agent): void
     {
-        $this->versLesAdmins(
+        $this->channel->versLesAdmins(
             'Course terminée',
-            $this->nomDe($agent).' a terminé la course '.$booking->booking_number,
+            $this->channel->nomDe($agent).' a terminé la course '.$booking->booking_number,
             'success',
         );
     }
 
     public function bookingCancelled(Booking $booking, User $agent, ?string $motif = null): void
     {
-        $this->versLesAdmins(
+        $this->channel->versLesAdmins(
             'Course annulée par un agent',
-            $this->nomDe($agent).' a annulé la course '.$booking->booking_number
+            $this->channel->nomDe($agent).' a annulé la course '.$booking->booking_number
                 .($motif ? " — motif : {$motif}" : ''),
             // `warning` et non `error` : une annulation est un fait de gestion prévu,
             // pas une panne. Réserver le rouge à ce qui exige une intervention.
@@ -169,9 +168,9 @@ final class Notifier
 
     public function subscriptionRevoked(Booking $booking, User $agent): void
     {
-        $this->versLesAdmins(
+        $this->channel->versLesAdmins(
             'Course d\'abonnement révoquée',
-            $this->nomDe($agent).' a révoqué la course '.$booking->booking_number
+            $this->channel->nomDe($agent).' a révoqué la course '.$booking->booking_number
                 .' : elle redevient disponible pour tous.',
             'warning',
         );
@@ -184,7 +183,7 @@ final class Notifier
      */
     public function subscriptionTransferred(Booking $parent, User $newAgent): void
     {
-        $this->vers(
+        $this->channel->vers(
             $newAgent,
             'Abonnement transféré',
             "Vous êtes désormais titulaire de l'abonnement {$parent->booking_number} : "
@@ -203,10 +202,10 @@ final class Notifier
 
         // La file des demandes n'est plus au menu depuis le 2026-09-22, mais sa route
         // existe toujours : c'est bien là qu'on tranche une demande.
-        $this->versLesAdmins(
+        $this->channel->versLesAdmins(
             'Nouvelle demande de pause',
-            $this->nomDe($agent).' demande '.$demande->requested_days.' jour(s) à partir du '
-                .$this->jour($demande->start_date),
+            $this->channel->nomDe($agent).' demande '.$demande->requested_days.' jour(s) à partir du '
+                .$this->channel->jour($demande->start_date),
             'info',
         );
     }
@@ -219,10 +218,10 @@ final class Notifier
      */
     public function leaveApproved(LeaveRequest $demande): void
     {
-        $this->vers(
+        $this->channel->vers(
             $demande->driver?->user,
             'Votre pause est validée',
-            'Elle commence le '.$this->jour($demande->start_date)
+            'Elle commence le '.$this->channel->jour($demande->start_date)
                 .' — '.$demande->requested_days.' jour(s).',
             'success',
             '/driver/leaves',
@@ -231,7 +230,7 @@ final class Notifier
 
     public function leaveRejected(LeaveRequest $demande): void
     {
-        $this->vers(
+        $this->channel->vers(
             $demande->driver?->user,
             'Votre demande de pause est refusée',
             $demande->rejection_reason
@@ -255,10 +254,10 @@ final class Notifier
     {
         $vehicule = $pause->vehicle;
 
-        $this->vers(
+        $this->channel->vers(
             $vehicule?->owner,
             'Véhicule en pause',
-            $this->immatriculation($vehicule).' est en pause depuis le '.$this->jour($pause->start_date)
+            $this->channel->immatriculation($vehicule).' est en pause depuis le '.$this->channel->jour($pause->start_date)
                 .' — motif : '.$pause->reason_label
                 .($pause->reason_notes ? " ({$pause->reason_notes})" : ''),
             'warning',
@@ -275,10 +274,10 @@ final class Notifier
     {
         $vehicule = $pause->vehicle;
 
-        $this->vers(
+        $this->channel->vers(
             $vehicule?->owner,
             'Véhicule immobilisé',
-            $this->immatriculation($vehicule).' est immobilisé depuis le '.$this->jour($pause->start_date)
+            $this->channel->immatriculation($vehicule).' est immobilisé depuis le '.$this->channel->jour($pause->start_date)
                 .', en attente d\'un nouvel agent.',
             'warning',
             $vehicule ? "/owner/vehicles/{$vehicule->id}/pauses" : null,
@@ -291,10 +290,10 @@ final class Notifier
      */
     public function vehicleBackAfterReopen(Vehicle $vehicle): void
     {
-        $this->vers(
+        $this->channel->vers(
             $vehicle->owner,
             'Reprise du véhicule',
-            $this->immatriculation($vehicle).' est de nouveau en service : le départ de son agent a été annulé.',
+            $this->channel->immatriculation($vehicle).' est de nouveau en service : le départ de son agent a été annulé.',
             'success',
             "/owner/vehicles/{$vehicle->id}",
         );
@@ -304,10 +303,10 @@ final class Notifier
     {
         $vehicule = $pause->vehicle;
 
-        $this->vers(
+        $this->channel->vers(
             $vehicule?->owner,
             'Reprise du véhicule',
-            $this->immatriculation($vehicule).' a repris du service le '.$this->jour($pause->end_date).'.',
+            $this->channel->immatriculation($vehicule).' a repris du service le '.$this->channel->jour($pause->end_date).'.',
             'success',
             $vehicule ? "/owner/vehicles/{$vehicule->id}/pauses" : null,
         );
@@ -330,14 +329,14 @@ final class Notifier
      */
     public function paymentValidated(Payment $paiement): void
     {
-        $this->vers(
+        $this->channel->vers(
             $paiement->driver?->user,
             'Paiement validé',
             // Le BRUT : l'agent ne connaît que ce montant ; le net est l'affaire du
             // propriétaire et des administrateurs (2026-10-08).
-            'Votre paiement du '.$this->jour($paiement->payment_date).' a été validé — '
-                .$this->montant($paiement->amount)
-                .' ('.$this->libellePaiement($paiement->payment_type).').',
+            'Votre paiement du '.$this->channel->jour($paiement->payment_date).' a été validé — '
+                .$this->channel->montant($paiement->amount)
+                .' ('.$this->channel->libellePaiement($paiement->payment_type).').',
             'success',
             // Pas de destination : l'espace agent n'a pas encore d'écran de paiements.
             null,
@@ -353,11 +352,11 @@ final class Notifier
      */
     public function paymentCancelled(Payment $paiement): void
     {
-        $this->vers(
+        $this->channel->vers(
             $paiement->driver?->user,
             'Paiement annulé',
-            'Votre paiement du '.$this->jour($paiement->payment_date).' a été annulé — '
-                .$this->montant($paiement->amount)
+            'Votre paiement du '.$this->channel->jour($paiement->payment_date).' a été annulé — '
+                .$this->channel->montant($paiement->amount)
                 .'. Contactez un administrateur si cela vous semble erroné.',
             'warning',
             null,
@@ -374,7 +373,7 @@ final class Notifier
     public function disbursementRecorded(OwnerDisbursement $disbursement): void
     {
         // Un effet de bord : rien ici ne doit faire échouer un versement déjà enregistré.
-        $this->sansCasser(function () use ($disbursement) {
+        $this->channel->sansCasser(function () use ($disbursement) {
             $from = $this->notifyFrom();
             $contract = $disbursement->contract()->with('vehicle.owner')->first();
             $vehicle = $contract?->vehicle;
@@ -384,7 +383,7 @@ final class Notifier
                 return;
             }
 
-            $this->vers(
+            $this->channel->vers(
                 $vehicle->owner,
                 'Versement de votre revenu',
                 $vehicle->vehicle_number.' : '.number_format((float) $disbursement->amount, 0, ',', ' ').' F versés le '.$disbursement->paid_on->format('d/m/Y').'.',
@@ -426,7 +425,7 @@ final class Notifier
             ? $step->label
             : mb_strtolower(mb_substr($step->label, 0, 1)).mb_substr($step->label, 1);
 
-        $this->vers(
+        $this->channel->vers(
             $vehicle?->owner,
             'Préparation de votre véhicule',
             ($vehicle?->vehicle_number ?? '').' : '.$label.', faite le '.$step->done_on?->format('d/m/Y').'.',
@@ -440,7 +439,7 @@ final class Notifier
     {
         $vehicle = $contract->vehicle;
 
-        $this->vers(
+        $this->channel->vers(
             $vehicle?->owner,
             'Véhicule en service',
             'Votre véhicule '.($vehicle?->vehicle_number ?? '').' est en service depuis le '.$contract->start_date->format('d/m/Y').'.',
@@ -459,7 +458,7 @@ final class Notifier
         $plate = $contract->vehicle?->vehicle_number ?? '';
         $what = $target === 'revenue' ? 'le revenu total du contrat est atteint' : 'le total des charges du contrat est atteint';
 
-        $this->versLesAdmins('Cumul du contrat atteint', "{$plate} : {$what} (fiche de ".$month->translatedFormat('F Y').').', 'info', "/admin/vehicle-contracts/{$contract->id}");
+        $this->channel->versLesAdmins('Cumul du contrat atteint', "{$plate} : {$what} (fiche de ".$month->translatedFormat('F Y').').', 'info', "/admin/vehicle-contracts/{$contract->id}");
     }
 
     /** Les deux cumuls atteints : le contrat peut être soldé (spec 2026-10-12, §4.1). */
@@ -467,7 +466,7 @@ final class Notifier
     {
         $plate = $contract->vehicle?->vehicle_number ?? '';
 
-        $this->versLesAdmins('Contrat à solder', "{$plate} : les deux cumuls sont atteints : vous pouvez solder le contrat.", 'warning', "/admin/vehicle-contracts/{$contract->id}");
+        $this->channel->versLesAdmins('Contrat à solder', "{$plate} : les deux cumuls sont atteints : vous pouvez solder le contrat.", 'warning', "/admin/vehicle-contracts/{$contract->id}");
     }
 
     /** Le contrat soldé par l'admin (spec 2026-10-12, §4.2). */
@@ -475,7 +474,7 @@ final class Notifier
     {
         $vehicle = $contract->vehicle;
 
-        $this->vers(
+        $this->channel->vers(
             $vehicle?->owner,
             'Contrat terminé',
             'Le contrat de votre véhicule '.($vehicle?->vehicle_number ?? '').' a pris fin le '.$contract->end_date->format('d/m/Y').'.',
@@ -490,14 +489,14 @@ final class Notifier
     {
         $vehicle = $statement->contract?->vehicle;
 
-        $this->vers(
+        $this->channel->vers(
             $vehicle?->owner,
             'Fiche de rémunération '.$this->monthWithArticle($statement->month),
             // `immatriculation()` ouvre une phrase (« Le véhicule … ») : ici le véhicule vient
             // en milieu de phrase.
             'Votre fiche de rémunération '.$statement->number.' pour '
                 .($vehicle?->vehicle_number ? 'le véhicule '.$vehicle->vehicle_number : 'votre véhicule')
-                .' est disponible : solde dû '.$this->montant($statement->balance_due).'.',
+                .' est disponible : solde dû '.$this->channel->montant($statement->balance_due).'.',
             'success',
             $vehicle ? "/owner/vehicles/{$vehicle->id}/payments" : null,
         );
@@ -507,7 +506,7 @@ final class Notifier
     {
         $vehicle = $statement->contract?->vehicle;
 
-        $this->vers(
+        $this->channel->vers(
             $vehicle?->owner,
             'Fiche de rémunération annulée',
             'Votre fiche de rémunération '.$this->monthWithArticle($statement->month)
@@ -550,7 +549,7 @@ final class Notifier
 
     private function versCommunique(User $user, string $titre, Announcement $announcement, ?string $texte = null): void
     {
-        $this->sansCasser(fn () => $this->push->sendToUser($user, $titre, $texte ?? $announcement->title, [
+        $this->channel->sansCasser(fn () => $this->channel->push()->sendToUser($user, $titre, $texte ?? $announcement->title, [
             'type' => 'info',
             'url' => "/announcements/{$announcement->id}",
             'announcement_id' => $announcement->id,
@@ -561,116 +560,11 @@ final class Notifier
     public function enrollmentSubmitted(SubscriptionEnrollment $enrollment): void
     {
         $booking = $enrollment->booking;
-        $this->versLesAdmins(
+        $this->channel->versLesAdmins(
             'Inscription reçue',
             "{$enrollment->client_name} a rempli l'inscription de l'abonnement {$booking?->booking_number}.",
             'info',
             $booking ? "/admin/bookings/{$booking->id}" : null,
         );
-    }
-
-    // ----- Acheminement ------------------------------------------------------
-
-    private function vers(?User $destinataire, string $titre, string $message, string $ton, ?string $url): void
-    {
-        // Un destinataire absent — agent dont le compte a été supprimé, véhicule sans
-        // propriétaire — ne doit pas faire échouer l'action métier.
-        if (! $destinataire) {
-            return;
-        }
-
-        $this->sansCasser(fn () => $this->push->sendToUser($destinataire, $titre, $message, $this->charge($ton, $url)));
-    }
-
-    private function versLesAdmins(string $titre, string $message, string $ton, ?string $url = null): void
-    {
-        $this->sansCasser(function () use ($titre, $message, $ton, $url) {
-            $this->administrateurs()->each(
-                fn (User $admin) => $this->push->sendToUser($admin, $titre, $message, $this->charge($ton, $url))
-            );
-        });
-    }
-
-    /** @param  array<string, string>  $extra  des clés de plus dans la charge */
-    private function versLesAgents(string $titre, string $message, string $ton, ?string $url = null, array $extra = []): void
-    {
-        // Délégué au service, qui sait charger les jetons de tous les agents en une requête.
-        $this->sansCasser(fn () => $this->push->sendToDrivers($titre, $message, [...$this->charge($ton, $url), ...$extra]));
-    }
-
-    /**
-     * Exécute un envoi sans jamais laisser remonter d'exception.
-     *
-     * ⚠️ Une notification est un EFFET DE BORD. Elle ne doit jamais empêcher d'accepter
-     * une course, de valider une pause ou d'enregistrer un paiement. Le risque est
-     * concret : ces actions tournent dans des transactions, et une exception ici
-     * annulerait l'opération métier tout entière.
-     *
-     * L'échec part au journal, où il reste trouvable — le silence complet cacherait une
-     * chaîne de notification cassée, ce qui est précisément arrivé pendant des mois avec
-     * `FcmToken`.
-     */
-    private function sansCasser(callable $envoi): void
-    {
-        try {
-            $envoi();
-        } catch (\Throwable $e) {
-            Log::error('Notification non envoyée : '.$e->getMessage(), ['exception' => $e]);
-        }
-    }
-
-    /** @return Collection<int, User> */
-    private function administrateurs(): Collection
-    {
-        // ⚠️ Sur le PROFIL, et non sur le rôle. Les noms de rôles diffèrent entre local
-        // et production, et `lecteur` — libellé « Utilisateur » en ligne — porte 27
-        // permissions d'écriture : c'est bien un administrateur au sens de cette table.
-        return User::where('profil', 'admin')->with('fcmTokens')->get();
-    }
-
-    /** @return array<string, mixed> */
-    private function charge(string $ton, ?string $url): array
-    {
-        return array_filter([
-            'type' => $ton,
-            'url' => $url,
-        ], fn ($v) => $v !== null);
-    }
-
-    // ----- Mise en forme -----------------------------------------------------
-
-    private function nomDe(?User $user): string
-    {
-        return $user?->name ?: 'Un agent';
-    }
-
-    /** Le numéro du véhicule — colonne `vehicle_number`, il n'y a pas de plaque en base. */
-    private function immatriculation(?object $vehicule): string
-    {
-        return $vehicule?->vehicle_number ? 'Le véhicule '.$vehicule->vehicle_number : 'Votre véhicule';
-    }
-
-    private function jour(mixed $date): string
-    {
-        if (! $date) {
-            return 'une date non précisée';
-        }
-
-        return Carbon::parse($date)->format('d/m/Y');
-    }
-
-    private function montant(mixed $valeur): string
-    {
-        return number_format((float) $valeur, 0, ',', ' ').' FCFA';
-    }
-
-    private function libellePaiement(?string $type): string
-    {
-        return match ($type) {
-            'commission' => 'commission',
-            'contract' => 'versement de contrat',
-            'bonus' => 'prime',
-            default => 'paiement',
-        };
     }
 }

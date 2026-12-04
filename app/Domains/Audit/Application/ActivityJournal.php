@@ -54,6 +54,13 @@ use Illuminate\Support\Facades\Log;
  * compte renommé ou supprimé ne réécrit pas l'histoire. Le front affiche « {actor}
  * {description} ». `properties.ip` quand l'action vient d'une requête.
  *
+ * ## Deux étages (2026-12)
+ *
+ * La PLOMBERIE (`record()`, `changes()`, `money()`) sert à tous les domaines. Les méthodes
+ * d'événement quittent ce fichier pour le `{Domaine}Journal` de leur domaine, au fil du
+ * rangement (spec 2026-12-04, §5.4) : celles qui restent ici sont celles des domaines pas
+ * encore rangés.
+ *
  * ⚠️ Le journal n'échoue jamais bruyamment : une trace est un effet de bord, elle ne doit
  * pas pouvoir faire échouer une affectation ou un paiement. Les échecs vont au journal
  * applicatif.
@@ -1055,7 +1062,7 @@ final class ActivityJournal
      * @param  string|null  $actor  l'auteur affiché ; par défaut, l'utilisateur de la requête,
      *                              sinon « Système ». Vide pour une ligne sans auteur.
      */
-    private function record(
+    public function record(
         ActivityEvent $event,
         ?Model $subject,
         string $description,
@@ -1098,7 +1105,7 @@ final class ActivityJournal
      * @param  array<string, mixed>  $after
      * @return array{changes?: array<string, array{from: mixed, to: mixed}>}
      */
-    private function changes(array $before, array $after): array
+    public function changes(array $before, array $after): array
     {
         $changes = [];
         foreach ($after as $key => $value) {
@@ -1110,7 +1117,7 @@ final class ActivityJournal
         return $changes ? ['changes' => $changes] : [];
     }
 
-    private function money(mixed $amount): string
+    public function money(mixed $amount): string
     {
         return number_format((float) $amount, 0, ',', ' ').' FCFA';
     }
