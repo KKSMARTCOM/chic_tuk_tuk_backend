@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
  * Réécrit les FQCN stockés dans les colonnes polymorphes en alias stables.
  *
  * Prérequis de la migration vers une architecture DDD : tant que la base référence
- * "App\Domains\Identity\Domain\Models\User", déplacer la classe invalide tous les rôles, permissions et
+ * "App\Models\User", déplacer la classe invalide tous les rôles, permissions et
  * tokens Sanctum. Les alias sont déclarés dans AppServiceProvider::MORPH_MAP.
  *
  * ⚠️ Un rollback d'image Docker seul ne suffit PAS à revenir en arrière : il faut
@@ -33,13 +33,13 @@ return new class extends Migration
         'App\Models\LeaveRequest'    => 'leave_request',
         'App\Models\Notification'    => 'notification',
         'App\Models\Payment'         => 'payment',
-        'App\Domains\Identity\Domain\Models\Permission'      => 'permission',
+        'App\Models\Permission'      => 'permission',
         'App\Models\Pricing'         => 'pricing',
         'App\Models\PromoCode'       => 'promo_code',
-        'App\Domains\Identity\Domain\Models\Role'            => 'role',
+        'App\Models\Role'            => 'role',
         'App\Models\Testimonial'     => 'testimonial',
         'App\Models\TouristCircuit'  => 'tourist_circuit',
-        'App\Domains\Identity\Domain\Models\User'            => 'user',
+        'App\Models\User'            => 'user',
         'App\Models\Vehicle'         => 'vehicle',
         'App\Models\VehicleContract' => 'vehicle_contract',
         'App\Models\VehiclePause'    => 'vehicle_pause',
