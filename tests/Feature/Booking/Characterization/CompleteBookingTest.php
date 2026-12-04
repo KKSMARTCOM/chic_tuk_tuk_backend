@@ -67,6 +67,50 @@ class CompleteBookingTest extends TestCase
         $this->assertSame('active', $commission->status);
     }
 
+    /**
+     * Option A (2026-12-04) : une course d'abonnement entre dans le revenu d'abonnement de
+     * l'agent pour son `driver_earning`, prix MOINS commission. Une ligne de commission en
+     * plus retiendrait la commission une seconde fois.
+     */
+    public function test_le_jour_un_d_un_abonnement_ne_cree_pas_de_ligne_de_commission(): void
+    {
+        $driver = Driver::factory()->create();
+        $parent = Booking::factory()->subscriptionParent()->inProgress($driver)->create(['base_price' => 5000]);
+
+        app(CompleteBooking::class)($parent->id, $driver->id);
+
+        $this->assertSame(0, Commission::where('booking_id', $parent->id)->count());
+        $parent->refresh();
+        $this->assertSame(750.0, (float) $parent->commission);
+        $this->assertSame(4250.0, (float) $parent->driver_earning);
+    }
+
+    public function test_une_course_enfant_d_abonnement_ne_cree_pas_de_ligne_de_commission(): void
+    {
+        $driver = Driver::factory()->create();
+        $parent = Booking::factory()->subscriptionParent()->completed($driver)->create();
+        $child = Booking::factory()->subscriptionChild($parent)->inProgress($driver)->create(['base_price' => 5000]);
+
+        app(CompleteBooking::class)($child->id, $driver->id);
+
+        $this->assertSame(0, Commission::where('booking_id', $child->id)->count());
+        $child->refresh();
+        $this->assertSame(750.0, (float) $child->commission);
+        $this->assertSame(4250.0, (float) $child->driver_earning);
+    }
+
+    public function test_le_retour_d_une_course_simple_garde_sa_ligne_de_commission(): void
+    {
+        // Un retour simple a aussi un parent, mais non récurrent : ce n'est pas un abonnement.
+        $driver = Driver::factory()->create();
+        $aller = Booking::factory()->roundTrip()->completed($driver)->create();
+        $retour = Booking::factory()->returnOf($aller)->inProgress($driver)->create(['base_price' => 5000]);
+
+        app(CompleteBooking::class)($retour->id, $driver->id);
+
+        $this->assertSame(1, Commission::where('booking_id', $retour->id)->where('status', 'active')->count());
+    }
+
     public function test_une_course_non_demarree_ne_peut_pas_etre_terminee(): void
     {
         $driver = Driver::factory()->create();

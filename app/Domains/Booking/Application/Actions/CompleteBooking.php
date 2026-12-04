@@ -49,15 +49,23 @@ final class CompleteBooking
 
             Driver::where('id', $driverId)->lockForUpdate()->increment('total_trips');
 
-            $commissionData = [
-                'driver_id' => $driverId,
-                'booking_id' => $bookingId,
-                'amount' => $commission,
-                'status' => 'active',
-                'date' => now(),
-            ];
-
-            ($this->recordCommission)($commissionData);
+            /**
+             * ⚠️ Pas de ligne de commission pour une course d'abonnement (option A,
+             * 2026-12-04). Elle entre dans le revenu d'abonnement de l'agent pour son
+             * `driver_earning`, prix MOINS commission : la commission y est déjà retenue,
+             * une ligne en plus la ferait payer deux fois. Aujourd'hui l'agence encaisse
+             * tous les abonnements ; si un jour l'agent en encaisse, c'est ici que « qui
+             * encaisse » décidera : l'agent devra la commission et ne recevra pas de revenu.
+             */
+            if (! $booking->is_subscription_parent && ! $booking->is_subscription_child) {
+                ($this->recordCommission)([
+                    'driver_id' => $driverId,
+                    'booking_id' => $bookingId,
+                    'amount' => $commission,
+                    'status' => 'active',
+                    'date' => now(),
+                ]);
+            }
 
             return $booking;
         });
