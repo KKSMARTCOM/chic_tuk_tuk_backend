@@ -116,7 +116,7 @@ avec le mainteneur.
 
 ## Stack technique
 
-- Laravel 12 depuis le 2026-09-29 (bootstrap/app.php, pas de Kernel.php), **API seule**
+- PHP 8.4 depuis le 2026-12-XX (image php:8.4-fpm-alpine), Laravel 12 depuis le 2026-09-29 (bootstrap/app.php, pas de Kernel.php), **API seule**
 - PostgreSQL
 - Laravel Sanctum : jetons Bearer uniquement (aucune session, aucun cookie)
 - Spatie Permission (rôles + permissions, guard `web`) et spatie/laravel-data
@@ -801,6 +801,14 @@ montée.
 `Http::preventStrayRequests()`. Un appel HTTP sans `Http::fake()` lève. Découvert à la
 montée : cinq tests de réservation publique interrogeaient le vrai OpenRouteService, et
 l'un a échoué sur un délai d'attente — ce n'était pas Laravel 12.
+
+## PHP 8.4 (montée du 2026-12-XX)
+
+Montée depuis 8.2, qui ne reçoit plus de correctifs de sécurité après le 31/12/2026. Aucun
+changement de code : contrainte `"php": "^8.4"` et verrou Composer (aucun paquet monté),
+suite complète verte, types générés identiques, mêmes routes, aucune dépréciation. En local,
+appeler `php8.4` tant que le `php` par défaut de la machine est 8.2 : Composer
+(`vendor/composer/platform_check.php`) refuse de démarrer sous 8.2.
 
 ## Le journal d'activité (2026-09-29)
 
