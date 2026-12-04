@@ -1,0 +1,27 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<id>",
+        "name": "controleur",
+        "label": "Contrôleur",
+        "description": null,
+        "is_reference": false,
+        "permissions": [
+            {
+                "name": "view-users",
+                "label": "Voir les utilisateurs",
+                "description": "Voir les utilisateurs",
+                "family": "Administrateurs",
+                "roles": []
+            },
+            {
+                "name": "view-roles",
+                "label": "Voir les rôles",
+                "description": "Voir la liste des rôles",
+                "family": "Rôles",
+                "roles": []
+            }
+        ],
+        "users": []
+    }
+}

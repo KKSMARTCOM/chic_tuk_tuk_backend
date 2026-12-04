@@ -1,0 +1,20 @@
+{
+    "status": 201,
+    "body": {
+        "id": "<id>",
+        "name": "controleur",
+        "label": "Contrôleur",
+        "description": "Relit les comptes.",
+        "is_reference": false,
+        "permissions": [
+            {
+                "name": "view-users",
+                "label": "Voir les utilisateurs",
+                "description": "Voir les utilisateurs",
+                "family": "Administrateurs",
+                "roles": []
+            }
+        ],
+        "users": []
+    }
+}

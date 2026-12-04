@@ -1,0 +1,52 @@
+{
+    "status": 200,
+    "body": {
+        "roles": [
+            {
+                "id": "<id>",
+                "name": "admin",
+                "label": "Administrateur",
+                "description": "Accès complet à toutes les fonctionnalités du système",
+                "is_reference": true,
+                "permissions_count": 81,
+                "users_count": 1
+            },
+            {
+                "id": "<id>",
+                "name": "utilisateur",
+                "label": "Utilisateur",
+                "description": "Accès aux fonctionnalités de lectures",
+                "is_reference": true,
+                "permissions_count": 53,
+                "users_count": 0
+            },
+            {
+                "id": "<id>",
+                "name": "driver",
+                "label": "Agent",
+                "description": "Accès aux fonctionnalités liées aux réservations et aux trajets",
+                "is_reference": true,
+                "permissions_count": 7,
+                "users_count": 0
+            },
+            {
+                "id": "<id>",
+                "name": "proprietaire",
+                "label": "Propriétaire",
+                "description": "Propriétaire de véhicule",
+                "is_reference": true,
+                "permissions_count": 5,
+                "users_count": 0
+            },
+            {
+                "id": "<id>",
+                "name": "client",
+                "label": "Client",
+                "description": "Accès aux fonctionnalités liées aux réservations",
+                "is_reference": true,
+                "permissions_count": 6,
+                "users_count": 0
+            }
+        ]
+    }
+}

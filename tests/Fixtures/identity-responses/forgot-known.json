@@ -1,0 +1,6 @@
+{
+    "status": 200,
+    "body": {
+        "message": "Si un compte existe pour cette adresse, un email vient d'être envoyé."
+    }
+}

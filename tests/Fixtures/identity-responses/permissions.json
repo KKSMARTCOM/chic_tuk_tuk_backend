@@ -1,0 +1,1400 @@
+{
+    "status": 200,
+    "body": {
+        "groups": [
+            {
+                "label": "Tableau de bord",
+                "permissions": [
+                    {
+                        "name": "view-dashboard",
+                        "label": "Voir le tableau de bord",
+                        "description": "Accès au tableau de bord",
+                        "family": "Tableau de bord",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            },
+                            {
+                                "name": "driver",
+                                "label": "Agent"
+                            },
+                            {
+                                "name": "proprietaire",
+                                "label": "Propriétaire"
+                            },
+                            {
+                                "name": "client",
+                                "label": "Client"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Réservations",
+                "permissions": [
+                    {
+                        "name": "view-bookings",
+                        "label": "Voir les réservations",
+                        "description": "Voir les réservations",
+                        "family": "Réservations",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            },
+                            {
+                                "name": "driver",
+                                "label": "Agent"
+                            },
+                            {
+                                "name": "client",
+                                "label": "Client"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-bookings",
+                        "label": "Créer une réservation",
+                        "description": "Créer une réservation",
+                        "family": "Réservations",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            },
+                            {
+                                "name": "driver",
+                                "label": "Agent"
+                            },
+                            {
+                                "name": "client",
+                                "label": "Client"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-bookings",
+                        "label": "Modifier une réservation",
+                        "description": "Modifier une réservation",
+                        "family": "Réservations",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            },
+                            {
+                                "name": "driver",
+                                "label": "Agent"
+                            },
+                            {
+                                "name": "client",
+                                "label": "Client"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-bookings",
+                        "label": "Supprimer une réservation",
+                        "description": "Supprimer une réservation",
+                        "family": "Réservations",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "manage-bookings",
+                        "label": "Gérer les réservations",
+                        "description": "Gérer les réservations",
+                        "family": "Réservations",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Pauses",
+                "permissions": [
+                    {
+                        "name": "view-leaves",
+                        "label": "Voir les pauses",
+                        "description": "Voir les pauses des agents",
+                        "family": "Pauses",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-historical-leaves",
+                        "label": "Saisir une pause passée",
+                        "description": "Enregistrer une pause déjà terminée d'un agent",
+                        "family": "Pauses",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-leaves",
+                        "label": "Créer une pause",
+                        "description": "Ajouter une pause à un agent",
+                        "family": "Pauses",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-leaves",
+                        "label": "Modifier une pause",
+                        "description": "Clôturer ou corriger une pause",
+                        "family": "Pauses",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-leaves",
+                        "label": "Révoquer une pause",
+                        "description": "Révoquer une pause d'un agent",
+                        "family": "Pauses",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Demandes de pause",
+                "permissions": [
+                    {
+                        "name": "view-leave-requests",
+                        "label": "Voir les demandes de pause",
+                        "description": "Voir les demandes de pause",
+                        "family": "Demandes de pause",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "approve-leave-requests",
+                        "label": "Approuver une demande",
+                        "description": "Approuver une demande de pause",
+                        "family": "Demandes de pause",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "reject-leave-requests",
+                        "label": "Rejeter une demande",
+                        "description": "Rejeter une demande de pause",
+                        "family": "Demandes de pause",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Agents",
+                "permissions": [
+                    {
+                        "name": "view-drivers",
+                        "label": "Voir les chauffeurs",
+                        "description": "Voir les chauffeurs",
+                        "family": "Agents",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-drivers",
+                        "label": "Créer un chauffeur",
+                        "description": "Créer un chauffeur",
+                        "family": "Agents",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-drivers",
+                        "label": "Modifier un chauffeur",
+                        "description": "Modifier un chauffeur",
+                        "family": "Agents",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-drivers",
+                        "label": "Supprimer un chauffeur",
+                        "description": "Supprimer un chauffeur",
+                        "family": "Agents",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "export-drivers",
+                        "label": "Exporter les agents",
+                        "description": "Exporter la liste des agents",
+                        "family": "Agents",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "import-drivers",
+                        "label": "Importer des agents",
+                        "description": "Importer des agents via fichier",
+                        "family": "Agents",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "manage-driver-accounts",
+                        "label": "Ouvrir ou fermer le compte d'un agent",
+                        "description": "Activer ou désactiver le compte d'un agent",
+                        "family": "Agents",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Propriétaires",
+                "permissions": [
+                    {
+                        "name": "view-owners",
+                        "label": "Voir les propriétaires",
+                        "description": "Voir les propriétaires et leurs véhicules",
+                        "family": "Propriétaires",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-owners",
+                        "label": "Créer un propriétaire",
+                        "description": "Créer un compte propriétaire",
+                        "family": "Propriétaires",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-owners",
+                        "label": "Modifier un propriétaire",
+                        "description": "Modifier un propriétaire, ses véhicules et leurs contrats",
+                        "family": "Propriétaires",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-owners",
+                        "label": "Supprimer un propriétaire",
+                        "description": "Supprimer un compte propriétaire",
+                        "family": "Propriétaires",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "manage-owner-accounts",
+                        "label": "Ouvrir ou fermer le compte d'un propriétaire",
+                        "description": "Activer ou désactiver le compte d'un propriétaire",
+                        "family": "Propriétaires",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Véhicules",
+                "permissions": [
+                    {
+                        "name": "view-vehicles",
+                        "label": "Voir les véhicules",
+                        "description": "Voir tous les véhicules",
+                        "family": "Véhicules",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-vehicles",
+                        "label": "Créer un véhicule",
+                        "description": "Créer un véhicule",
+                        "family": "Véhicules",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-vehicles",
+                        "label": "Modifier un véhicule",
+                        "description": "Modifier un véhicule",
+                        "family": "Véhicules",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-vehicles",
+                        "label": "Supprimer un véhicule",
+                        "description": "Supprimer un véhicule",
+                        "family": "Véhicules",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Contrats",
+                "permissions": [
+                    {
+                        "name": "view-contracts",
+                        "label": "Voir les contrats",
+                        "description": "Voir les contrats véhicule et agent",
+                        "family": "Contrats",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-contracts",
+                        "label": "Créer un contrat",
+                        "description": "Créer un contrat véhicule ou agent",
+                        "family": "Contrats",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-contracts",
+                        "label": "Modifier un contrat",
+                        "description": "Modifier un contrat véhicule ou agent",
+                        "family": "Contrats",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-contracts",
+                        "label": "Supprimer un contrat",
+                        "description": "Supprimer un contrat véhicule ou agent",
+                        "family": "Contrats",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "reopen-driver-contracts",
+                        "label": "Annuler la fin d'un contrat agent",
+                        "description": "Rouvrir un contrat agent terminé par erreur",
+                        "family": "Contrats",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Commissions",
+                "permissions": [
+                    {
+                        "name": "view-commissions",
+                        "label": "Voir les commissions",
+                        "description": "Voir les commissions",
+                        "family": "Commissions",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-commissions",
+                        "label": "Annuler une commission",
+                        "description": "Annuler une commission due par un agent",
+                        "family": "Commissions",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Paiements",
+                "permissions": [
+                    {
+                        "name": "view-disbursements",
+                        "label": "Voir les versements",
+                        "description": "Voir les versements faits aux propriétaires",
+                        "family": "Paiements",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "view-payments",
+                        "label": "Voir les paiements",
+                        "description": "Voir les paiements",
+                        "family": "Paiements",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            },
+                            {
+                                "name": "driver",
+                                "label": "Agent"
+                            },
+                            {
+                                "name": "client",
+                                "label": "Client"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-disbursements",
+                        "label": "Enregistrer un versement",
+                        "description": "Enregistrer un versement à un propriétaire",
+                        "family": "Paiements",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-payments",
+                        "label": "Créer un paiement",
+                        "description": "Créer un paiement",
+                        "family": "Paiements",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-disbursements",
+                        "label": "Corriger ou annuler un versement",
+                        "description": "Corriger ou annuler un versement à un propriétaire",
+                        "family": "Paiements",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-payments",
+                        "label": "Modifier un paiement",
+                        "description": "Modifier, valider ou annuler un paiement",
+                        "family": "Paiements",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-payments",
+                        "label": "Supprimer un paiement",
+                        "description": "Supprimer un paiement en attente",
+                        "family": "Paiements",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "purge-payments",
+                        "label": "Vider les paiements annulés",
+                        "description": "Supprimer définitivement les paiements de contrat annulés",
+                        "family": "Paiements",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Administrateurs",
+                "permissions": [
+                    {
+                        "name": "view-users",
+                        "label": "Voir les utilisateurs",
+                        "description": "Voir les utilisateurs",
+                        "family": "Administrateurs",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-users",
+                        "label": "Créer un utilisateur",
+                        "description": "Créer un utilisateur",
+                        "family": "Administrateurs",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-users",
+                        "label": "Modifier un utilisateur",
+                        "description": "Modifier un utilisateur",
+                        "family": "Administrateurs",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-users",
+                        "label": "Supprimer un utilisateur",
+                        "description": "Supprimer un utilisateur",
+                        "family": "Administrateurs",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Rôles",
+                "permissions": [
+                    {
+                        "name": "view-roles",
+                        "label": "Voir les rôles",
+                        "description": "Voir la liste des rôles",
+                        "family": "Rôles",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-roles",
+                        "label": "Créer un rôle",
+                        "description": "Créer un nouveau rôle",
+                        "family": "Rôles",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-roles",
+                        "label": "Modifier un rôle",
+                        "description": "Modifier un rôle existant",
+                        "family": "Rôles",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-roles",
+                        "label": "Supprimer un rôle",
+                        "description": "Supprimer un rôle",
+                        "family": "Rôles",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Permissions",
+                "permissions": [
+                    {
+                        "name": "view-permissions",
+                        "label": "Voir les permissions",
+                        "description": "Voir la liste des permissions",
+                        "family": "Permissions",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Codes promo",
+                "permissions": [
+                    {
+                        "name": "view-promo-codes",
+                        "label": "Voir les codes promo",
+                        "description": "Voir la liste des codes promo",
+                        "family": "Codes promo",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-promo-codes",
+                        "label": "Créer un code promo",
+                        "description": "Créer un code promo",
+                        "family": "Codes promo",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-promo-codes",
+                        "label": "Modifier un code promo",
+                        "description": "Modifier un code promo",
+                        "family": "Codes promo",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-promo-codes",
+                        "label": "Supprimer un code promo",
+                        "description": "Supprimer un code promo",
+                        "family": "Codes promo",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Circuits",
+                "permissions": [
+                    {
+                        "name": "view-circuits",
+                        "label": "Voir les circuits",
+                        "description": "Voir la liste des circuits touristiques",
+                        "family": "Circuits",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-circuits",
+                        "label": "Créer un circuit",
+                        "description": "Créer un circuit touristique",
+                        "family": "Circuits",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-circuits",
+                        "label": "Modifier un circuit",
+                        "description": "Modifier un circuit touristique",
+                        "family": "Circuits",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "delete-circuits",
+                        "label": "Supprimer un circuit",
+                        "description": "Supprimer un circuit touristique",
+                        "family": "Circuits",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Zones",
+                "permissions": [
+                    {
+                        "name": "view-zones",
+                        "label": "Voir les zones",
+                        "description": "Voir les zones",
+                        "family": "Zones",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            },
+                            {
+                                "name": "driver",
+                                "label": "Agent"
+                            },
+                            {
+                                "name": "client",
+                                "label": "Client"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "create-zones",
+                        "label": "Créer une zone",
+                        "description": "Créer une zone",
+                        "family": "Zones",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-zones",
+                        "label": "Modifier une zone",
+                        "description": "Modifier une zone",
+                        "family": "Zones",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "manage-zones",
+                        "label": "Gérer les zones",
+                        "description": "Gérer les zones",
+                        "family": "Zones",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Avis",
+                "permissions": [
+                    {
+                        "name": "view-testimonials",
+                        "label": "Voir les avis",
+                        "description": "Voir les avis",
+                        "family": "Avis",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            },
+                            {
+                                "name": "driver",
+                                "label": "Agent"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "moderate-testimonials",
+                        "label": "Modérer les avis",
+                        "description": "Modérer les avis",
+                        "family": "Avis",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Rapports",
+                "permissions": [
+                    {
+                        "name": "view-reports",
+                        "label": "Voir les rapports",
+                        "description": "Voir les rapports",
+                        "family": "Rapports",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "export-reports",
+                        "label": "Exporter les rapports",
+                        "description": "Exporter les rapports",
+                        "family": "Rapports",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Paramètres",
+                "permissions": [
+                    {
+                        "name": "manage-settings",
+                        "label": "Gérer les paramètres",
+                        "description": "Gérer les paramètres",
+                        "family": "Paramètres",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Espace propriétaire",
+                "permissions": [
+                    {
+                        "name": "view-own-contracts",
+                        "label": "Voir ses contrats",
+                        "description": "Voir ses contrats véhicule",
+                        "family": "Espace propriétaire",
+                        "roles": [
+                            {
+                                "name": "proprietaire",
+                                "label": "Propriétaire"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "view-own-leaves",
+                        "label": "Voir les pauses véhicule",
+                        "description": "Voir les pauses liées à ses véhicules",
+                        "family": "Espace propriétaire",
+                        "roles": [
+                            {
+                                "name": "proprietaire",
+                                "label": "Propriétaire"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "view-own-payments",
+                        "label": "Voir ses paiements",
+                        "description": "Voir les paiements liés à ses véhicules",
+                        "family": "Espace propriétaire",
+                        "roles": [
+                            {
+                                "name": "proprietaire",
+                                "label": "Propriétaire"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "view-own-vehicles",
+                        "label": "Voir ses véhicules",
+                        "description": "Voir les véhicules du propriétaire",
+                        "family": "Espace propriétaire",
+                        "roles": [
+                            {
+                                "name": "proprietaire",
+                                "label": "Propriétaire"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "label": "Autres",
+                "permissions": [
+                    {
+                        "name": "view-activity-log",
+                        "label": "Voir le journal d'activité",
+                        "description": "Voir qui a fait quoi dans l'application",
+                        "family": "Autres",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "view-remuneration-statements",
+                        "label": "Voir les fiches de rémunération",
+                        "description": "Consulter les fiches de rémunération des propriétaires",
+                        "family": "Autres",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "edit-remuneration-statements",
+                        "label": "Préparer les fiches de rémunération",
+                        "description": "Générer les brouillons, ajuster les prélèvements et la note",
+                        "family": "Autres",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "cancel-remuneration-statements",
+                        "label": "Annuler les fiches de rémunération",
+                        "description": "Annuler une fiche validée, que remplace un brouillon",
+                        "family": "Autres",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "draft-announcements",
+                        "label": "Rédiger les communiqués",
+                        "description": "Rédiger les brouillons de communiqué et consulter leur suivi de lecture",
+                        "family": "Autres",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "manage-business-settings",
+                        "label": "Régler les tarifs et les contrats",
+                        "description": "Régler le prix des courses et les montants des contrats véhicule",
+                        "family": "Autres",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "override-contract-amount",
+                        "label": "Négocier le montant d'un contrat",
+                        "description": "Imposer un montant total différent du réglage de la durée",
+                        "family": "Autres",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "purge-remuneration-statements",
+                        "label": "Vider les fiches annulées",
+                        "description": "Supprimer définitivement les fiches de rémunération annulées et leurs PDF",
+                        "family": "Autres",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "send-announcements",
+                        "label": "Envoyer les communiqués",
+                        "description": "Envoyer, relancer ou retirer un communiqué",
+                        "family": "Autres",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            }
+                        ]
+                    },
+                    {
+                        "name": "validate-remuneration-statements",
+                        "label": "Valider les fiches de rémunération",
+                        "description": "Valider, envoyer ou renvoyer une fiche de rémunération, et régénérer son PDF",
+                        "family": "Autres",
+                        "roles": [
+                            {
+                                "name": "admin",
+                                "label": "Administrateur"
+                            },
+                            {
+                                "name": "utilisateur",
+                                "label": "Utilisateur"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    }
+}

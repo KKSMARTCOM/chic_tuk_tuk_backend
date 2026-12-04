@@ -1,0 +1,18 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "name": "Bio Lecteur",
+        "email": "bio@chictuktuk.com",
+        "phone": "+22990000004",
+        "adresse": "Abomey",
+        "is_active": true,
+        "roles": [
+            {
+                "name": "utilisateur",
+                "label": "Utilisateur"
+            }
+        ],
+        "created_at": "<date>"
+    }
+}

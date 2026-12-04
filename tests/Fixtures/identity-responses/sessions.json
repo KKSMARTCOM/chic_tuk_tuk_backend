@@ -1,0 +1,21 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<id>",
+            "user_agent": "Navigateur A",
+            "ip_address": "127.0.0.1",
+            "created_at": "<date>",
+            "last_used_at": "<date>",
+            "is_current": true
+        },
+        {
+            "id": "<id>",
+            "user_agent": "Navigateur B",
+            "ip_address": "127.0.0.1",
+            "created_at": "<date>",
+            "last_used_at": null,
+            "is_current": false
+        }
+    ]
+}
