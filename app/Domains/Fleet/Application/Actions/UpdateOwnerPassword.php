@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Application\Data\UpdateOwnerPasswordData;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 /** Réinitialiser le mot de passe d'un propriétaire — ex-Admin\UserController::updatePassword(). */

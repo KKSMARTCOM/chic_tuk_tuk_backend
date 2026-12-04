@@ -5,7 +5,7 @@ namespace App\Domains\Finance\Application\Actions;
 use App\Domains\Notification\Application\Notifier;
 use App\Models\Payment;
 use App\Models\RemunerationStatement;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

@@ -4,7 +4,7 @@ namespace Tests\Feature\Announcement;
 
 use App\Domains\Announcement\Application\Actions\ResolveAnnouncementRecipients;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

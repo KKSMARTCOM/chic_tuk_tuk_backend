@@ -2,7 +2,7 @@
 
 namespace App\Domains\Identity\Application\Actions;
 
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 
 /**
  * Activer ou désactiver un administrateur — ex-Admin\UserController::toggleStatus().

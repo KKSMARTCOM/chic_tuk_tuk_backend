@@ -5,7 +5,7 @@ namespace App\Domains\Announcement\Application\Actions;
 use App\Domains\Announcement\Application\Data\SaveAnnouncementData;
 use App\Domains\Announcement\Domain\AnnouncementStatus;
 use App\Models\Announcement;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 
 /** Créer ou modifier un brouillon (spec 2026-10-13, §4). Envoyé, un communiqué est figé. */

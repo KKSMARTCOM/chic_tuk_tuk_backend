@@ -11,7 +11,7 @@ use App\Domains\Finance\Domain\StatementFigures;
 use App\Domains\Notification\Application\Notifier;
 use App\Models\Payment;
 use App\Models\RemunerationStatement;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;

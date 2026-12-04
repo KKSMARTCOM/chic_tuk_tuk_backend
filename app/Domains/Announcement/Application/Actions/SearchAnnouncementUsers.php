@@ -3,7 +3,7 @@
 namespace App\Domains\Announcement\Application\Actions;
 
 use App\Domains\Announcement\Application\Data\AnnouncementUserData;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use App\Models\AnnouncementRecipient;
 use Illuminate\Support\Str;

@@ -7,7 +7,7 @@ use App\Domains\Notification\Application\Notifier;
 use App\Models\Booking;
 use App\Models\Driver;
 use App\Models\Notification;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;

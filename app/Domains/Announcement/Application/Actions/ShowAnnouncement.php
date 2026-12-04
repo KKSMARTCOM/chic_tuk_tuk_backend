@@ -8,7 +8,7 @@ use App\Domains\Announcement\Application\Data\AnnouncementUserData;
 use App\Domains\Announcement\Domain\AnnouncementBody;
 use App\Models\Announcement;
 use App\Models\AnnouncementAttachment;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 
 /** GET /admin/announcements/{id} */
 final class ShowAnnouncement

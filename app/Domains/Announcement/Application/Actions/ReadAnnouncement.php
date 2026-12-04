@@ -5,7 +5,7 @@ namespace App\Domains\Announcement\Application\Actions;
 use App\Domains\Announcement\Domain\AnnouncementStatus;
 use App\Models\AnnouncementRecipient;
 use App\Models\Notification;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 

@@ -6,7 +6,7 @@ use App\Domains\Identity\Application\Data\ForgotPasswordData;
 use App\Domains\Identity\Application\Mail\PasswordResetLinksMail;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\PasswordReset\UserKeyedTokenRepository;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Mail;
 
 final class SendPasswordResetLinks

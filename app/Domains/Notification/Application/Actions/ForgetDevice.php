@@ -3,7 +3,7 @@
 namespace App\Domains\Notification\Application\Actions;
 
 use App\Models\FcmToken;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 
 /**
  * Oublier un appareil — à la déconnexion, ou quand la permission est retirée.

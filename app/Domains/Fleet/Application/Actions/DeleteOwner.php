@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Actions;
 
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\Auth;

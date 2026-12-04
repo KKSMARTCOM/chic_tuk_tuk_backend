@@ -7,7 +7,7 @@ use App\Domains\Identity\Application\Data\AdminPermissionData;
 use App\Domains\Identity\Application\Data\AdminPermissionGroupData;
 use App\Domains\Identity\Domain\PermissionFamily;
 use App\Domains\Identity\Domain\ReferenceCatalog;
-use App\Models\Permission;
+use App\Domains\Identity\Domain\Models\Permission;
 
 /**
  * Le catalogue des permissions, groupé par famille — l'onglet « Permissions ».

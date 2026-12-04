@@ -2,7 +2,7 @@
 
 namespace App\Domains\Identity\Application\Actions;
 
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Laravel\Sanctum\PersonalAccessToken;
 

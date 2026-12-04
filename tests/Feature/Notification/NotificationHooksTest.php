@@ -13,7 +13,7 @@ use App\Models\Booking;
 use App\Models\Driver;
 use App\Models\DriverContract;
 use App\Models\Notification;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;
 use Kreait\Firebase\Contract\Messaging;

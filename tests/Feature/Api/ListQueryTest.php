@@ -3,7 +3,7 @@
 namespace Tests\Feature\Api;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\ListQuery;

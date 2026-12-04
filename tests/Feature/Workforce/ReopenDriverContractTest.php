@@ -8,7 +8,7 @@ use App\Domains\Workforce\Application\Data\EndDriverContractData;
 use App\Models\DriverContract;
 use App\Models\InternalAssignment;
 use App\Models\RemunerationStatement;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Models\VehicleContract;
 use App\Models\VehiclePause;
 use Carbon\Carbon;

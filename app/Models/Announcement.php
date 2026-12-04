@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Announcement\Domain\AnnouncementStatus;
 use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

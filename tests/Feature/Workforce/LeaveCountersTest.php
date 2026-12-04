@@ -7,7 +7,7 @@ use App\Domains\Workforce\Application\Actions\ListDriverLeaves;
 use App\Models\Driver;
 use App\Models\DriverContract;
 use App\Models\LeaveRequest;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

@@ -3,7 +3,7 @@
 namespace App\Domains\Announcement\Application\Actions;
 
 use App\Models\Announcement;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Support\Collection;
 
 /**

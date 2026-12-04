@@ -3,7 +3,7 @@
 namespace Tests\Feature\Identity;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\ApiExceptionRenderer;
 use Illuminate\Foundation\Testing\RefreshDatabase;

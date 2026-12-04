@@ -4,7 +4,7 @@ namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Workforce\Application\Actions\SyncDriverAvailability;
 use App\Models\InternalAssignment;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;

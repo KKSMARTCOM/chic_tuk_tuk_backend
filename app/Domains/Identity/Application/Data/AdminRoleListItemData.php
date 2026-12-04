@@ -3,7 +3,7 @@
 namespace App\Domains\Identity\Application\Data;
 
 use App\Domains\Identity\Domain\ReferenceCatalog;
-use App\Models\Role;
+use App\Domains\Identity\Domain\Models\Role;
 use App\Shared\Data\BaseData;
 
 /**

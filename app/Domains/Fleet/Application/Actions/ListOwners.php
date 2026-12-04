@@ -5,7 +5,7 @@ namespace App\Domains\Fleet\Application\Actions;
 use App\Domains\Fleet\Application\Data\AdminOwnerListItemData;
 use App\Domains\Fleet\Application\Data\AdminOwnerPageData;
 use App\Domains\Fleet\Application\Data\AdminOwnerStatsData;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;
 use Illuminate\Database\Eloquent\Builder;

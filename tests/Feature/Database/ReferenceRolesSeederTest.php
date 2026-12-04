@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Database;
 
-use App\Models\Permission;
-use App\Models\Role;
+use App\Domains\Identity\Domain\Models\Permission;
+use App\Domains\Identity\Domain\Models\Role;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

@@ -3,7 +3,7 @@
 namespace App\Domains\Notification\Application\Actions;
 
 use App\Models\FcmToken;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 
 /**
  * Enregistrer l'appareil courant pour les notifications push.

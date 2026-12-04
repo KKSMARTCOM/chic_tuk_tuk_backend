@@ -4,7 +4,7 @@ namespace Database\Factories;
 
 use App\Models\Booking;
 use App\Models\Driver;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

@@ -3,7 +3,7 @@
 namespace App\Domains\Booking\Application\Actions;
 
 use App\Models\Booking;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ListQuery;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;

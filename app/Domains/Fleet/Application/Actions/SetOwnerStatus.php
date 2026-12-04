@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Actions;
 
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 
 /** Activer ou désactiver un compte propriétaire — ex-Admin\UserController::toggleStatus(). */
 final class SetOwnerStatus

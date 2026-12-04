@@ -5,7 +5,7 @@ namespace Tests\Feature\Booking;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\Booking;
 use App\Models\Notification;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;

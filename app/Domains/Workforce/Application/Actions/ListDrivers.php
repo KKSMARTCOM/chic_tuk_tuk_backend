@@ -6,7 +6,7 @@ use App\Domains\Workforce\Application\Data\AdminDriverListItemData;
 use App\Domains\Workforce\Application\Data\AdminDriverPageData;
 use App\Domains\Workforce\Application\Data\AdminDriverStatsData;
 use App\Models\Driver;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;

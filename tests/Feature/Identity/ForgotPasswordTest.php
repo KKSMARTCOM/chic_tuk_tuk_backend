@@ -5,7 +5,7 @@ namespace Tests\Feature\Identity;
 use App\Domains\Identity\Application\Mail\PasswordResetLinksMail;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\PasswordReset\UserKeyedTokenRepository;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;

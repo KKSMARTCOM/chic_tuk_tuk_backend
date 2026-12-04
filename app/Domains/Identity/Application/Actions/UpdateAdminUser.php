@@ -3,8 +3,8 @@
 namespace App\Domains\Identity\Application\Actions;
 
 use App\Domains\Identity\Application\Data\AdminUserFormData;
-use App\Models\Role;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\Role;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;
 

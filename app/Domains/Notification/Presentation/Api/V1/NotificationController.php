@@ -13,7 +13,7 @@ use App\Domains\Notification\Application\Data\DeviceTokenData;
 use App\Domains\Notification\Application\Data\NotificationPageData;
 use App\Domains\Notification\Application\Data\NotificationPreferencesData;
 use App\Domains\Notification\Application\Data\UpdatePreferencesData;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;

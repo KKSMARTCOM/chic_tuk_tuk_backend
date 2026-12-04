@@ -2,7 +2,7 @@
 
 namespace App\Domains\Identity\Application\Actions;
 
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 
 /**
  * Retrouve un compte administrateur, ou lève un 404.

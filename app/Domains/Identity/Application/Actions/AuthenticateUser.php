@@ -4,7 +4,7 @@ namespace App\Domains\Identity\Application\Actions;
 
 use App\Domains\Identity\Application\Data\LoginData;
 use App\Domains\Identity\Application\IssuedToken;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;

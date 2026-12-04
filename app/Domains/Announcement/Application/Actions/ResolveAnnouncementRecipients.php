@@ -2,7 +2,7 @@
 
 namespace App\Domains\Announcement\Application\Actions;
 
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 

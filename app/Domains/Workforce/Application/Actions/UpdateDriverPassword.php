@@ -4,7 +4,7 @@ namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Workforce\Application\Data\UpdateDriverPasswordData;
 use App\Models\Driver;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Hash;
 
 /** Réinitialiser le mot de passe d'un agent — ex-Admin\DriverController::updatePassword(). */

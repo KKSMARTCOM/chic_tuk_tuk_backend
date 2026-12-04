@@ -3,7 +3,7 @@
 namespace Tests\Feature\Identity;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Route;

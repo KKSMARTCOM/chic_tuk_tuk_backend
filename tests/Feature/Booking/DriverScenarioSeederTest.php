@@ -5,7 +5,7 @@ namespace Tests\Feature\Booking;
 use App\Domains\Booking\Application\Actions\ListAvailableBookings;
 use App\Models\Booking;
 use App\Models\Driver;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Database\Seeders\DriverScenarioSeeder;
 use Faker\Generator;
 use Illuminate\Foundation\Testing\RefreshDatabase;

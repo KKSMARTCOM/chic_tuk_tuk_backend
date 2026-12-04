@@ -2,7 +2,7 @@
 
 namespace App\Domains\Notification\Application;
 
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Announcement\Application\Data;
 
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Data\BaseData;
 
 /** Une personne choisie à la main, ou trouvée par la recherche. */

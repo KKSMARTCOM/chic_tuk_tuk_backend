@@ -3,7 +3,7 @@
 namespace App\Domains\Notification\Application\Actions;
 
 use App\Models\Notification;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 
 /**
  * Supprimer ses notifications (spec 2026-10-27-liste-des-notifications, §3.1) : une seule,

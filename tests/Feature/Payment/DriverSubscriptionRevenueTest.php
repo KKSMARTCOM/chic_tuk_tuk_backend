@@ -6,7 +6,7 @@ use App\Domains\Finance\Application\Actions\ComputeDriverSubscriptionRevenue;
 use App\Domains\Finance\Application\Actions\CreatePayment;
 use App\Models\Booking;
 use App\Models\Driver;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;
 use Tests\TestCase;

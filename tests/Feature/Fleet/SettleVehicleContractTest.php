@@ -6,7 +6,7 @@ use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\DriverContract;
 use App\Models\Notification;
 use App\Models\RemunerationStatement;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;

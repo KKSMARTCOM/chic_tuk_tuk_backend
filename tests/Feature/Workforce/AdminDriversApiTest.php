@@ -6,7 +6,7 @@ use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\Booking;
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;

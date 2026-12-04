@@ -1,16 +1,25 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Identity\Domain\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
-use App\Traits\HasUuid;
+use App\Models\Booking;
+use App\Models\Driver;
+use App\Models\FcmToken;
+use App\Models\Testimonial;
+use App\Models\Vehicle;
+use App\Models\VehicleContract;
+use App\Shared\Domain\HasUuid;
+use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\Permission\Traits\HasRoles;
 
+#[UseFactory(UserFactory::class)]
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */

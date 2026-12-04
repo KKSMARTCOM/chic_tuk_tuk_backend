@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Announcement;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<Announcement> */

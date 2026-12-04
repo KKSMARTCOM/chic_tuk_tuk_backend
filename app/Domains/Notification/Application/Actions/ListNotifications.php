@@ -3,7 +3,7 @@
 namespace App\Domains\Notification\Application\Actions;
 
 use App\Models\Notification;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 /**

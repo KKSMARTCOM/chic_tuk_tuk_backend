@@ -6,7 +6,7 @@ use App\Domains\Fleet\Application\Data\AdminVehicleListItemData;
 use App\Domains\Fleet\Application\Data\AdminVehiclePageData;
 use App\Domains\Fleet\Application\Data\AdminVehiclePersonData;
 use App\Domains\Fleet\Application\Data\AdminVehicleStatsData;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;

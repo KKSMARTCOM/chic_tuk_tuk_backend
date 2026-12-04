@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Workforce\Application\Data\AdminOwnerRenewalOptionData;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 
 /**
  * Les propriétaires proposés au sélecteur « Reconduire un contrat » de la

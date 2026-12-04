@@ -3,9 +3,9 @@
 namespace Tests\Feature\Identity;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Permission;
-use App\Models\Role;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\Permission;
+use App\Domains\Identity\Domain\Models\Role;
+use App\Domains\Identity\Domain\Models\User;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;

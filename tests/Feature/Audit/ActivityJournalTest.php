@@ -7,7 +7,7 @@ use App\Domains\Booking\Application\Actions\ExpireStaleBookings;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\Booking;
 use App\Models\Driver;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;

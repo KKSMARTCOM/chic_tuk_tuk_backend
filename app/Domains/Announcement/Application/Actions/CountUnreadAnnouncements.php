@@ -5,7 +5,7 @@ namespace App\Domains\Announcement\Application\Actions;
 use App\Domains\Announcement\Application\Data\UnreadAnnouncementsData;
 use App\Domains\Announcement\Domain\AnnouncementStatus;
 use App\Models\AnnouncementRecipient;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 
 /** Les non-lus d'un destinataire, retirés exclus — le badge du menu et le bandeau. */
 final class CountUnreadAnnouncements

@@ -4,7 +4,7 @@ namespace Tests\Feature\Notification;
 
 use App\Domains\Notification\Application\NotificationChannel;
 use App\Domains\Notification\Application\PushSender;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Mockery;

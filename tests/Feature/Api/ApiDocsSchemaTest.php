@@ -4,7 +4,7 @@ namespace Tests\Feature\Api;
 
 use App\Domains\Identity\Application\Data\AdminRoleFormData;
 use App\Domains\Identity\Application\Data\UserData;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Dedoc\Scramble\Generator;
 use Dedoc\Scramble\Scramble;
 use Illuminate\Foundation\Testing\RefreshDatabase;

@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Domain\PreparationSteps;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Models\VehicleContract;
 use App\Models\VehicleContractPreparationStep;
 use Illuminate\Support\Facades\DB;

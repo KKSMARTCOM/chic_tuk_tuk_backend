@@ -4,7 +4,7 @@ namespace Tests\Feature\Identity;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\PasswordReset\UserKeyedTokenRepository;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;

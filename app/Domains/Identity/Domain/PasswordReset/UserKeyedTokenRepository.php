@@ -2,7 +2,7 @@
 
 namespace App\Domains\Identity\Domain\PasswordReset;
 
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;

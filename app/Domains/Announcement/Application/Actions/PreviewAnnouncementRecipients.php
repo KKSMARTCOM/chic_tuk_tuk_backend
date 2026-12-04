@@ -3,7 +3,7 @@
 namespace App\Domains\Announcement\Application\Actions;
 
 use App\Domains\Announcement\Application\Data\RecipientPreviewData;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 
 /** Le décompte de l'éditeur — la MÊME règle que l'envoi (`ResolveAnnouncementRecipients`). */
 final class PreviewAnnouncementRecipients

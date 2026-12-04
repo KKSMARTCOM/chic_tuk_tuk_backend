@@ -3,7 +3,7 @@
 namespace App\Domains\Announcement\Application\Data;
 
 use App\Domains\Notification\Application\Data\NotificationPreferencesData;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Data\BaseData;
 use Illuminate\Support\Collection;
 

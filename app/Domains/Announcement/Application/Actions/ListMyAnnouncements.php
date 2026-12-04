@@ -6,7 +6,7 @@ use App\Domains\Announcement\Application\Data\MyAnnouncementListItemData;
 use App\Domains\Announcement\Application\Data\MyAnnouncementPageData;
 use App\Domains\Announcement\Domain\AnnouncementStatus;
 use App\Models\AnnouncementRecipient;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;
 use Carbon\Carbon;

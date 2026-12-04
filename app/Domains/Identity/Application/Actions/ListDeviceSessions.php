@@ -3,7 +3,7 @@
 namespace App\Domains\Identity\Application\Actions;
 
 use App\Domains\Identity\Application\Data\DeviceSessionData;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Laravel\Sanctum\PersonalAccessToken;
 
 /**

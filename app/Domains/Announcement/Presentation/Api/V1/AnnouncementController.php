@@ -10,7 +10,7 @@ use App\Domains\Announcement\Application\Data\MyAnnouncementData;
 use App\Domains\Announcement\Domain\AnnouncementBody;
 use App\Domains\Announcement\Presentation\Api\V1\Admin\AnnouncementController as AdminAnnouncementController;
 use App\Models\AnnouncementAttachment;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\GuardsInternalFailures;
 use Illuminate\Database\Eloquent\ModelNotFoundException;

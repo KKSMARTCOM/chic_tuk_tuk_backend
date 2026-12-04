@@ -3,7 +3,7 @@
 namespace App\Domains\Notification\Application\Actions;
 
 use App\Domains\Notification\Application\Data\UpdatePreferencesData;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Spatie\LaravelData\Optional;
 
 /**

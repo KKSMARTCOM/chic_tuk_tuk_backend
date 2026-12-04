@@ -5,7 +5,7 @@ namespace Tests\Feature\Booking\Enrollment;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\Booking;
 use App\Models\SubscriptionEnrollment;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;

@@ -6,7 +6,7 @@ use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Identity\Application\Actions\ListDeviceSessions;
 use App\Domains\Identity\Application\Actions\RevokeDeviceSession;
 use App\Domains\Identity\Application\Actions\RevokeOtherDeviceSessions;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;

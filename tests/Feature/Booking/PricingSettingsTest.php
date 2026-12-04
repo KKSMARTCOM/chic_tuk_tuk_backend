@@ -5,7 +5,7 @@ namespace Tests\Feature\Booking;
 use App\Domains\Booking\Domain\PriceCalculator;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\PricingSettings;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;

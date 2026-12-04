@@ -3,7 +3,7 @@
 namespace Tests\Feature\Fleet;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Models\VehicleContractChargeDefaults;
 use App\Models\VehicleContractTerm;
 use Illuminate\Foundation\Testing\RefreshDatabase;

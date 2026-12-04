@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -14,6 +14,9 @@ use Illuminate\Support\Str;
  */
 class UserFactory extends Factory
 {
+    /** Hors de `App\Models` (2026-12), Laravel ne devine plus le modèle. */
+    protected $model = User::class;
+
     /**
      * The current password being used by the factory.
      */

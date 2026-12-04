@@ -11,7 +11,7 @@ use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\Booking;
 use App\Models\Commission;
 use App\Models\Driver;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Identity\Application\Actions;
 
-use App\Models\Role;
+use App\Domains\Identity\Domain\Models\Role;
 use Illuminate\Database\Eloquent\Collection;
 
 /**

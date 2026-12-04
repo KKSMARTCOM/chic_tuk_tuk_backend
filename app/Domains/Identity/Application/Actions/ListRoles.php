@@ -4,7 +4,7 @@ namespace App\Domains\Identity\Application\Actions;
 
 use App\Domains\Identity\Application\Data\AdminRoleListItemData;
 use App\Domains\Identity\Application\Data\AdminRolePageData;
-use App\Models\Role;
+use App\Domains\Identity\Domain\Models\Role;
 use Illuminate\Support\Facades\DB;
 
 /** L'onglet « Rôles » — ex-Admin\RoleController::index(). Rôles de référence en tête. */

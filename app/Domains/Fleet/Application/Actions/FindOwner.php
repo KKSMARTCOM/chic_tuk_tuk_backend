@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Actions;
 
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 
 /**
  * Retrouve un propriétaire par son identifiant de compte, ou lève un 404.

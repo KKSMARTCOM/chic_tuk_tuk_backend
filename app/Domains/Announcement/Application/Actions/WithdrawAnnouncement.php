@@ -4,7 +4,7 @@ namespace App\Domains\Announcement\Application\Actions;
 
 use App\Domains\Announcement\Domain\AnnouncementStatus;
 use App\Models\Announcement;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 
 /**

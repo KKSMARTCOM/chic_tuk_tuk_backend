@@ -7,7 +7,7 @@ use App\Models\Booking;
 use App\Models\Commission;
 use App\Models\Driver;
 use App\Models\Payment;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;

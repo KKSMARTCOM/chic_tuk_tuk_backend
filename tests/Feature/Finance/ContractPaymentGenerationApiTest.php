@@ -6,7 +6,7 @@ use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\DriverContract;
 use App\Models\LeaveRequest;
 use App\Models\Payment;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\User;
 use App\Models\VehicleContract;
 use App\Models\VehiclePause;
 use Carbon\Carbon;

@@ -2,8 +2,8 @@
 
 namespace App\Domains\Identity\Application\Data;
 
-use App\Models\Role;
-use App\Models\User;
+use App\Domains\Identity\Domain\Models\Role;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Data\BaseData;
 
 /** Une ligne de la liste des administrateurs — ex-Admin\UserController::index(). */
