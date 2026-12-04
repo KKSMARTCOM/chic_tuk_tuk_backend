@@ -2,7 +2,7 @@
 
 namespace App\Domains\Identity\Presentation\Api\V1;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Application\Actions\AuthenticateUser;
 use App\Domains\Identity\Application\Actions\UpdateProfile;
 use App\Domains\Identity\Application\Data\LoginData;
@@ -34,7 +34,7 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class AuthController
 {
-    public function login(LoginData $data, Request $request, AuthenticateUser $authenticate, ActivityJournal $journal): JsonResponse
+    public function login(LoginData $data, Request $request, AuthenticateUser $authenticate, IdentityJournal $journal): JsonResponse
     {
         try {
             $issued = $authenticate($data, (string) $request->ip(), $request->userAgent());
@@ -75,7 +75,7 @@ final class AuthController
         }
     }
 
-    public function logout(Request $request, ActivityJournal $journal): Response
+    public function logout(Request $request, IdentityJournal $journal): Response
     {
         try {
             // Seul le jeton courant : les autres appareils restent connectés.

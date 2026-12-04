@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Fleet\Application\Actions\CreateOwner;
 use App\Domains\Fleet\Application\Actions\DeleteOwner;
 use App\Domains\Fleet\Application\Actions\FindOwner;
@@ -34,8 +34,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class OwnerController
 {
-    /** Chaque écriture est tracée APRÈS sa réussite : voir `ActivityJournal`. */
-    public function __construct(private readonly ActivityJournal $journal) {}
+    /** Chaque écriture est tracée APRÈS sa réussite : voir `IdentityJournal`. */
+    public function __construct(private readonly IdentityJournal $journal) {}
 
     public function index(Request $request, ListOwners $list): JsonResponse
     {

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Workforce\Application\Actions\CreateDriver;
 use App\Domains\Workforce\Application\Actions\DeleteDriver;
 use App\Domains\Workforce\Application\Actions\ListDrivers;
@@ -34,8 +34,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class DriverController
 {
-    /** Chaque écriture est tracée APRÈS sa réussite : voir `ActivityJournal`. */
-    public function __construct(private readonly ActivityJournal $journal) {}
+    /** Chaque écriture est tracée APRÈS sa réussite : voir `IdentityJournal`. */
+    public function __construct(private readonly IdentityJournal $journal) {}
 
     public function index(Request $request, ListDrivers $list): JsonResponse
     {

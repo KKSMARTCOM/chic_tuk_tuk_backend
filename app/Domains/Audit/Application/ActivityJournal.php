@@ -4,7 +4,6 @@ namespace App\Domains\Audit\Application;
 
 use App\Domains\Audit\Domain\ActivityEvent;
 use App\Domains\Booking\Domain\Enums\BookingStatus;
-use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Workforce\Domain\Enums\DriverContractEndReason;
 use App\Models\Announcement;
 use App\Models\Booking;
@@ -18,7 +17,6 @@ use App\Models\OwnerDisbursement;
 use App\Models\Payment;
 use App\Models\PopularPlace;
 use App\Models\RemunerationStatement;
-use App\Domains\Identity\Domain\Models\Role;
 use App\Models\SubscriptionEnrollment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
@@ -68,67 +66,6 @@ use Illuminate\Support\Facades\Log;
 final class ActivityJournal
 {
     public const SYSTEM = 'Système';
-
-    // ----- Connexions et comptes ---------------------------------------------------------
-
-    public function loggedIn(User $user): void
-    {
-        $this->record(ActivityEvent::Login, $user, 'a ouvert une session', causer: $user);
-    }
-
-    /**
-     * Une connexion refusée. `$user` est le compte visé quand il est connu — il ne l'est
-     * pas pour une adresse inconnue, et l'adresse saisie est alors la seule trace.
-     *
-     * @param  'bad_credentials'|'locked'|'disabled'  $reason
-     */
-    public function loginFailed(string $email, string $reason, ?User $user = null): void
-    {
-        $why = match ($reason) {
-            'locked' => 'compte verrouillé',
-            'disabled' => 'compte désactivé',
-            default => 'identifiants incorrects',
-        };
-
-        $this->record(
-            ActivityEvent::LoginFailed,
-            $user,
-            "Connexion refusée pour {$email} ({$why})",
-            ['email' => $email, 'reason' => $reason],
-            actor: '',
-        );
-    }
-
-    public function loggedOut(User $user): void
-    {
-        $this->record(ActivityEvent::Logout, $user, 'a fermé sa session', causer: $user);
-    }
-
-    public function sessionRevoked(User $user, ?string $userAgent): void
-    {
-        $this->record(
-            ActivityEvent::SessionRevoked,
-            $user,
-            'a déconnecté un de ses appareils',
-            ['user_agent' => $userAgent],
-            causer: $user,
-        );
-    }
-
-    public function otherSessionsRevoked(User $user): void
-    {
-        $this->record(ActivityEvent::OtherSessionsRevoked, $user, 'a déconnecté ses autres appareils', causer: $user);
-    }
-
-    public function passwordChanged(User $user): void
-    {
-        $this->record(ActivityEvent::PasswordChanged, $user, 'a changé son mot de passe', causer: $user);
-    }
-
-    public function passwordReset(User $user): void
-    {
-        $this->record(ActivityEvent::PasswordReset, $user, 'a réinitialisé son mot de passe par le lien reçu', causer: $user);
-    }
 
     // ----- Réservations ------------------------------------------------------------------
 
@@ -284,85 +221,6 @@ final class ActivityJournal
             "a résilié l'abonnement {$booking->booking_number}".($reason ? " : « {$reason} »" : ''),
             ['reason' => $reason],
         );
-    }
-
-    // ----- Comptes -----------------------------------------------------------------------
-    //
-    // Communs aux propriétaires, agents et administrateurs : « le compte propriétaire de
-    // Rachid Bello ». Le libellé du profil vient de `Profil::label()`.
-
-    /**
-     * `$subject` : l'objet dont la fiche décrit ce compte, quand ce n'est pas le compte
-     * lui-même — un AGENT, dont la fiche est adressée par l'agent et non par son compte.
-     */
-    public function accountCreated(User $account, ?Model $subject = null): void
-    {
-        $this->record(ActivityEvent::AccountCreated, $subject ?? $account, "a créé le compte {$this->accountLabel($account)}", ['profil' => $account->profil]);
-    }
-
-    public function accountUpdated(User $account, ?Model $subject = null): void
-    {
-        $this->record(ActivityEvent::AccountUpdated, $subject ?? $account, "a modifié le compte {$this->accountLabel($account)}", ['profil' => $account->profil]);
-    }
-
-    public function accountStatusChanged(User $account, bool $active, ?Model $subject = null): void
-    {
-        $verb = $active ? 'a réactivé' : 'a désactivé';
-
-        $this->record(
-            ActivityEvent::AccountStatusChanged,
-            $subject ?? $account,
-            "{$verb} le compte {$this->accountLabel($account)}",
-            ['active' => $active, 'profil' => $account->profil],
-        );
-    }
-
-    public function accountPasswordSet(User $account, ?Model $subject = null): void
-    {
-        $this->record(
-            ActivityEvent::AccountPasswordSet,
-            $subject ?? $account,
-            "a défini un nouveau mot de passe pour le compte {$this->accountLabel($account)}",
-            ['profil' => $account->profil],
-        );
-    }
-
-    /** Le libellé est calculé AVANT la suppression : le compte n'existe plus ensuite. */
-    public function accountDeleted(string $accountId, string $accountLabel): void
-    {
-        $this->record(
-            ActivityEvent::AccountDeleted,
-            null,
-            "a supprimé le compte {$accountLabel}",
-            ['account_id' => $accountId],
-        );
-    }
-
-    public function roleCreated(Role $role): void
-    {
-        $this->record(ActivityEvent::RoleCreated, $role, "a créé le rôle « {$this->roleName($role)} »");
-    }
-
-    public function roleUpdated(Role $role): void
-    {
-        $this->record(ActivityEvent::RoleUpdated, $role, "a modifié le rôle « {$this->roleName($role)} » et ses permissions");
-    }
-
-    public function roleDeleted(string $roleId, string $roleName): void
-    {
-        $this->record(ActivityEvent::RoleDeleted, null, "a supprimé le rôle « {$roleName} »", ['role_id' => $roleId]);
-    }
-
-    public function roleName(Role $role): string
-    {
-        return $role->label ?: $role->name;
-    }
-
-    public function accountLabel(User $account): string
-    {
-        $profil = Profil::tryFrom((string) $account->profil)?->label();
-
-        return trim(($profil ? mb_strtolower($profil).' de ' : 'de ').($account->name ?? $account->email ?? 'sans nom'));
     }
 
     // ----- Agents -------------------------------------------------------------------------

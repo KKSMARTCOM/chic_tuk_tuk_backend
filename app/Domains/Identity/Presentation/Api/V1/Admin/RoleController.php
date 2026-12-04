@@ -2,7 +2,7 @@
 
 namespace App\Domains\Identity\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Application\Actions\CreateRole;
 use App\Domains\Identity\Application\Actions\DeleteRole;
 use App\Domains\Identity\Application\Actions\FindRole;
@@ -27,8 +27,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class RoleController
 {
-    /** Chaque écriture est tracée APRÈS sa réussite : voir `ActivityJournal`. */
-    public function __construct(private readonly ActivityJournal $journal) {}
+    /** Chaque écriture est tracée APRÈS sa réussite : voir `IdentityJournal`. */
+    public function __construct(private readonly IdentityJournal $journal) {}
 
     public function index(Request $request, ListRoles $list): JsonResponse
     {

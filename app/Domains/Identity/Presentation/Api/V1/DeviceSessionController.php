@@ -2,7 +2,7 @@
 
 namespace App\Domains\Identity\Presentation\Api\V1;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Application\Actions\ListDeviceSessions;
 use App\Domains\Identity\Application\Actions\RevokeDeviceSession;
 use App\Domains\Identity\Application\Actions\RevokeOtherDeviceSessions;
@@ -39,7 +39,7 @@ final class DeviceSessionController
         }
     }
 
-    public function destroy(Request $request, int $id, RevokeDeviceSession $revoke, ActivityJournal $journal): Response
+    public function destroy(Request $request, int $id, RevokeDeviceSession $revoke, IdentityJournal $journal): Response
     {
         try {
             $userAgent = $revoke($this->user($request), $id);
@@ -54,7 +54,7 @@ final class DeviceSessionController
         }
     }
 
-    public function logoutOthers(Request $request, RevokeOtherDeviceSessions $revoke, ActivityJournal $journal): Response
+    public function logoutOthers(Request $request, RevokeOtherDeviceSessions $revoke, IdentityJournal $journal): Response
     {
         try {
             $revoke($this->user($request));

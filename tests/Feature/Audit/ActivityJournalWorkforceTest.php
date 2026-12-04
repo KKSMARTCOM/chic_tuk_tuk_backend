@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Audit;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\Driver;
 use App\Models\DriverContract;
@@ -127,7 +127,7 @@ class ActivityJournalWorkforceTest extends TestCase
     {
         $role = Role::create(['name' => 'chef-dequipe', 'label' => 'Chef d’équipe', 'guard_name' => 'web']);
 
-        app(ActivityJournal::class)->roleCreated($role);
+        app(IdentityJournal::class)->roleCreated($role);
 
         $entry = $this->last('account.role_created');
         $this->assertSame('a créé le rôle « Chef d’équipe »', $entry->description);
