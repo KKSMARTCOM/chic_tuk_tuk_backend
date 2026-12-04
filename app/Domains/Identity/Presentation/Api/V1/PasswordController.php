@@ -2,58 +2,55 @@
 
 namespace App\Domains\Identity\Presentation\Api\V1;
 
-use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Application\Actions\ChangePassword;
 use App\Domains\Identity\Application\Actions\ResetPassword;
 use App\Domains\Identity\Application\Actions\SendPasswordResetLinks;
 use App\Domains\Identity\Application\Data\ChangePasswordData;
 use App\Domains\Identity\Application\Data\ForgotPasswordData;
 use App\Domains\Identity\Application\Data\ResetPasswordData;
-use App\Shared\Http\ApiException;
-use Illuminate\Http\JsonResponse;
+use App\Domains\Identity\Application\Journal\IdentityJournal;
+use App\Shared\Data\MessageData;
+use App\Shared\Http\GuardsInternalFailures;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Mêmes règles que AuthController : les exceptions qui sont la réponse voulue de l'API
- * sont relancées en premier, et le message technique ne quitte jamais le journal.
+ * Les mots de passe. Garde partagée partout, sauf `forgot`, muette par conception.
  */
+#[Group('Identity — Compte')]
 final class PasswordController
 {
+    use GuardsInternalFailures;
+
+    /**
+     * Changer son mot de passe.
+     *
+     * Exige le mot de passe actuel. `500 PASSWORD_CHANGE_FAILED` en cas de panne.
+     */
     public function change(ChangePasswordData $data, Request $request, ChangePassword $change, IdentityJournal $journal): Response
     {
-        try {
+        return $this->guard($request, 'le changement de mot de passe', 'Le changement de mot de passe a échoué pour une raison technique. Réessayez.', 'PASSWORD_CHANGE_FAILED', function () use ($data, $request, $change, $journal) {
             $change($request->user(), $data);
             $journal->passwordChanged($request->user());
 
             return response()->noContent();
-        } catch (ValidationException|ApiException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors du changement de mot de passe : '.$e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $request->user()?->id,
-            ]);
-
-            return response()->json([
-                'message' => 'Le changement de mot de passe a échoué pour une raison technique. Réessayez.',
-                'code' => 'PASSWORD_CHANGE_FAILED',
-            ], 500);
-        }
+        });
     }
 
     /**
-     * ⚠️ Seule méthode de l'API dont le catch **ne renvoie pas d'erreur**.
+     * Demander un lien de réinitialisation.
      *
-     * Un échec ne peut survenir ici que pour une adresse EXISTANTE : les adresses
-     * inconnues sortent de l'action sans rien tenter. Renvoyer un 500 spécifique
-     * reviendrait donc à dire « ce compte existe », et rouvrirait l'énumération des
-     * comptes que la réponse indifférenciée ferme. L'incident part au journal, et
-     * l'appelant reçoit le même message que dans le cas nominal.
+     * Réponse toujours identique, que l'adresse existe ou non : elle ne dit jamais si un
+     * compte existe.
+     *
+     * ⚠️ Seule méthode de l'API dont le catch **ne renvoie pas d'erreur** : un échec ne peut
+     * survenir que pour une adresse EXISTANTE (les adresses inconnues sortent de l'action sans
+     * rien tenter). Un 500 spécifique dirait « ce compte existe » et rouvrirait l'énumération
+     * des comptes. L'incident part au journal, l'appelant reçoit le message nominal.
      */
-    public function forgot(ForgotPasswordData $data, SendPasswordResetLinks $send): JsonResponse
+    public function forgot(ForgotPasswordData $data, SendPasswordResetLinks $send): MessageData
     {
         try {
             $send($data);
@@ -64,32 +61,21 @@ final class PasswordController
             ]);
         }
 
-        // Réponse volontairement identique, que l'adresse existe ou non, et que l'envoi
-        // ait abouti ou non.
-        return response()->json([
-            'message' => "Si un compte existe pour cette adresse, un email vient d'être envoyé.",
-        ]);
+        return new MessageData("Si un compte existe pour cette adresse, un email vient d'être envoyé.");
     }
 
-    public function reset(ResetPasswordData $data, ResetPassword $reset, IdentityJournal $journal): Response
+    /**
+     * Réinitialiser son mot de passe avec le lien reçu.
+     *
+     * `500 PASSWORD_RESET_FAILED` en cas de panne : redemander un lien.
+     */
+    public function reset(ResetPasswordData $data, Request $request, ResetPassword $reset, IdentityJournal $journal): Response
     {
-        try {
+        return $this->guard($request, 'la réinitialisation du mot de passe', 'La réinitialisation a échoué pour une raison technique. Redemandez un lien.', 'PASSWORD_RESET_FAILED', function () use ($data, $reset, $journal) {
             $journal->passwordReset($reset($data));
 
             return response()->noContent();
-        } catch (ValidationException|ApiException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la réinitialisation du mot de passe : '.$e->getMessage(), [
-                'exception' => $e,
-                // Jamais le jeton entier : il vaut un accès au compte.
-                'token_prefix' => strtok($data->token, '.'),
-            ]);
-
-            return response()->json([
-                'message' => 'La réinitialisation a échoué pour une raison technique. Redemandez un lien.',
-                'code' => 'PASSWORD_RESET_FAILED',
-            ], 500);
-        }
+        // Jamais le jeton entier au journal : il vaut un accès au compte.
+        }, ['token_prefix' => strtok($data->token, '.')]);
     }
 }

@@ -1747,6 +1747,10 @@ email: string;
 password: string;
 profil: App.Domains.Identity.Domain.Enums.Profil | null;
 };
+export type LoginResponseData = {
+token: string;
+user: App.Domains.Identity.Application.Data.UserData;
+};
 export type ResetPasswordData = {
 token: string;
 password: string;
@@ -2134,6 +2138,9 @@ export type LeaveStatus = 'pending' | 'ongoing' | 'completed' | 'rejected';
 }
 declare namespace App.Shared.Data {
 export type BaseData = {
+};
+export type MessageData = {
+message: string;
 };
 export type PaginationData = {
 current_page: number;

@@ -4,7 +4,9 @@ namespace App\Shared\Data;
 
 use Spatie\LaravelData\Attributes\MapInputName;
 use Spatie\LaravelData\Attributes\MapOutputName;
+use Illuminate\Http\Request;
 use Spatie\LaravelData\Data;
+use Symfony\Component\HttpFoundation\Response;
 use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 
 /**
@@ -23,4 +25,23 @@ use Spatie\LaravelData\Mappers\SnakeCaseMapper;
 #[MapOutputName(SnakeCaseMapper::class)]
 abstract class BaseData extends Data
 {
+    private bool $created = false;
+
+    /** La réponse rendue sera un 201 : une création, à demander explicitement. */
+    public function created(): static
+    {
+        $this->created = true;
+
+        return $this;
+    }
+
+    /**
+     * ⚠️ 200 par défaut, quel que soit le verbe (2026-12). laravel-data renvoie 201 pour
+     * toute `Data` rendue sur un POST : `/auth/login` ou `/admin/users/{user}/status`,
+     * des POST qui ne créent rien, auraient changé de statut.
+     */
+    protected function calculateResponseStatus(Request $request): int
+    {
+        return $this->created ? Response::HTTP_CREATED : Response::HTTP_OK;
+    }
 }

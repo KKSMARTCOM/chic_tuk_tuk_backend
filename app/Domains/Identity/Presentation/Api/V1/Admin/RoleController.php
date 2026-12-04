@@ -2,129 +2,104 @@
 
 namespace App\Domains\Identity\Presentation\Api\V1\Admin;
 
-use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Application\Actions\CreateRole;
 use App\Domains\Identity\Application\Actions\DeleteRole;
 use App\Domains\Identity\Application\Actions\FindRole;
 use App\Domains\Identity\Application\Actions\ListPermissionCatalog;
 use App\Domains\Identity\Application\Actions\ListRoles;
 use App\Domains\Identity\Application\Actions\UpdateRole;
+use App\Domains\Identity\Application\Data\AdminPermissionCatalogData;
 use App\Domains\Identity\Application\Data\AdminRoleDetailData;
 use App\Domains\Identity\Application\Data\AdminRoleFormData;
-use App\Shared\Http\ApiException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\JsonResponse;
+use App\Domains\Identity\Application\Data\AdminRolePageData;
+use App\Domains\Identity\Application\Journal\IdentityJournal;
+use App\Shared\Http\GuardsInternalFailures;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Les rôles et le catalogue des permissions — ex-Admin\RoleController et
  * Admin\PermissionController. Le catalogue ne s'écrit plus : il n'a que sa lecture.
- *
- * Mêmes règles de try/catch que le reste de l'API v1.
  */
+#[Group('Identity — Admin')]
 final class RoleController
 {
+    use GuardsInternalFailures;
+
     /** Chaque écriture est tracée APRÈS sa réussite : voir `IdentityJournal`. */
     public function __construct(private readonly IdentityJournal $journal) {}
 
-    public function index(Request $request, ListRoles $list): JsonResponse
+    /** Les rôles, avec leurs comptes et leur nombre de permissions. */
+    public function index(Request $request, ListRoles $list): AdminRolePageData
     {
-        try {
-            return response()->json($list());
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la liste des rôles',
-                'La liste des rôles n\'a pas pu être chargée. Réessayez.', 'ADMIN_ROLES_FAILED');
-        }
+        return $this->guard($request, 'la liste des rôles', 'La liste des rôles n\'a pas pu être chargée. Réessayez.', 'ADMIN_ROLES_FAILED',
+            fn () => $list());
     }
 
-    public function show(Request $request, string $roleId, FindRole $find): JsonResponse
+    /** La fiche d'un rôle et ses permissions. */
+    public function show(Request $request, string $roleId, FindRole $find): AdminRoleDetailData
     {
-        try {
-            return response()->json(AdminRoleDetailData::fromModel($find($roleId)));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la fiche du rôle',
-                'La fiche de ce rôle n\'a pas pu être chargée. Réessayez.', 'ADMIN_ROLE_FAILED');
-        }
+        return $this->guard($request, 'la fiche du rôle', 'La fiche de ce rôle n\'a pas pu être chargée. Réessayez.', 'ADMIN_ROLE_FAILED',
+            fn () => AdminRoleDetailData::fromModel($find($roleId)));
     }
 
-    public function permissions(Request $request, ListPermissionCatalog $list): JsonResponse
+    /** Le catalogue des permissions, regroupées par famille. */
+    public function permissions(Request $request, ListPermissionCatalog $list): AdminPermissionCatalogData
     {
-        try {
-            return response()->json($list());
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'le catalogue des permissions',
-                'Le catalogue des permissions n\'a pas pu être chargé. Réessayez.', 'ADMIN_PERMISSIONS_FAILED');
-        }
+        return $this->guard($request, 'le catalogue des permissions', 'Le catalogue des permissions n\'a pas pu être chargé. Réessayez.', 'ADMIN_PERMISSIONS_FAILED',
+            fn () => $list());
     }
 
-    public function store(Request $request, AdminRoleFormData $data, CreateRole $create): JsonResponse
+    /**
+     * Créer un rôle.
+     *
+     * Le nom technique naît du libellé. `403 ROLE_BEYOND_ACTOR` : on ne donne pas une
+     * permission qu'on n'a pas soi-même.
+     *
+     * @status 201
+     */
+    public function store(Request $request, AdminRoleFormData $data, CreateRole $create): AdminRoleDetailData
     {
-        try {
+        return $this->guard($request, 'la création du rôle', 'Ce rôle n\'a pas pu être créé.', 'ROLE_CREATE_FAILED', function () use ($request, $data, $create) {
             $role = $create($request->user(), $data);
             $this->journal->roleCreated($role);
 
-            return response()->json(AdminRoleDetailData::fromModel($role->load('permissions')), 201);
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la création du rôle',
-                'Ce rôle n\'a pas pu être créé.', 'ROLE_CREATE_FAILED');
-        }
+            return AdminRoleDetailData::fromModel($role->load('permissions'))->created();
+        });
     }
 
-    public function update(
-        Request $request,
-        string $roleId,
-        FindRole $find,
-        AdminRoleFormData $data,
-        UpdateRole $update,
-    ): JsonResponse {
-        try {
+    /**
+     * Modifier un rôle et ses permissions.
+     *
+     * `409 ROLE_REFERENCE_LOCKED` : un rôle de référence ne se modifie pas.
+     * `403 ROLE_BEYOND_ACTOR` : on ne touche pas à une permission qu'on n'a pas soi-même.
+     */
+    public function update(Request $request, string $roleId, FindRole $find, AdminRoleFormData $data, UpdateRole $update): AdminRoleDetailData
+    {
+        return $this->guard($request, 'la modification du rôle', 'Ce rôle n\'a pas pu être modifié.', 'ROLE_UPDATE_FAILED', function () use ($request, $roleId, $find, $data, $update) {
             $role = $update($request->user(), $find($roleId), $data);
             $this->journal->roleUpdated($role);
 
-            return response()->json(AdminRoleDetailData::fromModel($role));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la modification du rôle',
-                'Ce rôle n\'a pas pu être modifié.', 'ROLE_UPDATE_FAILED');
-        }
+            return AdminRoleDetailData::fromModel($role);
+        });
     }
 
-    public function destroy(Request $request, string $roleId, FindRole $find, DeleteRole $delete): Response|JsonResponse
+    /**
+     * Supprimer un rôle.
+     *
+     * `409 ROLE_REFERENCE_LOCKED` (rôle de référence), `409 ROLE_IN_USE` (des comptes le
+     * portent), `403 ROLE_BEYOND_ACTOR`.
+     */
+    public function destroy(Request $request, string $roleId, FindRole $find, DeleteRole $delete): Response
     {
-        try {
+        return $this->guard($request, 'la suppression du rôle', 'Ce rôle n\'a pas pu être supprimé.', 'ROLE_DELETE_FAILED', function () use ($request, $roleId, $find, $delete) {
             $role = $find($roleId);
             $name = $this->journal->roleName($role);
             $delete($request->user(), $role);
             $this->journal->roleDeleted($role->id, $name);
 
             return response()->noContent();
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la suppression du rôle',
-                'Ce rôle n\'a pas pu être supprimé.', 'ROLE_DELETE_FAILED');
-        }
-    }
-
-    private function failure(\Throwable $e, Request $request, string $what, string $message, string $code): JsonResponse
-    {
-        Log::error("Erreur lors de {$what} : ".$e->getMessage(), [
-            'exception' => $e,
-            'user_id' => $request->user()?->id,
-        ]);
-
-        return response()->json(['message' => $message, 'code' => $code], 500);
+        });
     }
 }

@@ -2,17 +2,16 @@
 
 namespace App\Domains\Identity\Presentation\Api\V1;
 
-use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Application\Actions\ListDeviceSessions;
 use App\Domains\Identity\Application\Actions\RevokeDeviceSession;
 use App\Domains\Identity\Application\Actions\RevokeOtherDeviceSessions;
+use App\Domains\Identity\Application\Data\DeviceSessionData;
+use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Domain\Models\User;
-use App\Shared\Http\ApiException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\JsonResponse;
+use App\Shared\Http\GuardsInternalFailures;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
+use Spatie\LaravelData\DataCollection;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -20,53 +19,50 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * Comme `/auth/me`, ces routes servent les quatre espaces et ne portent aucune
  * `permission:` : la portée vient de l'utilisateur authentifié.
- *
- * Mêmes règles de try/catch que `AuthController` : ValidationException, ApiException
- * et ModelNotFoundException relancées EN PREMIER, `\Throwable` et non `\Exception`, et
- * le message d'exception au journal seulement.
  */
+#[Group('Identity — Compte')]
 final class DeviceSessionController
 {
-    public function index(Request $request, ListDeviceSessions $list): JsonResponse
+    use GuardsInternalFailures;
+
+    /**
+     * Mes appareils connectés.
+     *
+     * Les sessions encore valides, la plus récemment active d'abord ; `is_current` marque
+     * celle de la requête.
+     *
+     * @return DataCollection<int, DeviceSessionData>
+     */
+    public function index(Request $request, ListDeviceSessions $list): DataCollection
     {
-        try {
-            return response()->json($list($this->user($request)));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la lecture des appareils connectés',
-                'La liste des appareils n\'a pas pu être chargée. Réessayez.', 'SESSIONS_READ_FAILED');
-        }
+        return $this->guard($request, 'la lecture des appareils connectés', 'La liste des appareils n\'a pas pu être chargée. Réessayez.', 'SESSIONS_READ_FAILED',
+            fn () => DeviceSessionData::collect($list($this->user($request)), DataCollection::class));
     }
 
+    /**
+     * Déconnecter un de mes appareils.
+     *
+     * `404 NOT_FOUND` si la session n'est pas la vôtre ou n'existe plus.
+     */
     public function destroy(Request $request, int $id, RevokeDeviceSession $revoke, IdentityJournal $journal): Response
     {
-        try {
+        return $this->guard($request, 'la déconnexion d\'un appareil', 'Cet appareil n\'a pas pu être déconnecté. Réessayez.', 'SESSION_REVOKE_FAILED', function () use ($request, $id, $revoke, $journal) {
             $userAgent = $revoke($this->user($request), $id);
             $journal->sessionRevoked($this->user($request), $userAgent);
 
             return response()->noContent();
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la déconnexion d\'un appareil',
-                'Cet appareil n\'a pas pu être déconnecté. Réessayez.', 'SESSION_REVOKE_FAILED');
-        }
+        });
     }
 
+    /** Déconnecter tous mes autres appareils. */
     public function logoutOthers(Request $request, RevokeOtherDeviceSessions $revoke, IdentityJournal $journal): Response
     {
-        try {
+        return $this->guard($request, 'la déconnexion des autres appareils', 'Les autres appareils n\'ont pas pu être déconnectés. Réessayez.', 'SESSIONS_REVOKE_FAILED', function () use ($request, $revoke, $journal) {
             $revoke($this->user($request));
             $journal->otherSessionsRevoked($this->user($request));
 
             return response()->noContent();
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la déconnexion des autres appareils',
-                'Les autres appareils n\'ont pas pu être déconnectés. Réessayez.', 'SESSIONS_REVOKE_FAILED');
-        }
+        });
     }
 
     private function user(Request $request): User
@@ -75,15 +71,5 @@ final class DeviceSessionController
         $user = $request->user();
 
         return $user;
-    }
-
-    private function failure(\Throwable $e, Request $request, string $context, string $message, string $code): JsonResponse
-    {
-        Log::error("Erreur lors de {$context} : ".$e->getMessage(), [
-            'exception' => $e,
-            'user_id' => $request->user()?->id,
-        ]);
-
-        return response()->json(['message' => $message, 'code' => $code], 500);
     }
 }

@@ -66,6 +66,10 @@ class IdentityResponseShapeTest extends TestCase
 
     public function test_appareils(): void
     {
+        // Les deux connexions tombent dans la même seconde : sans écart, l'ordre « la plus
+        // récemment active d'abord » serait une égalité, tranchée au hasard par la base.
+        $this->travel(1)->minutes();
+
         $this->snapshot('sessions', $this->auth()->withHeader('User-Agent', 'Navigateur A')->getJson('/api/v1/auth/sessions'));
     }
 

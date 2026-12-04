@@ -2,48 +2,48 @@
 
 namespace App\Domains\Identity\Presentation\Api\V1;
 
-use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Application\Actions\AuthenticateUser;
 use App\Domains\Identity\Application\Actions\UpdateProfile;
 use App\Domains\Identity\Application\Data\LoginData;
+use App\Domains\Identity\Application\Data\LoginResponseData;
 use App\Domains\Identity\Application\Data\UpdateProfileData;
 use App\Domains\Identity\Application\Data\UserData;
+use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Shared\Http\ApiException;
-use Illuminate\Http\JsonResponse;
+use App\Shared\Http\GuardsInternalFailures;
+use App\Shared\Http\InternalFailure;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Chaque méthode attrape ses propres échecs, comme les contrôleurs Blade du projet,
- * mais renvoie du JSON.
- *
- * ⚠️ Deux règles à respecter dans chacun de ces try/catch :
- *
- *   1. `ValidationException` et `ApiException` sont relancées EN PREMIER. Elles sont la
- *      réponse voulue de l'API (422 d'identifiants, 423 de verrou, 409 d'ambiguïté,
- *      403 de compte désactivé) et `ApiExceptionRenderer` sait déjà les rendre. Les
- *      attraper avec le reste transformerait un refus légitime en 500.
- *   2. Le message de l'exception va au JOURNAL, jamais dans la réponse. Contrairement
- *      au chemin Blade où il finit en message flash, ici il part au client, et il
- *      contient régulièrement un fragment SQL ou un chemin de fichier.
- *   3. On attrape `\Throwable` et non `\Exception` : les `\Error` (TypeError,
- *      ValueError, DivisionByZeroError) n'héritent pas d'`Exception` et passeraient
- *      sous le nez du catch pour ressortir en `SERVER_ERROR` générique.
+ * La connexion et le compte courant. Chaque méthode passe par la garde partagée
+ * (`GuardsInternalFailures`), sauf `login`, dont le `catch` trace aussi les refus.
  */
+#[Group('Identity — Compte')]
 final class AuthController
 {
-    public function login(LoginData $data, Request $request, AuthenticateUser $authenticate, IdentityJournal $journal): JsonResponse
+    use GuardsInternalFailures;
+
+    /**
+     * Se connecter.
+     *
+     * Renvoie un jeton Bearer, montré une seule fois, et le compte connecté.
+     *
+     * Refus : `422 VALIDATION_FAILED` (identifiants incorrects), `423 ACCOUNT_LOCKED` (trop
+     * d'essais ; `retry_after` en secondes), `403 ACCOUNT_DISABLED` (compte désactivé),
+     * `409 PROFIL_AMBIGUOUS` (la même adresse ouvre plusieurs espaces : renvoyer la requête
+     * avec `profil`, choisi parmi `profils`), `500 LOGIN_FAILED`.
+     */
+    public function login(LoginData $data, Request $request, AuthenticateUser $authenticate, IdentityJournal $journal): LoginResponseData
     {
         try {
             $issued = $authenticate($data, (string) $request->ip(), $request->userAgent());
             $journal->loggedIn($issued->user);
 
-            return response()->json([
-                'token' => $issued->plainTextToken,
-                'user' => UserData::fromModel($issued->user),
-            ]);
+            return new LoginResponseData($issued->plainTextToken, UserData::fromModel($issued->user));
         } catch (ValidationException $e) {
             $journal->loginFailed($data->email, 'bad_credentials');
 
@@ -68,80 +68,45 @@ final class AuthController
                 'ip' => $request->ip(),
             ]);
 
-            return response()->json([
-                'message' => 'La connexion a échoué pour une raison technique. Réessayez dans un instant.',
-                'code' => 'LOGIN_FAILED',
-            ], 500);
-        }
-    }
-
-    public function logout(Request $request, IdentityJournal $journal): Response
-    {
-        try {
-            // Seul le jeton courant : les autres appareils restent connectés.
-            $request->user()->currentAccessToken()->delete();
-            $journal->loggedOut($request->user());
-
-            return response()->noContent();
-        } catch (ValidationException|ApiException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la déconnexion : '.$e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $request->user()?->id,
-            ]);
-
-            return response()->json([
-                'message' => 'La déconnexion a échoué pour une raison technique. Réessayez.',
-                'code' => 'LOGOUT_FAILED',
-            ], 500);
-        }
-    }
-
-    public function me(Request $request): JsonResponse
-    {
-        try {
-            return response()->json(UserData::fromModel($request->user()));
-        } catch (ValidationException|ApiException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la lecture du profil courant : '.$e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $request->user()?->id,
-            ]);
-
-            return response()->json([
-                'message' => 'Votre profil n\'a pas pu être chargé. Réessayez.',
-                'code' => 'PROFILE_READ_FAILED',
-            ], 500);
+            throw new InternalFailure('LOGIN_FAILED', 'La connexion a échoué pour une raison technique. Réessayez dans un instant.', $e);
         }
     }
 
     /**
-     * PATCH /auth/profile — nom, téléphone, adresse.
+     * Se déconnecter.
      *
-     * Placée ici et non sous un espace : c'est l'utilisateur qu'on modifie, pas l'agent.
-     * Le propriétaire et l'administrateur en auront besoin aussi. La LECTURE ne coûte
-     * rien de plus — `/auth/me` renvoie déjà ces champs.
-     *
-     * L'e-mail et la photo n'en font pas partie : voir UpdateProfileData.
+     * Coupe le seul jeton courant : les autres appareils restent connectés.
      */
-    public function updateProfile(UpdateProfileData $data, Request $request, UpdateProfile $update): JsonResponse
+    public function logout(Request $request, IdentityJournal $journal): Response
     {
-        try {
-            return response()->json(UserData::fromModel($update($request->user(), $data)));
-        } catch (ValidationException|ApiException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la mise à jour du profil : '.$e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $request->user()?->id,
-            ]);
+        return $this->guard($request, 'la déconnexion', 'La déconnexion a échoué pour une raison technique. Réessayez.', 'LOGOUT_FAILED', function () use ($request, $journal) {
+            $request->user()->currentAccessToken()->delete();
+            $journal->loggedOut($request->user());
 
-            return response()->json([
-                'message' => 'Votre profil n\'a pas pu être mis à jour. Réessayez.',
-                'code' => 'PROFILE_UPDATE_FAILED',
-            ], 500);
-        }
+            return response()->noContent();
+        });
+    }
+
+    /**
+     * Le compte connecté.
+     *
+     * Ses permissions sont les permissions EFFECTIVES (rôles et attributions directes) : de
+     * quoi construire la navigation.
+     */
+    public function me(Request $request): UserData
+    {
+        return $this->guard($request, 'la lecture du profil courant', 'Votre profil n\'a pas pu être chargé. Réessayez.', 'PROFILE_READ_FAILED',
+            fn () => UserData::fromModel($request->user()));
+    }
+
+    /**
+     * Modifier son profil : nom, téléphone, adresse.
+     *
+     * Ouvert aux quatre espaces : c'est l'utilisateur qu'on modifie. Ni l'e-mail ni la photo.
+     */
+    public function updateProfile(UpdateProfileData $data, Request $request, UpdateProfile $update): UserData
+    {
+        return $this->guard($request, 'la mise à jour du profil', 'Votre profil n\'a pas pu être mis à jour. Réessayez.', 'PROFILE_UPDATE_FAILED',
+            fn () => UserData::fromModel($update($request->user(), $data)));
     }
 }
