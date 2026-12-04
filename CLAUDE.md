@@ -137,47 +137,10 @@ avec le mainteneur.
 
 ## Modèles principaux
 
-### User
+### User, Role, Permission
 
-- profil : admin | client | driver | owner
-- Rôles Spatie, recomptés après seeder le 2026-10-06 : admin (73 permissions), utilisateur
-  — ex-`lecteur` — (50), driver (7), client (6), proprietaire (5) — 77 permissions au
-  catalogue (comptes non refaits depuis : le 2026-10-22 ajoute `view-`, `create-` et
-  `edit-disbursements`, à l'utilisateur et à l'admin). Ajout du 2026-10-06 : `override-contract-amount`, à l'administrateur
-  seul — le total d'un contrat propriétaire suit le réglage de sa durée, sauf contrat
-  négocié (`CheckContractTotal`). Avant : 68 au catalogue après le retrait de la section
-  « Tarifs » (2026-09-27), qui a emporté les quatre `*-pricing` — `driver` et `client`
-  portaient `view-pricing` sans qu'aucune route ne l'exige. U2 (2026-09-26) avait
-  retiré `create-`, `edit-` et `delete-permissions`, après l'ajout des `*-contracts`, de
-  `delete-commissions`, `edit-payments` et `delete-payments`, et le retrait des trois
-  `manage-contracts|commissions|payments`. Les lignes retirées restent en base sans aucun
-  rôle : le seeder ne supprime rien.
-  ⚠️ `driver` est passé de 7 à 8 le 2026-09-18 : `view-dashboard` lui manquait, alors que
-  l'espace agent a un tableau de bord. La navigation du front se construisant sur les
-  permissions EFFECTIVES, l'agent n'avait aucune entrée de menu vers son écran d'accueil.
-  ⚠️ Le rôle `client` avait le même défaut, **corrigé le 2026-09-21** : il est passé de 6
-  à 7 permissions avec `view-dashboard`. `tests/Feature/Identity/RolePermissionCoverageTest.php`
-  parcourt désormais les routes déclarées et vérifie que le rôle de référence de chaque
-  profil porte les permissions que son espace exige — cette classe de défaut s'était
-  produite deux fois.
-- ⚠️ **`lecteur` n'est PAS un rôle en lecture seule**, contrairement à ce que ce fichier
-  affirmait et à ce que suggère son libellé de production, « Utilisateur ». Sur ses 41
-  permissions, **27 sont des écritures** : `create-drivers`, `edit-drivers`,
-  `manage-payments`, `manage-settings`, `manage-commissions`, `manage-pricing`,
-  `approve-leave-requests`, `delete-leaves`, `moderate-testimonials`… Il ne lui manque,
-  par rapport à `admin`, que la gestion des rôles et des permissions, et quelques
-  suppressions (propriétaires, véhicules, contrats) — véhicules ouverts le 2026-09-25,
-  contrats le 2026-09-26.
-  Vérifié en base le 2026-09-17 ; l'état est conservé sur décision explicite, mais le
-  libellé décrit mal ce niveau d'accès.
-- **La source de vérité des rôles et permissions est
-  `database/seeders/ReferenceRolesAndPermissionsSeeder.php`**, et le code y fait foi :
-  `syncPermissions` remet chaque rôle dans l'état décrit, donc toute attribution faite
-  depuis l'écran d'administration des rôles est **temporaire**. Une permission qui doit
-  durer s'ajoute dans ce fichier. C'est ce qui empêche la base de développement et la
-  production de divergenter — deux écarts avaient été relevés le même jour avant sa
-  mise en place.
-- Relations : driver(), vehicles(), vehicleContracts(), fcmTokens(), pushSubscriptions()
+Domaine Identity : voir `app/Domains/Identity/CARTE.md` (profils, rôles de référence,
+seeder source de vérité, `lecteur`/`utilisateur` qui n'est pas en lecture seule).
 
 ### Booking
 
@@ -342,30 +305,28 @@ Conventions du nouveau code — ne pas réintroduire les anciennes :
 - **Erreurs métier : on lève.** `ValidationException` donne un 422 avec ses `errors` ;
   `App\Shared\Http\ApiException` porte un statut, un code et des champs choisis
   (par ex. `ACCOUNT_LOCKED` avec `retry_after`, `PROFIL_AMBIGUOUS` avec `profils`).
-- **Échecs imprévus : chaque méthode de contrôleur les attrape**, dans un `try/catch`
-  explicite, comme les contrôleurs Blade du projet. Le rendu branché dans
-  `bootstrap/app.php` couvre déjà toute exception, mais il ne sert que de dernier
-  recours : le contrôleur journalise avec son contexte métier et renvoie un **code
-  propre à l'opération** (`LOGIN_FAILED`, `LOGOUT_FAILED`, `PROFILE_READ_FAILED`,
-  `PASSWORD_CHANGE_FAILED`, `PASSWORD_RESET_FAILED`) plutôt qu'un `SERVER_ERROR`
-  générique, ce qui donne au front de quoi réagir et au support de quoi filtrer les
-  journaux.
+- **Échecs imprévus : la garde partagée `GuardsInternalFailures`** (`app/Shared/Http`,
+  2026-12). Chaque méthode de contrôleur passe par `$this->guard($request, $what, $message,
+  $code, fn () => …)` : le rendu branché dans `bootstrap/app.php` ne sert que de dernier
+  recours, la garde journalise avec son contexte et rend un **code propre à l'opération**
+  (`LOGIN_FAILED`, `ADMIN_USERS_FAILED`…) plutôt qu'un `SERVER_ERROR` générique.
 
-  Trois règles dans chacun de ces `try/catch` :
+  Ses trois règles, écrites une fois dans le trait :
 
-  1. ⚠️ **Relancer d'abord `ValidationException` et `ApiException` intactes**, dans un
-     `catch` placé avant le général — sans quoi un refus d'identifiants (422) ou un
-     verrou de compte (423) se transformerait en 500.
-  2. Attraper **`\Throwable`**, pas `\Exception` : les `\Error` (TypeError,
-     ValueError) n'héritent pas d'`Exception` et passeraient sous le nez du `catch`.
-  3. Le message de l'exception va **au journal seulement**. Contrairement au chemin
-     Blade où il finit en message flash, ici il partirait au client, et il contient
-     régulièrement un fragment SQL ou un chemin de fichier.
+  1. ⚠️ **`ValidationException`, `ApiException` et `ModelNotFoundException` sont relancées
+     intactes** — sans quoi un refus d'identifiants (422) ou un verrou de compte (423)
+     deviendrait un 500.
+  2. Elle attrape **`\Throwable`**, pas `\Exception` : les `\Error` (TypeError…) n'héritent
+     pas d'`Exception`.
+  3. Le message de l'exception va **au journal seulement** : il contient souvent un
+     fragment SQL ou un chemin de fichier.
 
-  `tests/Feature/Identity/InternalFailureTest.php` verrouille les trois.
-
-  Exception unique : `PasswordController::forgot` journalise **sans renvoyer d'erreur**.
-  Un échec ne peut y survenir que pour une adresse existante, donc toute réponse
+  La panne devient `InternalFailure` (`ShouldntReport` : journalisée une seule fois), rendue
+  en `500 {message, code}` — elle est LEVÉE, pour qu'une méthode puisse déclarer sa `Data` en
+  type de retour. `GuardsInternalFailuresTest` et `InternalFailureTest` la verrouillent.
+  ⚠️ Les domaines pas encore rangés gardent leurs `try/catch` écrits à la main, aux mêmes
+  règles. Exceptions voulues : `AuthController::login` (son `catch` trace les refus) et
+  `PasswordController::forgot`, qui journalise **sans renvoyer d'erreur** — toute réponse
   distinguable rouvrirait l'énumération des comptes.
 - Les traces ne fuitent jamais quand `APP_DEBUG` est à `false`
   (`tests/Feature/Identity/ErrorHandlingTest.php`).
@@ -554,46 +515,8 @@ Décidé le 2026-09-26 :
   autres filtres ; elle est groupée et insensible à la casse.
 - Le dossier agent comptait commissions et paiements de commission annulés.
 
-**Les comptes administrateurs** (`/admin/users*`, domaine `Identity`, U1) — liste et
-compteurs, création, modification, statut, mot de passe, suppression. Le mot de passe
-initial se génère côté front. Décidé le 2026-09-26 :
-
-- ⚠️ **Les écritures du Blade n'exigeaient que `view-users`**, que porte `utilisateur` :
-  il pouvait créer un compte `admin`. API et routes Blade exigent désormais `create-`,
-  `edit-` et `delete-users` ; le générateur Blade reste ouvert à qui crée un agent ou un
-  propriétaire.
-- ⚠️ **On n'attribue que ce qu'on possède** (`ROLE_BEYOND_ACTOR`, `AdminAccountRules`) :
-  attribuer un rôle, ou agir sur un compte, exige de détenir toutes ses permissions.
-- Le rôle est obligatoire et pris parmi les rôles d'administration (ni `driver`, ni
-  `proprietaire`, ni `client`) ; `/users/{id}` ne voit que les comptes `profil=admin`.
-- Sur son propre compte : ni désactivation, ni changement de rôle, ni suppression
-  (`USER_SELF_DEACTIVATION`, `USER_SELF_ROLE_CHANGE`, `USER_SELF_DELETION`).
-- Désactiver un compte ou changer son mot de passe efface ses jetons.
-- ⚠️ **Un administrateur qui a enregistré des réservations ne se supprime pas**
-  (`USER_NOT_DELETABLE`) : le Blade l'inscrit dans `bookings.user_id`, en cascade.
-- L'unicité e-mail/téléphone porte sur les comptes administrateurs, comme l'index
-  `(email, profil)` en base.
-
-**Les rôles et le catalogue des permissions** (`/admin/roles*`, `/admin/permissions`,
-domaine `Identity`, U2) — liste des rôles, fiche, création, modification, suppression, et
-le catalogue en lecture. Décidé le 2026-09-26 :
-
-- ⚠️ **Les cinq rôles de référence sont en LECTURE SEULE à l'écran**
-  (`ROLE_REFERENCE_LOCKED`, `ReferenceCatalog::roleNames()`, lu dans le seeder) : le seeder,
-  rejoué au déploiement, effacerait toute modification. Les rôles créés à l'écran restent
-  modifiables et supprimables.
-- ⚠️ **Le catalogue des permissions ne s'écrit plus.** `create-`, `edit-` et
-  `delete-permissions` ont quitté le catalogue, et la route Blade orpheline
-  `permissions/{permission}/assign-roles` avec elles. Seules les permissions de référence
-  s'affichent et s'attribuent : les reliquats en base n'y paraissent pas.
-- Le nom technique d'un rôle naît du slug de son libellé et **ne bouge plus** : le Blade le
-  recalculait à chaque modification, et renommer « Administrateur » cassait
-  `hasRole('admin')`. Un slug déjà pris ou vide est un 422, plus un 500.
-- Un rôle porté par des comptes ne se supprime pas (`ROLE_IN_USE`) ; on n'accorde que les
-  permissions qu'on possède (`ROLE_BEYOND_ACTOR`).
-- Les routes Blade des rôles ont chacune leur permission (elles n'exigeaient que
-  `view-roles`) et suivent les mêmes règles ; `PermissionFamily` range les permissions
-  par famille, dans l'ordre du menu.
+**Les comptes administrateurs et les rôles** (`/admin/users*`, `/admin/roles*`,
+`/admin/permissions`, domaine `Identity`) : voir `app/Domains/Identity/CARTE.md`.
 
 ⚠️ Les routes de pauses prennent l'identifiant de l'**AGENT** (`drivers.id`), là où le
 Blade emploie celui de son **COMPTE** (`users.id`). Les deux sont des uuid et se
@@ -1564,41 +1487,9 @@ en isolant le `Notifier` — surtout par des assertions NÉGATIVES, un routage t
 casse rien de visible mais noie les destinataires — et `NotificationHooksTest` vérifie que
 les actions l'appellent réellement, ce que le premier ne dit pas.
 
-## Les appareils connectés (2026-09-29)
+## Identity : appareils connectés, comptes désactivés, unicité par profil
 
-`GET /auth/sessions` liste les sessions VALIDES du compte (ni expirées, ni inactives au-delà
-de la fenêtre glissante), `DELETE /auth/sessions/{id}` en coupe une, `POST /auth/logout-others`
-coupe toutes sauf la courante — ce que fait aussi le changement de mot de passe, par la même
-action `RevokeOtherDeviceSessions`. La session courante ne se révoque pas par
-`DELETE` (`409 SESSION_IS_CURRENT`) : pour elle, c'est `/auth/logout`. Celle d'un autre
-compte répond 404.
-
-La connexion retient `ip_address` et `user_agent` (brut, le front en tire le libellé) sur
-`personal_access_tokens` ; les jetons antérieurs n'en ont pas.
-
-⚠️ **`fcm_tokens.personal_access_token_id` part EN CASCADE avec le jeton.** Avant, un
-appareil déconnecté par révocation ou par changement de mot de passe continuait de recevoir
-les notifications, contenu compris : rien ne reliait l'appareil à sa session.
-`RegisterDevice` rattache la ligne à la session courante, et la rattache de nouveau quand
-un même téléphone se reconnecte. Pour que la cascade joue, toute révocation doit effacer
-le jeton EN BASE (`delete()`), jamais le marquer.
-
-## ⚠️ Un compte désactivé perd l'accès à sa requête suivante
-
-Jusqu'au 2026-09-26, **seule la connexion vérifiait `is_active`** : un jeton déjà émis
-survivait à la désactivation jusqu'à son expiration. `Sanctum::authenticateAccessTokensUsing`
-(`AppServiceProvider`) refuse désormais tout jeton dont le compte est inactif — 401, et le
-front renvoie à la connexion, qui répond `ACCOUNT_DISABLED`. Le jeton n'est pas effacé :
-réactiver le compte le rend valide. `DisabledAccountSessionTest` le couvre.
-
-## ⚠️ L'unicité e-mail/téléphone porte sur `(valeur, profil)`
-
-C'est ce que dit la base (`users_email_profil_unique`, `users_phone_profil_unique`), et la
-connexion en tire parti : une même personne peut être agent et propriétaire, et
-`PROFIL_AMBIGUOUS` lui demande lequel. Toute règle `unique` sur `users` se restreint donc au
-profil concerné. Réaligné le 2026-09-26 : F1 avait conclu à tort à une contrainte globale
-(propriétaires), comme le profil de l'API, les réglages Blade et le propriétaire créé depuis
-la fiche d'un agent ; le Blade, lui, vérifiait les propriétaires parmi les clients.
+Voir `app/Domains/Identity/CARTE.md`.
 
 ## ⚠️ Le garde d'authentification est mémorisé entre deux requêtes de test
 

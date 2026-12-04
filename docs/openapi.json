@@ -178,7 +178,7 @@
             },
             "delete": {
                 "operationId": "v1.admin.users.destroy",
-                "description": "`409 USER_SELF_DELETION` (son propre compte), `409 USER_NOT_DELETABLE` (des\nr\u00e9servations sont enregistr\u00e9es \u00e0 son nom : le d\u00e9sactiver \u00e0 la place).\n\n**Permission :** `delete-users`",
+                "description": "`409 USER_SELF_DELETION` (son propre compte), `409 USER_NOT_DELETABLE` (des\nr\u00e9servations ou des t\u00e9moignages sont enregistr\u00e9s \u00e0 son nom : le d\u00e9sactiver \u00e0 la place).\n\n**Permission :** `delete-users`",
                 "summary": "Supprimer un compte administrateur",
                 "tags": [
                     "Identity \u2014 Admin"

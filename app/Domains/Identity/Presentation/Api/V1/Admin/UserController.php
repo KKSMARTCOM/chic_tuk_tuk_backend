@@ -117,7 +117,7 @@ final class UserController
      * Supprimer un compte administrateur.
      *
      * `409 USER_SELF_DELETION` (son propre compte), `409 USER_NOT_DELETABLE` (des
-     * réservations sont enregistrées à son nom : le désactiver à la place).
+     * réservations ou des témoignages sont enregistrés à son nom : le désactiver à la place).
      */
     #[NoContent]
     public function destroy(Request $request, string $userId, FindAdminUser $find, DeleteAdminUser $delete): Response
