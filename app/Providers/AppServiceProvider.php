@@ -4,6 +4,10 @@ namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use App\Shared\Http\ApiDocs\ApiDocs;
+use App\Shared\Http\ApiDocs\DocumentPermission;
+use Dedoc\Scramble\Scramble;
+use Illuminate\Routing\Route;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\URL;
@@ -71,6 +75,12 @@ class AppServiceProvider extends ServiceProvider
         // enforce* : lever une exception si un modèle polymorphe n'est pas déclaré,
         // plutôt que de réintroduire silencieusement un FQCN en base.
         Relation::enforceMorphMap(self::MORPH_MAP);
+
+        // La doc OpenAPI (2026-12) : seuls les domaines rangés et documentés, et la
+        // permission de chaque route lue sur son middleware.
+        Scramble::configure()
+            ->routes(fn (Route $route) => ApiDocs::includes($route))
+            ->withOperationTransformers(DocumentPermission::class);
 
         if (env(key: 'APP_ENV') !== 'local') {
             URL::forceScheme(scheme: 'https');

@@ -1,0 +1,18 @@
+{
+    "openapi": "3.1.2",
+    "info": {
+        "title": "API Chic TukTuk",
+        "version": "1",
+        "description": "API de Chic TukTuk, consomm\u00e9e par l'application web et l'application mobile.\n\n**Authentification** : `POST /auth/login` renvoie un jeton \u00e0 envoyer en `Authorization: Bearer <jeton>`. Le jeton expire apr\u00e8s 14 jours sans activit\u00e9, et au plus tard 90 jours apr\u00e8s la connexion. Une requ\u00eate sans jeton valable re\u00e7oit `401` en JSON.\n\n**Erreurs** : toujours `{ \"message\": \"\u2026\", \"code\": \"\u2026\" }`, avec `errors` (champ \u2192 messages) pour un `422` de validation. Le `code` est stable : c'est lui qu'il faut tester, pas le message.\n\n**Listes** : `filter[champ]=\u2026`, `sort=champ` ou `sort=-champ`, `page`, `per_page`. La r\u00e9ponse porte un objet `pagination`. Un filtre ou un tri inconnu renvoie `400 INVALID_LIST_QUERY`.\n\n**Dates** : `pickup_at` est l'heure murale du B\u00e9nin, sans d\u00e9calage (`2026-12-04 08:30:00`). Les autres horodatages sont en ISO 8601 avec d\u00e9calage."
+    },
+    "servers": [
+        {
+            "url": "https://api.chictuktuk.com/api/v1",
+            "description": "Production"
+        },
+        {
+            "url": "https://api-staging.chictuktuk.com/api/v1",
+            "description": "Staging"
+        }
+    ]
+}

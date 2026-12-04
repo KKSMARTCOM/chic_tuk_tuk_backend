@@ -816,6 +816,21 @@ progression peut perdre un point. En local,
 appeler `php8.4` tant que le `php` par défaut de la machine est 8.2 : Composer
 (`vendor/composer/platform_check.php`) refuse de démarrer sous 8.2.
 
+## Documentation de l'API (2026-12-XX)
+
+Doc OpenAPI déduite du code par `dedoc/scramble` (gratuit) et `skiexx/laravel-data-scramble`
+(lit les `Data`, snake_case compris), choisie le 2026-12-04 parce qu'elle passe
+`ApiDocsSchemaTest` — le schéma documenté porte les clés que l'API sert vraiment, sans
+aucune annotation. Servie à `/docs/api` (page) et `/docs/api.json`, derrière HTTP Basic
+(`API_DOCS_USER`, `API_DOCS_PASSWORD`, `ProtectApiDocs`) : **sans ces variables, 404**.
+`config/api-docs.php` liste les domaines publiés ; un domaine y entre une fois rangé et
+documenté. La permission de chaque route est lue sur son middleware (`DocumentPermission`) ;
+le jeton exigé, sur `auth:sanctum` (`MiddlewareAuthSecurityStrategy`). ⚠️ `docs/openapi.json`
+(pour le développeur externe) est vérifié par `ExportedOpenApiTest` : après tout changement
+d'une route publiée ou d'une de ses `Data`, relancer
+`php artisan scramble:export --path=docs/openapi.json`. Les outils de dev de Scramble sont
+coupés (`dev_tools`) : ils ouvraient une route hors protection dès que `APP_DEBUG` est vrai.
+
 ## Le journal d'activité (2026-09-29)
 
 Qui a fait quoi : `spatie/laravel-activitylog`, table `activity_log` (migration fusionnée et
