@@ -806,7 +806,13 @@ l'un a échoué sur un délai d'attente — ce n'était pas Laravel 12.
 
 Montée depuis 8.2, qui ne reçoit plus de correctifs de sécurité après le 31/12/2026. Aucun
 changement de code : contrainte `"php": "^8.4"` et verrou Composer (aucun paquet monté),
-suite complète verte, types générés identiques, mêmes routes, aucune dépréciation. En local,
+suite complète verte, types générés identiques, mêmes routes, aucune dépréciation — vérifié
+avec `LOG_DEPRECATIONS_CHANNEL=stderr php8.4 artisan test` : par défaut le canal
+`deprecations` vaut `null` et Laravel JETTE ces messages, un grep de la sortie ou de
+`storage/logs` ne prouve donc rien. `round()` change en 8.4 (plus de pré-arrondi) : seuls
+diffèrent les quotients inexacts tombant sur un demi (`round(41/40*100)` : 103 → 102) ; les
+montants (sommes, écarts, produits entiers) ne bougent pas, un pourcentage de barre de
+progression peut perdre un point. En local,
 appeler `php8.4` tant que le `php` par défaut de la machine est 8.2 : Composer
 (`vendor/composer/platform_check.php`) refuse de démarrer sous 8.2.
 
