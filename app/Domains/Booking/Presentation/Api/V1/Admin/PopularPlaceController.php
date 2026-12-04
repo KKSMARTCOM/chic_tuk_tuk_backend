@@ -9,6 +9,7 @@ use App\Domains\Booking\Domain\OsmPlaceFilter;
 use App\Domains\Booking\Domain\PlaceText;
 use App\Models\PopularPlace;
 use App\Shared\Http\ApiException;
+use App\Shared\Http\GuardsInternalFailures;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -23,6 +24,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class PopularPlaceController
 {
+    use GuardsInternalFailures;
+
     /** Les champs comparés pour le journal d'une modification. */
     private const TRACKED = ['name', 'landmark', 'aliases', 'lat', 'lng', 'is_active'];
 
@@ -30,12 +33,12 @@ final class PopularPlaceController
 
     public function index(Request $request): JsonResponse
     {
-        return $this->guard($request, 'la lecture des lieux populaires', fn () => null);
+        return $this->respond($request, 'la lecture des lieux populaires', fn () => null);
     }
 
     public function store(Request $request): JsonResponse
     {
-        return $this->guard($request, 'l\'ajout d\'un lieu populaire', function () use ($request) {
+        return $this->respond($request, 'l\'ajout d\'un lieu populaire', function () use ($request) {
             $place = PopularPlace::create([
                 ...$this->validated($request),
                 'created_by' => $request->user()->id,
@@ -47,7 +50,7 @@ final class PopularPlaceController
 
     public function update(Request $request, string $place): JsonResponse
     {
-        return $this->guard($request, 'la modification d\'un lieu populaire', function () use ($request, $place) {
+        return $this->respond($request, 'la modification d\'un lieu populaire', function () use ($request, $place) {
             $model = PopularPlace::findOrFail($place);
             $before = $model->only(self::TRACKED);
             $model->fill($this->validated($request, $model));
@@ -70,7 +73,7 @@ final class PopularPlaceController
 
     public function destroy(Request $request, string $place): JsonResponse
     {
-        return $this->guard($request, 'la suppression d\'un lieu populaire', function () use ($place) {
+        return $this->respond($request, 'la suppression d\'un lieu populaire', function () use ($place) {
             $model = PopularPlace::findOrFail($place);
             $model->delete();
             $this->journal->popularPlaceRemoved($model->name);
@@ -129,20 +132,14 @@ final class PopularPlaceController
         ];
     }
 
-    /** @param  callable(): mixed  $run  l'écriture ; la réponse est toujours la liste à jour */
-    private function guard(Request $request, string $what, callable $run): JsonResponse
+    /** Une écriture, puis le cache vidé et la liste à jour, derrière la garde partagée. */
+    private function respond(Request $request, string $what, callable $run): JsonResponse
     {
-        try {
+        return $this->guard($request, $what, 'Le lieu n\'a pas pu être enregistré. Réessayez.', 'ADMIN_POPULAR_PLACES_WRITE_FAILED', function () use ($run) {
             $run();
             PopularPlacesCache::forget();
 
             return response()->json(AdminPopularPlacesData::current());
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error("Erreur lors de {$what} : ".$e->getMessage(), ['exception' => $e, 'user_id' => $request->user()?->id]);
-
-            return response()->json(['message' => 'Le lieu n\'a pas pu être enregistré. Réessayez.', 'code' => 'ADMIN_POPULAR_PLACES_WRITE_FAILED'], 500);
-        }
+        });
     }
 }

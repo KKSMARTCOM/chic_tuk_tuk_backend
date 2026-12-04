@@ -13,6 +13,7 @@ use App\Models\Driver;
 use App\Models\InternalAssignment;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
+use App\Shared\Http\GuardsInternalFailures;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -22,11 +23,13 @@ use Illuminate\Validation\ValidationException;
 /** Les affectations internes (spec 2026-10-09, §5.1). */
 final class InternalAssignmentController
 {
+    use GuardsInternalFailures;
+
     public function __construct(private readonly ActivityJournal $journal) {}
 
     public function store(Request $request, string $contractId, AssignInternalDriverData $data, AssignInternalDriver $assign, ShowVehicleContractDetail $show): JsonResponse
     {
-        return $this->guard($request, function () use ($request, $contractId, $data, $assign, $show) {
+        return $this->respond($request, function () use ($request, $contractId, $data, $assign, $show) {
             $assignment = $assign(VehicleContract::findOrFail($contractId), Driver::findOrFail($data->driverId), $data->startDate, $data->notes, $request->user());
             $this->journal->internalAssignmentCreated($assignment);
 
@@ -36,7 +39,7 @@ final class InternalAssignmentController
 
     public function end(Request $request, string $assignmentId, EndInternalAssignmentData $data, EndInternalAssignment $end, ShowVehicleContractDetail $show): JsonResponse
     {
-        return $this->guard($request, function () use ($request, $assignmentId, $data, $end, $show) {
+        return $this->respond($request, function () use ($request, $assignmentId, $data, $end, $show) {
             $assignment = InternalAssignment::findOrFail($assignmentId);
             $this->journal->internalAssignmentEnded($end($assignment, $data->endDate, 'manual', $request->user()));
 
@@ -47,7 +50,7 @@ final class InternalAssignmentController
     /** Les agents libres : actifs, sans contrat agent ni affectation interne en cours. */
     public function availableDrivers(Request $request): JsonResponse
     {
-        return $this->guard($request, fn () => response()->json(
+        return $this->respond($request, fn () => response()->json(
             Driver::query()
                 ->with('user')
                 ->whereHas('user', fn ($q) => $q->where('is_active', true))
@@ -60,16 +63,8 @@ final class InternalAssignmentController
         ));
     }
 
-    private function guard(Request $request, \Closure $action): JsonResponse
+    private function respond(Request $request, \Closure $action): JsonResponse
     {
-        try {
-            return $action();
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Erreur sur une affectation interne : '.$e->getMessage(), ['exception' => $e, 'user_id' => $request->user()?->id]);
-
-            return response()->json(['message' => 'L\'affectation n\'a pas pu être enregistrée. Réessayez.', 'code' => 'INTERNAL_ASSIGNMENT_FAILED'], 500);
-        }
+        return $this->guard($request, 'l\'enregistrement d\'une affectation interne', 'L\'affectation n\'a pas pu être enregistrée. Réessayez.', 'INTERNAL_ASSIGNMENT_FAILED', $action);
     }
 }

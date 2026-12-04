@@ -6,6 +6,7 @@ use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Content\Application\Data\AdminGlossaryData;
 use App\Models\GlossaryTerm;
 use App\Shared\Http\ApiException;
+use App\Shared\Http\GuardsInternalFailures;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,16 +20,18 @@ use Illuminate\Validation\ValidationException;
  */
 final class GlossaryController
 {
+    use GuardsInternalFailures;
+
     public function __construct(private readonly ActivityJournal $journal) {}
 
     public function show(Request $request): JsonResponse
     {
-        return $this->guard($request, 'la lecture du glossaire', fn () => null);
+        return $this->respond($request, 'la lecture du glossaire', fn () => null);
     }
 
     public function store(Request $request): JsonResponse
     {
-        return $this->guard($request, 'l\'ajout d\'un terme', function () use ($request) {
+        return $this->respond($request, 'l\'ajout d\'un terme', function () use ($request) {
             $term = GlossaryTerm::create($this->validated($request, null));
             $this->journal->glossaryTermCreated($term);
         });
@@ -36,7 +39,7 @@ final class GlossaryController
 
     public function update(Request $request, string $id): JsonResponse
     {
-        return $this->guard($request, 'la modification d\'un terme', function () use ($request, $id) {
+        return $this->respond($request, 'la modification d\'un terme', function () use ($request, $id) {
             $term = GlossaryTerm::findOrFail($id);
             $term->fill($this->validated($request, $term));
             $content = $term->isDirty(['term', 'definition']);
@@ -53,7 +56,7 @@ final class GlossaryController
 
     public function destroy(Request $request, string $id): JsonResponse
     {
-        return $this->guard($request, 'la suppression d\'un terme', function () use ($id) {
+        return $this->respond($request, 'la suppression d\'un terme', function () use ($id) {
             $term = GlossaryTerm::findOrFail($id);
             $term->delete();
             $this->journal->glossaryTermDeleted($term->term);
@@ -86,19 +89,13 @@ final class GlossaryController
         return $data;
     }
 
-    /** @param  callable(): mixed  $run  l'écriture ; la réponse est toujours le glossaire à jour */
-    private function guard(Request $request, string $what, callable $run): JsonResponse
+    /** Une écriture, puis le glossaire à jour, derrière la garde partagée. */
+    private function respond(Request $request, string $what, callable $run): JsonResponse
     {
-        try {
+        return $this->guard($request, $what, 'Le glossaire n\'a pas pu être enregistré. Réessayez.', 'ADMIN_GLOSSARY_WRITE_FAILED', function () use ($run) {
             $run();
 
             return response()->json(AdminGlossaryData::current());
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error("Erreur lors de {$what} : ".$e->getMessage(), ['exception' => $e, 'user_id' => $request->user()?->id]);
-
-            return response()->json(['message' => 'Le glossaire n\'a pas pu être enregistré. Réessayez.', 'code' => 'ADMIN_GLOSSARY_WRITE_FAILED'], 500);
-        }
+        });
     }
 }

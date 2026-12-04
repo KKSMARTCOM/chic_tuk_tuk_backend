@@ -44,6 +44,12 @@ final class ApiExceptionRenderer
             return $response;
         }
 
+        // Une panne déjà journalisée par `GuardsInternalFailures` : son message et son code,
+        // rien d'autre — surtout pas le message de l'exception d'origine.
+        if ($e instanceof InternalFailure) {
+            return response()->json(['message' => $e->getMessage(), 'code' => $e->errorCode], 500);
+        }
+
         if ($e instanceof ValidationException) {
             return self::json(422, 'VALIDATION_FAILED', $e->getMessage(), $e->errors());
         }

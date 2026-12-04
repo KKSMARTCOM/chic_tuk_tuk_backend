@@ -13,6 +13,7 @@ use App\Domains\Notification\Application\Notifier;
 use App\Models\VehicleContract;
 use App\Models\VehicleContractPreparationStep;
 use App\Shared\Http\ApiException;
+use App\Shared\Http\GuardsInternalFailures;
 use App\Shared\Support\BeninDate;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -29,6 +30,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class PreparationStepController
 {
+    use GuardsInternalFailures;
+
     public function __construct(
         private readonly ActivityJournal $journal,
         private readonly Notifier $notifier,
@@ -36,7 +39,7 @@ final class PreparationStepController
 
     public function store(Request $request, string $contractId, AddPreparationStep $add): JsonResponse
     {
-        return $this->guard($request, 'l\'ajout d\'une étape de préparation', function () use ($request, $contractId, $add) {
+        return $this->respond($request, 'l\'ajout d\'une étape de préparation', function () use ($request, $contractId, $add) {
             $contract = VehicleContract::findOrFail($contractId);
             $data = Validator::make($request->all(), ['label' => ['required', 'string', 'max:120']], self::MESSAGES)->validate();
             $step = $add($contract, $data['label']);
@@ -48,7 +51,7 @@ final class PreparationStepController
 
     public function update(Request $request, string $contractId, string $stepId, UpdatePreparationStep $update): JsonResponse
     {
-        return $this->guard($request, 'la modification d\'une étape de préparation', function () use ($request, $contractId, $stepId, $update) {
+        return $this->respond($request, 'la modification d\'une étape de préparation', function () use ($request, $contractId, $stepId, $update) {
             [$contract, $step] = $this->resolve($contractId, $stepId);
             $data = Validator::make($request->all(), [
                 'label' => ['sometimes', 'required', 'string', 'max:120'],
@@ -77,7 +80,7 @@ final class PreparationStepController
 
     public function destroy(Request $request, string $contractId, string $stepId, RemovePreparationStep $remove): JsonResponse
     {
-        return $this->guard($request, 'le retrait d\'une étape de préparation', function () use ($contractId, $stepId, $remove) {
+        return $this->respond($request, 'le retrait d\'une étape de préparation', function () use ($contractId, $stepId, $remove) {
             [$contract, $step] = $this->resolve($contractId, $stepId);
             $remove($contract, $step);
             $this->journal->preparationStepRemoved($contract, $step->label);
@@ -88,7 +91,7 @@ final class PreparationStepController
 
     public function attachProof(Request $request, string $contractId, string $stepId, AttachPreparationProof $attach): JsonResponse
     {
-        return $this->guard($request, 'l\'envoi de la preuve d\'une étape', function () use ($request, $contractId, $stepId, $attach) {
+        return $this->respond($request, 'l\'envoi de la preuve d\'une étape', function () use ($request, $contractId, $stepId, $attach) {
             [$contract, $step] = $this->resolve($contractId, $stepId);
             $data = Validator::make($request->all(), [
                 'file' => ['required', 'file', 'max:'.AttachPreparationProof::MAX_KILOBYTES, 'mimetypes:'.implode(',', AttachPreparationProof::MIME_TYPES)],
@@ -102,7 +105,7 @@ final class PreparationStepController
 
     public function removeProof(Request $request, string $contractId, string $stepId, RemovePreparationProof $remove): JsonResponse
     {
-        return $this->guard($request, 'le retrait de la preuve d\'une étape', function () use ($contractId, $stepId, $remove) {
+        return $this->respond($request, 'le retrait de la preuve d\'une étape', function () use ($contractId, $stepId, $remove) {
             [$contract, $step] = $this->resolve($contractId, $stepId);
             if ($remove($contract, $step)) {
                 $this->journal->preparationProofRemoved($step->refresh());
@@ -147,22 +150,17 @@ final class PreparationStepController
         return [$contract, $step];
     }
 
-    /** @param  callable(): AdminPreparationData  $run */
-    private function guard(Request $request, string $what, callable $run): JsonResponse
-    {
-        try {
-            return response()->json($run());
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, $what);
-        }
-    }
-
     private function failure(\Throwable $e, Request $request, string $what): JsonResponse
     {
         Log::error("Erreur lors de {$what} : ".$e->getMessage(), ['exception' => $e, 'user_id' => $request->user()?->id]);
 
         return response()->json(['message' => 'L\'étape de préparation n\'a pas pu être enregistrée. Réessayez.', 'code' => 'PREPARATION_STEP_FAILED'], 500);
+    }
+
+    /** La réponse JSON de `$run`, derrière la garde partagée. */
+    private function respond(Request $request, string $what, callable $run): JsonResponse
+    {
+        return $this->guard($request, $what, 'L\'étape de préparation n\'a pas pu être enregistrée. Réessayez.', 'PREPARATION_STEP_FAILED',
+            fn () => response()->json($run()));
     }
 }

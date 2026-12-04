@@ -25,6 +25,7 @@ use App\Domains\Finance\Application\Data\ValidatePaymentData;
 use App\Domains\Finance\Application\Data\ValidatePaymentsBatchData;
 use App\Models\Payment;
 use App\Shared\Http\ApiException;
+use App\Shared\Http\GuardsInternalFailures;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -43,6 +44,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class PaymentController
 {
+    use GuardsInternalFailures;
+
     /** Chaque écriture est tracée APRÈS sa réussite : voir `ActivityJournal`. */
     public function __construct(private readonly ActivityJournal $journal) {}
 
@@ -198,19 +201,4 @@ final class PaymentController
             ->get();
     }
 
-    private function guard(Request $request, string $what, string $message, string $code, \Closure $action): Response|JsonResponse
-    {
-        try {
-            return $action();
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error("Erreur lors de {$what} : ".$e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $request->user()?->id,
-            ]);
-
-            return response()->json(['message' => $message, 'code' => $code], 500);
-        }
-    }
 }

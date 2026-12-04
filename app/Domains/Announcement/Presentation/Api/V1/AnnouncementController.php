@@ -12,6 +12,7 @@ use App\Domains\Announcement\Presentation\Api\V1\Admin\AnnouncementController as
 use App\Models\AnnouncementAttachment;
 use App\Models\User;
 use App\Shared\Http\ApiException;
+use App\Shared\Http\GuardsInternalFailures;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -27,19 +28,21 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 final class AnnouncementController
 {
+    use GuardsInternalFailures;
+
     public function index(Request $request, ListMyAnnouncements $list): JsonResponse
     {
-        return $this->guard($request, fn () => response()->json($list($this->user($request), $request->query())));
+        return $this->respond($request, fn () => response()->json($list($this->user($request), $request->query())));
     }
 
     public function unreadCount(Request $request, CountUnreadAnnouncements $count): JsonResponse
     {
-        return $this->guard($request, fn () => response()->json($count($this->user($request))));
+        return $this->respond($request, fn () => response()->json($count($this->user($request))));
     }
 
     public function show(Request $request, string $announcement, ReadAnnouncement $read): JsonResponse
     {
-        return $this->guard($request, function () use ($request, $announcement, $read) {
+        return $this->respond($request, function () use ($request, $announcement, $read) {
             $recipient = $read($this->user($request), $announcement);
             $a = $recipient->announcement;
 
@@ -72,16 +75,8 @@ final class AnnouncementController
         return $user;
     }
 
-    private function guard(Request $request, \Closure $action): JsonResponse
+    private function respond(Request $request, \Closure $action): JsonResponse
     {
-        try {
-            return $action();
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Erreur sur un communiqué reçu : '.$e->getMessage(), ['exception' => $e, 'user_id' => $request->user()?->id]);
-
-            return response()->json(['message' => 'Vos communiqués n\'ont pas pu être chargés. Réessayez.', 'code' => 'ANNOUNCEMENTS_READ_FAILED'], 500);
-        }
+        return $this->guard($request, 'la lecture d\'un communiqué reçu', 'Vos communiqués n\'ont pas pu être chargés. Réessayez.', 'ANNOUNCEMENTS_READ_FAILED', $action);
     }
 }

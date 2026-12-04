@@ -14,6 +14,7 @@ use App\Domains\Notification\Application\Notifier;
 use App\Models\OwnerDisbursement;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
+use App\Shared\Http\GuardsInternalFailures;
 use App\Shared\Support\BeninDate;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -31,6 +32,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 final class DisbursementController
 {
+    use GuardsInternalFailures;
+
     public function __construct(
         private readonly ActivityJournal $journal,
         private readonly Notifier $notifier,
@@ -38,18 +41,18 @@ final class DisbursementController
 
     public function index(Request $request, string $contractId): JsonResponse
     {
-        return $this->guard($request, 'la lecture des versements', fn () => AdminDisbursementsData::forContract(VehicleContract::findOrFail($contractId)));
+        return $this->respond($request, 'la lecture des versements', fn () => AdminDisbursementsData::forContract(VehicleContract::findOrFail($contractId)));
     }
 
     /** Les contrats proposés au type « Versement propriétaire » de l'ajout d'un paiement. */
     public function contracts(Request $request, ListDisbursableContracts $list): JsonResponse
     {
-        return $this->guard($request, 'la lecture des contrats à verser', fn () => $list());
+        return $this->respond($request, 'la lecture des contrats à verser', fn () => $list());
     }
 
     public function store(Request $request, string $contractId, RecordDisbursement $record): JsonResponse
     {
-        return $this->guard($request, 'l\'enregistrement d\'un versement', function () use ($request, $contractId, $record) {
+        return $this->respond($request, 'l\'enregistrement d\'un versement', function () use ($request, $contractId, $record) {
             $contract = VehicleContract::with('vehicle')->findOrFail($contractId);
             $data = Validator::make($request->all(), $this->rules($contract), self::MESSAGES)->validate();
             $disbursement = $record($contract, $data, $request->file('proof'), $request->user());
@@ -63,7 +66,7 @@ final class DisbursementController
 
     public function update(Request $request, string $id, UpdateDisbursement $update): JsonResponse
     {
-        return $this->guard($request, 'la correction d\'un versement', function () use ($request, $id, $update) {
+        return $this->respond($request, 'la correction d\'un versement', function () use ($request, $id, $update) {
             $disbursement = OwnerDisbursement::with('contract')->findOrFail($id);
             UpdateDisbursement::assertRecorded($disbursement);
             $data = Validator::make($request->all(), [
@@ -81,7 +84,7 @@ final class DisbursementController
 
     public function cancel(Request $request, string $id, CancelDisbursement $cancel): JsonResponse
     {
-        return $this->guard($request, 'l\'annulation d\'un versement', function () use ($request, $id, $cancel) {
+        return $this->respond($request, 'l\'annulation d\'un versement', function () use ($request, $id, $cancel) {
             $disbursement = OwnerDisbursement::with('contract')->findOrFail($id);
             $data = Validator::make($request->all(), ['reason' => ['required', 'string', 'max:1000']], [
                 'reason.required' => 'Le motif de l\'annulation est obligatoire.',
@@ -142,22 +145,17 @@ final class DisbursementController
         'proof.mimetypes' => 'Le fichier doit être un PDF ou une image (JPG, PNG, WEBP).',
     ];
 
-    /** @param  callable(): (AdminDisbursementsData|DisbursableContractsData)  $run */
-    private function guard(Request $request, string $what, callable $run): JsonResponse
-    {
-        try {
-            return response()->json($run());
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, $what);
-        }
-    }
-
     private function failure(\Throwable $e, Request $request, string $what): JsonResponse
     {
         Log::error("Erreur lors de {$what} : ".$e->getMessage(), ['exception' => $e, 'user_id' => $request->user()?->id]);
 
         return response()->json(['message' => 'Le versement n\'a pas pu être enregistré. Réessayez.', 'code' => 'ADMIN_DISBURSEMENT_FAILED'], 500);
+    }
+
+    /** La réponse JSON de `$run`, derrière la garde partagée. */
+    private function respond(Request $request, string $what, callable $run): JsonResponse
+    {
+        return $this->guard($request, $what, 'Le versement n\'a pas pu être enregistré. Réessayez.', 'ADMIN_DISBURSEMENT_FAILED',
+            fn () => response()->json($run()));
     }
 }
