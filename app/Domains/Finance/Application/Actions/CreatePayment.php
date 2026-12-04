@@ -7,6 +7,7 @@ use App\Models\DriverContract;
 use App\Models\Payment;
 use App\Models\VehicleContract;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -25,6 +26,20 @@ final class CreatePayment
      */
     public function __invoke(array $data)
     {
+        return DB::transaction(fn () => $this->create($data));
+    }
+
+    private function create(array $data): Payment
+    {
+        // Commission et revenu d'abonnement se plafonnent sur le solde de l'AGENT : on le
+        // verrouille le temps de vérifier puis d'écrire, sans quoi deux saisies simultanées
+        // passeraient chacune le plafond (2026-12-04). Le paiement de contrat garde l'ordre
+        // de verrous des fiches — contrat agent, contrat véhicule, paiements — et n'est pas
+        // concerné.
+        if (in_array($data['payment_type'] ?? 'commission', ['commission', 'subscription_revenue'], true)) {
+            Driver::query()->whereKey($data['driver_id'])->lockForUpdate()->first();
+        }
+
         $driver = Driver::with('activeDriverContract')->findOrFail($data['driver_id']);
         $isContract = ($data['payment_type'] ?? null) === 'contract';
 
