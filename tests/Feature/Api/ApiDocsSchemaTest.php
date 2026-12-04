@@ -44,12 +44,116 @@ class ApiDocsSchemaTest extends TestCase
         $this->assertEqualsCanonicalizing($expected, array_keys($schema['properties'] ?? []));
     }
 
+    public function test_chaque_route_d_identity_est_documentee(): void
+    {
+        $doc = $this->openApiDocument();
+
+        $operations = [];
+        foreach ($doc['paths'] as $path => $methods) {
+            foreach ($methods as $method => $operation) {
+                if (str_starts_with($path, '/auth') || in_array(explode('/', $path)[2] ?? '', ['users', 'roles', 'permissions'], true)) {
+                    $operations["{$method} {$path}"] = $operation;
+                }
+            }
+        }
+
+        $this->assertCount(22, $operations, implode(', ', array_keys($operations)));
+        foreach ($operations as $name => $operation) {
+            $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
+        }
+        foreach (['post /auth/login', 'post /auth/password/forgot', 'post /auth/password/reset'] as $public) {
+            $this->assertSame([], $operations[$public]['security'] ?? null, "{$public} est publique");
+        }
+    }
+
+    /**
+     * Chaque réponse documentée d'Identity porte les clés de la réponse réelle, figée dans
+     * les instantanés de `IdentityResponseShapeTest`.
+     */
+    public function test_le_schema_documente_de_chaque_reponse_d_identity_a_les_cles_servies(): void
+    {
+        $doc = $this->openApiDocument();
+        $routes = [
+            'login' => ['post', '/auth/login'], 'me' => ['get', '/auth/me'], 'profile' => ['patch', '/auth/profile'],
+            'sessions' => ['get', '/auth/sessions'], 'forgot-known' => ['post', '/auth/password/forgot'],
+            'users-index' => ['get', '/admin/users'], 'users-store' => ['post', '/admin/users'],
+            'users-update' => ['put', '/admin/users/{userId}'], 'users-status' => ['post', '/admin/users/{userId}/status'],
+            'users-password' => ['post', '/admin/users/{userId}/password'], 'roles-index' => ['get', '/admin/roles'],
+            'roles-show' => ['get', '/admin/roles/{roleId}'], 'roles-store' => ['post', '/admin/roles'],
+            'roles-update' => ['put', '/admin/roles/{roleId}'], 'permissions' => ['get', '/admin/permissions'],
+        ];
+
+        foreach ($routes as $snapshot => [$method, $path]) {
+            $served = json_decode((string) file_get_contents(base_path("tests/Fixtures/identity-responses/{$snapshot}.json")), true);
+            $operation = $doc['paths'][$path][$method] ?? null;
+            $this->assertNotNull($operation, "{$method} {$path} absent de la doc");
+
+            $response = $operation['responses'][(string) $served['status']] ?? null;
+            $this->assertNotNull($response, "{$snapshot} : statut {$served['status']} non documenté");
+            $schema = $this->resolve($doc, $response['content']['application/json']['schema']);
+
+            if (array_is_list($served['body'])) {
+                $this->assertSame('array', $schema['type'], $snapshot);
+                $this->assertEqualsCanonicalizing(array_keys($served['body'][0]), array_keys($this->resolve($doc, $schema['items'])['properties']), $snapshot);
+            } else {
+                $this->assertEqualsCanonicalizing(array_keys($served['body']), array_keys($schema['properties'] ?? []), $snapshot);
+            }
+        }
+    }
+
+    public function test_une_creation_n_annonce_pas_de_200(): void
+    {
+        $doc = $this->openApiDocument();
+
+        foreach (['/admin/users', '/admin/roles'] as $path) {
+            $this->assertArrayHasKey('201', $doc['paths'][$path]['post']['responses'], $path);
+            $this->assertArrayNotHasKey('200', $doc['paths'][$path]['post']['responses'], $path);
+        }
+    }
+
+    public function test_les_routes_sans_corps_sont_documentees_en_204(): void
+    {
+        $doc = $this->openApiDocument();
+        $routes = [
+            ['post', '/auth/logout'], ['post', '/auth/logout-others'], ['post', '/auth/password'], ['post', '/auth/password/reset'],
+            ['delete', '/auth/sessions/{id}'], ['delete', '/admin/users/{userId}'], ['delete', '/admin/roles/{roleId}'],
+        ];
+
+        foreach ($routes as [$method, $path]) {
+            $responses = $doc['paths'][$path][$method]['responses'];
+            $this->assertArrayHasKey('204', $responses, "{$method} {$path}");
+            $this->assertArrayNotHasKey('200', $responses, "{$method} {$path}");
+            $this->assertArrayNotHasKey('content', $responses['204'], "{$method} {$path}");
+        }
+    }
+
+    public function test_les_parametres_de_la_liste_des_administrateurs_sont_documentes(): void
+    {
+        $parameters = array_column($this->openApiDocument()['paths']['/admin/users']['get']['parameters'] ?? [], null, 'name');
+
+        foreach (['filter[search]', 'filter[is_active]', 'sort', 'page', 'per_page'] as $name) {
+            $this->assertArrayHasKey($name, $parameters, $name);
+            $this->assertSame('query', $parameters[$name]['in']);
+        }
+        $this->assertStringContainsString('-created_at', $parameters['sort']['description']);
+    }
+
+    public function test_les_codes_d_erreur_metier_sont_documentes(): void
+    {
+        $description = $this->openApiDocument()['paths']['/auth/login']['post']['description'];
+
+        foreach (['ACCOUNT_LOCKED', 'ACCOUNT_DISABLED', 'PROFIL_AMBIGUOUS', 'LOGIN_FAILED'] as $code) {
+            $this->assertStringContainsString($code, $description);
+        }
+    }
+
     /** @return array<string, mixed> */
     private function openApiDocument(): array
     {
         $config = Scramble::getGeneratorConfig('default');
 
-        return app(Generator::class)->generate($config)->spec($config->openApiVersion());
+        // Aller-retour JSON : le document tel qu'un client le lit (objets vides compris).
+        return json_decode(json_encode(app(Generator::class)->generate($config)->spec($config->openApiVersion())), true);
     }
 
     /**

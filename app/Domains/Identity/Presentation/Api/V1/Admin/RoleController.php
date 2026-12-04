@@ -13,6 +13,8 @@ use App\Domains\Identity\Application\Data\AdminRoleDetailData;
 use App\Domains\Identity\Application\Data\AdminRoleFormData;
 use App\Domains\Identity\Application\Data\AdminRolePageData;
 use App\Domains\Identity\Application\Journal\IdentityJournal;
+use App\Shared\Http\ApiDocs\Created;
+use App\Shared\Http\ApiDocs\NoContent;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
@@ -56,9 +58,8 @@ final class RoleController
      *
      * Le nom technique naît du libellé. `403 ROLE_BEYOND_ACTOR` : on ne donne pas une
      * permission qu'on n'a pas soi-même.
-     *
-     * @status 201
      */
+    #[Created]
     public function store(Request $request, AdminRoleFormData $data, CreateRole $create): AdminRoleDetailData
     {
         return $this->guard($request, 'la création du rôle', 'Ce rôle n\'a pas pu être créé.', 'ROLE_CREATE_FAILED', function () use ($request, $data, $create) {
@@ -91,6 +92,7 @@ final class RoleController
      * `409 ROLE_REFERENCE_LOCKED` (rôle de référence), `409 ROLE_IN_USE` (des comptes le
      * portent), `403 ROLE_BEYOND_ACTOR`.
      */
+    #[NoContent]
     public function destroy(Request $request, string $roleId, FindRole $find, DeleteRole $delete): Response
     {
         return $this->guard($request, 'la suppression du rôle', 'Ce rôle n\'a pas pu être supprimé.', 'ROLE_DELETE_FAILED', function () use ($request, $roleId, $find, $delete) {

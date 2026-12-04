@@ -10,6 +10,7 @@ use App\Domains\Identity\Application\Data\UpdateProfileData;
 use App\Domains\Identity\Application\Data\UserData;
 use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Shared\Http\ApiException;
+use App\Shared\Http\ApiDocs\NoContent;
 use App\Shared\Http\GuardsInternalFailures;
 use App\Shared\Http\InternalFailure;
 use Dedoc\Scramble\Attributes\Group;
@@ -77,6 +78,7 @@ final class AuthController
      *
      * Coupe le seul jeton courant : les autres appareils restent connectés.
      */
+    #[NoContent]
     public function logout(Request $request, IdentityJournal $journal): Response
     {
         return $this->guard($request, 'la déconnexion', 'La déconnexion a échoué pour une raison technique. Réessayez.', 'LOGOUT_FAILED', function () use ($request, $journal) {

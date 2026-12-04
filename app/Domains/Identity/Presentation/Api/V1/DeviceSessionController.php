@@ -8,10 +8,10 @@ use App\Domains\Identity\Application\Actions\RevokeOtherDeviceSessions;
 use App\Domains\Identity\Application\Data\DeviceSessionData;
 use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Domain\Models\User;
+use App\Shared\Http\ApiDocs\NoContent;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
-use Spatie\LaravelData\DataCollection;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -31,12 +31,12 @@ final class DeviceSessionController
      * Les sessions encore valides, la plus récemment active d'abord ; `is_current` marque
      * celle de la requête.
      *
-     * @return DataCollection<int, DeviceSessionData>
+     * @return list<DeviceSessionData>
      */
-    public function index(Request $request, ListDeviceSessions $list): DataCollection
+    public function index(Request $request, ListDeviceSessions $list): array
     {
         return $this->guard($request, 'la lecture des appareils connectés', 'La liste des appareils n\'a pas pu être chargée. Réessayez.', 'SESSIONS_READ_FAILED',
-            fn () => DeviceSessionData::collect($list($this->user($request)), DataCollection::class));
+            fn () => $list($this->user($request)));
     }
 
     /**
@@ -44,6 +44,7 @@ final class DeviceSessionController
      *
      * `404 NOT_FOUND` si la session n'est pas la vôtre ou n'existe plus.
      */
+    #[NoContent]
     public function destroy(Request $request, int $id, RevokeDeviceSession $revoke, IdentityJournal $journal): Response
     {
         return $this->guard($request, 'la déconnexion d\'un appareil', 'Cet appareil n\'a pas pu être déconnecté. Réessayez.', 'SESSION_REVOKE_FAILED', function () use ($request, $id, $revoke, $journal) {
@@ -55,6 +56,7 @@ final class DeviceSessionController
     }
 
     /** Déconnecter tous mes autres appareils. */
+    #[NoContent]
     public function logoutOthers(Request $request, RevokeOtherDeviceSessions $revoke, IdentityJournal $journal): Response
     {
         return $this->guard($request, 'la déconnexion des autres appareils', 'Les autres appareils n\'ont pas pu être déconnectés. Réessayez.', 'SESSIONS_REVOKE_FAILED', function () use ($request, $revoke, $journal) {

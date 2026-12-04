@@ -16,8 +16,11 @@ use App\Domains\Identity\Application\Data\SetAdminUserStatusData;
 use App\Domains\Identity\Application\Data\UpdateAdminUserPasswordData;
 use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Shared\Data\MessageData;
+use App\Shared\Http\ApiDocs\Created;
+use App\Shared\Http\ApiDocs\NoContent;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -36,6 +39,11 @@ final class UserController
     public function __construct(private readonly IdentityJournal $journal) {}
 
     /** Les comptes administrateurs, filtrés, triés et paginés. */
+    #[QueryParameter('filter[search]', 'Contenu dans le nom, l\'e-mail ou le téléphone.', type: 'string')]
+    #[QueryParameter('filter[is_active]', 'Comptes actifs (`true`) ou désactivés (`false`).', type: 'bool')]
+    #[QueryParameter('sort', 'Un de `created_at`, `name`, `email`, `is_active` ; `-` devant pour l\'ordre décroissant. Par défaut `-created_at`.', type: 'string', default: '-created_at')]
+    #[QueryParameter('page', 'Numéro de page.', type: 'int', default: 1)]
+    #[QueryParameter('per_page', 'Comptes par page, au plus 100.', type: 'int', default: 25)]
     public function index(Request $request, ListAdminUsers $list): AdminUserPageData
     {
         return $this->guard($request, 'la liste des administrateurs', 'La liste des administrateurs n\'a pas pu être chargée. Réessayez.', 'ADMIN_USERS_FAILED',
@@ -44,9 +52,8 @@ final class UserController
 
     /**
      * Créer un compte administrateur.
-     *
-     * @status 201
      */
+    #[Created]
     public function store(Request $request, AdminUserFormData $data, CreateAdminUser $create): AdminUserListItemData
     {
         return $this->guard($request, 'la création de l\'administrateur', 'Cet administrateur n\'a pas pu être créé.', 'ADMIN_USER_CREATE_FAILED', function () use ($request, $data, $create) {
@@ -112,6 +119,7 @@ final class UserController
      * `409 USER_SELF_DELETION` (son propre compte), `409 USER_NOT_DELETABLE` (des
      * réservations sont enregistrées à son nom : le désactiver à la place).
      */
+    #[NoContent]
     public function destroy(Request $request, string $userId, FindAdminUser $find, DeleteAdminUser $delete): Response
     {
         return $this->guard($request, 'la suppression de l\'administrateur', 'Cet administrateur n\'a pas pu être supprimé.', 'ADMIN_USER_DELETE_FAILED', function () use ($request, $userId, $find, $delete) {

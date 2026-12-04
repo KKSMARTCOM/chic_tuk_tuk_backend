@@ -831,6 +831,17 @@ d'une route publiée ou d'une de ses `Data`, relancer
 `php artisan scramble:export --path=docs/openapi.json`. Les outils de dev de Scramble sont
 coupés (`dev_tools`) : ils ouvraient une route hors protection dès que `APP_DEBUG` est vrai.
 
+Ce que Scramble ne voit pas, à écrire sur la méthode du contrôleur (rien d'autre à la main) :
+- la première ligne du PHPDoc est le résumé, le reste la description — y mettre les refus
+  métier (`409 ROLE_IN_USE`…) lus dans l'action, jamais inventés ;
+- `#[Created]` quand la méthode renvoie `…->created()` (201), `#[NoContent]` quand elle
+  renvoie `response()->noContent()` (204) — `DocumentStatus` corrige le 200 déduit ;
+- les paramètres de liste (`filter[…]`, `sort`, `page`, `per_page`) en `#[QueryParameter]` :
+  `ListQuery` les lit dans `$request->query()`, invisible pour Scramble ;
+- une liste de `Data` se type `array` + `@return list<XData>` : l'extension ne lit pas les
+  éléments d'une `DataCollection` ;
+- `#[Group('Domaine — Espace')]` sur la classe.
+
 ## Le journal d'activité (2026-09-29)
 
 Qui a fait quoi : `spatie/laravel-activitylog`, table `activity_log` (migration fusionnée et

@@ -10,6 +10,7 @@ use App\Domains\Identity\Application\Data\ForgotPasswordData;
 use App\Domains\Identity\Application\Data\ResetPasswordData;
 use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Shared\Data\MessageData;
+use App\Shared\Http\ApiDocs\NoContent;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
@@ -29,6 +30,7 @@ final class PasswordController
      *
      * Exige le mot de passe actuel. `500 PASSWORD_CHANGE_FAILED` en cas de panne.
      */
+    #[NoContent]
     public function change(ChangePasswordData $data, Request $request, ChangePassword $change, IdentityJournal $journal): Response
     {
         return $this->guard($request, 'le changement de mot de passe', 'Le changement de mot de passe a échoué pour une raison technique. Réessayez.', 'PASSWORD_CHANGE_FAILED', function () use ($data, $request, $change, $journal) {
@@ -69,6 +71,7 @@ final class PasswordController
      *
      * `500 PASSWORD_RESET_FAILED` en cas de panne : redemander un lien.
      */
+    #[NoContent]
     public function reset(ResetPasswordData $data, Request $request, ResetPassword $reset, IdentityJournal $journal): Response
     {
         return $this->guard($request, 'la réinitialisation du mot de passe', 'La réinitialisation a échoué pour une raison technique. Redemandez un lien.', 'PASSWORD_RESET_FAILED', function () use ($data, $reset, $journal) {
