@@ -1,7 +1,7 @@
 # ================================
 # Stage 1 : dépendances PHP (plus d'assets front depuis le 2026-09-27 : API seule)
 # ================================
-FROM php:8.2-fpm-alpine AS builder
+FROM php:8.4-fpm-alpine AS builder
 
 # ⚠️ `apk upgrade` d'abord (2026-10-21) : l'image de base en cache peut retarder sur le dépôt
 # Alpine. Le 2026-10-21, elle portait musl 1.2.6-r2 quand les paquets -dev exigeaient
@@ -32,7 +32,7 @@ RUN composer dump-autoload --optimize --no-dev 2>/dev/null || true
 # ================================
 # Stage 2 : Image de production
 # ================================
-FROM php:8.2-fpm-alpine AS production
+FROM php:8.4-fpm-alpine AS production
 
 # Dépendances runtime + netcat pour le check DB dans start.sh — après `apk upgrade`, pour que
 # les paquets de base suivent le dépôt (voir l'étape builder).
