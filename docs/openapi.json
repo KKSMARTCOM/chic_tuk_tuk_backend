@@ -1193,11 +1193,16 @@
                     },
                     "password": {
                         "type": "string"
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "description": "Recopie de `password`, \u00e0 l'identique."
                     }
                 },
                 "required": [
                     "current_password",
-                    "password"
+                    "password",
+                    "password_confirmation"
                 ],
                 "title": "ChangePasswordData"
             },
@@ -1340,11 +1345,16 @@
                     },
                     "password": {
                         "type": "string"
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "description": "Recopie de `password`, \u00e0 l'identique."
                     }
                 },
                 "required": [
                     "token",
-                    "password"
+                    "password",
+                    "password_confirmation"
                 ],
                 "title": "ResetPasswordData"
             },
@@ -1365,10 +1375,15 @@
                 "properties": {
                     "password": {
                         "type": "string"
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "description": "Recopie de `password`, \u00e0 l'identique."
                     }
                 },
                 "required": [
-                    "password"
+                    "password",
+                    "password_confirmation"
                 ],
                 "title": "UpdateAdminUserPasswordData"
             },

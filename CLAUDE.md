@@ -748,7 +748,10 @@ aucune annotation. Servie à `/docs/api` (page) et `/docs/api.json`, derrière H
 (`API_DOCS_USER`, `API_DOCS_PASSWORD`, `ProtectApiDocs`) : **sans ces variables, 404**.
 `config/api-docs.php` liste les domaines publiés ; un domaine y entre une fois rangé et
 documenté. La permission de chaque route est lue sur son middleware (`DocumentPermission`) ;
-le jeton exigé, sur `auth:sanctum` (`MiddlewareAuthSecurityStrategy`). ⚠️ `docs/openapi.json`
+le jeton exigé, sur `auth:sanctum` (`MiddlewareAuthSecurityStrategy`). Les champs
+`…_confirmation` qu'exige une règle `confirmed` sont ajoutés au corps documenté depuis les
+`rules()` de la `Data` (`DocumentConfirmation`, 2026-12-05 : l'extension ne les voit pas, la doc
+menait au 422). ⚠️ `docs/openapi.json`
 (pour le développeur externe) est vérifié par `ExportedOpenApiTest` : après tout changement
 d'une route publiée ou d'une de ses `Data`, relancer
 `php artisan scramble:export --path=docs/openapi.json`. Les outils de dev de Scramble sont

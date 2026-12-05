@@ -67,6 +67,26 @@ class ApiDocsSchemaTest extends TestCase
     }
 
     /**
+     * Une règle `confirmed` exige un champ `…_confirmation` que la `Data` ne déclare pas :
+     * sans lui, la doc menait tout droit au 422 (essai staging du 2026-12-05).
+     */
+    public function test_les_champs_de_confirmation_sont_documentes(): void
+    {
+        config(['api-docs.domains' => ['Identity']]);
+        $doc = $this->openApiDocument();
+
+        foreach (['/auth/password', '/auth/password/reset', '/admin/users/{userId}/password'] as $path) {
+            $schema = $this->resolve($doc, $doc['paths'][$path]['post']['requestBody']['content']['application/json']['schema']);
+
+            $this->assertSame('string', $schema['properties']['password_confirmation']['type'] ?? null, $path);
+            $this->assertContains('password_confirmation', $schema['required'] ?? [], $path);
+        }
+
+        $login = $this->resolve($doc, $doc['paths']['/auth/login']['post']['requestBody']['content']['application/json']['schema']);
+        $this->assertArrayNotHasKey('password_confirmation', $login['properties']);
+    }
+
+    /**
      * Chaque réponse documentée d'Identity porte les clés de la réponse réelle, figée dans
      * les instantanés de `IdentityResponseShapeTest`.
      */

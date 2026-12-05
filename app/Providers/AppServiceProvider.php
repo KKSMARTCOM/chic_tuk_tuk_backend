@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use App\Shared\Http\ApiDocs\ApiDocs;
+use App\Shared\Http\ApiDocs\DocumentConfirmation;
 use App\Shared\Http\ApiDocs\DocumentStatus;
 use App\Shared\Http\ApiDocs\DocumentPermission;
 use Dedoc\Scramble\Scramble;
@@ -81,7 +82,7 @@ class AppServiceProvider extends ServiceProvider
         // permission de chaque route lue sur son middleware.
         Scramble::configure()
             ->routes(fn (Route $route) => ApiDocs::includes($route))
-            ->withOperationTransformers([DocumentPermission::class, DocumentStatus::class]);
+            ->withOperationTransformers([DocumentPermission::class, DocumentStatus::class, DocumentConfirmation::class]);
 
         if (env(key: 'APP_ENV') !== 'local') {
             URL::forceScheme(scheme: 'https');
