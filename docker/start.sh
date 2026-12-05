@@ -25,6 +25,13 @@ echo "==> Base de données disponible !"
 echo "==> Exécution des migrations..."
 php /var/www/html/artisan migrate --force
 
+# Le cache des permissions de Spatie vit en base (CACHE_STORE=database) : il survit au
+# redéploiement. Le vider à chaque démarrage (2026-12-05) évite de servir des rôles et
+# permissions d'avant le Deploy. Un échec ne bloque pas le démarrage : le cache expire
+# de lui-même au bout de 24 h.
+echo "==> Vidage du cache des permissions..."
+php /var/www/html/artisan permission:cache-reset || echo "⚠️  permission:cache-reset a échoué (le cache expirera sous 24 h)"
+
 # Vider les anciens caches avant de reconstruire
 echo "==> Optimisation..."
 php /var/www/html/artisan config:clear

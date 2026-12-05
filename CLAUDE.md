@@ -1309,7 +1309,8 @@ Image Docker construite depuis `Dockerfile` (build pack Dockerfile de Coolify), 
 étage Node depuis le 2026-09-27 (plus d'assets à construire) :
 nginx + php-fpm + 2 workers `queue:work` + boucle scheduler, orchestrés par supervisord.
 `docker/start.sh` attend PostgreSQL, puis lance **`migrate --force` à chaque démarrage**
-et reconstruit les caches (config, routes, vues — le gabarit d'e-mail de
+vide le cache des permissions de Spatie (`permission:cache-reset`, 2026-12-05 : il vit en
+base et survivait au redéploiement ; un échec ne bloque pas le démarrage) et reconstruit les caches (config, routes, vues — le gabarit d'e-mail de
 réinitialisation est la dernière vue Blade) — les variables d'environnement
 n'existent pas au build. Une migration est donc exécutée en production dès que l'image
 est déployée : elle doit être compatible avec l'image précédente (rollback).
