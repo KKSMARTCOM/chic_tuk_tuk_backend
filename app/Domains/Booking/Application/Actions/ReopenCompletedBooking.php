@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Booking\Application\Notifications\BookingNotifications;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Commission;
 use App\Models\Driver;
@@ -41,7 +41,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class ReopenCompletedBooking
 {
-    public function __construct(private readonly Notifier $notifier) {}
+    public function __construct(private readonly BookingNotifications $notifications) {}
 
     public function __invoke(Booking $booking): Booking
     {
@@ -77,7 +77,7 @@ final class ReopenCompletedBooking
 
         // ⚠️ APRÈS la transaction, comme toute notification : dedans, elle partirait pour
         // une opération qu'un `rollback` annulerait ensuite.
-        $this->notifier->bookingReopened($booking->refresh());
+        $this->notifications->bookingReopened($booking->refresh());
 
         return $booking;
     }

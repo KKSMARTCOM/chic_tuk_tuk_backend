@@ -4,7 +4,7 @@ namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Booking\Domain\Rules\SubscriptionCalendar;
 use App\Domains\Booking\Domain\Rules\PriceCalculator;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Booking\Application\Notifications\BookingNotifications;
 use App\Domains\Booking\Domain\Models\Booking;
 use Carbon\Carbon;
 
@@ -158,7 +158,7 @@ final class CreateBooking
             ]);
         }
 
-        // ⚠️ Passe par le Notifier, qui porte la table de routage, plutôt que d'appeler
+        // ⚠️ Passe par BookingNotifications, qui porte la table de routage, plutôt que d'appeler
         // l'envoi directement : c'était le SEUL déclencheur de notification de toute
         // l'application, et son URL pointait vers une route Blade qu'un front Nuxt ne
         // sait pas ouvrir.
@@ -167,7 +167,7 @@ final class CreateBooking
             app(CreateEnrollment::class)($booking);
         }
 
-        app(Notifier::class)->bookingCreated($booking);
+        app(BookingNotifications::class)->bookingCreated($booking);
 
         return $booking;
     }

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Notification;
 
 use App\Domains\Identity\Domain\Enums\Profil;
+use App\Domains\Booking\Application\Notifications\BookingNotifications;
 use App\Domains\Notification\Application\Notifier;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
@@ -65,6 +66,11 @@ class NotificationRoutingTest extends TestCase
         return app(Notifier::class);
     }
 
+    private function bookingNotifications(): BookingNotifications
+    {
+        return app(BookingNotifications::class);
+    }
+
     /** @return list<string> les noms des destinataires, triés */
     private function destinataires(): array
     {
@@ -82,7 +88,7 @@ class NotificationRoutingTest extends TestCase
 
     public function test_une_course_acceptee_previent_les_administrateurs_et_eux_seuls(): void
     {
-        $this->notifier()->bookingAccepted($this->course(), $this->agent);
+        $this->bookingNotifications()->bookingAccepted($this->course(), $this->agent);
 
         $this->assertSame(['Admin Deux', 'Admin Un'], $this->destinataires());
     }
@@ -91,7 +97,7 @@ class NotificationRoutingTest extends TestCase
     {
         // Un accusé de réception de son propre geste est du bruit, et le bruit finit par
         // faire couper les notifications.
-        $this->notifier()->bookingAccepted($this->course(), $this->agent);
+        $this->bookingNotifications()->bookingAccepted($this->course(), $this->agent);
 
         $this->assertDatabaseMissing('notifications', ['user_id' => $this->agent->id]);
     }
@@ -100,10 +106,10 @@ class NotificationRoutingTest extends TestCase
     {
         $course = $this->course();
 
-        $this->notifier()->bookingStarted($course, $this->agent);
-        $this->notifier()->bookingCompleted($course, $this->agent);
-        $this->notifier()->bookingCancelled($course, $this->agent, 'Client absent');
-        $this->notifier()->subscriptionRevoked($course, $this->agent);
+        $this->bookingNotifications()->bookingStarted($course, $this->agent);
+        $this->bookingNotifications()->bookingCompleted($course, $this->agent);
+        $this->bookingNotifications()->bookingCancelled($course, $this->agent, 'Client absent');
+        $this->bookingNotifications()->subscriptionRevoked($course, $this->agent);
 
         // Quatre événements, deux administrateurs : huit notifications, et aucune ailleurs.
         $this->assertSame(8, Notification::count());
@@ -114,7 +120,7 @@ class NotificationRoutingTest extends TestCase
     {
         // Sans le motif, l'administrateur doit ouvrir la course pour savoir ce qui s'est
         // passé — ce que la notification est justement censée lui épargner.
-        $this->notifier()->bookingCancelled($this->course(), $this->agent, 'Client absent');
+        $this->bookingNotifications()->bookingCancelled($this->course(), $this->agent, 'Client absent');
 
         $this->assertStringContainsString('Client absent', Notification::first()->message);
     }
@@ -124,7 +130,7 @@ class NotificationRoutingTest extends TestCase
         // ⚠️ Les administrateurs ont été ajoutés le 2026-09-22 : ils ne voyaient une
         // nouvelle réservation qu'en ouvrant l'application, alors que ce sont eux qui
         // affectent les courses qu'aucun agent ne prend.
-        $this->notifier()->bookingCreated($this->course());
+        $this->bookingNotifications()->bookingCreated($this->course());
 
         $this->assertSame(
             ['Admin Deux', 'Admin Un', 'Awa Dossou', 'Kofi Mensah'],
@@ -142,7 +148,7 @@ class NotificationRoutingTest extends TestCase
          */
         $course = $this->course();
 
-        $this->notifier()->bookingCreated($course);
+        $this->bookingNotifications()->bookingCreated($course);
 
         $parPersonne = Notification::with('user')->get()->keyBy(fn ($n) => $n->user->name);
 
@@ -160,7 +166,7 @@ class NotificationRoutingTest extends TestCase
         $course = $this->course();
         $course->update(['driver_id' => $driver->id, 'status' => 'completed']);
 
-        $this->notifier()->bookingReopened($course->refresh());
+        $this->bookingNotifications()->bookingReopened($course->refresh());
 
         $this->assertSame([$this->agent->name], $this->destinataires());
     }
@@ -337,7 +343,7 @@ class NotificationRoutingTest extends TestCase
          */
         $course = $this->course();
 
-        $this->notifier()->bookingAccepted($course, $this->agent);
+        $this->bookingNotifications()->bookingAccepted($course, $this->agent);
 
         $this->assertSame("/admin/bookings/{$course->id}", Notification::first()->data['url']);
     }

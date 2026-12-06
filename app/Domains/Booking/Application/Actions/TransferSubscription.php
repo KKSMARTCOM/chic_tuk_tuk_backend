@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Booking\Application\Notifications\BookingNotifications;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Shared\Http\ApiException;
@@ -26,7 +26,7 @@ use Illuminate\Support\Facades\Log;
  */
 final class TransferSubscription
 {
-    public function __construct(private readonly Notifier $notifier) {}
+    public function __construct(private readonly BookingNotifications $notifications) {}
 
     public function __invoke(string $parentId, string $newDriverId): Booking
     {
@@ -75,11 +75,11 @@ final class TransferSubscription
             return $parent;
         });
 
-        // Après validation — et `Notifier` n'échoue jamais bruyamment : un échec d'envoi
+        // Après validation — et `BookingNotifications` n'échoue jamais bruyamment : un échec d'envoi
         // ne doit pas annuler le transfert.
         $newAgent = Driver::with('user')->find($newDriverId)?->user;
         if ($newAgent) {
-            $this->notifier->subscriptionTransferred($parent, $newAgent);
+            $this->notifications->subscriptionTransferred($parent, $newAgent);
         }
 
         return $parent->refresh();

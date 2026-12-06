@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Application\Actions;
 use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Data\SubmitEnrollmentData;
 use App\Domains\Booking\Domain\Rules\EnrollmentAccess;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Booking\Application\Notifications\BookingNotifications;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollmentPerson;
@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Storage;
  */
 final class SubmitEnrollment
 {
-    public function __construct(private readonly Notifier $notifier, private readonly BookingJournal $journal) {}
+    public function __construct(private readonly BookingNotifications $notifications, private readonly BookingJournal $journal) {}
 
     public function __invoke(string $token, SubmitEnrollmentData $data, ?UploadedFile $file): SubscriptionEnrollment
     {
@@ -59,7 +59,7 @@ final class SubmitEnrollment
             throw $e;
         }
 
-        $this->notifier->enrollmentSubmitted($enrollment);
+        $this->notifications->enrollmentSubmitted($enrollment);
         $this->journal->enrollmentSubmitted($enrollment);
 
         return $enrollment;

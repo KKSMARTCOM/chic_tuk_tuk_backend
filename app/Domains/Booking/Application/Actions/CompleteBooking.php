@@ -3,7 +3,7 @@
 namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Finance\Application\Actions\RecordCommission;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Booking\Application\Notifications\BookingNotifications;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Shared\Http\ApiException;
@@ -20,7 +20,7 @@ final class CompleteBooking
 {
     public function __construct(
         private readonly RecordCommission $recordCommission,
-        private readonly Notifier $notifier,
+        private readonly BookingNotifications $notifications,
     ) {}
 
     public function __invoke(string $bookingId, string $driverId): Booking
@@ -72,13 +72,13 @@ final class CompleteBooking
 
         /**
          * ⚠️ APRÈS la transaction, jamais dedans : un push envoyé à l'intérieur
-         * partirait pour une opération qu'un `rollback` annulerait ensuite. `Notifier`
+         * partirait pour une opération qu'un `rollback` annulerait ensuite. `BookingNotifications`
          * n'échoue jamais bruyamment — une notification ne doit pas casser l'action.
          */
         $agent = Driver::with('user')->find($driverId)?->user;
 
         if ($agent) {
-            $this->notifier->bookingCompleted($resultat, $agent);
+            $this->notifications->bookingCompleted($resultat, $agent);
         }
 
         return $resultat;
