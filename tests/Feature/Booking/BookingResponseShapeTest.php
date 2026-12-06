@@ -179,7 +179,7 @@ class BookingResponseShapeTest extends TestCase
     public function test_agent(): void
     {
         $free = $this->createAdminBooking(['client_name' => 'Course libre']);
-        $this->createAdminBooking(['client_name' => 'Abonné', 'days' => 5, 'week_days' => 'lun_ven']);
+        $this->createAdminBooking(['client_name' => 'Abonné', 'days' => 5, 'week_days' => 'lun_ven', 'pickup_time' => '16:00']);
 
         $this->snapshot(self::DIR, 'driver-available', $this->driverApi()->getJson('/api/v1/driver/bookings/available'));
         $this->snapshot(self::DIR, 'driver-accept', $this->driverApi()->postJson("/api/v1/driver/bookings/{$free}/accept"));
