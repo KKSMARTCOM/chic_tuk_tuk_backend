@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Booking\Domain\Models;
 
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 
 /** Un enfant ou un adulte transporté (spec 2026-10-14, §3.2). */

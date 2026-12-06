@@ -4,8 +4,8 @@ namespace App\Console\Commands;
 
 use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Booking\Domain\BookingLifecycle;
-use App\Models\Booking;
-use App\Models\SubscriptionEnrollment;
+use App\Domains\Booking\Domain\Models\Booking;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;

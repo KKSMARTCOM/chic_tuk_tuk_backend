@@ -3,7 +3,7 @@
 namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Booking\Domain\EnrollmentAccess;
-use App\Models\SubscriptionEnrollment;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Shared\Http\ApiException;
 
 /** Repousser le lien de 30 jours ; le jeton ne change pas (spec 2026-10-14, §5.2). */

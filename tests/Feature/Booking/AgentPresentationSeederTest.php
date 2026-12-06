@@ -7,7 +7,7 @@ use App\Domains\Booking\Application\Actions\ListAssignedBookings;
 use App\Domains\Booking\Application\Actions\ListBookingHistory;
 use App\Domains\Notification\Application\Actions\ListNotifications;
 use App\Domains\Workforce\Application\Actions\ListDriverLeaves;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Commission;
 use App\Models\Driver;
 use App\Models\DriverContract;

@@ -6,7 +6,7 @@ use App\Domains\Booking\Application\Data\Concerns\DescribesBookingKind;
 use App\Domains\Booking\Application\Data\Concerns\MapsBookingSchedule;
 use App\Domains\Booking\Domain\BookingLifecycle;
 use App\Domains\Booking\Domain\PriceCalculator;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Enums\BookingStatus;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;

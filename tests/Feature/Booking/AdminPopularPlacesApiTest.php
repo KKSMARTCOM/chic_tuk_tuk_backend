@@ -3,7 +3,7 @@
 namespace Tests\Feature\Booking;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\PopularPlace;
+use App\Domains\Booking\Domain\Models\PopularPlace;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;

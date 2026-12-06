@@ -4,13 +4,13 @@ namespace App\Domains\Notification\Application;
 
 use App\Domains\Finance\Application\Mail\DisbursementMail;
 use App\Models\Announcement;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\LeaveRequest;
 use App\Models\Notification;
 use App\Models\OwnerDisbursement;
 use App\Models\Payment;
 use App\Models\RemunerationStatement;
-use App\Models\SubscriptionEnrollment;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\VehicleContract;
 use App\Models\Vehicle;

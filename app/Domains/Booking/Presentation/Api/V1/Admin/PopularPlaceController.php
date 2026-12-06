@@ -7,7 +7,7 @@ use App\Domains\Booking\Application\Data\AdminPopularPlacesData;
 use App\Domains\Booking\Application\PopularPlacesCache;
 use App\Domains\Booking\Domain\OsmPlaceFilter;
 use App\Domains\Booking\Domain\PlaceText;
-use App\Models\PopularPlace;
+use App\Domains\Booking\Domain\Models\PopularPlace;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\GuardsInternalFailures;
 use Illuminate\Database\Eloquent\ModelNotFoundException;

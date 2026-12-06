@@ -3,7 +3,7 @@
 namespace Tests\Feature\Booking;
 
 use App\Domains\Booking\Application\PopularPlacesCache;
-use App\Models\PopularPlace;
+use App\Domains\Booking\Domain\Models\PopularPlace;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;

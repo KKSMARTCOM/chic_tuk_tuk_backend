@@ -2,8 +2,8 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
-use App\Models\Booking;
-use App\Models\SubscriptionEnrollment;
+use App\Domains\Booking\Domain\Models\Booking;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 
 /**
  * L'inscription vide d'un abonnement, avec son jeton (spec 2026-10-14, §4, étape 1).

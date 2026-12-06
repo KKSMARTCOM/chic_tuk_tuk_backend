@@ -3,7 +3,7 @@
 namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Booking\Application\Data\PricingSettingsData;
-use App\Models\PricingSettings;
+use App\Domains\Booking\Domain\Models\PricingSettings;
 
 /**
  * Enregistrer le prix des courses. Les réservations déjà faites

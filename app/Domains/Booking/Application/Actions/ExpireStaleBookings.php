@@ -3,7 +3,7 @@
 namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Audit\Application\ActivityJournal;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use Carbon\Carbon;
 
 /**

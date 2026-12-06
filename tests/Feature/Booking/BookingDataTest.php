@@ -5,7 +5,7 @@ namespace Tests\Feature\Booking;
 use App\Domains\Booking\Application\Data\AssignedBookingData;
 use App\Domains\Booking\Application\Data\AvailableBookingData;
 use App\Domains\Booking\Application\Data\BookingHistoryData;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

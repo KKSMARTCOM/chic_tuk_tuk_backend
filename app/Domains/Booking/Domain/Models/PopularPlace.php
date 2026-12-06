@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Booking\Domain\Models;
 
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 
 /** Un lieu populaire de la recherche de lieux (spec 2026-10-27-recherche-de-lieux, §3.1). */

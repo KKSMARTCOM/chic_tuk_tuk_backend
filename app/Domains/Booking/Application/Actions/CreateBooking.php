@@ -4,7 +4,7 @@ namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Booking\Domain\PriceCalculator;
 use App\Domains\Notification\Application\Notifier;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use Carbon\Carbon;
 
 /**

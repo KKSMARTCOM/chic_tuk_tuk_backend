@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Domain;
 
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 
 /**
  * Ce qu'une réservation permet de faire d'elle, selon où elle en est.

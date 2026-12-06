@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application;
 
-use App\Models\PopularPlace;
+use App\Domains\Booking\Domain\Models\PopularPlace;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 

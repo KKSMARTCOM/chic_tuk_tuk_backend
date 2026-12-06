@@ -1,8 +1,10 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Booking\Domain\Models;
 
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
+use Database\Factories\SubscriptionEnrollmentFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -13,6 +15,7 @@ use Illuminate\Support\Str;
  * ⚠️ Le jeton est gardé en clair : l'admin recopie le lien depuis la fiche. Il ne donne
  * accès qu'au formulaire de CETTE inscription, tant qu'elle n'est pas envoyée.
  */
+#[UseFactory(SubscriptionEnrollmentFactory::class)]
 class SubscriptionEnrollment extends Model
 {
     use HasFactory, HasUuid;

@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Presentation\Api\V1\Admin;
 use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Booking\Application\Actions\UpdatePricingSettings;
 use App\Domains\Booking\Application\Data\PricingSettingsData;
-use App\Models\PricingSettings;
+use App\Domains\Booking\Domain\Models\PricingSettings;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;

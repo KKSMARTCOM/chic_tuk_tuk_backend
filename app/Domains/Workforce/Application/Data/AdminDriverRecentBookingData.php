@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Data;
 
 use App\Domains\Booking\Application\Data\Concerns\MapsBookingSchedule;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Shared\Data\BaseData;
 use App\Domains\Booking\Domain\Enums\BookingStatus;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;

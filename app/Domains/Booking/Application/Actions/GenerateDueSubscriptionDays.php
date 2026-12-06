@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 
 /**
  * Génère les journées dues de tous les abonnements (commande de 1 h) — ex-

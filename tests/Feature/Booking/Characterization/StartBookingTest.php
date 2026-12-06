@@ -3,7 +3,7 @@
 namespace Tests\Feature\Booking\Characterization;
 
 use App\Domains\Booking\Application\Actions\StartBooking;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

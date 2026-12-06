@@ -3,7 +3,7 @@
 namespace Tests\Feature\Identity;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Identity\Domain\Models\Role;
 use App\Domains\Identity\Domain\Models\User;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;

@@ -8,7 +8,7 @@ use App\Domains\Booking\Application\Actions\ListAssignableDrivers;
 use App\Domains\Booking\Application\Actions\RemoveDriverFromBooking;
 use App\Domains\Booking\Application\Actions\ReopenCompletedBooking;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Commission;
 use App\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Payment;
 
 /**

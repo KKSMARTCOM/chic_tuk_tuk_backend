@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Application\Actions;
 use App\Domains\Booking\Application\Data\CalculatePriceData;
 use App\Domains\Booking\Application\Data\PriceQuoteData;
 use App\Domains\Booking\Domain\PriceCalculator;
-use App\Models\PricingSettings;
+use App\Domains\Booking\Domain\Models\PricingSettings;
 use Illuminate\Support\Facades\Cache;
 
 /**

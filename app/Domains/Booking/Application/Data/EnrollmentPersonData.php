@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Data;
 
-use App\Models\SubscriptionEnrollmentPerson;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollmentPerson;
 use App\Shared\Data\BaseData;
 
 final class EnrollmentPersonData extends BaseData

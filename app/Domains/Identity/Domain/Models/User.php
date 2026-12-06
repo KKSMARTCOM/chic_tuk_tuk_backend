@@ -4,7 +4,7 @@ namespace App\Domains\Identity\Domain\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Models\FcmToken;
 use App\Models\Testimonial;

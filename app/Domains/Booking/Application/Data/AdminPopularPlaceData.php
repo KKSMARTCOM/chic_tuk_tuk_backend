@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Data;
 
-use App\Models\PopularPlace;
+use App\Domains\Booking\Domain\Models\PopularPlace;
 use App\Shared\Data\BaseData;
 
 /** Un lieu populaire, côté Réglages (spec 2026-10-27-recherche-de-lieux, §5). */

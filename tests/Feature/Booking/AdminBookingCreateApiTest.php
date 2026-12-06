@@ -3,7 +3,7 @@
 namespace Tests\Feature\Booking;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Notification;
 use App\Domains\Identity\Domain\Models\User;
 use Carbon\CarbonInterface;

@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Application\Data;
 use App\Domains\Booking\Application\Data\Concerns\DescribesBookingKind;
 use App\Domains\Booking\Application\Data\Concerns\MapsBookingSchedule;
 use App\Domains\Booking\Domain\BookingLifecycle;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Shared\Data\BaseData;
 use App\Domains\Booking\Domain\Enums\BookingKind;
 use App\Domains\Booking\Domain\Enums\BookingStatus;

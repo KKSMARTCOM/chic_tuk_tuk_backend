@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Domain;
 
-use App\Models\PricingSettings;
+use App\Domains\Booking\Domain\Models\PricingSettings;
 use Carbon\Carbon;
 
 /**

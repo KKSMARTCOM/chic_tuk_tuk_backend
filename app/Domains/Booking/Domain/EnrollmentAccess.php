@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Domain;
 
-use App\Models\SubscriptionEnrollment;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 

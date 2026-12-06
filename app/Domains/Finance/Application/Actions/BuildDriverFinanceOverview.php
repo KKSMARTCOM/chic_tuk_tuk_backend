@@ -6,7 +6,7 @@ use App\Domains\Finance\Application\Data\DriverFinanceData;
 use App\Domains\Finance\Application\Data\DriverPaymentHistoryData;
 use App\Domains\Finance\Application\Data\DriverPaymentHistoryPageData;
 use App\Domains\Finance\Application\Data\DriverSubscriptionFinanceData;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Commission;
 use App\Models\Driver;
 use App\Models\Payment;

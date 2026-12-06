@@ -25,7 +25,7 @@ use App\Domains\Booking\Application\Data\CreateAdminBookingData;
 use App\Domains\Booking\Application\Data\TerminateSubscriptionData;
 use App\Domains\Booking\Application\Data\TransferSubscriptionData;
 use App\Domains\Booking\Application\Data\UpdateAdminBookingData;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;

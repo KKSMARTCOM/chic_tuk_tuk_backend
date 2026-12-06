@@ -3,7 +3,7 @@
 namespace Tests\Feature\Booking;
 
 use App\Domains\Booking\Application\Actions\ListAvailableBookings;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;
 use Database\Seeders\DriverScenarioSeeder;

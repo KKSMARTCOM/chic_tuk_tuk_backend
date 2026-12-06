@@ -5,7 +5,7 @@ namespace Tests\Feature\Booking;
 use App\Domains\Booking\Application\Actions\AcceptBooking;
 use App\Domains\Booking\Application\Actions\GenerateDueSubscriptionDays;
 use App\Domains\Finance\Application\Actions\ComputeDriverSubscriptionRevenue;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;

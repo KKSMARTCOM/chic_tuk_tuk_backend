@@ -4,7 +4,7 @@ namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Finance\Application\Actions\RecordCommission;
 use App\Domains\Notification\Application\Notifier;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;

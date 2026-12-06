@@ -6,7 +6,7 @@ use App\Domains\Finance\Application\Data\AdminDriverCommissionSituationData;
 use App\Domains\Finance\Application\Data\AdminDriverContractSituationData;
 use App\Domains\Finance\Application\Data\AdminDriverSituationData;
 use App\Domains\Finance\Application\Data\AdminDriverSubscriptionSituationData;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Commission;
 use App\Models\DriverContract;
 use App\Models\Payment;

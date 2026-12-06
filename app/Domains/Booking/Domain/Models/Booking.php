@@ -1,15 +1,21 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Booking\Domain\Models;
 
+use App\Models\Driver;
+use App\Models\Testimonial;
+use App\Models\TouristCircuit;
 use App\Domains\Identity\Domain\Models\User;
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
 use Carbon\Carbon;
+use Database\Factories\BookingFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Str;
 
+#[UseFactory(BookingFactory::class)]
 class Booking extends Model
 {
     use HasUuid, Notifiable, HasFactory;

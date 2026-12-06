@@ -9,7 +9,7 @@ use App\Domains\Booking\Application\Actions\StartBooking;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Notification\Application\PushSender;
 use App\Domains\Workforce\Application\Actions\RequestLeave;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Models\DriverContract;
 use App\Models\Notification;

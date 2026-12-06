@@ -4,7 +4,7 @@ namespace Tests\Feature\Notification;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Notification\Application\Notifier;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Models\Notification;
 use App\Domains\Identity\Domain\Models\User;

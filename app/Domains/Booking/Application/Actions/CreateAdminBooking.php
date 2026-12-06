@@ -3,7 +3,7 @@
 namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Booking\Application\Data\CreateAdminBookingData;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 
 /**
  * Créer une réservation depuis l'administration — ex-Admin\BookingController::store().

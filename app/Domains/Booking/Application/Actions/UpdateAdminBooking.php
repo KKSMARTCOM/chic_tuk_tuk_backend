@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Application\Actions;
 use App\Domains\Booking\Application\Data\UpdateAdminBookingData;
 use App\Domains\Booking\Domain\BookingLifecycle;
 use App\Domains\Booking\Domain\PriceCalculator;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;

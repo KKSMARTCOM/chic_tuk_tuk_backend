@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Data;
 
-use App\Models\PricingSettings;
+use App\Domains\Booking\Domain\Models\PricingSettings;
 use App\Shared\Data\BaseData;
 
 /**

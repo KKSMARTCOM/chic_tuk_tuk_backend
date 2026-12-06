@@ -34,7 +34,7 @@ class AppServiceProvider extends ServiceProvider
      */
     private const MORPH_MAP = [
         'announcement'     => \App\Models\Announcement::class,
-        'booking'          => \App\Models\Booking::class,
+        'booking'          => \App\Domains\Booking\Domain\Models\Booking::class,
         'commission'       => \App\Models\Commission::class,
         'driver'           => \App\Models\Driver::class,
         'driver_contract'  => \App\Models\DriverContract::class,
@@ -47,18 +47,18 @@ class AppServiceProvider extends ServiceProvider
         'owner_disbursement' => \App\Models\OwnerDisbursement::class,
         'payment'          => \App\Models\Payment::class,
         'permission'       => \App\Domains\Identity\Domain\Models\Permission::class,
-        'popular_place'    => \App\Models\PopularPlace::class,
-        'promo_code'       => \App\Models\PromoCode::class,
+        'popular_place'    => \App\Domains\Booking\Domain\Models\PopularPlace::class,
+        'promo_code'       => \App\Domains\Booking\Domain\Models\PromoCode::class,
         'remuneration_statement' => \App\Models\RemunerationStatement::class,
         'role'             => \App\Domains\Identity\Domain\Models\Role::class,
-        'subscription_enrollment' => \App\Models\SubscriptionEnrollment::class,
+        'subscription_enrollment' => \App\Domains\Booking\Domain\Models\SubscriptionEnrollment::class,
         'testimonial'      => \App\Models\Testimonial::class,
         'tourist_circuit'  => \App\Models\TouristCircuit::class,
         'user'             => \App\Domains\Identity\Domain\Models\User::class,
         'vehicle'          => \App\Models\Vehicle::class,
         'vehicle_contract' => \App\Models\VehicleContract::class,
         'vehicle_pause'    => \App\Models\VehiclePause::class,
-        'zone'             => \App\Models\Zone::class,
+        'zone'             => \App\Domains\Booking\Domain\Models\Zone::class,
     ];
 
     /**

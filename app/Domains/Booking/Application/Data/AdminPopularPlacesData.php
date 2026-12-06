@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Data;
 
-use App\Models\PopularPlace;
+use App\Domains\Booking\Domain\Models\PopularPlace;
 use App\Shared\Data\BaseData;
 
 /** La liste entière des lieux populaires, rendue par chaque route des Réglages : elle est petite. */

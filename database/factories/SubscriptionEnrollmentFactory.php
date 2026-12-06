@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Booking;
-use App\Models\SubscriptionEnrollment;
-use App\Models\SubscriptionEnrollmentPerson;
+use App\Domains\Booking\Domain\Models\Booking;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollmentPerson;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<SubscriptionEnrollment> */

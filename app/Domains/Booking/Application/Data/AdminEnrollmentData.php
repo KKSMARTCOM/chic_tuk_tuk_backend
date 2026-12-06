@@ -3,7 +3,7 @@
 namespace App\Domains\Booking\Application\Data;
 
 use App\Domains\Booking\Domain\EnrollmentAccess;
-use App\Models\SubscriptionEnrollment;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Shared\Data\BaseData;
 use Carbon\CarbonInterface;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Data\Concerns;
 
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 
 /**
  * La NATURE d'une course, tranchée une fois pour toutes.

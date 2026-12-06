@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Workforce\Domain\LeaveBalance;
 use App\Traits\HasUuid;

@@ -5,7 +5,7 @@ namespace Tests\Feature\Audit;
 use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Booking\Application\Actions\ExpireStaleBookings;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

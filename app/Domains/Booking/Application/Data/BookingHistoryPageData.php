@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Data;
 
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Shared\Data\BaseData;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 

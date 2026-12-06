@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;

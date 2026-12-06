@@ -6,7 +6,7 @@ use App\Domains\Booking\Application\Data\PlaceSearchData;
 use App\Domains\Booking\Application\Data\PlaceSuggestionData;
 use App\Domains\Booking\Application\PopularPlacesCache;
 use App\Domains\Booking\Domain\PlaceText;
-use App\Models\PopularPlace;
+use App\Domains\Booking\Domain\Models\PopularPlace;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;

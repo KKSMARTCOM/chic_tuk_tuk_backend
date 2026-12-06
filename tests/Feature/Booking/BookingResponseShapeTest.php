@@ -4,10 +4,10 @@ namespace Tests\Feature\Booking;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
-use App\Models\PopularPlace;
-use App\Models\SubscriptionEnrollment;
+use App\Domains\Booking\Domain\Models\PopularPlace;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;

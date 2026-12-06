@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Booking\Enrollment;
 
-use App\Models\Booking;
-use App\Models\SubscriptionEnrollment;
+use App\Domains\Booking\Domain\Models\Booking;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use Illuminate\Database\QueryException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;

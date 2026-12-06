@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Booking\Concerns;
 
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Support\Str;

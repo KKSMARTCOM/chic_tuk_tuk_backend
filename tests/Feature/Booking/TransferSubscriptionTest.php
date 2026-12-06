@@ -5,7 +5,7 @@ namespace Tests\Feature\Booking;
 use App\Domains\Booking\Application\Actions\GenerateDueSubscriptionDays;
 use App\Domains\Booking\Application\Actions\TransferSubscription;
 use App\Domains\Notification\Application\PushSender;
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Mockery;

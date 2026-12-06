@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Data;
 
-use App\Models\Booking;
+use App\Domains\Booking\Domain\Models\Booking;
 use App\Shared\Data\BaseData;
 
 /** La course d'une commission, et ce que l'agent y a gagné. */
