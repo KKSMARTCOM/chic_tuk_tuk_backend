@@ -1,0 +1,39 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Le champ numéro de téléphone est obligatoire. (and 9 more errors)",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "phone": [
+                "Le champ numéro de téléphone est obligatoire."
+            ],
+            "from_location": [
+                "Veuillez sélectionner une ville de départ."
+            ],
+            "to_location": [
+                "Veuillez sélectionner une ville de destination."
+            ],
+            "from_lat": [
+                "Veuillez choisir une ville de départ dans la liste de suggestions."
+            ],
+            "from_lng": [
+                "Veuillez choisir une ville de départ dans la liste de suggestions."
+            ],
+            "to_lat": [
+                "Veuillez choisir une destination dans la liste de suggestions."
+            ],
+            "to_lng": [
+                "Veuillez choisir une destination dans la liste de suggestions."
+            ],
+            "pickup_date": [
+                "Le champ date de départ est obligatoire."
+            ],
+            "pickup_time": [
+                "Le champ heure de départ est obligatoire."
+            ],
+            "base_price": [
+                "Le prix de base est requis."
+            ]
+        }
+    }
+}

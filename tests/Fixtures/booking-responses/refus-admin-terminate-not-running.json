@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Cet abonnement n'a plus de course à venir : il n'y a rien à résilier.",
+        "code": "SUBSCRIPTION_NOT_RUNNING"
+    }
+}

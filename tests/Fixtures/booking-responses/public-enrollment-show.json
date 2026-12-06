@@ -1,0 +1,18 @@
+{
+    "status": 200,
+    "body": {
+        "booking": {
+            "booking_number": "CTT-LFM1LFM1",
+            "from_location": "Cadjehoun",
+            "to_location": "Fidjrossè",
+            "pickup_date": "2026-12-08",
+            "pickup_time": "14:00",
+            "round_trip": false,
+            "return_time": null,
+            "week_days": "lun_ven",
+            "days": 5,
+            "special_requests": null
+        },
+        "phone": "+22997000009"
+    }
+}

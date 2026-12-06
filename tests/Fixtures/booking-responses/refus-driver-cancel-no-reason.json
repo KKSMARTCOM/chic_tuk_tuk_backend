@@ -1,0 +1,12 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Le champ cancellation reason est obligatoire.",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "cancellation_reason": [
+                "Le champ cancellation reason est obligatoire."
+            ]
+        }
+    }
+}

@@ -1,0 +1,29 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "id": "<uuid>",
+                "booking_number": "CTT-LFM0LFM0",
+                "status": "completed",
+                "from_location": "Cadjehoun",
+                "to_location": "Fidjrossè",
+                "pickup_at": "<date>",
+                "passengers": 1,
+                "remaining_days": 1,
+                "started_at": "<date>",
+                "completed_at": "<date>",
+                "cancelled_at": null,
+                "cancellation_reason": null,
+                "duration_seconds": 1800,
+                "total_price": 3000,
+                "commission": 450,
+                "driver_earning": 2550
+            }
+        ],
+        "current_page": 1,
+        "last_page": 1,
+        "per_page": 10,
+        "total": 1
+    }
+}

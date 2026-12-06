@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Cette inscription n'a pas encore été remplie par le client.",
+        "code": "ENROLLMENT_NOT_SUBMITTED"
+    }
+}

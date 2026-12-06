@@ -1,0 +1,12 @@
+{
+    "status": 422,
+    "body": {
+        "message": "La recherche ne dépasse pas 100 caractères.",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "q": [
+                "La recherche ne dépasse pas 100 caractères."
+            ]
+        }
+    }
+}

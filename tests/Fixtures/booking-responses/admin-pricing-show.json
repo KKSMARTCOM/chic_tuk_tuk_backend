@@ -1,0 +1,10 @@
+{
+    "status": 200,
+    "body": {
+        "base_price": 1000,
+        "price_per_km": 150,
+        "time_surcharge": 1000,
+        "surcharge_free_start_hour": 6,
+        "surcharge_free_end_hour": 10
+    }
+}

@@ -1,0 +1,49 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "trip_type": "go",
+            "round_trip": false,
+            "from_location": "Cadjehoun",
+            "to_location": "Fidjrossè",
+            "pickup_at": "<date>",
+            "return_time": null,
+            "is_simple_return": false,
+            "is_subscription_parent": false,
+            "is_subscription_child": false,
+            "is_revoked": false,
+            "subscription_label": "Course unique",
+            "subscription_end_date": null,
+            "week_days": null,
+            "days": 1,
+            "remaining_days": 1,
+            "parent_client_name": null,
+            "parent_booking_number": null,
+            "parent_pickup_at": null,
+            "can_be_revoked": false
+        },
+        {
+            "id": "<uuid>",
+            "trip_type": "go",
+            "round_trip": false,
+            "from_location": "Cadjehoun",
+            "to_location": "Fidjrossè",
+            "pickup_at": "<date>",
+            "return_time": null,
+            "is_simple_return": false,
+            "is_subscription_parent": true,
+            "is_subscription_child": false,
+            "is_revoked": false,
+            "subscription_label": "Abonn. parent — CTT-LFM1LFM1",
+            "subscription_end_date": "2026-12-11",
+            "week_days": "lun_ven",
+            "days": 5,
+            "remaining_days": 5,
+            "parent_client_name": null,
+            "parent_booking_number": null,
+            "parent_pickup_at": null,
+            "can_be_revoked": false
+        }
+    ]
+}

@@ -1,0 +1,40 @@
+{
+    "status": 200,
+    "body": {
+        "total_trips": 1,
+        "rating": 0,
+        "confirmed_trips": 0,
+        "completed_trips": 1,
+        "cancelled_trips": 0,
+        "earnings_today": 2550,
+        "total_earnings": 2550,
+        "commission_today": 450,
+        "total_commission": 450,
+        "total_duration_minutes": 30,
+        "recent_available": [
+            {
+                "id": "<uuid>",
+                "trip_type": "go",
+                "round_trip": false,
+                "from_location": "Cadjehoun",
+                "to_location": "Fidjrossè",
+                "pickup_at": "<date>",
+                "return_time": null,
+                "is_simple_return": false,
+                "is_subscription_parent": true,
+                "is_subscription_child": false,
+                "is_revoked": false,
+                "subscription_label": "Abonn. parent — CTT-LFM1LFM1",
+                "subscription_end_date": "2026-12-11",
+                "week_days": "lun_ven",
+                "days": 5,
+                "remaining_days": 5,
+                "parent_client_name": null,
+                "parent_booking_number": null,
+                "parent_pickup_at": null,
+                "can_be_revoked": false
+            }
+        ],
+        "recent_assigned": []
+    }
+}

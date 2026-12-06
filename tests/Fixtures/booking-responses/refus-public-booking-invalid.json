@@ -1,0 +1,12 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Veuillez accepter les conditions générales d'utilisation.",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "terms_accepted": [
+                "Veuillez accepter les conditions générales d'utilisation."
+            ]
+        }
+    }
+}

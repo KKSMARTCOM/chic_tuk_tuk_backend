@@ -1,0 +1,19 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "user_id": "<uuid>",
+            "name": "Koffi Agent",
+            "phone": "+22990000002",
+            "active_bookings_count": 0
+        },
+        {
+            "id": "<uuid>",
+            "user_id": "<uuid>",
+            "name": "Sena Agent",
+            "phone": "+22990000003",
+            "active_bookings_count": 0
+        }
+    ]
+}

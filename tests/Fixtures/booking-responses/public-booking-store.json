@@ -1,0 +1,19 @@
+{
+    "status": 201,
+    "body": {
+        "booking_number": "CTT-LFM0LFM0",
+        "status": "pending",
+        "status_label": "En attente",
+        "from_location": "Cadjehoun",
+        "to_location": "Fidjrossè",
+        "pickup_date": "2026-12-08",
+        "pickup_time": "14:00",
+        "round_trip": false,
+        "return_time": null,
+        "is_recurring": false,
+        "days": 1,
+        "total_price": 2800,
+        "enrollment_url": null,
+        "message": "Votre demande de réservation a bien été enregistrée."
+    }
+}

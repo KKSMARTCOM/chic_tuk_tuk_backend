@@ -1,0 +1,14 @@
+{
+    "status": 200,
+    "body": {
+        "distance_km": 12,
+        "base_price": 1800,
+        "go_price": 2800,
+        "return_price": null,
+        "trip_price": 2800,
+        "days": 1,
+        "total_price": 2800,
+        "surcharge_amount": 1000,
+        "surcharge_free_window": "6h–10h"
+    }
+}

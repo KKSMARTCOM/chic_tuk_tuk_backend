@@ -1,0 +1,12 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Le statut sélectionné est invalide.",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "status": [
+                "Le statut sélectionné est invalide."
+            ]
+        }
+    }
+}

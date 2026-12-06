@@ -1,0 +1,7 @@
+{
+    "status": 410,
+    "body": {
+        "message": "Ce lien a expiré. Contactez-nous au +229 01 44 42 90 17 pour en recevoir un nouveau.",
+        "code": "ENROLLMENT_LINK_EXPIRED"
+    }
+}

@@ -1,0 +1,40 @@
+{
+    "status": 200,
+    "body": {
+        "total_bookings": 2,
+        "pending_bookings": 2,
+        "total_drivers": 2,
+        "active_drivers": 2,
+        "total_revenue": 0,
+        "completed_today": 0,
+        "in_progress_today": 0,
+        "cancelled_today": 0,
+        "recent_pending": [
+            {
+                "id": "<uuid>",
+                "booking_number": "CTT-LFM1LFM1",
+                "client_name": "Mme Houngbo",
+                "phone": "+22997000000",
+                "from_location": "Cadjehoun",
+                "to_location": "Fidjrossè",
+                "pickup_at": "<date>",
+                "total_price": 15000,
+                "driver_name": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<uuid>",
+                "booking_number": "CTT-LFM0LFM0",
+                "client_name": "Awa Dossou",
+                "phone": "+22997000000",
+                "from_location": "Cadjehoun",
+                "to_location": "Fidjrossè",
+                "pickup_at": "<date>",
+                "total_price": 3000,
+                "driver_name": null,
+                "created_at": "<date>"
+            }
+        ],
+        "top_drivers": []
+    }
+}

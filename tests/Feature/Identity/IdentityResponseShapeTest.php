@@ -9,7 +9,7 @@ use Database\Seeders\ReferenceRolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Testing\TestResponse;
+use Tests\Concerns\AssertsResponseSnapshots;
 use Tests\TestCase;
 
 /**
@@ -24,6 +24,7 @@ use Tests\TestCase;
  */
 class IdentityResponseShapeTest extends TestCase
 {
+    use AssertsResponseSnapshots;
     use RefreshDatabase;
 
     private User $admin;
@@ -52,14 +53,14 @@ class IdentityResponseShapeTest extends TestCase
 
     public function test_connexion(): void
     {
-        $this->snapshot('login', $this->withHeader('User-Agent', 'Navigateur C')
+        $this->snapshot('identity-responses', 'login', $this->withHeader('User-Agent', 'Navigateur C')
             ->postJson('/api/v1/auth/login', ['email' => 'awa@chictuktuk.com', 'password' => 'Bon-mot-de-passe1!']));
     }
 
     public function test_profil_courant_et_sa_modification(): void
     {
-        $this->snapshot('me', $this->auth()->getJson('/api/v1/auth/me'));
-        $this->snapshot('profile', $this->auth()->patchJson('/api/v1/auth/profile', [
+        $this->snapshot('identity-responses', 'me', $this->auth()->getJson('/api/v1/auth/me'));
+        $this->snapshot('identity-responses', 'profile', $this->auth()->patchJson('/api/v1/auth/profile', [
             'name' => 'Awa Admin', 'phone' => '+22990000002', 'adresse' => 'Porto-Novo',
         ]));
     }
@@ -70,31 +71,31 @@ class IdentityResponseShapeTest extends TestCase
         // récemment active d'abord » serait une égalité, tranchée au hasard par la base.
         $this->travel(1)->minutes();
 
-        $this->snapshot('sessions', $this->auth()->withHeader('User-Agent', 'Navigateur A')->getJson('/api/v1/auth/sessions'));
+        $this->snapshot('identity-responses', 'sessions', $this->auth()->withHeader('User-Agent', 'Navigateur A')->getJson('/api/v1/auth/sessions'));
     }
 
     public function test_mot_de_passe_oublie(): void
     {
-        $this->snapshot('forgot-known', $this->postJson('/api/v1/auth/password/forgot', ['email' => 'awa@chictuktuk.com']));
-        $this->snapshot('forgot-unknown', $this->postJson('/api/v1/auth/password/forgot', ['email' => 'personne@chictuktuk.com']));
+        $this->snapshot('identity-responses', 'forgot-known', $this->postJson('/api/v1/auth/password/forgot', ['email' => 'awa@chictuktuk.com']));
+        $this->snapshot('identity-responses', 'forgot-unknown', $this->postJson('/api/v1/auth/password/forgot', ['email' => 'personne@chictuktuk.com']));
     }
 
     public function test_administrateurs(): void
     {
-        $this->snapshot('users-index', $this->auth()->getJson('/api/v1/admin/users'));
+        $this->snapshot('identity-responses', 'users-index', $this->auth()->getJson('/api/v1/admin/users'));
 
         $created = $this->auth()->postJson('/api/v1/admin/users', [
             'name' => 'Bio Lecteur', 'email' => 'bio@chictuktuk.com', 'phone' => '+22990000003', 'role' => 'utilisateur',
             'adresse' => null, 'is_active' => true, 'password' => 'Mot-de-passe1!', 'password_confirmation' => 'Mot-de-passe1!',
         ]);
-        $this->snapshot('users-store', $created);
+        $this->snapshot('identity-responses', 'users-store', $created);
         $id = $created->json('id');
 
-        $this->snapshot('users-update', $this->auth()->putJson("/api/v1/admin/users/{$id}", [
+        $this->snapshot('identity-responses', 'users-update', $this->auth()->putJson("/api/v1/admin/users/{$id}", [
             'name' => 'Bio Lecteur', 'email' => 'bio@chictuktuk.com', 'phone' => '+22990000004', 'role' => 'utilisateur', 'adresse' => 'Abomey',
         ]));
-        $this->snapshot('users-status', $this->auth()->postJson("/api/v1/admin/users/{$id}/status", ['is_active' => false]));
-        $this->snapshot('users-password', $this->auth()->postJson("/api/v1/admin/users/{$id}/password", [
+        $this->snapshot('identity-responses', 'users-status', $this->auth()->postJson("/api/v1/admin/users/{$id}/status", ['is_active' => false]));
+        $this->snapshot('identity-responses', 'users-password', $this->auth()->postJson("/api/v1/admin/users/{$id}/password", [
             'password' => 'Autre-mot1!', 'password_confirmation' => 'Autre-mot1!',
         ]));
         $this->auth()->deleteJson("/api/v1/admin/users/{$id}")->assertNoContent();
@@ -102,17 +103,17 @@ class IdentityResponseShapeTest extends TestCase
 
     public function test_roles_et_permissions(): void
     {
-        $this->snapshot('roles-index', $this->auth()->getJson('/api/v1/admin/roles'));
-        $this->snapshot('permissions', $this->auth()->getJson('/api/v1/admin/permissions'));
-        $this->snapshot('roles-show', $this->auth()->getJson('/api/v1/admin/roles/'.Role::where('name', 'utilisateur')->value('id')));
+        $this->snapshot('identity-responses', 'roles-index', $this->auth()->getJson('/api/v1/admin/roles'));
+        $this->snapshot('identity-responses', 'permissions', $this->auth()->getJson('/api/v1/admin/permissions'));
+        $this->snapshot('identity-responses', 'roles-show', $this->auth()->getJson('/api/v1/admin/roles/'.Role::where('name', 'utilisateur')->value('id')));
 
         $created = $this->auth()->postJson('/api/v1/admin/roles', [
             'label' => 'Contrôleur', 'description' => 'Relit les comptes.', 'permissions' => ['view-users'],
         ]);
-        $this->snapshot('roles-store', $created);
+        $this->snapshot('identity-responses', 'roles-store', $created);
         $id = $created->json('id');
 
-        $this->snapshot('roles-update', $this->auth()->putJson("/api/v1/admin/roles/{$id}", [
+        $this->snapshot('identity-responses', 'roles-update', $this->auth()->putJson("/api/v1/admin/roles/{$id}", [
             'label' => 'Contrôleur', 'description' => null, 'permissions' => ['view-users', 'view-roles'],
         ]));
         $this->auth()->deleteJson("/api/v1/admin/roles/{$id}")->assertNoContent();
@@ -130,45 +131,5 @@ class IdentityResponseShapeTest extends TestCase
     private function auth(): static
     {
         return $this->withHeader('Authorization', 'Bearer '.$this->token);
-    }
-
-    private function snapshot(string $name, TestResponse $response): void
-    {
-        $actual = ['status' => $response->status(), 'body' => $this->normalize($response->json())];
-        $file = base_path("tests/Fixtures/identity-responses/{$name}.json");
-
-        if (env('UPDATE_SNAPSHOTS') || ! file_exists($file)) {
-            file_put_contents($file, json_encode($actual, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)."\n");
-            $this->markTestIncomplete("instantané {$name} écrit : relancer");
-        }
-
-        $this->assertSame(json_decode((string) file_get_contents($file), true), $actual, "réponse de {$name}");
-    }
-
-    private function normalize(mixed $value, int|string|null $key = null): mixed
-    {
-        if (is_array($value)) {
-            $out = [];
-            foreach ($value as $k => $v) {
-                $out[$k] = $this->normalize($v, $k);
-            }
-
-            return $out;
-        }
-        // Les identifiants entiers (rôles, jetons) suivent une séquence qu'un retour
-        // arrière de transaction ne remet pas à zéro.
-        if (is_int($value) && $key === 'id') {
-            return '<id>';
-        }
-        if (! is_string($value)) {
-            return $value;
-        }
-
-        return match (true) {
-            (bool) preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $value) => '<uuid>',
-            (bool) preg_match('/^\d+\|[A-Za-z0-9]{20,}$/', $value) => '<jeton>',
-            (bool) preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/', $value) => '<date>',
-            default => $value,
-        };
     }
 }

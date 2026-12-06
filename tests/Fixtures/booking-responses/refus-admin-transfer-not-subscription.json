@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Seul un abonnement parent peut être transféré.",
+        "code": "SUBSCRIPTION_NOT_PARENT"
+    }
+}

@@ -1,0 +1,36 @@
+{
+    "status": 200,
+    "body": {
+        "places": [
+            {
+                "id": "<uuid>",
+                "name": "Dantokpa",
+                "landmark": "Marché, Cotonou",
+                "aliases": [
+                    "Tokpa"
+                ],
+                "lat": 6.37,
+                "lng": 2.43,
+                "is_active": true
+            },
+            {
+                "id": "<uuid>",
+                "name": "Étoile Rouge",
+                "landmark": "Carrefour, Cotonou",
+                "aliases": [],
+                "lat": 6.365,
+                "lng": 2.41,
+                "is_active": true
+            },
+            {
+                "id": "<uuid>",
+                "name": "Les Cracks",
+                "landmark": null,
+                "aliases": [],
+                "lat": 6.3561,
+                "lng": 2.3728,
+                "is_active": false
+            }
+        ]
+    }
+}

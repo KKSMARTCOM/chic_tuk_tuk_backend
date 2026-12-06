@@ -1,0 +1,34 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "booking_number": "CTT-LFM0LFM0",
+            "status": "confirmed",
+            "trip_type": "go",
+            "round_trip": false,
+            "from_location": "Cadjehoun",
+            "to_location": "Fidjrossè",
+            "pickup_at": "<date>",
+            "return_time": null,
+            "is_simple_return": false,
+            "is_subscription_parent": false,
+            "is_subscription_child": false,
+            "is_revoked": false,
+            "subscription_label": "Course unique",
+            "subscription_end_date": null,
+            "week_days": null,
+            "days": 1,
+            "remaining_days": 1,
+            "parent_client_name": null,
+            "client_name": "Course libre",
+            "phone": "+22997000000",
+            "special_requests": "Deux sacs",
+            "base_price": 3000,
+            "distance": 12,
+            "subscription_index": null,
+            "started_at": null,
+            "can_be_cancelled": true
+        }
+    ]
+}

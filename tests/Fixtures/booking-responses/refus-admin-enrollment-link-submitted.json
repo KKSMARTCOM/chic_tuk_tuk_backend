@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Cette inscription a déjà été envoyée : son lien ne sert plus.",
+        "code": "ENROLLMENT_ALREADY_SUBMITTED"
+    }
+}

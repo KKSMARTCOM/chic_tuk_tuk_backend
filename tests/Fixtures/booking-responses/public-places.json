@@ -1,0 +1,22 @@
+{
+    "status": 200,
+    "body": {
+        "places": [
+            {
+                "label": "Akpakpa Dodomè",
+                "detail": "Cotonou, Littoral",
+                "lat": 6.37,
+                "lng": 2.45,
+                "source": "osm"
+            },
+            {
+                "label": "Akpakpa Sègbèya",
+                "detail": "Cotonou, Littoral",
+                "lat": 6.38,
+                "lng": 2.46,
+                "source": "osm"
+            }
+        ],
+        "attribution": "© contributeurs OpenStreetMap"
+    }
+}

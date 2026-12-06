@@ -1,0 +1,12 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Ce lieu existe déjà",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "name": [
+                "Ce lieu existe déjà"
+            ]
+        }
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Seule une réservation annulée ou expirée peut être supprimée. Annulez-la d'abord.",
+        "code": "BOOKING_NOT_DELETABLE"
+    }
+}
