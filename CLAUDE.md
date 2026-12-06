@@ -144,13 +144,7 @@ seeder source de vérité, `lecteur`/`utilisateur` qui n'est pas en lecture seul
 
 ### Booking
 
-- Colonnes clés : is_recurring, parent_booking_id, subscription_driver_id,
-  trip_type (go/return), round_trip, return_time, week_days,
-  remaining_days, next_recurring_date, subscription_end_date,
-  is_revoked, revoked_at, expired_at, status (pending/confirmed/in_progress/completed/cancelled/expired)
-- Accessors : is_subscription_parent, is_subscription_child, is_simple_return,
-  subscription_label, subscription_index, commission_preview, driver_earning_preview
-- Méthode : isVisibleToDriver(driverId)
+Voir `app/Domains/Booking/CARTE.md` (colonnes, accesseurs, `isVisibleToDriver`).
 
 ### Driver
 
@@ -197,69 +191,8 @@ seeder source de vérité, `lecteur`/`utilisateur` qui n'est pas en lecture seul
 
 ## Logique booking — points critiques
 
-### Courses simples
-
-- Course unique sans AR : status=pending, visible par tous
-- Course unique avec AR : course aller créée + course retour cachée (subscription_driver_id=null)
-- Quand agent accepte l'aller → subscription_driver_id=A sur la retour → visible par A seulement
-- Course retour : is_simple_return = parent_booking_id non null + parentBooking.is_recurring=false
-
-### Abonnements
-
-- Parent : is_recurring=true, whereNull(parent_booking_id)
-- Enfants : is_recurring=false, whereNotNull(parent_booking_id), parentBooking.is_recurring=true
-- Cron à 1h du matin (lun-dim selon week_days) : crée J+1 depuis le parent
-- next_recurring_date = veille du jour J+1 à 1h
-- subscription_driver_id propagé depuis le parent sur tous les enfants
-- Révocation : is_revoked=true, subscription_driver_id=null sur la course révoquée uniquement
-- Résiliation : il n'existe PAS de statut `suspended` (ni en base, ni dans le code).
-  Un abonnement dont le parent est encore en attente ou accepté s'annule : le parent et
-  ses enfants pending passent en `cancelled`.
-  ⚠️ **Le parent EST la course du premier jour.** Quand elle est faite (ou non traitée),
-  la résiliation passe par `TerminateSubscription` (2026-09-27) : plus de
-  jours ni de rattrapages, courses à venir annulées, et le parent GARDE son statut. Le
-  Blade le passait à « Annulée », ce qui sortait ce jour, conduit, du revenu d'abonnement
-  de l'agent. `BookingLifecycle::isRunningSubscription()` porte la règle du Blade :
-  `remaining_days > 1` ou des trajets à rattraper.
-- Transfert à un autre agent : `TransferSubscription` (livré en production le 2026-09-25,
-  déplacé dans le domaine et exposé à l'API le 2026-09-27).
-- Génération des jours : `GenerateDueSubscriptionDays` (commande de 1 h) et
-  `CatchUpSubscriptionDays` (à l'acceptation), qui s'appuient tous deux sur
-  `GenerateNextSubscriptionDay`. Expiration : `ExpireStaleBookings` ; une course enfant
-  non prise passe « non traitée » par `RecordMissedChild`, qui rattrape le trajet.
-
-### AcceptBooking — Acceptation
-
-- Vérifie isVisibleToDriver()
-- Abonnement parent sans titulaire → subscription_driver_id=A + retour abonnement liée
-- Course aller simple AR → subscription_driver_id=A sur la retour simple
-
-### CancelBooking — 3 cas
-
-1. Enfant abonnement → cancelled + copie liée au titulaire (agent doit révoquer depuis disponibles)
-2. Parent abonnement → cancelled + enfants pending annulés + recréation parent (+ retour cachée si AR)
-3. Course unique → cancelled + recréation (+ gestion course retour si AR)
-
-### ListAvailableBookings(driverId)
-
-- Course unique aller (avec ou sans AR) → tout le monde
-- Abonnement parent sans titulaire → tout le monde
-- Abonnement parent avec titulaire → titulaire seul
-- Enfant abonnement lié → titulaire seul
-- Enfant abonnement révoqué → tout le monde
-- Retour simple liée → agent seul (qui a accepté l'aller)
-- Retour d'abonnement liée → agent seul (branche omise de ce fichier jusqu'au 2026-09-18 ;
-  la requête en compte **neuf**, pas huit)
-- Retour révoquée → tout le monde
-- ⚠️ `AvailableBookingsDifferentialTest` fige, forme par forme, ce que rendait
-  l'ancienne implémentation Blade — dix formes, trois observateurs, listes ordonnées.
-  C'est ce test, et non cette liste, qui fait foi.
-
-### Courses d'un agent
-
-- Acceptées : `ListAssignedBookings` (`driver_id` = l'agent, statuts `confirmed` et
-  `in_progress`, rien d'autre — aucune recomposition par `subscription_driver_id`).
-- Historique : `ListBookingHistory`, paginé par 10.
+Voir `app/Domains/Booking/CARTE.md` : courses simples, abonnements, acceptation, annulation, courses
+disponibles et courses d'un agent.
 
 ## La logique métier vit dans `app/Domains`
 
@@ -615,27 +548,8 @@ lève en `ApiException` — `LEAVE_NO_ACTIVE_CONTRACT`, `LEAVE_BEFORE_CONTRACT_S
 `LEAVE_ALREADY_PENDING` — avec les messages repris mot pour mot, pour que le chemin Blade
 affiche les mêmes flash.
 
-**Espace agent, sous-lot 3a** (`routes/api/v1/driver.php`) : quatre lectures
-(`bookings/available`, `bookings/assigned`, `bookings/history`, `dashboard`) et cinq
-écritures (`bookings/{id}/accept|start|complete|cancel|revoke-subscription`), sous
-`['token.fresh', 'auth:sanctum', 'abilities:driver']` + `permission:view-bookings` sur
-les lectures et `edit-bookings` sur les écritures. Le vocabulaire reste `bookings`, jamais
-« rides ».
-
-⚠️ **Les routes Blade de l'agent ne portent aucune permission**, seulement
-`profil:driver` : l'API est donc plus stricte. Le rôle `driver` de référence porte bien
-les deux permissions, mais un agent réel à qui elles manqueraient perdrait l'accès.
-
-⚠️ **Deux classes `Data` distinctes** pour une course selon qu'elle est disponible ou
-acceptée. `AvailableBookingData` ne porte **aucune coordonnée client** — ni téléphone, ni
-nom, ni demandes particulières, ni prix — parce que l'écran des courses disponibles n'en
-affiche aucune. C'est une règle de confidentialité portée par la structure, pas par des
-champs facultatifs : ne rien y ajouter de tout cela.
-
-⚠️ **`pickup_at` part en ISO 8601 SANS décalage** (`2026-10-05T08:00:00`). `pickup_date` et
-`pickup_time` décrivent une heure murale, pas un instant ; l'application tourne en UTC et
-le Bénin est à UTC+1, donc suffixer un décalage déplacerait l'affichage d'une heure.
-`started_at` et `completed_at`, eux, viennent de colonnes `timestamp` et gardent le leur.
+**Espace agent, sous-lot 3a** (les courses et le tableau de bord de l'agent) : voir `app/Domains/Booking/CARTE.md`
+— dont les deux `Data` d'une course et `pickup_at` sans décalage.
 
 **Authentification de l'API.** Jeton Bearer Sanctum nommé `api` — jamais du nom du
 profil, car `AuthService::login()` (chemin Blade) supprime les jetons ainsi nommés et
@@ -683,11 +597,7 @@ seule permission `manage-business-settings`, portée par l'administrateur seul �
 `manage-settings`, que l'utilisateur porte aussi, n'est pas réutilisée. Ils remplacent les
 ex-`App\Consts\Price` et `VehicleContractConsts`, supprimées.
 
-- **Le prix des courses** (`pricing_settings`, une ligne) : prix de base, prix au km,
-  majoration horaire et sa plage sans majoration (bornes incluses). ⚠️ Le prix de base
-  est AUSSI le minimum d'une course : `BASE_PRICE` et `MINIMUM_PRICE` valaient tous deux
-  1 000 et ont fusionné — deux réglages distincts auraient permis qu'une course de 2 km
-  coûte moins qu'une d'1 km. Une réservation garde son prix.
+- **Le prix des courses** (`pricing_settings`) : voir `app/Domains/Booking/CARTE.md`.
 - **Les contrats véhicule** (`vehicle_contract_terms`, une ligne par durée ;
   `vehicle_contract_charge_defaults`, une ligne). Le PUT reçoit la liste COMPLÈTE des
   durées : une durée absente est supprimée.
@@ -904,41 +814,7 @@ chaque écriture rend le glossaire entier) ; lu par le propriétaire (`GET /owne
 
 ## La recherche de lieux (2026-10-27)
 
-Spec : `docs/specs/2026-10-27-recherche-de-lieux-design.md`. Les fronts n'interrogent plus aucun
-moteur : `GET /public/places?q=…` (publique, `throttle:public-places`, 120/min par IP) rend au plus
-8 `PlaceSuggestionData` (`label`, `detail`, `lat`, `lng`, `source` `popular|osm`) et
-l'`attribution` OpenStreetMap. Sous 2 caractères : liste vide sans appel ; plus de 100 : 422.
-
-- **L'ordre** (`SearchPlaces`) : au plus 5 lieux populaires actifs dont un mot du nom ou d'un autre
-  nom commence par la saisie, sans casse ni accents (`PlaceText`), le début du nom d'abord ; puis
-  Photon. Un résultat Photon du même nom à moins de 300 m d'un lieu populaire retenu est écarté.
-- **Photon** (`QueryPhoton`, `services.photon.url` / `PHOTON_URL`, vide = le serveur public de
-  Komoot) : centré sur Cotonou, 3 s, `User-Agent` nommé ; Bénin et zone desservie seulement
-  (`OsmPlaceFilter`, les bornes des réservations), sans commerces ni services — écoles, marchés,
-  hôpitaux, lieux de culte et gares gardés. Réponse en cache **6 h** par saisie normalisée.
-  L'essai du 2026-10-27 a ajouté : sans habitations (`building=house`, `apartments`…), sans
-  hébergements privés (`tourism=guest_house`… ; l'hôtel reste) ni limites (`boundary`) ; doublons du
-  moteur fusionnés (même nom à moins de 300 m, ou même nom et même ligne grise à moins de 3 km) ; les
-  lieux à moins de **25 km** du centre de Cotonou passent devant, dans l'ordre de Photon, qui pèse peu
-  la distance. Un résultat qui reprend le nom OU un autre nom d'un lieu populaire retenu, à moins de
-  300 m, est écarté. Un `q` qui n'est pas un texte (`q[]=…`) vaut une saisie vide.
-- ⚠️ **Repli** : Photon en échec (délai, statut, corps sans `features`) → Nominatim (`QueryNominatim`),
-  JAMAIS en cache, échec journalisé en avertissement ; les deux en échec → les seuls lieux
-  populaires, en 200. Un échec n'est jamais mis en cache. Le repli est limité à **une requête par
-  seconde** (`RateLimiter`, clé `places-nominatim-fallback`) : Nominatim interdit l'autocomplétion
-  plus rapide, et tout part de l'IP du serveur. Une réponse Photon de forme inattendue
-  (`TypeError`…) déclenche aussi le repli, jamais un 500.
-- ⚠️ **Le cache ne garde que des tableaux**, jamais d'objets : le cache `database` désérialise, et un
-  `PlaceSuggestionData` ou un modèle sérialisé casserait au premier changement de classe. Les lignes
-  expirées sont effacées chaque nuit à 04:00 (`app:purge-expired-cache`) : le cache `database` ne
-  les supprime qu'à la relecture, et chaque saisie de la recherche en crée une.
-- **Les lieux populaires** (`popular_places`, `PopularPlace`) : `/admin/settings/popular-places`
-  (`manage-business-settings`, l'administrateur seul), GET/POST/PUT/DELETE, chaque route rend la
-  liste entière. Nom unique sans casse ni accents (vérifié en PHP, « Ce lieu existe déjà »), 10 autres
-  noms au plus, coordonnées dans la zone. La liste active est en cache sans durée
-  (`PopularPlacesCache`), effacée à CHAQUE écriture. Journal `settings.popular_place_added|updated|removed`
-  (les seuls champs changés ; une modification sans changement n'écrit rien). Aucune permission
-  nouvelle : pas de seeder.
+Voir `app/Domains/Booking/CARTE.md`.
 
 ## Communiqués : relance choisie, ajout, duplication (2026-11-04)
 
@@ -960,25 +836,7 @@ Spec : `docs/specs/2026-11-04-communiques-relance-ajout-design.md` (complète ce
 
 ## L'inscription d'un abonnement (2026-10-14)
 
-Spec : `docs/specs/2026-10-14-inscription-abonnement-design.md`. Tout parent d'abonnement
-naît avec une `SubscriptionEnrollment` (`CreateBooking` → `CreateEnrollment`) et son jeton de
-64 caractères, valable 30 jours ; `POST /public/bookings` rend `enrollment_url`. Le landing lit
-et envoie par `GET|POST /public/enrollments/{token}` (`EnrollmentAccess` : forme vérifiée avant
-toute requête, 410 `ENROLLMENT_ALREADY_SUBMITTED|LINK_EXPIRED|BOOKING_CLOSED`). L'admin seul
-voit les réponses (`enrollment` sur la fiche, `view-bookings`), les corrige et renouvelle le lien
-(`edit-bookings`), télécharge la pièce par route authentifiée ; filtre `filter[enrollment]`.
-
-- ⚠️ **L'inscription SUIT le parent recréé** par `CancelBooking` (cas 2) : sans cela, son lien
-  mourrait avec la course annulée.
-- ⚠️ La pièce d'identité (disque privé, `enrollments/{id}/…`) est effacée par
-  `app:purge-enrollment-id-documents` (03:30) 3 mois après la fin de l'abonnement ; la ligne
-  garde `id_document_purged_at`. ⚠️ Résilié ou annulé, c'est 3 mois après la RÉSILIATION, pas
-  après la fin prévue (2026-10-15) : `TerminateSubscription` pose
-  `bookings.subscription_terminated_at`, seule trace du jour, le parent gardant son statut.
-- Le lien se FERME aussi à la résiliation (`EnrollmentAccess::bookingClosed`, 2026-10-20) ;
-  la fiche admin le dit (`link_closed`) et refuse alors le renouvellement
-  (`409 ENROLLMENT_BOOKING_CLOSED`). La LECTURE du lien est limitée à 300/min, l'envoi à
-  30 : ouvert depuis WhatsApp, le lien est lu par le serveur du landing, une IP pour tous.
+Voir `app/Domains/Booking/CARTE.md`.
 
 ## La fin du contrat propriétaire aux cumuls (2026-10-12)
 
@@ -1443,8 +1301,7 @@ qu'en relisant le dépôt entier.
 
 | Événement | Destinataire |
 |---|---|
-| Nouvelle réservation | tous les agents |
-| Course acceptée / démarrée / terminée / annulée / révoquée | les administrateurs |
+| Réservations : nouvelle, acceptée, démarrée, terminée, annulée, révoquée, rouverte, abonnement transféré, inscription reçue | voir `BookingNotifications` (`app/Domains/Booking/CARTE.md`) |
 | Demande de pause déposée | les administrateurs |
 | Pause validée / refusée | l'agent concerné |
 | Véhicule mis en pause / reprise | le propriétaire du véhicule |
