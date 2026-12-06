@@ -5,6 +5,7 @@ namespace App\Domains\Booking\Presentation\Api\V1\Admin;
 use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Data\AdminPopularPlacesData;
 use App\Domains\Booking\Application\PopularPlacesCache;
+use App\Shared\Http\ApiDocs\BodyFromRules;
 use App\Domains\Booking\Domain\Rules\OsmPlaceFilter;
 use App\Domains\Booking\Domain\Rules\PlaceText;
 use App\Domains\Booking\Domain\Models\PopularPlace;
@@ -44,6 +45,7 @@ final class PopularPlaceController
      * Nom unique sans casse ni accents (422 « Ce lieu existe déjà »), 10 autres noms au plus,
      * coordonnées dans la zone desservie. Rend la liste entière, en 200.
      */
+    #[BodyFromRules]
     public function store(Request $request): AdminPopularPlacesData
     {
         return $this->respond($request, 'l\'ajout d\'un lieu populaire', function () use ($request) {
@@ -61,6 +63,7 @@ final class PopularPlaceController
      *
      * Rend la liste entière.
      */
+    #[BodyFromRules]
     public function update(Request $request, string $place): AdminPopularPlacesData
     {
         return $this->respond($request, 'la modification d\'un lieu populaire', function () use ($request, $place) {
@@ -98,11 +101,14 @@ final class PopularPlaceController
         });
     }
 
-    /** @return array<string, mixed> */
-    private function validated(Request $request, ?PopularPlace $place = null): array
+    /**
+     * Les règles d'un lieu populaire, lues aussi par la doc (`#[BodyFromRules]`).
+     *
+     * @return array<string, list<string>>
+     */
+    public static function rules(): array
     {
-        $zone = 'Le lieu est en dehors de la zone desservie.';
-        $data = Validator::make($request->all(), [
+        return [
             'name' => ['required', 'string', 'max:120'],
             'landmark' => ['nullable', 'string', 'max:120'],
             'aliases' => ['nullable', 'array', 'max:10'],
@@ -110,7 +116,14 @@ final class PopularPlaceController
             'lat' => ['required', 'numeric', 'between:'.OsmPlaceFilter::MIN_LAT.','.OsmPlaceFilter::MAX_LAT],
             'lng' => ['required', 'numeric', 'between:'.OsmPlaceFilter::MIN_LNG.','.OsmPlaceFilter::MAX_LNG],
             'is_active' => ['sometimes', 'boolean'],
-        ], [
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    private function validated(Request $request, ?PopularPlace $place = null): array
+    {
+        $zone = 'Le lieu est en dehors de la zone desservie.';
+        $data = Validator::make($request->all(), self::rules(), [
             'name.required' => 'Le nom du lieu est obligatoire.',
             'name.max' => 'Le nom ne dépasse pas 120 caractères.',
             'landmark.max' => 'Le repère ne dépasse pas 120 caractères.',

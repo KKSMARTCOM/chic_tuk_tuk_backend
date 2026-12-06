@@ -39,6 +39,15 @@ class BookingResponseShapeTest extends TestCase
 
     private const DIR = 'booking-responses';
 
+    /**
+     * La forme des dates est gardée (revue finale) : `pickup_at` part SANS décalage, et un
+     * décalage ajouté doit casser l'instantané. L'horloge est fixée, les chiffres sont masqués.
+     */
+    protected function keepDateShape(): bool
+    {
+        return true;
+    }
+
     private string $adminToken;
 
     private string $driverToken;

@@ -21,7 +21,12 @@ trait AssertsResponseSnapshots
         $actual = ['status' => $response->status(), 'body' => $this->normalizeSnapshot($response->json())];
         $file = base_path("tests/Fixtures/{$dir}/{$name}.json");
 
-        if (env('UPDATE_SNAPSHOTS') || ! file_exists($file)) {
+        if (! env('UPDATE_SNAPSHOTS') && ! file_exists($file)) {
+            // Écrit en silence, il se comparerait à lui-même : le garde-fou disparaîtrait.
+            $this->fail("instantané {$name} absent : le créer par UPDATE_SNAPSHOTS=1");
+        }
+
+        if (env('UPDATE_SNAPSHOTS')) {
             if (! is_dir(dirname($file))) {
                 mkdir(dirname($file), 0775, true);
             }
@@ -40,6 +45,15 @@ trait AssertsResponseSnapshots
     protected function volatileKeys(): array
     {
         return [];
+    }
+
+    /**
+     * Garder la FORME des dates (chiffres masqués) au lieu de `<date>` : un décalage ajouté ou
+     * retiré (`pickup_at`, heure murale du Bénin) change alors l'instantané.
+     */
+    protected function keepDateShape(): bool
+    {
+        return false;
     }
 
     private function normalizeSnapshot(mixed $value, int|string|null $key = null): mixed
@@ -67,7 +81,7 @@ trait AssertsResponseSnapshots
         return match (true) {
             (bool) preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $value) => '<uuid>',
             (bool) preg_match('/^\d+\|[A-Za-z0-9]{20,}$/', $value) => '<jeton>',
-            (bool) preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/', $value) => '<date>',
+            (bool) preg_match('/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/', $value) => $this->keepDateShape() ? preg_replace('/\d/', '9', $value) : '<date>',
             default => $value,
         };
     }

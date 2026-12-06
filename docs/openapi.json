@@ -152,6 +152,57 @@
                 "tags": [
                     "Booking \u2014 Admin"
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    },
+                                    "landmark": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 120
+                                    },
+                                    "aliases": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "string",
+                                            "maxLength": 120
+                                        },
+                                        "maxItems": 10
+                                    },
+                                    "lat": {
+                                        "type": "number",
+                                        "minimum": 6,
+                                        "maximum": 13
+                                    },
+                                    "lng": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 4
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "lat",
+                                    "lng"
+                                ]
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "`AdminPopularPlacesData`",
@@ -187,6 +238,57 @@
                         }
                     }
                 ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    },
+                                    "landmark": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 120
+                                    },
+                                    "aliases": {
+                                        "type": [
+                                            "array",
+                                            "null"
+                                        ],
+                                        "items": {
+                                            "type": "string",
+                                            "maxLength": 120
+                                        },
+                                        "maxItems": 10
+                                    },
+                                    "lat": {
+                                        "type": "number",
+                                        "minimum": 6,
+                                        "maximum": 13
+                                    },
+                                    "lng": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 4
+                                    },
+                                    "is_active": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "lat",
+                                    "lng"
+                                ]
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
                         "description": "`AdminPopularPlacesData`",
@@ -2569,7 +2671,8 @@
                         ]
                     },
                     "pickup_at": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Heure murale du B\u00e9nin (UTC+1), en ISO 8601 sans d\u00e9calage (`2026-10-05T08:00:00`) : ce n'est pas un instant. Lue en UTC, elle glisserait d'une heure."
                     },
                     "return_time": {
                         "type": [
@@ -2881,7 +2984,8 @@
                         "type": "string"
                     },
                     "pickup_at": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Heure murale du B\u00e9nin (UTC+1), en ISO 8601 sans d\u00e9calage (`2026-10-05T08:00:00`) : ce n'est pas un instant. Lue en UTC, elle glisserait d'une heure."
                     },
                     "base_price": {
                         "type": "number"
@@ -3333,7 +3437,8 @@
                         "type": "string"
                     },
                     "pickup_at": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Heure murale du B\u00e9nin (UTC+1), en ISO 8601 sans d\u00e9calage (`2026-10-05T08:00:00`) : ce n'est pas un instant. Lue en UTC, elle glisserait d'une heure."
                     },
                     "total_price": {
                         "type": "number"
@@ -3730,7 +3835,8 @@
                         "type": "string"
                     },
                     "pickup_at": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Heure murale du B\u00e9nin (UTC+1), en ISO 8601 sans d\u00e9calage (`2026-10-05T08:00:00`) : ce n'est pas un instant. Lue en UTC, elle glisserait d'une heure."
                     },
                     "return_time": {
                         "type": [
@@ -3864,7 +3970,8 @@
                         "type": "string"
                     },
                     "pickup_at": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Heure murale du B\u00e9nin (UTC+1), en ISO 8601 sans d\u00e9calage (`2026-10-05T08:00:00`) : ce n'est pas un instant. Lue en UTC, elle glisserait d'une heure."
                     },
                     "return_time": {
                         "type": [
@@ -3968,7 +4075,8 @@
                         "type": "string"
                     },
                     "pickup_at": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Heure murale du B\u00e9nin (UTC+1), en ISO 8601 sans d\u00e9calage (`2026-10-05T08:00:00`) : ce n'est pas un instant. Lue en UTC, elle glisserait d'une heure."
                     },
                     "passengers": {
                         "type": "integer"

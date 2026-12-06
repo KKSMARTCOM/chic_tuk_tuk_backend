@@ -180,6 +180,39 @@ class ApiDocsSchemaTest extends TestCase
         }
     }
 
+    /**
+     * Le schéma lui-même le dit, partout où `pickup_at` paraît (revue finale) : un développeur
+     * qui lit `GET /driver/bookings/available` ne voit que le schéma.
+     */
+    public function test_chaque_schema_qui_porte_pickup_at_le_decrit_sans_decalage(): void
+    {
+        $schemas = $this->openApiDocument()['components']['schemas'] ?? [];
+        $seen = 0;
+
+        foreach ($schemas as $name => $schema) {
+            if (! isset($schema['properties']['pickup_at'])) {
+                continue;
+            }
+            $seen++;
+            $this->assertStringContainsString('sans décalage', $schema['properties']['pickup_at']['description'] ?? '', $name);
+        }
+        $this->assertGreaterThanOrEqual(6, $seen);
+    }
+
+    /** Les lieux populaires valident à la main : leur corps est documenté depuis leurs règles. */
+    public function test_les_ecritures_des_lieux_populaires_documentent_leur_corps(): void
+    {
+        $doc = $this->openApiDocument();
+
+        foreach ([['/admin/settings/popular-places', 'post'], ['/admin/settings/popular-places/{place}', 'put']] as [$path, $method]) {
+            $body = $doc['paths'][$path][$method]['requestBody']['content']['application/json']['schema'] ?? null;
+            $this->assertNotNull($body, "{$method} {$path}");
+            $schema = $this->resolve($doc, $body);
+            $this->assertEqualsCanonicalizing(['name', 'landmark', 'aliases', 'lat', 'lng', 'is_active'], array_keys($schema['properties'] ?? []), $path);
+            $this->assertEqualsCanonicalizing(['name', 'lat', 'lng'], $schema['required'] ?? [], $path);
+        }
+    }
+
     public function test_les_parametres_de_la_liste_des_reservations_sont_documentes(): void
     {
         $parameters = array_column($this->openApiDocument()['paths']['/admin/bookings']['get']['parameters'] ?? [], null, 'name');

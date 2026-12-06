@@ -17,10 +17,10 @@
                 "phone": "+22997000000",
                 "from_location": "Cadjehoun",
                 "to_location": "Fidjrossè",
-                "pickup_at": "<date>",
+                "pickup_at": "9999-99-99T99:99:99",
                 "total_price": 15000,
                 "driver_name": null,
-                "created_at": "<date>"
+                "created_at": "9999-99-99T99:99:99+99:99"
             },
             {
                 "id": "<uuid>",
@@ -29,10 +29,10 @@
                 "phone": "+22997000000",
                 "from_location": "Cadjehoun",
                 "to_location": "Fidjrossè",
-                "pickup_at": "<date>",
+                "pickup_at": "9999-99-99T99:99:99",
                 "total_price": 3000,
                 "driver_name": null,
-                "created_at": "<date>"
+                "created_at": "9999-99-99T99:99:99+99:99"
             }
         ],
         "top_drivers": []

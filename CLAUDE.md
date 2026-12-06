@@ -677,6 +677,16 @@ Ce que Scramble ne voit pas, à écrire sur la méthode du contrôleur (rien d'a
 - une liste de `Data` se type `array` + `@return list<XData>` : l'extension ne lit pas les
   éléments d'une `DataCollection` ;
 - `#[Group('Domaine — Espace')]` sur la classe.
+- une validation à la main (`Validator::make` dans une méthode privée) : sortir les règles en
+  méthode statique publique et marquer la méthode `#[BodyFromRules]` (`DocumentBodyFromRules`
+  construit le corps depuis elles, 2026-12-06 — les lieux populaires) ;
+- `pickup_at` est décrit sur chaque schéma qui le porte par `DocumentWallClockTimes` (heure
+  murale, sans décalage) : rien à écrire sur les `Data`.
+
+Instantanés de JSON (`tests/Concerns/AssertsResponseSnapshots`) : un instantané absent fait
+ÉCHOUER le test hors `UPDATE_SNAPSHOTS=1` (écrit en silence, il se comparait à lui-même) ; un
+test qui surcharge `keepDateShape()` garde la forme des dates (chiffres masqués) au lieu de
+`<date>`, pour qu'un décalage ajouté ou retiré casse l'instantané — c'est le cas de Booking.
 
 ## Le journal d'activité (2026-09-29)
 
