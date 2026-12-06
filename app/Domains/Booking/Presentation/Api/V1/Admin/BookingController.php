@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Actions\AssignDriverToBooking;
 use App\Domains\Booking\Application\Actions\ChangeBookingStatus;
 use App\Domains\Booking\Application\Actions\CreateAdminBooking;
@@ -45,8 +45,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class BookingController
 {
-    /** Chaque écriture est tracée APRÈS sa réussite : voir `ActivityJournal`. */
-    public function __construct(private readonly ActivityJournal $journal) {}
+    /** Chaque écriture est tracée APRÈS sa réussite : voir `BookingJournal`. */
+    public function __construct(private readonly BookingJournal $journal) {}
 
     public function index(Request $request, ListAdminBookings $list): JsonResponse
     {

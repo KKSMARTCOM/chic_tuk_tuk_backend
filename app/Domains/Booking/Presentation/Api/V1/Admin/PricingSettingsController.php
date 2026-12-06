@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Actions\UpdatePricingSettings;
 use App\Domains\Booking\Application\Data\PricingSettingsData;
 use App\Domains\Booking\Domain\Models\PricingSettings;
@@ -31,7 +31,7 @@ final class PricingSettingsController
         }
     }
 
-    public function update(Request $request, PricingSettingsData $data, UpdatePricingSettings $update, ActivityJournal $journal): JsonResponse
+    public function update(Request $request, PricingSettingsData $data, UpdatePricingSettings $update, BookingJournal $journal): JsonResponse
     {
         try {
             $before = PricingSettingsData::fromModel(PricingSettings::current())->toArray();

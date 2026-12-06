@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Data\SubmitEnrollmentData;
 use App\Domains\Booking\Domain\Rules\EnrollmentAccess;
 use App\Domains\Notification\Application\Notifier;
@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Storage;
  */
 final class SubmitEnrollment
 {
-    public function __construct(private readonly Notifier $notifier, private readonly ActivityJournal $journal) {}
+    public function __construct(private readonly Notifier $notifier, private readonly BookingJournal $journal) {}
 
     public function __invoke(string $token, SubmitEnrollmentData $data, ?UploadedFile $file): SubscriptionEnrollment
     {

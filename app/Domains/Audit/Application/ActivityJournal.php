@@ -3,10 +3,8 @@
 namespace App\Domains\Audit\Application;
 
 use App\Domains\Audit\Domain\ActivityEvent;
-use App\Domains\Booking\Domain\Enums\BookingStatus;
 use App\Domains\Workforce\Domain\Enums\DriverContractEndReason;
 use App\Models\Announcement;
-use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Commission;
 use App\Models\Driver;
 use App\Models\DriverContract;
@@ -15,9 +13,7 @@ use App\Models\LeaveRequest;
 use App\Models\GlossaryTerm;
 use App\Models\OwnerDisbursement;
 use App\Models\Payment;
-use App\Domains\Booking\Domain\Models\PopularPlace;
 use App\Models\RemunerationStatement;
-use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;
@@ -66,162 +62,6 @@ use Illuminate\Support\Facades\Log;
 final class ActivityJournal
 {
     public const SYSTEM = 'Système';
-
-    // ----- Réservations ------------------------------------------------------------------
-
-    /** Une réservation du tunnel public : son auteur est le client, sans compte. */
-    public function bookingCreatedOnline(Booking $booking): void
-    {
-        $this->record(
-            ActivityEvent::BookingCreated,
-            $booking,
-            "a réservé en ligne la course {$booking->booking_number}",
-            actor: trim(($booking->client_name ?: 'Un client').' (en ligne)'),
-        );
-    }
-
-    public function enrollmentSubmitted(SubscriptionEnrollment $enrollment): void
-    {
-        $this->record(ActivityEvent::BookingEnrollmentSubmitted, $enrollment->booking,
-            "a rempli l'inscription de l'abonnement {$enrollment->booking?->booking_number}",
-            actor: trim(($enrollment->client_name ?: 'Un client').' (en ligne)'));
-    }
-
-    /** @param  list<string>  $fields */
-    public function enrollmentCorrected(SubscriptionEnrollment $enrollment, array $fields): void
-    {
-        $this->record(ActivityEvent::BookingEnrollmentCorrected, $enrollment->booking,
-            "a corrigé l'inscription de l'abonnement {$enrollment->booking?->booking_number}",
-            ['fields' => $fields]);
-    }
-
-    public function enrollmentLinkRenewed(SubscriptionEnrollment $enrollment): void
-    {
-        $this->record(ActivityEvent::BookingEnrollmentLinkRenewed, $enrollment->booking,
-            "a renouvelé le lien d'inscription de l'abonnement {$enrollment->booking?->booking_number}");
-    }
-
-    public function enrollmentIdDocumentsPurged(int $count): void
-    {
-        $this->record(ActivityEvent::BookingEnrollmentIdDocumentPurged, null, "a effacé {$count} pièce(s) d'identité d'abonnements terminés");
-    }
-
-    public function bookingCreated(Booking $booking): void
-    {
-        $this->record(ActivityEvent::BookingCreated, $booking, "a créé la réservation {$booking->booking_number}");
-    }
-
-    public function bookingUpdated(Booking $booking): void
-    {
-        $this->record(ActivityEvent::BookingUpdated, $booking, "a modifié la réservation {$booking->booking_number}");
-    }
-
-    /** Le numéro est passé à part : la réservation n'existe plus quand on l'écrit. */
-    public function bookingDeleted(string $bookingId, string $bookingNumber): void
-    {
-        $this->record(
-            ActivityEvent::BookingDeleted,
-            null,
-            "a supprimé la réservation {$bookingNumber}",
-            ['booking_id' => $bookingId, 'booking_number' => $bookingNumber],
-        );
-    }
-
-    public function driverAssigned(Booking $booking, ?Driver $driver): void
-    {
-        $this->record(
-            ActivityEvent::BookingDriverAssigned,
-            $booking,
-            "a affecté {$this->driverName($driver)} à la course {$booking->booking_number}",
-            ['driver_id' => $driver?->id],
-        );
-    }
-
-    public function driverRemoved(Booking $booking, ?Driver $driver): void
-    {
-        $this->record(
-            ActivityEvent::BookingDriverRemoved,
-            $booking,
-            "a retiré {$this->driverName($driver)} de la course {$booking->booking_number}",
-            ['driver_id' => $driver?->id],
-        );
-    }
-
-    public function bookingStatusChanged(Booking $booking, string $from, string $to): void
-    {
-        $this->record(
-            ActivityEvent::BookingStatusChanged,
-            $booking,
-            "a passé la course {$booking->booking_number} de « {$this->statusLabel($from)} » à « {$this->statusLabel($to)} »",
-            ['from' => $from, 'to' => $to],
-        );
-    }
-
-    public function bookingReopened(Booking $booking): void
-    {
-        $this->record(ActivityEvent::BookingReopened, $booking, "a rouvert la course terminée {$booking->booking_number}");
-    }
-
-    public function bookingAccepted(Booking $booking): void
-    {
-        $this->record(ActivityEvent::BookingAccepted, $booking, "a accepté la course {$booking->booking_number}");
-    }
-
-    public function bookingStarted(Booking $booking): void
-    {
-        $this->record(ActivityEvent::BookingStarted, $booking, "a démarré la course {$booking->booking_number}");
-    }
-
-    public function bookingCompleted(Booking $booking): void
-    {
-        $this->record(ActivityEvent::BookingCompleted, $booking, "a terminé la course {$booking->booking_number}");
-    }
-
-    public function bookingCancelled(Booking $booking, ?string $reason): void
-    {
-        $this->record(
-            ActivityEvent::BookingCancelled,
-            $booking,
-            "a annulé la course {$booking->booking_number}".($reason ? " : « {$reason} »" : ''),
-            ['reason' => $reason],
-        );
-    }
-
-    /** Tâche planifiée : une réservation restée en attente 24 h après son heure. */
-    public function bookingExpired(Booking $booking): void
-    {
-        $this->record(
-            ActivityEvent::BookingExpired,
-            $booking,
-            "a expiré la réservation {$booking->booking_number}, restée sans agent",
-            actor: self::SYSTEM,
-        );
-    }
-
-    public function subscriptionRevoked(Booking $booking): void
-    {
-        $this->record(ActivityEvent::SubscriptionRevoked, $booking, "a rendu la course d'abonnement {$booking->booking_number}");
-    }
-
-    public function subscriptionTransferred(Booking $booking, ?Driver $to): void
-    {
-        $this->record(
-            ActivityEvent::SubscriptionTransferred,
-            $booking,
-            "a transféré l'abonnement {$booking->booking_number} à {$this->driverName($to)}",
-            ['driver_id' => $to?->id],
-        );
-    }
-
-    public function subscriptionTerminated(Booking $booking, ?string $reason): void
-    {
-        $this->record(
-            ActivityEvent::SubscriptionTerminated,
-            $booking,
-            "a résilié l'abonnement {$booking->booking_number}".($reason ? " : « {$reason} »" : ''),
-            ['reason' => $reason],
-        );
-    }
 
     // ----- Agents -------------------------------------------------------------------------
 
@@ -592,24 +432,6 @@ final class ActivityJournal
         $this->record(ActivityEvent::GlossaryTermDeleted, null, "a supprimé le terme « {$term} » du glossaire");
     }
 
-    // ----- Les lieux populaires (2026-10-27) ------------------------------------------------
-
-    public function popularPlaceAdded(PopularPlace $place): void
-    {
-        $this->record(ActivityEvent::PopularPlaceAdded, $place, "a ajouté le lieu populaire « {$place->name} »");
-    }
-
-    /** @param  array<string, array{from: mixed, to: mixed}>  $changes  les seuls champs changés */
-    public function popularPlaceUpdated(PopularPlace $place, array $changes): void
-    {
-        $this->record(ActivityEvent::PopularPlaceUpdated, $place, "a modifié le lieu populaire « {$place->name} »", $changes ? ['changes' => $changes] : []);
-    }
-
-    public function popularPlaceRemoved(string $name): void
-    {
-        $this->record(ActivityEvent::PopularPlaceRemoved, null, "a supprimé le lieu populaire « {$name} »");
-    }
-
     public function disbursementRecorded(OwnerDisbursement $d): void
     {
         $this->record(ActivityEvent::DisbursementRecorded, $d, "a enregistré {$this->disbursementLabel($d)}");
@@ -786,15 +608,6 @@ final class ActivityJournal
     }
 
     // ----- Réglages ----------------------------------------------------------------------
-
-    /**
-     * @param  array<string, mixed>  $before
-     * @param  array<string, mixed>  $after
-     */
-    public function pricingUpdated(array $before, array $after): void
-    {
-        $this->record(ActivityEvent::PricingUpdated, null, 'a modifié les tarifs des courses', $this->changes($before, $after));
-    }
 
     /**
      * @param  array<string, mixed>  $before
@@ -983,10 +796,5 @@ final class ActivityJournal
     private function driverName(?Driver $driver): string
     {
         return $driver?->user?->name ?? 'un agent';
-    }
-
-    private function statusLabel(string $status): string
-    {
-        return BookingStatus::tryFrom($status)?->label() ?? $status;
     }
 }

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Actions\CorrectEnrollment;
 use App\Domains\Booking\Application\Actions\RenewEnrollmentLink;
 use App\Domains\Booking\Application\Data\AdminBookingDetailData;
@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
 /** L'inscription d'un abonnement, vue de l'administration (spec 2026-10-14, §5.2). */
 final class EnrollmentController extends Controller
 {
-    public function __construct(private readonly ActivityJournal $journal) {}
+    public function __construct(private readonly BookingJournal $journal) {}
 
     public function update(Request $request, string $bookingId, CorrectEnrollment $correct): JsonResponse
     {

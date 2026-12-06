@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Data\AdminPopularPlacesData;
 use App\Domains\Booking\Application\PopularPlacesCache;
 use App\Domains\Booking\Domain\Rules\OsmPlaceFilter;
@@ -29,7 +29,7 @@ final class PopularPlaceController
     /** Les champs comparés pour le journal d'une modification. */
     private const TRACKED = ['name', 'landmark', 'aliases', 'lat', 'lng', 'is_active'];
 
-    public function __construct(private readonly ActivityJournal $journal) {}
+    public function __construct(private readonly BookingJournal $journal) {}
 
     public function index(Request $request): JsonResponse
     {

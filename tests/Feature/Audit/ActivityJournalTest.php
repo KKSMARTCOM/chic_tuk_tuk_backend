@@ -3,6 +3,7 @@
 namespace Tests\Feature\Audit;
 
 use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Actions\ExpireStaleBookings;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Booking\Domain\Models\Booking;
@@ -199,7 +200,7 @@ class ActivityJournalTest extends TestCase
     {
         $booking = Booking::factory()->create(['client_name' => 'Rachida Bello']);
 
-        app(ActivityJournal::class)->bookingCreatedOnline($booking);
+        app(BookingJournal::class)->bookingCreatedOnline($booking);
 
         $entry = $this->last('booking.created');
         $this->assertSame('Rachida Bello (en ligne)', $entry->properties['actor']);

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Domain\Models\Booking;
 use Carbon\Carbon;
 
@@ -14,7 +14,7 @@ final class ExpireStaleBookings
 {
     public function __construct(
         private readonly RecordMissedChild $recordMissedChild,
-        private readonly ActivityJournal $journal,
+        private readonly BookingJournal $journal,
     ) {}
 
     public function __invoke(): int

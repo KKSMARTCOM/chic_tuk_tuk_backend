@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
@@ -28,7 +28,7 @@ class PurgeEnrollmentIdDocuments extends Command
 
     protected $description = 'Efface les pièces d\'identité des abonnements terminés depuis plus de 3 mois';
 
-    public function handle(ActivityJournal $journal): int
+    public function handle(BookingJournal $journal): int
     {
         $limit = now()->subMonths(self::RETENTION_MONTHS)->startOfDay();
         $count = 0;

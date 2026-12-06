@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Presentation\Api\V1\Driver;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Actions\AcceptBooking;
 use App\Domains\Booking\Application\Actions\CancelBooking;
 use App\Domains\Booking\Application\Actions\CompleteBooking;
@@ -39,8 +39,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class BookingController
 {
-    /** Chaque geste de l'agent est tracé APRÈS sa réussite : voir `ActivityJournal`. */
-    public function __construct(private readonly ActivityJournal $journal) {}
+    /** Chaque geste de l'agent est tracé APRÈS sa réussite : voir `BookingJournal`. */
+    public function __construct(private readonly BookingJournal $journal) {}
 
     public function available(Request $request, ListAvailableBookings $list): JsonResponse
     {

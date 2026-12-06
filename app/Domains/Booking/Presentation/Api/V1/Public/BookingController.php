@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Presentation\Api\V1\Public;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Actions\CreatePublicBooking;
 use App\Domains\Booking\Application\Data\BookingConfirmationData;
 use App\Domains\Booking\Application\Data\CreatePublicBookingData;
@@ -17,7 +17,7 @@ final class BookingController extends Controller
      *
      * Endpoint anonyme : throttling posé sur la route, aucun prix accepté en entrée.
      */
-    public function store(CreatePublicBookingData $data, CreatePublicBooking $action, ActivityJournal $journal)
+    public function store(CreatePublicBookingData $data, CreatePublicBooking $action, BookingJournal $journal)
     {
         try {
             $booking = $action->execute($data);
