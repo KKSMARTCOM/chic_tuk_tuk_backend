@@ -8,20 +8,17 @@ use App\Domains\Booking\Application\PopularPlacesCache;
 use App\Domains\Booking\Domain\Rules\OsmPlaceFilter;
 use App\Domains\Booking\Domain\Rules\PlaceText;
 use App\Domains\Booking\Domain\Models\PopularPlace;
-use App\Shared\Http\ApiException;
 use App\Shared\Http\GuardsInternalFailures;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\JsonResponse;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Les lieux populaires de la recherche de lieux, tenus par l'administrateur seul (spec
  * 2026-10-27-recherche-de-lieux, §5.1). Chaque route rend la liste entière ; chaque
  * écriture vide le cache de la recherche et trace au journal.
  */
+#[Group('Booking — Admin')]
 final class PopularPlaceController
 {
     use GuardsInternalFailures;
@@ -31,12 +28,12 @@ final class PopularPlaceController
 
     public function __construct(private readonly BookingJournal $journal) {}
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request): AdminPopularPlacesData
     {
         return $this->respond($request, 'la lecture des lieux populaires', fn () => null);
     }
 
-    public function store(Request $request): JsonResponse
+    public function store(Request $request): AdminPopularPlacesData
     {
         return $this->respond($request, 'l\'ajout d\'un lieu populaire', function () use ($request) {
             $place = PopularPlace::create([
@@ -48,7 +45,7 @@ final class PopularPlaceController
         });
     }
 
-    public function update(Request $request, string $place): JsonResponse
+    public function update(Request $request, string $place): AdminPopularPlacesData
     {
         return $this->respond($request, 'la modification d\'un lieu populaire', function () use ($request, $place) {
             $model = PopularPlace::findOrFail($place);
@@ -71,7 +68,7 @@ final class PopularPlaceController
         });
     }
 
-    public function destroy(Request $request, string $place): JsonResponse
+    public function destroy(Request $request, string $place): AdminPopularPlacesData
     {
         return $this->respond($request, 'la suppression d\'un lieu populaire', function () use ($place) {
             $model = PopularPlace::findOrFail($place);
@@ -133,13 +130,13 @@ final class PopularPlaceController
     }
 
     /** Une écriture, puis le cache vidé et la liste à jour, derrière la garde partagée. */
-    private function respond(Request $request, string $what, callable $run): JsonResponse
+    private function respond(Request $request, string $what, callable $run): AdminPopularPlacesData
     {
         return $this->guard($request, $what, 'Le lieu n\'a pas pu être enregistré. Réessayez.', 'ADMIN_POPULAR_PLACES_WRITE_FAILED', function () use ($run) {
             $run();
             PopularPlacesCache::forget();
 
-            return response()->json(AdminPopularPlacesData::current());
+            return AdminPopularPlacesData::current();
         });
     }
 }

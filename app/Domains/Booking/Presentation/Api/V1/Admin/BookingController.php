@@ -2,7 +2,6 @@
 
 namespace App\Domains\Booking\Presentation\Api\V1\Admin;
 
-use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Actions\AssignDriverToBooking;
 use App\Domains\Booking\Application\Actions\ChangeBookingStatus;
 use App\Domains\Booking\Application\Actions\CreateAdminBooking;
@@ -22,61 +21,47 @@ use App\Domains\Booking\Application\Data\AssignDriverData;
 use App\Domains\Booking\Application\Data\CalculatePriceData;
 use App\Domains\Booking\Application\Data\ChangeBookingStatusData;
 use App\Domains\Booking\Application\Data\CreateAdminBookingData;
+use App\Domains\Booking\Application\Data\PriceQuoteData;
 use App\Domains\Booking\Application\Data\TerminateSubscriptionData;
 use App\Domains\Booking\Application\Data\TransferSubscriptionData;
 use App\Domains\Booking\Application\Data\UpdateAdminBookingData;
+use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
-use App\Shared\Http\ApiException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\JsonResponse;
+use App\Shared\Http\ApiDocs\Created;
+use App\Shared\Http\ApiDocs\NoContent;
+use App\Shared\Http\GuardsInternalFailures;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Les réservations, vues de l'administration : la liste, le dossier de l'une d'elles, et
- * les quatre gestes qui la font avancer.
+ * les gestes qui la font avancer.
  *
- * Mêmes règles de try/catch que les autres contrôleurs de l'API : ValidationException,
- * ApiException et ModelNotFoundException relancées EN PREMIER, `\Throwable` et non
- * `\Exception`, et le message d'exception au journal seulement.
+ * Les pannes imprévues passent par la garde partagée (`GuardsInternalFailures`).
  */
+#[Group('Booking — Admin')]
 final class BookingController
 {
+    use GuardsInternalFailures;
+
     /** Chaque écriture est tracée APRÈS sa réussite : voir `BookingJournal`. */
     public function __construct(private readonly BookingJournal $journal) {}
 
-    public function index(Request $request, ListAdminBookings $list): JsonResponse
+    public function index(Request $request, ListAdminBookings $list): AdminBookingPageData
     {
-        try {
-            $page = $list($request->query());
-
-            return response()->json(AdminBookingPageData::fromPaginator($page));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'la liste des réservations',
-                'La liste des réservations n\'a pas pu être chargée. Réessayez.', 'ADMIN_BOOKINGS_FAILED');
-        }
+        return $this->guard($request, 'la liste des réservations', 'La liste des réservations n\'a pas pu être chargée. Réessayez.', 'ADMIN_BOOKINGS_FAILED',
+            fn () => AdminBookingPageData::fromPaginator($list($request->query())));
     }
 
-    public function show(Request $request, string $bookingId): JsonResponse
+    public function show(Request $request, string $bookingId): AdminBookingDetailData
     {
-        try {
-            $booking = Booking::with([
+        return $this->guard($request, 'le dossier d\'une réservation', 'Cette réservation n\'a pas pu être chargée. Réessayez.', 'ADMIN_BOOKING_DETAIL_FAILED',
+            fn () => AdminBookingDetailData::fromModel(Booking::with([
                 'user', 'driver.user', 'touristCircuit', 'promoCode',
                 'parentBooking.user', 'childBookings', 'subscriptionDriver.user', 'enrollment.people',
-            ])->findOrFail($bookingId);
-
-            return response()->json(AdminBookingDetailData::fromModel($booking));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'le dossier d\'une réservation',
-                'Cette réservation n\'a pas pu être chargée. Réessayez.', 'ADMIN_BOOKING_DETAIL_FAILED');
-        }
+            ])->findOrFail($bookingId)));
     }
 
     /**
@@ -86,19 +71,13 @@ final class BookingController
      * réutilise `/admin/drivers` avec un paramètre `available=1` que le contrôleur ne lit
      * pas, si bien que la fenêtre d'affectation propose tout le monde. Une route qui
      * répond exactement à la question posée ne peut pas se désaccorder ainsi.
+     *
+     * @return list<AssignableDriverData>
      */
-    public function assignableDrivers(Request $request, ListAssignableDrivers $list): JsonResponse
+    public function assignableDrivers(Request $request, ListAssignableDrivers $list): array
     {
-        try {
-            return response()->json(
-                $list()->map(fn (Driver $d) => AssignableDriverData::fromModel($d))->all()
-            );
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'la liste des agents affectables',
-                'La liste des agents n\'a pas pu être chargée. Réessayez.', 'ASSIGNABLE_DRIVERS_FAILED');
-        }
+        return $this->guard($request, 'la liste des agents affectables', 'La liste des agents n\'a pas pu être chargée. Réessayez.', 'ASSIGNABLE_DRIVERS_FAILED',
+            fn () => $list()->map(fn (Driver $d) => AssignableDriverData::fromModel($d))->all());
     }
 
     /**
@@ -110,16 +89,10 @@ final class BookingController
      * pour ne pas faire concourir l'usage authentifié de l'administration avec le
      * throttling posé sur l'endpoint anonyme.
      */
-    public function quote(Request $request, CalculatePriceData $data, QuotePrice $quote): JsonResponse
+    public function quote(Request $request, CalculatePriceData $data, QuotePrice $quote): PriceQuoteData
     {
-        try {
-            return response()->json($quote->execute($data));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'le calcul d\'un devis',
-                'Le devis n\'a pas pu être calculé. Vérifiez le trajet et réessayez.', 'ADMIN_BOOKING_QUOTE_FAILED');
-        }
+        return $this->guard($request, 'le calcul d\'un devis', 'Le devis n\'a pas pu être calculé. Vérifiez le trajet et réessayez.', 'ADMIN_BOOKING_QUOTE_FAILED',
+            fn () => $quote->execute($data));
     }
 
     // ----- Les écritures -----------------------------------------------------
@@ -132,58 +105,41 @@ final class BookingController
      * tunnel public — un administrateur saisit souvent une course déjà négociée par
      * téléphone.
      */
-    public function store(Request $request, CreateAdminBookingData $data, CreateAdminBooking $create): JsonResponse
+    #[Created]
+    public function store(Request $request, CreateAdminBookingData $data, CreateAdminBooking $create): AdminBookingDetailData
     {
-        try {
+        return $this->guard($request, 'la création d\'une réservation', 'Cette réservation n\'a pas pu être créée. Vérifiez le trajet et réessayez.', 'BOOKING_CREATE_FAILED', function () use ($data, $create) {
             $booking = $create($data);
             $this->journal->bookingCreated($booking);
 
-            return response()->json(
-                AdminBookingDetailData::fromModel(
-                    $booking->load(['user', 'driver.user', 'parentBooking', 'childBookings'])
-                ),
-                201,
-            );
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'la création d\'une réservation',
-                'Cette réservation n\'a pas pu être créée. Vérifiez le trajet et réessayez.', 'BOOKING_CREATE_FAILED');
-        }
+            return AdminBookingDetailData::fromModel(
+                $booking->load(['user', 'driver.user', 'parentBooking', 'childBookings'])
+            )->created();
+        });
     }
 
-    public function assignDriver(Request $request, string $bookingId, AssignDriverData $data, AssignDriverToBooking $assign): JsonResponse
+    public function assignDriver(Request $request, string $bookingId, AssignDriverData $data, AssignDriverToBooking $assign): AdminBookingDetailData
     {
-        try {
+        return $this->guard($request, 'l\'affectation d\'un agent', 'Cet agent n\'a pas pu être affecté.', 'BOOKING_ASSIGN_FAILED', function () use ($bookingId, $data, $assign) {
             $booking = $assign(Booking::findOrFail($bookingId), $data->driverId)
                 ->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
             $this->journal->driverAssigned($booking, $booking->driver);
 
-            return response()->json(AdminBookingDetailData::fromModel($booking));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'l\'affectation d\'un agent',
-                'Cet agent n\'a pas pu être affecté.', 'BOOKING_ASSIGN_FAILED');
-        }
+            return AdminBookingDetailData::fromModel($booking);
+        });
     }
 
-    public function removeDriver(Request $request, string $bookingId, RemoveDriverFromBooking $remove): JsonResponse
+    public function removeDriver(Request $request, string $bookingId, RemoveDriverFromBooking $remove): AdminBookingDetailData
     {
-        try {
+        return $this->guard($request, 'le retrait d\'un agent', 'Cet agent n\'a pas pu être retiré.', 'BOOKING_REMOVE_DRIVER_FAILED', function () use ($bookingId, $remove) {
             $booking = Booking::with('driver.user')->findOrFail($bookingId);
             $driver = $booking->driver;
 
             $booking = $remove($booking)->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
             $this->journal->driverRemoved($booking, $driver);
 
-            return response()->json(AdminBookingDetailData::fromModel($booking));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'le retrait d\'un agent',
-                'Cet agent n\'a pas pu être retiré.', 'BOOKING_REMOVE_DRIVER_FAILED');
-        }
+            return AdminBookingDetailData::fromModel($booking);
+        });
     }
 
     /**
@@ -193,25 +149,20 @@ final class BookingController
      * de changement de statut reste `changeStatus()`, qui applique la matrice de
      * transitions et notifie.
      */
-    public function update(Request $request, string $bookingId, UpdateAdminBookingData $data, UpdateAdminBooking $update): JsonResponse
+    public function update(Request $request, string $bookingId, UpdateAdminBookingData $data, UpdateAdminBooking $update): AdminBookingDetailData
     {
-        try {
+        return $this->guard($request, 'la modification d\'une réservation', 'Cette réservation n\'a pas pu être modifiée. Vérifiez le trajet et réessayez.', 'BOOKING_UPDATE_FAILED', function () use ($bookingId, $data, $update) {
             $booking = $update(Booking::findOrFail($bookingId), $data)
                 ->load(['user', 'driver.user', 'parentBooking', 'childBookings', 'enrollment.people']);
             $this->journal->bookingUpdated($booking);
 
-            return response()->json(AdminBookingDetailData::fromModel($booking));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'la modification d\'une réservation',
-                'Cette réservation n\'a pas pu être modifiée. Vérifiez le trajet et réessayez.', 'BOOKING_UPDATE_FAILED');
-        }
+            return AdminBookingDetailData::fromModel($booking);
+        });
     }
 
-    public function changeStatus(Request $request, string $bookingId, ChangeBookingStatusData $data, ChangeBookingStatus $change): JsonResponse
+    public function changeStatus(Request $request, string $bookingId, ChangeBookingStatusData $data, ChangeBookingStatus $change): AdminBookingDetailData
     {
-        try {
+        return $this->guard($request, 'le changement de statut d\'une réservation', 'Le statut n\'a pas pu être modifié.', 'BOOKING_STATUS_FAILED', function () use ($bookingId, $data, $change) {
             $booking = Booking::findOrFail($bookingId);
             $from = $booking->status;
 
@@ -219,63 +170,40 @@ final class BookingController
                 ->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
             $this->journal->bookingStatusChanged($booking, $from, $booking->status);
 
-            return response()->json(AdminBookingDetailData::fromModel($booking));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'le changement de statut d\'une réservation',
-                'Le statut n\'a pas pu être modifié.', 'BOOKING_STATUS_FAILED');
-        }
+            return AdminBookingDetailData::fromModel($booking);
+        });
     }
 
     /**
      * Transférer un abonnement à un autre agent — livré en production par le Blade le
      * 2026-09-25, reporté le 2026-09-27. La règle vit dans `TransferSubscription`.
      */
-    public function transferSubscription(
-        Request $request,
-        string $bookingId,
-        TransferSubscriptionData $data,
-        TransferSubscription $transfer,
-    ): JsonResponse {
-        try {
+    public function transferSubscription(Request $request, string $bookingId, TransferSubscriptionData $data, TransferSubscription $transfer): AdminBookingDetailData
+    {
+        return $this->guard($request, 'le transfert d\'un abonnement', 'Cet abonnement n\'a pas pu être transféré.', 'SUBSCRIPTION_TRANSFER_FAILED', function () use ($bookingId, $data, $transfer) {
             $booking = Booking::findOrFail($bookingId);
 
             $booking = $transfer($booking->id, $data->driverId)
                 ->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
             $this->journal->subscriptionTransferred($booking, Driver::with('user')->find($data->driverId));
 
-            return response()->json(AdminBookingDetailData::fromModel($booking));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'le transfert d\'un abonnement',
-                'Cet abonnement n\'a pas pu être transféré.', 'SUBSCRIPTION_TRANSFER_FAILED');
-        }
+            return AdminBookingDetailData::fromModel($booking);
+        });
     }
 
     /**
      * Résilier un abonnement dont le premier jour est fait ou non traité, sans réécrire ce
      * jour : voir `TerminateSubscription`.
      */
-    public function terminateSubscription(
-        Request $request,
-        string $bookingId,
-        TerminateSubscriptionData $data,
-        TerminateSubscription $terminate,
-    ): JsonResponse {
-        try {
+    public function terminateSubscription(Request $request, string $bookingId, TerminateSubscriptionData $data, TerminateSubscription $terminate): AdminBookingDetailData
+    {
+        return $this->guard($request, 'la résiliation d\'un abonnement', 'Cet abonnement n\'a pas pu être résilié.', 'SUBSCRIPTION_TERMINATE_FAILED', function () use ($bookingId, $data, $terminate) {
             $booking = $terminate(Booking::findOrFail($bookingId), $data->cancellationReason)
                 ->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
             $this->journal->subscriptionTerminated($booking, $data->cancellationReason);
 
-            return response()->json(AdminBookingDetailData::fromModel($booking));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'la résiliation d\'un abonnement',
-                'Cet abonnement n\'a pas pu être résilié.', 'SUBSCRIPTION_TERMINATE_FAILED');
-        }
+            return AdminBookingDetailData::fromModel($booking);
+        });
     }
 
     /**
@@ -285,45 +213,26 @@ final class BookingController
      * commission, le gain de l'agent et son compteur de trajets. Glissée dans un menu
      * déroulant, l'opération passerait pour un simple changement d'étiquette.
      */
-    public function reopen(Request $request, string $bookingId, ReopenCompletedBooking $reopen): JsonResponse
+    public function reopen(Request $request, string $bookingId, ReopenCompletedBooking $reopen): AdminBookingDetailData
     {
-        try {
+        return $this->guard($request, 'la réouverture d\'une réservation', 'Cette réservation n\'a pas pu être rouverte.', 'BOOKING_REOPEN_FAILED', function () use ($bookingId, $reopen) {
             $booking = $reopen(Booking::findOrFail($bookingId))
                 ->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
             $this->journal->bookingReopened($booking);
 
-            return response()->json(AdminBookingDetailData::fromModel($booking));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'la réouverture d\'une réservation',
-                'Cette réservation n\'a pas pu être rouverte.', 'BOOKING_REOPEN_FAILED');
-        }
+            return AdminBookingDetailData::fromModel($booking);
+        });
     }
 
-    public function destroy(Request $request, string $bookingId, DeleteAdminBooking $delete): Response|JsonResponse
+    #[NoContent]
+    public function destroy(Request $request, string $bookingId, DeleteAdminBooking $delete): Response
     {
-        try {
+        return $this->guard($request, 'la suppression d\'une réservation', 'Cette réservation n\'a pas pu être supprimée.', 'BOOKING_DELETE_FAILED', function () use ($bookingId, $delete) {
             $booking = Booking::findOrFail($bookingId);
             $delete($booking);
             $this->journal->bookingDeleted($booking->id, $booking->booking_number);
 
             return response()->noContent();
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failed($e, $request, 'la suppression d\'une réservation',
-                'Cette réservation n\'a pas pu être supprimée.', 'BOOKING_DELETE_FAILED');
-        }
-    }
-
-    private function failed(\Throwable $e, Request $request, string $what, string $message, string $code): JsonResponse
-    {
-        Log::error("Erreur lors de {$what} : ".$e->getMessage(), [
-            'exception' => $e,
-            'user_id' => $request->user()?->id,
-        ]);
-
-        return response()->json(['message' => $message, 'code' => $code], 500);
+        });
     }
 }
