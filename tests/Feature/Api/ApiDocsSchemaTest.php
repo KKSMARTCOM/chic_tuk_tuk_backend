@@ -2,12 +2,15 @@
 
 namespace Tests\Feature\Api;
 
+use App\Domains\Booking\Application\Data\CalculatePriceData;
 use App\Domains\Identity\Application\Data\AdminRoleFormData;
 use App\Domains\Identity\Application\Data\UserData;
 use App\Domains\Identity\Domain\Models\User;
 use Dedoc\Scramble\Generator;
 use Dedoc\Scramble\Scramble;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Spatie\LaravelData\Support\Validation\ValidationContext;
+use Spatie\LaravelData\Support\Validation\ValidationPath;
 use Tests\TestCase;
 
 /**
@@ -92,8 +95,7 @@ class ApiDocsSchemaTest extends TestCase
      */
     public function test_le_schema_documente_de_chaque_reponse_d_identity_a_les_cles_servies(): void
     {
-        $doc = $this->openApiDocument();
-        $routes = [
+        $this->assertDocumentedKeysMatchSnapshots('identity-responses', [
             'login' => ['post', '/auth/login'], 'me' => ['get', '/auth/me'], 'profile' => ['patch', '/auth/profile'],
             'sessions' => ['get', '/auth/sessions'], 'forgot-known' => ['post', '/auth/password/forgot'],
             'users-index' => ['get', '/admin/users'], 'users-store' => ['post', '/admin/users'],
@@ -101,23 +103,105 @@ class ApiDocsSchemaTest extends TestCase
             'users-password' => ['post', '/admin/users/{userId}/password'], 'roles-index' => ['get', '/admin/roles'],
             'roles-show' => ['get', '/admin/roles/{roleId}'], 'roles-store' => ['post', '/admin/roles'],
             'roles-update' => ['put', '/admin/roles/{roleId}'], 'permissions' => ['get', '/admin/permissions'],
-        ];
+        ]);
+    }
 
-        foreach ($routes as $snapshot => [$method, $path]) {
-            $served = json_decode((string) file_get_contents(base_path("tests/Fixtures/identity-responses/{$snapshot}.json")), true);
-            $operation = $doc['paths'][$path][$method] ?? null;
-            $this->assertNotNull($operation, "{$method} {$path} absent de la doc");
+    // ----- Booking ------------------------------------------------------------------------
 
-            $response = $operation['responses'][(string) $served['status']] ?? null;
-            $this->assertNotNull($response, "{$snapshot} : statut {$served['status']} non documenté");
-            $schema = $this->resolve($doc, $response['content']['application/json']['schema']);
+    public function test_chaque_route_de_booking_est_documentee(): void
+    {
+        $operations = $this->bookingOperations($this->openApiDocument());
 
-            if (array_is_list($served['body'])) {
-                $this->assertSame('array', $schema['type'], $snapshot);
-                $this->assertEqualsCanonicalizing(array_keys($served['body'][0]), array_keys($this->resolve($doc, $schema['items'])['properties']), $snapshot);
-            } else {
-                $this->assertEqualsCanonicalizing(array_keys($served['body']), array_keys($schema['properties'] ?? []), $snapshot);
-            }
+        $this->assertCount(37, $operations, implode(', ', array_keys($operations)));
+        foreach ($operations as $name => $operation) {
+            $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
+        }
+        $public = array_filter($operations, fn (string $name) => str_contains($name, ' /public/'), ARRAY_FILTER_USE_KEY);
+        $this->assertCount(5, $public);
+        foreach ($public as $name => $operation) {
+            $this->assertSame([], $operation['security'] ?? null, "{$name} est publique");
+        }
+    }
+
+    /**
+     * Chaque réponse documentée de Booking porte les clés de la réponse réelle, figée dans
+     * les instantanés de `BookingResponseShapeTest` (le fichier de la pièce d'identité est
+     * binaire : sans instantané).
+     */
+    public function test_le_schema_documente_de_chaque_reponse_de_booking_a_les_cles_servies(): void
+    {
+        $this->assertDocumentedKeysMatchSnapshots('booking-responses', [
+            'admin-index' => ['get', '/admin/bookings'], 'admin-show-subscription' => ['get', '/admin/bookings/{bookingId}'],
+            'admin-assignable-drivers' => ['get', '/admin/bookings/assignable-drivers'], 'admin-quote' => ['post', '/admin/bookings/quote'],
+            'admin-dashboard' => ['get', '/admin/dashboard'], 'admin-store' => ['post', '/admin/bookings'],
+            'admin-update' => ['put', '/admin/bookings/{bookingId}'], 'admin-assign-driver' => ['post', '/admin/bookings/{bookingId}/assign-driver'],
+            'admin-remove-driver' => ['post', '/admin/bookings/{bookingId}/remove-driver'], 'admin-status' => ['post', '/admin/bookings/{bookingId}/status'],
+            'admin-reopen' => ['post', '/admin/bookings/{bookingId}/reopen'],
+            'admin-transfer-subscription' => ['post', '/admin/bookings/{bookingId}/transfer-subscription'],
+            'admin-terminate-subscription' => ['post', '/admin/bookings/{bookingId}/terminate-subscription'],
+            'admin-enrollment-update' => ['put', '/admin/bookings/{bookingId}/enrollment'],
+            'admin-enrollment-link' => ['post', '/admin/bookings/{bookingId}/enrollment/link'],
+            'admin-pricing-show' => ['get', '/admin/settings/pricing'], 'admin-pricing-update' => ['put', '/admin/settings/pricing'],
+            'admin-places-index' => ['get', '/admin/settings/popular-places'], 'admin-places-store' => ['post', '/admin/settings/popular-places'],
+            'admin-places-update' => ['put', '/admin/settings/popular-places/{place}'],
+            'admin-places-destroy' => ['delete', '/admin/settings/popular-places/{place}'],
+            'driver-available' => ['get', '/driver/bookings/available'], 'driver-assigned' => ['get', '/driver/bookings/assigned'],
+            'driver-history' => ['get', '/driver/bookings/history'], 'driver-dashboard' => ['get', '/driver/dashboard'],
+            'driver-accept' => ['post', '/driver/bookings/{id}/accept'], 'driver-start' => ['post', '/driver/bookings/{id}/start'],
+            'driver-complete' => ['post', '/driver/bookings/{id}/complete'], 'driver-cancel' => ['post', '/driver/bookings/{id}/cancel'],
+            'driver-revoke-subscription' => ['post', '/driver/bookings/{id}/revoke-subscription'],
+            'public-quote' => ['get', '/public/pricing/quote'], 'public-places' => ['get', '/public/places'],
+            'public-booking-store-subscription' => ['post', '/public/bookings'],
+            'public-enrollment-show' => ['get', '/public/enrollments/{token}'], 'public-enrollment-submit' => ['post', '/public/enrollments/{token}'],
+        ]);
+    }
+
+    /** Un GET ne porte pas de corps : le devis public prend ses champs dans la query. */
+    public function test_le_devis_public_prend_ses_parametres_dans_la_query(): void
+    {
+        $operation = $this->openApiDocument()['paths']['/public/pricing/quote']['get'];
+
+        $this->assertArrayNotHasKey('requestBody', $operation);
+        $parameters = array_column($operation['parameters'] ?? [], 'in', 'name');
+        foreach (array_keys(CalculatePriceData::rules(new ValidationContext([], [], ValidationPath::create()))) as $field) {
+            $this->assertSame('query', $parameters[$field] ?? null, $field);
+        }
+    }
+
+    /** `pickup_at` est une heure murale du Bénin : lue en UTC, elle glisserait d'une heure. */
+    public function test_pickup_at_est_decrit_comme_une_heure_murale(): void
+    {
+        $doc = $this->openApiDocument();
+
+        foreach ([['/driver/bookings/assigned', 'get'], ['/admin/bookings/{bookingId}', 'get']] as [$path, $method]) {
+            $description = $doc['paths'][$path][$method]['description'] ?? '';
+            $this->assertStringContainsString('pickup_at', $description, $path);
+            $this->assertStringContainsString('sans décalage', $description, $path);
+        }
+    }
+
+    public function test_les_parametres_de_la_liste_des_reservations_sont_documentes(): void
+    {
+        $parameters = array_column($this->openApiDocument()['paths']['/admin/bookings']['get']['parameters'] ?? [], null, 'name');
+
+        foreach (['filter[status]', 'filter[driver_id]', 'filter[kind]', 'filter[enrollment]', 'filter[search]', 'sort', 'page', 'per_page'] as $name) {
+            $this->assertArrayHasKey($name, $parameters, $name);
+            $this->assertSame('query', $parameters[$name]['in']);
+        }
+        $this->assertStringContainsString('pickup_at', $parameters['sort']['description']);
+    }
+
+    public function test_les_codes_d_erreur_metier_de_booking_sont_documentes(): void
+    {
+        $doc = $this->openApiDocument();
+
+        $accept = $doc['paths']['/driver/bookings/{id}/accept']['post']['description'] ?? '';
+        foreach (['BOOKING_ALREADY_TAKEN', 'NOT_FOUND', 'DRIVER_PROFILE_MISSING'] as $code) {
+            $this->assertStringContainsString($code, $accept);
+        }
+        $submit = $doc['paths']['/public/enrollments/{token}']['post']['description'] ?? '';
+        foreach (['ENROLLMENT_ALREADY_SUBMITTED', 'ENROLLMENT_LINK_EXPIRED', 'ENROLLMENT_BOOKING_CLOSED'] as $code) {
+            $this->assertStringContainsString($code, $submit);
         }
     }
 
@@ -165,6 +249,55 @@ class ApiDocsSchemaTest extends TestCase
         foreach (['ACCOUNT_LOCKED', 'ACCOUNT_DISABLED', 'PROFIL_AMBIGUOUS', 'LOGIN_FAILED'] as $code) {
             $this->assertStringContainsString($code, $description);
         }
+    }
+
+    /**
+     * @param  array<string, array{0: string, 1: string}>  $routes  instantané → [méthode, chemin]
+     */
+    private function assertDocumentedKeysMatchSnapshots(string $dir, array $routes): void
+    {
+        $doc = $this->openApiDocument();
+
+        foreach ($routes as $snapshot => [$method, $path]) {
+            $served = json_decode((string) file_get_contents(base_path("tests/Fixtures/{$dir}/{$snapshot}.json")), true);
+            $operation = $doc['paths'][$path][$method] ?? null;
+            $this->assertNotNull($operation, "{$method} {$path} absent de la doc");
+
+            $response = $operation['responses'][(string) $served['status']] ?? null;
+            $this->assertNotNull($response, "{$snapshot} : statut {$served['status']} non documenté");
+            $schema = $this->resolve($doc, $response['content']['application/json']['schema']);
+
+            if (array_is_list($served['body'])) {
+                $this->assertNotEmpty($served['body'], "{$snapshot} : liste vide, rien à comparer");
+                $this->assertSame('array', $schema['type'], $snapshot);
+                $this->assertEqualsCanonicalizing(array_keys($served['body'][0]), array_keys($this->resolve($doc, $schema['items'])['properties']), $snapshot);
+            } else {
+                $this->assertEqualsCanonicalizing(array_keys($served['body']), array_keys($schema['properties'] ?? []), $snapshot);
+            }
+        }
+    }
+
+    /**
+     * Les opérations de Booking, par « méthode chemin ».
+     *
+     * @param  array<string, mixed>  $doc
+     * @return array<string, array<string, mixed>>
+     */
+    private function bookingOperations(array $doc): array
+    {
+        $prefixes = ['/admin/bookings', '/admin/dashboard', '/admin/settings/pricing', '/admin/settings/popular-places', '/driver/bookings', '/driver/dashboard', '/public/'];
+        $operations = [];
+        foreach ($doc['paths'] as $path => $methods) {
+            foreach ($methods as $method => $operation) {
+                foreach ($prefixes as $prefix) {
+                    if (str_starts_with($path, $prefix)) {
+                        $operations["{$method} {$path}"] = $operation;
+                    }
+                }
+            }
+        }
+
+        return $operations;
     }
 
     /** @return array<string, mixed> */

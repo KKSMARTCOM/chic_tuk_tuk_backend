@@ -37,7 +37,16 @@ final class BookingController
     /** Chaque geste de l'agent est tracé APRÈS sa réussite : voir `BookingJournal`. */
     public function __construct(private readonly BookingJournal $journal) {}
 
-    /** @return list<AvailableBookingData> */
+    /**
+     * Les courses que l'agent peut prendre.
+     *
+     * ⚠️ Aucune coordonnée client (ni téléphone, ni nom, ni demandes particulières, ni prix) :
+     * c'est une règle de confidentialité. Elles arrivent avec l'acceptation.
+     *
+     * `409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.
+     *
+     * @return list<AvailableBookingData>
+     */
     public function available(Request $request, ListAvailableBookings $list): array
     {
         return $this->lire($request, 'available', fn (Driver $driver) => $list($driver->id)
@@ -45,13 +54,28 @@ final class BookingController
             ->map(fn (Booking $b) => AvailableBookingData::fromModel($b, $driver->id))->all());
     }
 
-    /** @return list<AssignedBookingData> */
+    /**
+     * Les courses acceptées par l'agent, en cours comprises.
+     *
+     * `pickup_at` part en ISO 8601, sans décalage (`2026-10-05T08:00:00`) : c'est l'heure
+     * murale du Bénin (UTC+1), pas un instant. Lu en UTC, il glisserait d'une heure.
+     * `started_at` et `completed_at`, eux, gardent leur décalage.
+     *
+     * `409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.
+     *
+     * @return list<AssignedBookingData>
+     */
     public function assigned(Request $request, ListAssignedBookings $list): array
     {
         return $this->lire($request, 'assigned', fn (Driver $driver) => $list($driver->id)
             ->map(fn (Booking $b) => AssignedBookingData::fromModel($b))->all());
     }
 
+    /**
+     * L'historique des courses de l'agent, paginé par 10.
+     *
+     * `409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.
+     */
     public function history(Request $request, ListBookingHistory $list): BookingHistoryPageData
     {
         return $this->lire($request, 'history', fn (Driver $driver) => BookingHistoryPageData::fromPaginator(
@@ -59,6 +83,14 @@ final class BookingController
         ));
     }
 
+    /**
+     * Accepter une course.
+     *
+     * Rend la course avec les coordonnées du client.
+     *
+     * `409 BOOKING_ALREADY_TAKEN` (déjà prise ou annulée), `404 NOT_FOUND` (course hors de
+     * portée de l'agent). `409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.
+     */
     public function accept(Request $request, string $id, AcceptBooking $accept): AssignedBookingData
     {
         return $this->ecrire($request, 'accept', function (Driver $driver) use ($id, $accept) {
@@ -71,6 +103,13 @@ final class BookingController
         });
     }
 
+    /**
+     * Démarrer une course.
+     *
+     * `409 BOOKING_NOT_STARTABLE`, `409 BOOKING_ALREADY_IN_PROGRESS` (une autre course est en
+     * cours), `409 BOOKING_PREVIOUS_PENDING` (une course antérieure du jour n'est pas faite).
+     * `409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.
+     */
     public function start(Request $request, string $id, StartBooking $start): AssignedBookingData
     {
         return $this->ecrire($request, 'start', function (Driver $driver) use ($id, $start) {
@@ -81,6 +120,14 @@ final class BookingController
         });
     }
 
+    /**
+     * Terminer une course.
+     *
+     * Calcule la commission et le gain.
+     *
+     * `409 BOOKING_NOT_COMPLETABLE`. `409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche
+     * agent.
+     */
     public function complete(Request $request, string $id, CompleteBooking $complete): AssignedBookingData
     {
         return $this->ecrire($request, 'complete', function (Driver $driver) use ($id, $complete) {
@@ -92,6 +139,8 @@ final class BookingController
     }
 
     /**
+     * Annuler une course acceptée.
+     *
      * ⚠️ `CancelBookingData` est TYPE-HINTÉE dans la signature, comme le fait déjà
      * Public\BookingController::store : spatie/laravel-data la construit et la valide
      * depuis la requête avant même d'entrer dans la méthode. Une validation ratée lève
@@ -100,6 +149,11 @@ final class BookingController
      *
      * Le motif est OBLIGATOIRE ici, contrairement au chemin Blade qui lui substitue
      * « Annulée par le Agent » quand le champ est vide.
+     *
+     * La course est recréée pour les autres agents.
+     *
+     * `422` sans motif, `404 NOT_FOUND`, `409 BOOKING_NOT_CANCELLABLE`. `409
+     * DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.
      */
     public function cancel(Request $request, string $id, CancelBookingData $data, CancelBooking $cancel): AssignedBookingData
     {
@@ -113,6 +167,14 @@ final class BookingController
         });
     }
 
+    /**
+     * Rendre une journée d'abonnement.
+     *
+     * Elle redevient disponible pour tous.
+     *
+     * `404 NOT_FOUND`, `409 BOOKING_NOT_REVOCABLE`. `409 DRIVER_PROFILE_MISSING` : le compte
+     * n'a pas de fiche agent.
+     */
     public function revoke(Request $request, string $id, RevokeFromSubscription $revoke): AssignedBookingData
     {
         return $this->ecrire($request, 'revoke', function (Driver $driver) use ($id, $revoke) {

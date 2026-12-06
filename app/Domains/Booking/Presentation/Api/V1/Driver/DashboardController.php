@@ -15,6 +15,11 @@ final class DashboardController
 {
     use GuardsInternalFailures;
 
+    /**
+     * Le tableau de bord de l'agent.
+     *
+     * `409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.
+     */
     public function __invoke(Request $request, BuildDriverDashboard $build): DriverDashboardData
     {
         return $this->guard($request, 'le tableau de bord agent', 'Votre tableau de bord n\'a pas pu être chargé. Réessayez.', 'DRIVER_DASHBOARD_FAILED', function () use ($request, $build) {

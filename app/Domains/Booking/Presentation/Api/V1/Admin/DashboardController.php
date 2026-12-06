@@ -18,6 +18,9 @@ final class DashboardController
 {
     use GuardsInternalFailures;
 
+    /**
+     * Le tableau de bord de l'administration.
+     */
     public function __invoke(Request $request, BuildAdminDashboard $construire): AdminDashboardData
     {
         return $this->guard($request, 'la lecture du tableau de bord admin', 'Le tableau de bord n\'a pas pu être chargé. Réessayez.', 'ADMIN_DASHBOARD_FAILED',

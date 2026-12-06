@@ -18,6 +18,14 @@ final class EnrollmentController
 {
     use GuardsInternalFailures;
 
+    /**
+     * Le formulaire d'inscription d'un abonnement, par son jeton.
+     *
+     * Limitée à 300 lectures par minute.
+     *
+     * `404` : jeton inconnu ou mal formé. `410 ENROLLMENT_ALREADY_SUBMITTED`, `410
+     * ENROLLMENT_LINK_EXPIRED`, `410 ENROLLMENT_BOOKING_CLOSED`.
+     */
     public function show(Request $request, string $token): PublicEnrollmentData
     {
         return $this->guard($request, 'la lecture d\'une inscription', 'Le formulaire n\'a pas pu être chargé. Réessayez.', 'ENROLLMENT_READ_FAILED', function () use ($token) {
@@ -28,6 +36,15 @@ final class EnrollmentController
         }, []);
     }
 
+    /**
+     * Envoyer l'inscription d'un abonnement.
+     *
+     * Multipart si une pièce d'identité est jointe (`id_document`, PDF ou image). Limitée à 30
+     * envois par minute.
+     *
+     * `404` : jeton inconnu. `410 ENROLLMENT_ALREADY_SUBMITTED`, `410
+     * ENROLLMENT_LINK_EXPIRED`, `410 ENROLLMENT_BOOKING_CLOSED`.
+     */
     #[Created]
     public function submit(Request $request, string $token, SubmitEnrollmentData $data, SubmitEnrollment $submit): MessageData
     {

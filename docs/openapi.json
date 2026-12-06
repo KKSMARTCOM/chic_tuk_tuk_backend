@@ -17,7 +17,16 @@
     ],
     "tags": [
         {
+            "name": "Booking \u2014 Public"
+        },
+        {
             "name": "Identity \u2014 Compte"
+        },
+        {
+            "name": "Booking \u2014 Agent"
+        },
+        {
+            "name": "Booking \u2014 Admin"
         },
         {
             "name": "Identity \u2014 Admin"
@@ -29,6 +38,1670 @@
         }
     ],
     "paths": {
+        "/admin/dashboard": {
+            "get": {
+                "operationId": "v1.admin.dashboard",
+                "description": "**Permission :** `view-dashboard`",
+                "summary": "Le tableau de bord de l'administration",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminDashboardData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDashboardData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/settings/pricing": {
+            "get": {
+                "operationId": "v1.admin.settings.pricing.show",
+                "description": "**Permission :** `manage-business-settings`",
+                "summary": "Les tarifs des courses",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PricingSettingsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PricingSettingsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.admin.settings.pricing.update",
+                "description": "Le prix de base est aussi le minimum d'une course. Une r\u00e9servation existante garde son\nprix.\n\n**Permission :** `manage-business-settings`",
+                "summary": "Enregistrer les tarifs des courses",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PricingSettingsData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PricingSettingsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PricingSettingsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/settings/popular-places": {
+            "get": {
+                "operationId": "v1.admin.settings.popular-places.index",
+                "description": "Chaque route rend la liste enti\u00e8re.\n\n**Permission :** `manage-business-settings`",
+                "summary": "Les lieux populaires de la recherche de lieux",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminPopularPlacesData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPopularPlacesData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.settings.popular-places.store",
+                "description": "Nom unique sans casse ni accents (422 \u00ab Ce lieu existe d\u00e9j\u00e0 \u00bb), 10 autres noms au plus,\ncoordonn\u00e9es dans la zone desservie. Rend la liste enti\u00e8re, en 200.\n\n**Permission :** `manage-business-settings`",
+                "summary": "Ajouter un lieu populaire",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminPopularPlacesData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPopularPlacesData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/settings/popular-places/{place}": {
+            "put": {
+                "operationId": "v1.admin.settings.popular-places.update",
+                "description": "Rend la liste enti\u00e8re.\n\n**Permission :** `manage-business-settings`",
+                "summary": "Modifier un lieu populaire",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "place",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminPopularPlacesData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPopularPlacesData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.settings.popular-places.destroy",
+                "description": "Rend la liste enti\u00e8re, en 200.\n\n**Permission :** `manage-business-settings`",
+                "summary": "Supprimer un lieu populaire",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "place",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminPopularPlacesData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPopularPlacesData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings": {
+            "get": {
+                "operationId": "v1.admin.bookings.index",
+                "description": "La r\u00e9ponse garde son enveloppe : `data` (la page) et les compteurs \u00e0 plat, calcul\u00e9s sur\ntout l'ensemble filtr\u00e9.\n\n`400 INVALID_LIST_QUERY` : un filtre, une valeur de filtre ou un tri hors liste.\n\n**Permission :** `view-bookings`",
+                "summary": "Les r\u00e9servations, filtr\u00e9es, tri\u00e9es et pagin\u00e9es",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "description": "Un statut : `pending`, `confirmed`, `in_progress`, `completed`, `cancelled`, `expired`, `missed`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[driver_id]",
+                        "in": "query",
+                        "description": "L'agent qui a PRIS la course (une journ\u00e9e d'abonnement seulement r\u00e9serv\u00e9e n'est pas la sienne).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[kind]",
+                        "in": "query",
+                        "description": "`subscription` (parents et journ\u00e9es d'abonnement) ou `single` (tout le reste, retours compris).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[enrollment]",
+                        "in": "query",
+                        "description": "Inscription d'abonnement : `submitted` ou `missing`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[search]",
+                        "in": "query",
+                        "description": "Contenu dans le num\u00e9ro, le t\u00e9l\u00e9phone, le d\u00e9part ou l'arriv\u00e9e.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Un de `created_at`, `booking_number`, `base_price`, `pickup_at`, `client_name`, `driver_name` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-created_at`.",
+                        "schema": {
+                            "type": "string",
+                            "default": "-created_at"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "R\u00e9servations par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.bookings.store",
+                "description": "\u26a0\ufe0f Seule route de cr\u00e9ation qui accepte un prix en entr\u00e9e : `CreateAdminBookingData`\nle documente. Aucune anticipation de 24 heures n'est exig\u00e9e, contrairement au\ntunnel public \u2014 un administrateur saisit souvent une course d\u00e9j\u00e0 n\u00e9goci\u00e9e par\nt\u00e9l\u00e9phone.\n\nUn abonnement (`days` > 1) na\u00eet avec son inscription et son lien.\n\n**Permission :** `create-bookings`",
+                "summary": "Cr\u00e9er une r\u00e9servation depuis l'administration",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateAdminBookingData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/assignable-drivers": {
+            "get": {
+                "operationId": "v1.admin.bookings.assignable-drivers",
+                "description": "Les agents \u00e0 qui la course peut \u00eatre confi\u00e9e.\n\n\u26a0\ufe0f Route DISTINCTE de la liste des agents, et non un filtre de celle-ci : le Blade\nr\u00e9utilise `/admin/drivers` avec un param\u00e8tre `available=1` que le contr\u00f4leur ne lit\npas, si bien que la fen\u00eatre d'affectation propose tout le monde. Une route qui\nr\u00e9pond exactement \u00e0 la question pos\u00e9e ne peut pas se d\u00e9saccorder ainsi.\n\n**Permission :** `view-bookings`",
+                "summary": "Les agents \u00e0 qui une course peut \u00eatre confi\u00e9e",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AssignableDriverData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/{bookingId}": {
+            "get": {
+                "operationId": "v1.admin.bookings.show",
+                "description": "Avec ses courses li\u00e9es (parent, journ\u00e9es, retour), l'agent titulaire d'un abonnement et,\npour un abonnement, son inscription (`enrollment`).\n\n`pickup_at` part en ISO 8601, sans d\u00e9calage (`2026-10-05T08:00:00`) : c'est l'heure\nmurale du B\u00e9nin (UTC+1), pas un instant. Lu en UTC, il glisserait d'une heure.\n`started_at` et `completed_at`, eux, gardent leur d\u00e9calage.\n\n`404` : r\u00e9servation introuvable.\n\n**Permission :** `view-bookings`",
+                "summary": "Le dossier d'une r\u00e9servation",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.admin.bookings.update",
+                "description": "\u26a0\ufe0f N'accepte AUCUN champ de statut : voir `UpdateAdminBookingData`. Le seul chemin\nde changement de statut reste `changeStatus()`, qui applique la matrice de\ntransitions et notifie.\n\n`409 BOOKING_NOT_EDITABLE` : la r\u00e9servation n'est plus en attente.\n\n**Permission :** `edit-bookings`",
+                "summary": "Modifier le trajet et le prix d'une r\u00e9servation EN ATTENTE",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateAdminBookingData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.bookings.destroy",
+                "description": "`409 BOOKING_NOT_DELETABLE` : une r\u00e9servation vivante se termine ou s'annule.\n\n**Permission :** `delete-bookings`",
+                "summary": "Supprimer une r\u00e9servation annul\u00e9e ou expir\u00e9e",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/{bookingId}/enrollment/id-document": {
+            "get": {
+                "operationId": "v1.admin.bookings.enrollment.id-document",
+                "description": "Le fichier lui-m\u00eame (PDF ou image).\n\n`410 ENROLLMENT_ID_DOCUMENT_PURGED` : effac\u00e9e 3 mois apr\u00e8s la fin de l'abonnement. `404`\n: pas de pi\u00e8ce.\n\n**Permission :** `view-bookings`",
+                "summary": "T\u00e9l\u00e9charger la pi\u00e8ce d'identit\u00e9 d'une inscription",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/quote": {
+            "post": {
+                "operationId": "v1.admin.bookings.quote",
+                "description": "Devis pour le formulaire de cr\u00e9ation ou d'\u00e9dition.\n\n\u26a0\ufe0f R\u00e9utilise `QuotePrice`, l'action du tunnel PUBLIC, plut\u00f4t que d'en tenir une\nseconde copie : c'est la m\u00eame tarification, base + majoration horaire selon\nl'heure de d\u00e9part et de retour. Route \u00e0 part et non `/public/pricing/quote`,\npour ne pas faire concourir l'usage authentifi\u00e9 de l'administration avec le\nthrottling pos\u00e9 sur l'endpoint anonyme.\n\n**Permission :** `create-bookings` ou `edit-bookings`",
+                "summary": "Le devis d'un trajet, pour le formulaire de cr\u00e9ation ou d'\u00e9dition",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CalculatePriceData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PriceQuoteData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PriceQuoteData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/{bookingId}/assign-driver": {
+            "post": {
+                "operationId": "v1.admin.bookings.assign-driver",
+                "description": "L'affectation passe par l'acceptation : la course devient \u00ab Confirm\u00e9e \u00bb au nom de\nl'agent.\n\n`404 DRIVER_NOT_FOUND`, `409 DRIVER_NOT_ASSIGNABLE` (agent indisponible ou compte\nferm\u00e9), `409 BOOKING_ALREADY_ASSIGNED`, `409 BOOKING_NOT_ASSIGNABLE` (course ni en\nattente ni libre), `409 BOOKING_ALREADY_TAKEN`, `404 NOT_FOUND` (course hors de port\u00e9e\nde l'agent).\n\n**Permission :** `edit-bookings`",
+                "summary": "Affecter un agent \u00e0 une course",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AssignDriverData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/{bookingId}/remove-driver": {
+            "post": {
+                "operationId": "v1.admin.bookings.remove-driver",
+                "description": "`409 BOOKING_NO_DRIVER`, `409 BOOKING_DRIVER_NOT_REMOVABLE` (course commenc\u00e9e ou close),\n`409 SUBSCRIPTION_HAS_CHILDREN` (abonnement dont des journ\u00e9es existent : le transf\u00e9rer).\n\n**Permission :** `edit-bookings`",
+                "summary": "Retirer l'agent d'une course",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/{bookingId}/status": {
+            "post": {
+                "operationId": "v1.admin.bookings.status",
+                "description": "Statuts permis : `pending`, `confirmed`, `in_progress`, `completed`, `cancelled`.\nTerminer calcule la commission et le gain de l'agent ; annuler un abonnement en attente\nou accept\u00e9 annule ses journ\u00e9es.\n\n`422 BOOKING_STATUS_INVALID`, `409 BOOKING_STATUS_FINAL`, `409\nBOOKING_TRANSITION_REFUSED`, `409 BOOKING_NO_DRIVER`, `409 BOOKING_NOT_CANCELLABLE`,\n`409 BOOKING_NOT_COMPLETABLE`.\n\n**Permission :** `edit-bookings`",
+                "summary": "Changer le statut d'une r\u00e9servation",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ChangeBookingStatusData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/{bookingId}/reopen": {
+            "post": {
+                "operationId": "v1.admin.bookings.reopen",
+                "description": "\u26a0\ufe0f Route \u00e0 part, et non un statut de plus dans `changeStatus` : rouvrir D\u00c9FAIT la\ncommission, le gain de l'agent et son compteur de trajets. Gliss\u00e9e dans un menu\nd\u00e9roulant, l'op\u00e9ration passerait pour un simple changement d'\u00e9tiquette.\n\n`409 BOOKING_NOT_COMPLETED` : seule une course termin\u00e9e se rouvre.\n\n**Permission :** `edit-bookings`",
+                "summary": "Annuler la cl\u00f4ture d'une course",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/{bookingId}/transfer-subscription": {
+            "post": {
+                "operationId": "v1.admin.bookings.transfer-subscription",
+                "description": "Le nouvel agent est pr\u00e9venu.\n\n`409 SUBSCRIPTION_NOT_PARENT`, `409 SUBSCRIPTION_CLOSED`, `409\nSUBSCRIPTION_WITHOUT_HOLDER`, `409 SUBSCRIPTION_SAME_HOLDER`, `409 DRIVER_UNAVAILABLE`.\n\n**Permission :** `edit-bookings`",
+                "summary": "Transf\u00e9rer un abonnement \u00e0 un autre agent \u2014 livr\u00e9 en production par le Blade le\n2026-09-25, report\u00e9 le 2026-09-27. La r\u00e8gle vit dans `TransferSubscription`",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TransferSubscriptionData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/{bookingId}/terminate-subscription": {
+            "post": {
+                "operationId": "v1.admin.bookings.terminate-subscription",
+                "description": "`409 SUBSCRIPTION_NOT_RUNNING` : plus de course \u00e0 venir. Un abonnement encore en attente\nou accept\u00e9 s'annule par le changement de statut.\n\n**Permission :** `edit-bookings`",
+                "summary": "R\u00e9silier un abonnement dont le premier jour est fait ou non trait\u00e9, sans r\u00e9\u00e9crire ce\njour : voir `TerminateSubscription`",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TerminateSubscriptionData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/{bookingId}/enrollment": {
+            "put": {
+                "operationId": "v1.admin.bookings.enrollment.update",
+                "description": "`409 ENROLLMENT_NOT_SUBMITTED` : l'inscription n'a pas encore \u00e9t\u00e9 remplie.\n\nM\u00eames champs et m\u00eames r\u00e8gles que l'envoi public, sans les engagements.\n\n**Permission :** `edit-bookings`",
+                "summary": "Corriger les r\u00e9ponses d'une inscription remplie",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "client_name": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "whatsapp": {
+                                        "type": "string",
+                                        "pattern": "^[0-9+\\-\\s()]{8,20}$"
+                                    },
+                                    "email": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "email",
+                                        "maxLength": 255
+                                    },
+                                    "home_address": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "kind": {
+                                        "type": "string",
+                                        "enum": [
+                                            "school",
+                                            "work"
+                                        ]
+                                    },
+                                    "school_name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "school_contact": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "workplace": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "work_hours": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "pickup_landmark": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "dropoff_landmark": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 255
+                                    },
+                                    "people": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "full_name": {
+                                                    "type": "string",
+                                                    "maxLength": 255
+                                                },
+                                                "age": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ],
+                                                    "minimum": 1,
+                                                    "maximum": 25
+                                                },
+                                                "school_class": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "maxLength": 100
+                                                },
+                                                "health_notes": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "maxLength": 1000
+                                                },
+                                                "profession": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ],
+                                                    "maxLength": 255
+                                                }
+                                            },
+                                            "required": [
+                                                "full_name"
+                                            ]
+                                        },
+                                        "minItems": 1,
+                                        "maxItems": 5
+                                    },
+                                    "id_document_type": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "enum": [
+                                            "cni",
+                                            "passport",
+                                            "other",
+                                            null
+                                        ]
+                                    },
+                                    "id_document_other": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 100
+                                    }
+                                },
+                                "required": [
+                                    "client_name",
+                                    "whatsapp",
+                                    "home_address",
+                                    "kind",
+                                    "people"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/{bookingId}/enrollment/link": {
+            "post": {
+                "operationId": "v1.admin.bookings.enrollment.link",
+                "description": "Le jeton ne change pas.\n\n`409 ENROLLMENT_ALREADY_SUBMITTED`, `409 ENROLLMENT_BOOKING_CLOSED` (abonnement r\u00e9sili\u00e9\nou annul\u00e9).\n\n**Permission :** `edit-bookings`",
+                "summary": "Renouveler le lien d'inscription pour 30 jours",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/driver/bookings/available": {
+            "get": {
+                "operationId": "v1.driver.bookings.available",
+                "description": "\u26a0\ufe0f Aucune coordonn\u00e9e client (ni t\u00e9l\u00e9phone, ni nom, ni demandes particuli\u00e8res, ni prix) :\nc'est une r\u00e8gle de confidentialit\u00e9. Elles arrivent avec l'acceptation.\n\n`409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.\n\n**Permission :** `view-bookings`",
+                "summary": "Les courses que l'agent peut prendre",
+                "tags": [
+                    "Booking \u2014 Agent"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AvailableBookingData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/driver/bookings/assigned": {
+            "get": {
+                "operationId": "v1.driver.bookings.assigned",
+                "description": "`pickup_at` part en ISO 8601, sans d\u00e9calage (`2026-10-05T08:00:00`) : c'est l'heure\nmurale du B\u00e9nin (UTC+1), pas un instant. Lu en UTC, il glisserait d'une heure.\n`started_at` et `completed_at`, eux, gardent leur d\u00e9calage.\n\n`409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.\n\n**Permission :** `view-bookings`",
+                "summary": "Les courses accept\u00e9es par l'agent, en cours comprises",
+                "tags": [
+                    "Booking \u2014 Agent"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AssignedBookingData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/driver/bookings/history": {
+            "get": {
+                "operationId": "v1.driver.bookings.history",
+                "description": "`409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.\n\n**Permission :** `view-bookings`",
+                "summary": "L'historique des courses de l'agent, pagin\u00e9 par 10",
+                "tags": [
+                    "Booking \u2014 Agent"
+                ],
+                "parameters": [
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`BookingHistoryPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/BookingHistoryPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/driver/dashboard": {
+            "get": {
+                "operationId": "v1.driver.dashboard",
+                "description": "`409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.\n\n**Permission :** `view-bookings`",
+                "summary": "Le tableau de bord de l'agent",
+                "tags": [
+                    "Booking \u2014 Agent"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DriverDashboardData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DriverDashboardData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/driver/bookings/{id}/accept": {
+            "post": {
+                "operationId": "v1.driver.bookings.accept",
+                "description": "Rend la course avec les coordonn\u00e9es du client.\n\n`409 BOOKING_ALREADY_TAKEN` (d\u00e9j\u00e0 prise ou annul\u00e9e), `404 NOT_FOUND` (course hors de\nport\u00e9e de l'agent). `409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.\n\n**Permission :** `edit-bookings`",
+                "summary": "Accepter une course",
+                "tags": [
+                    "Booking \u2014 Agent"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AssignedBookingData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AssignedBookingData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/driver/bookings/{id}/start": {
+            "post": {
+                "operationId": "v1.driver.bookings.start",
+                "description": "`409 BOOKING_NOT_STARTABLE`, `409 BOOKING_ALREADY_IN_PROGRESS` (une autre course est en\ncours), `409 BOOKING_PREVIOUS_PENDING` (une course ant\u00e9rieure du jour n'est pas faite).\n`409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.\n\n**Permission :** `edit-bookings`",
+                "summary": "D\u00e9marrer une course",
+                "tags": [
+                    "Booking \u2014 Agent"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AssignedBookingData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AssignedBookingData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/driver/bookings/{id}/complete": {
+            "post": {
+                "operationId": "v1.driver.bookings.complete",
+                "description": "Calcule la commission et le gain.\n\n`409 BOOKING_NOT_COMPLETABLE`. `409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche\nagent.\n\n**Permission :** `edit-bookings`",
+                "summary": "Terminer une course",
+                "tags": [
+                    "Booking \u2014 Agent"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AssignedBookingData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AssignedBookingData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/driver/bookings/{id}/cancel": {
+            "post": {
+                "operationId": "v1.driver.bookings.cancel",
+                "description": "\u26a0\ufe0f `CancelBookingData` est TYPE-HINT\u00c9E dans la signature, comme le fait d\u00e9j\u00e0\nPublic\\BookingController::store : spatie/laravel-data la construit et la valide\ndepuis la requ\u00eate avant m\u00eame d'entrer dans la m\u00e9thode. Une validation rat\u00e9e l\u00e8ve\ndonc une ValidationException AVANT la garde, et le renderer la traduit en\n422 VALIDATION_FAILED \u2014 ce qui est le comportement voulu.\n\nLe motif est OBLIGATOIRE ici, contrairement au chemin Blade qui lui substitue\n\u00ab Annul\u00e9e par le Agent \u00bb quand le champ est vide.\n\nLa course est recr\u00e9\u00e9e pour les autres agents.\n\n`422` sans motif, `404 NOT_FOUND`, `409 BOOKING_NOT_CANCELLABLE`. `409\nDRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.\n\n**Permission :** `edit-bookings`",
+                "summary": "Annuler une course accept\u00e9e",
+                "tags": [
+                    "Booking \u2014 Agent"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelBookingData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AssignedBookingData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AssignedBookingData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/driver/bookings/{id}/revoke-subscription": {
+            "post": {
+                "operationId": "v1.driver.bookings.revoke",
+                "description": "Elle redevient disponible pour tous.\n\n`404 NOT_FOUND`, `409 BOOKING_NOT_REVOCABLE`. `409 DRIVER_PROFILE_MISSING` : le compte\nn'a pas de fiche agent.\n\n**Permission :** `edit-bookings`",
+                "summary": "Rendre une journ\u00e9e d'abonnement",
+                "tags": [
+                    "Booking \u2014 Agent"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AssignedBookingData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AssignedBookingData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/public/pricing/quote": {
+            "get": {
+                "operationId": "v1.public.pricing.quote",
+                "description": "Endpoint public : la validation est d\u00e9clench\u00e9e par l'injection de\nCalculatePriceData, le throttling est pos\u00e9 sur la route.\n\nParam\u00e8tres dans la query. Limit\u00e9e \u00e0 60 par minute. `503` si l'itin\u00e9raire ne peut pas\n\u00eatre calcul\u00e9.",
+                "summary": "Le devis d'un trajet",
+                "tags": [
+                    "Booking \u2014 Public"
+                ],
+                "parameters": [
+                    {
+                        "name": "from_lng",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "from_lat",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "to_lng",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "to_lat",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "number"
+                        }
+                    },
+                    {
+                        "name": "pickup_time",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "return_time",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "round_trip",
+                        "in": "query",
+                        "schema": {
+                            "type": "boolean"
+                        }
+                    },
+                    {
+                        "name": "days",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PriceQuoteData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PriceQuoteData"
+                                }
+                            }
+                        }
+                    },
+                    "503": {
+                        "description": "Service unavailable",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/public/places": {
+            "get": {
+                "operationId": "v1.public.places.index",
+                "description": "Sous 2 caract\u00e8res, une liste vide sans rien interroger (spec\n2026-10-27-recherche-de-lieux, \u00a74.1). `SearchPlaces` ne l\u00e8ve pas sur la panne d'un\nmoteur ; la garde ne couvre que l'impr\u00e9vu.\n\nAu plus 8 suggestions, les lieux populaires d'abord. Sous 2 caract\u00e8res : liste vide ;\nplus de 100 : 422. Limit\u00e9e \u00e0 120 par minute.",
+                "summary": "Chercher un lieu",
+                "tags": [
+                    "Booking \u2014 Public"
+                ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Un `q[]=\u2026` (robots) se lit comme une saisie vide, sans erreur au journal.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PlaceSearchData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PlaceSearchData"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/public/bookings": {
+            "post": {
+                "operationId": "v1.public.bookings.store",
+                "description": "Endpoint anonyme : throttling pos\u00e9 sur la route, aucun prix accept\u00e9 en entr\u00e9e.\n\n\u26a0\ufe0f Son `try/catch` reste \u00e9crit \u00e0 la main, et c'est voulu : toute panne de l'action\ndevient le m\u00eame 422 sans d\u00e9tail, jamais un 500.\n\nAnonyme, limit\u00e9e \u00e0 10 par heure et par IP, et prot\u00e9g\u00e9e par Cloudflare Turnstile :\nenvoyer `cf_turnstile_token` (un refus ressort en 422 sur ce champ). Aucun prix en\nentr\u00e9e : le tarif est recalcul\u00e9. Un abonnement rend son `enrollment_url`.\n\n`422` sans d\u00e9tail si la r\u00e9servation ne peut pas \u00eatre enregistr\u00e9e (itin\u00e9raire\nintrouvable\u2026).",
+                "summary": "R\u00e9server une course en ligne",
+                "tags": [
+                    "Booking \u2014 Public"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreatePublicBookingData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`PublicBookingCreatedData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicBookingCreatedData"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Unprocessable entity",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
+        "/public/enrollments/{token}": {
+            "get": {
+                "operationId": "v1.public.enrollments.show",
+                "description": "Limit\u00e9e \u00e0 300 lectures par minute.\n\n`404` : jeton inconnu ou mal form\u00e9. `410 ENROLLMENT_ALREADY_SUBMITTED`, `410\nENROLLMENT_LINK_EXPIRED`, `410 ENROLLMENT_BOOKING_CLOSED`.",
+                "summary": "Le formulaire d'inscription d'un abonnement, par son jeton",
+                "tags": [
+                    "Booking \u2014 Public"
+                ],
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PublicEnrollmentData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PublicEnrollmentData"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            },
+            "post": {
+                "operationId": "v1.public.enrollments.submit",
+                "description": "Multipart si une pi\u00e8ce d'identit\u00e9 est jointe (`id_document`, PDF ou image). Limit\u00e9e \u00e0 30\nenvois par minute.\n\n`404` : jeton inconnu. `410 ENROLLMENT_ALREADY_SUBMITTED`, `410\nENROLLMENT_LINK_EXPIRED`, `410 ENROLLMENT_BOOKING_CLOSED`.",
+                "summary": "Envoyer l'inscription d'un abonnement",
+                "tags": [
+                    "Booking \u2014 Public"
+                ],
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SubmitEnrollmentData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`MessageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageData"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "Too many requests",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "description": "Error overview."
+                                        }
+                                    },
+                                    "required": [
+                                        "message"
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": []
+            }
+        },
         "/admin/users": {
             "get": {
                 "operationId": "v1.admin.users.index",
@@ -817,6 +2490,699 @@
             }
         },
         "schemas": {
+            "AdminBookingDetailData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "kind_label": {
+                        "type": "string"
+                    },
+                    "client_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "user_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "user_email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "from_lat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "from_lng": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "to_lat": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "to_lng": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "distance": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "pickup_at": {
+                        "type": "string"
+                    },
+                    "return_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "round_trip": {
+                        "type": "boolean"
+                    },
+                    "is_return": {
+                        "type": "boolean"
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "passengers": {
+                        "type": "integer"
+                    },
+                    "week_days": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "special_requests": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "tourist_circuit_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "base_price": {
+                        "type": "number"
+                    },
+                    "raw_price": {
+                        "type": "integer"
+                    },
+                    "total_price": {
+                        "type": "number"
+                    },
+                    "discount": {
+                        "type": "number"
+                    },
+                    "promo_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "commission": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "driver_earning": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "commission_preview": {
+                        "type": "number"
+                    },
+                    "driver_earning_preview": {
+                        "type": "number"
+                    },
+                    "driver_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver_phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "subscription_driver_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "subscription_driver_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_recurring": {
+                        "type": "boolean"
+                    },
+                    "parent_booking_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "parent_booking_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "remaining_days": {
+                        "type": "integer"
+                    },
+                    "subscription_end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "child_bookings_count": {
+                        "type": "integer"
+                    },
+                    "is_revoked": {
+                        "type": "boolean"
+                    },
+                    "revoked_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "started_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "completed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cancelled_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cancellation_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    },
+                    "terms_accepted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "terms_version": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "can_be_cancelled": {
+                        "type": "boolean"
+                    },
+                    "allowed_statuses": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "can_assign_driver": {
+                        "type": "boolean"
+                    },
+                    "can_remove_driver": {
+                        "type": "boolean"
+                    },
+                    "can_delete": {
+                        "type": "boolean"
+                    },
+                    "can_reopen": {
+                        "type": "boolean"
+                    },
+                    "can_edit": {
+                        "type": "boolean"
+                    },
+                    "can_transfer_subscription": {
+                        "type": "boolean"
+                    },
+                    "can_terminate_subscription": {
+                        "type": "boolean"
+                    },
+                    "enrollment": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminEnrollmentData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "booking_number",
+                    "status",
+                    "kind",
+                    "kind_label",
+                    "from_location",
+                    "to_location",
+                    "pickup_at",
+                    "round_trip",
+                    "is_return",
+                    "days",
+                    "passengers",
+                    "base_price",
+                    "raw_price",
+                    "total_price",
+                    "discount",
+                    "commission_preview",
+                    "driver_earning_preview",
+                    "is_recurring",
+                    "remaining_days",
+                    "child_bookings_count",
+                    "is_revoked",
+                    "created_at",
+                    "updated_at",
+                    "can_be_cancelled",
+                    "allowed_statuses",
+                    "can_assign_driver",
+                    "can_remove_driver",
+                    "can_delete",
+                    "can_reopen",
+                    "can_edit",
+                    "can_transfer_subscription",
+                    "can_terminate_subscription"
+                ],
+                "title": "AdminBookingDetailData"
+            },
+            "AdminBookingDriverOptionData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "title": "AdminBookingDriverOptionData"
+            },
+            "AdminBookingListItemData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "kind_label": {
+                        "type": "string"
+                    },
+                    "client_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "pickup_at": {
+                        "type": "string"
+                    },
+                    "base_price": {
+                        "type": "number"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "driver_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "round_trip": {
+                        "type": "boolean"
+                    },
+                    "is_return": {
+                        "type": "boolean"
+                    },
+                    "is_revoked": {
+                        "type": "boolean"
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "can_assign_driver": {
+                        "type": "boolean"
+                    },
+                    "can_remove_driver": {
+                        "type": "boolean"
+                    },
+                    "can_edit": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "booking_number",
+                    "kind",
+                    "kind_label",
+                    "from_location",
+                    "to_location",
+                    "pickup_at",
+                    "base_price",
+                    "status",
+                    "round_trip",
+                    "is_return",
+                    "is_revoked",
+                    "days",
+                    "created_at",
+                    "can_assign_driver",
+                    "can_remove_driver",
+                    "can_edit"
+                ],
+                "title": "AdminBookingListItemData"
+            },
+            "AdminBookingPageData": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminBookingListItemData"
+                        }
+                    },
+                    "current_page": {
+                        "type": "integer"
+                    },
+                    "last_page": {
+                        "type": "integer"
+                    },
+                    "per_page": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "drivers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminBookingDriverOptionData"
+                        }
+                    }
+                },
+                "required": [
+                    "data",
+                    "current_page",
+                    "last_page",
+                    "per_page",
+                    "total"
+                ],
+                "title": "AdminBookingPageData"
+            },
+            "AdminDashboardData": {
+                "type": "object",
+                "properties": {
+                    "total_bookings": {
+                        "type": "integer"
+                    },
+                    "pending_bookings": {
+                        "type": "integer"
+                    },
+                    "total_drivers": {
+                        "type": "integer"
+                    },
+                    "active_drivers": {
+                        "type": "integer"
+                    },
+                    "total_revenue": {
+                        "type": "number"
+                    },
+                    "completed_today": {
+                        "type": "integer"
+                    },
+                    "in_progress_today": {
+                        "type": "integer"
+                    },
+                    "cancelled_today": {
+                        "type": "integer"
+                    },
+                    "recent_pending": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminRecentBookingData"
+                        }
+                    },
+                    "top_drivers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DriverRevenueData"
+                        }
+                    }
+                },
+                "required": [
+                    "total_bookings",
+                    "pending_bookings",
+                    "total_drivers",
+                    "active_drivers",
+                    "total_revenue",
+                    "completed_today",
+                    "in_progress_today",
+                    "cancelled_today",
+                    "recent_pending",
+                    "top_drivers"
+                ],
+                "title": "AdminDashboardData"
+            },
+            "AdminEnrollmentData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "url": {
+                        "type": "string"
+                    },
+                    "token_expires_at": {
+                        "type": "string"
+                    },
+                    "link_expired": {
+                        "type": "boolean"
+                    },
+                    "link_closed": {
+                        "type": "boolean"
+                    },
+                    "submitted_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "client_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "whatsapp": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "home_address": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "kind": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "school_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "school_contact": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "workplace": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "work_hours": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pickup_landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "dropoff_landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "id_document_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "id_document_other": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "has_id_document": {
+                        "type": "boolean"
+                    },
+                    "id_document_uploaded_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "id_document_purged_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "corrected_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EnrollmentPersonData"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "url",
+                    "token_expires_at",
+                    "link_expired",
+                    "link_closed",
+                    "has_id_document",
+                    "people"
+                ],
+                "title": "AdminEnrollmentData"
+            },
             "AdminPermissionCatalogData": {
                 "type": "object",
                 "properties": {
@@ -882,6 +3248,116 @@
                     "permissions"
                 ],
                 "title": "AdminPermissionGroupData"
+            },
+            "AdminPopularPlaceData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "aliases": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "lat": {
+                        "type": "number"
+                    },
+                    "lng": {
+                        "type": "number"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "aliases",
+                    "lat",
+                    "lng",
+                    "is_active"
+                ],
+                "title": "AdminPopularPlaceData"
+            },
+            "AdminPopularPlacesData": {
+                "type": "object",
+                "properties": {
+                    "places": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminPopularPlaceData"
+                        }
+                    }
+                },
+                "required": [
+                    "places"
+                ],
+                "title": "AdminPopularPlacesData"
+            },
+            "AdminRecentBookingData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "client_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "pickup_at": {
+                        "type": "string"
+                    },
+                    "total_price": {
+                        "type": "number"
+                    },
+                    "driver_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "booking_number",
+                    "from_location",
+                    "to_location",
+                    "pickup_at",
+                    "total_price",
+                    "created_at"
+                ],
+                "title": "AdminRecentBookingData"
             },
             "AdminRoleDetailData": {
                 "type": "object",
@@ -1185,6 +3661,481 @@
                 ],
                 "title": "AdminUserStatsData"
             },
+            "AssignDriverData": {
+                "type": "object",
+                "properties": {
+                    "driver_id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "driver_id"
+                ],
+                "title": "AssignDriverData"
+            },
+            "AssignableDriverData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "active_bookings_count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "user_id",
+                    "active_bookings_count"
+                ],
+                "title": "AssignableDriverData"
+            },
+            "AssignedBookingData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "trip_type": {
+                        "type": "string"
+                    },
+                    "round_trip": {
+                        "type": "boolean"
+                    },
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "pickup_at": {
+                        "type": "string"
+                    },
+                    "return_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_simple_return": {
+                        "type": "boolean"
+                    },
+                    "is_subscription_parent": {
+                        "type": "boolean"
+                    },
+                    "is_subscription_child": {
+                        "type": "boolean"
+                    },
+                    "is_revoked": {
+                        "type": "boolean"
+                    },
+                    "subscription_label": {
+                        "type": "string"
+                    },
+                    "subscription_end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "week_days": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "remaining_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "parent_client_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "client_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "special_requests": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "base_price": {
+                        "type": "number"
+                    },
+                    "distance": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "subscription_index": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "started_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "can_be_cancelled": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "booking_number",
+                    "status",
+                    "trip_type",
+                    "round_trip",
+                    "from_location",
+                    "to_location",
+                    "pickup_at",
+                    "is_simple_return",
+                    "is_subscription_parent",
+                    "is_subscription_child",
+                    "is_revoked",
+                    "subscription_label",
+                    "base_price",
+                    "can_be_cancelled"
+                ],
+                "title": "AssignedBookingData"
+            },
+            "AvailableBookingData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "trip_type": {
+                        "type": "string"
+                    },
+                    "round_trip": {
+                        "type": "boolean"
+                    },
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "pickup_at": {
+                        "type": "string"
+                    },
+                    "return_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_simple_return": {
+                        "type": "boolean"
+                    },
+                    "is_subscription_parent": {
+                        "type": "boolean"
+                    },
+                    "is_subscription_child": {
+                        "type": "boolean"
+                    },
+                    "is_revoked": {
+                        "type": "boolean"
+                    },
+                    "subscription_label": {
+                        "type": "string"
+                    },
+                    "subscription_end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "week_days": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "remaining_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "parent_client_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "parent_booking_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "parent_pickup_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "can_be_revoked": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "trip_type",
+                    "round_trip",
+                    "from_location",
+                    "to_location",
+                    "pickup_at",
+                    "is_simple_return",
+                    "is_subscription_parent",
+                    "is_subscription_child",
+                    "is_revoked",
+                    "subscription_label",
+                    "can_be_revoked"
+                ],
+                "title": "AvailableBookingData"
+            },
+            "BookingHistoryData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "pickup_at": {
+                        "type": "string"
+                    },
+                    "passengers": {
+                        "type": "integer"
+                    },
+                    "remaining_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "started_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "completed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cancelled_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cancellation_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "duration_seconds": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "total_price": {
+                        "type": "number"
+                    },
+                    "commission": {
+                        "type": "number"
+                    },
+                    "driver_earning": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "id",
+                    "booking_number",
+                    "status",
+                    "from_location",
+                    "to_location",
+                    "pickup_at",
+                    "passengers",
+                    "total_price",
+                    "commission",
+                    "driver_earning"
+                ],
+                "title": "BookingHistoryData"
+            },
+            "BookingHistoryPageData": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/BookingHistoryData"
+                        }
+                    },
+                    "current_page": {
+                        "type": "integer"
+                    },
+                    "last_page": {
+                        "type": "integer"
+                    },
+                    "per_page": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "data",
+                    "current_page",
+                    "last_page",
+                    "per_page",
+                    "total"
+                ],
+                "title": "BookingHistoryPageData"
+            },
+            "CalculatePriceData": {
+                "type": "object",
+                "properties": {
+                    "from_lng": {
+                        "type": "number"
+                    },
+                    "from_lat": {
+                        "type": "number"
+                    },
+                    "to_lng": {
+                        "type": "number"
+                    },
+                    "to_lat": {
+                        "type": "number"
+                    },
+                    "pickup_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "return_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "round_trip": {
+                        "type": "boolean"
+                    },
+                    "days": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "from_lng",
+                    "from_lat",
+                    "to_lng",
+                    "to_lat"
+                ],
+                "title": "CalculatePriceData"
+            },
+            "CancelBookingData": {
+                "type": "object",
+                "properties": {
+                    "cancellation_reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "cancellation_reason"
+                ],
+                "title": "CancelBookingData"
+            },
+            "ChangeBookingStatusData": {
+                "type": "object",
+                "properties": {
+                    "status": {
+                        "type": "string"
+                    },
+                    "cancellation_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "status"
+                ],
+                "title": "ChangeBookingStatusData"
+            },
             "ChangePasswordData": {
                 "type": "object",
                 "properties": {
@@ -1205,6 +4156,173 @@
                     "password_confirmation"
                 ],
                 "title": "ChangePasswordData"
+            },
+            "CreateAdminBookingData": {
+                "type": "object",
+                "properties": {
+                    "client_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "from_lat": {
+                        "type": "number"
+                    },
+                    "from_lng": {
+                        "type": "number"
+                    },
+                    "to_lat": {
+                        "type": "number"
+                    },
+                    "to_lng": {
+                        "type": "number"
+                    },
+                    "pickup_date": {
+                        "type": "string"
+                    },
+                    "pickup_time": {
+                        "type": "string"
+                    },
+                    "base_price": {
+                        "type": "number"
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "round_trip": {
+                        "type": "boolean"
+                    },
+                    "return_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "week_days": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "lun_ven",
+                            "lun_sam",
+                            "lun_dim",
+                            null
+                        ]
+                    },
+                    "special_requests": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "phone",
+                    "from_location",
+                    "to_location",
+                    "from_lat",
+                    "from_lng",
+                    "to_lat",
+                    "to_lng",
+                    "pickup_date",
+                    "pickup_time",
+                    "base_price"
+                ],
+                "title": "CreateAdminBookingData"
+            },
+            "CreatePublicBookingData": {
+                "type": "object",
+                "properties": {
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "from_lat": {
+                        "type": "number"
+                    },
+                    "from_lng": {
+                        "type": "number"
+                    },
+                    "to_lat": {
+                        "type": "number"
+                    },
+                    "to_lng": {
+                        "type": "number"
+                    },
+                    "pickup_date": {
+                        "type": "string"
+                    },
+                    "pickup_time": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "round_trip": {
+                        "type": "boolean"
+                    },
+                    "return_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "week_days": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "lun_ven",
+                            "lun_sam",
+                            "lun_dim",
+                            null
+                        ]
+                    },
+                    "special_requests": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "promo_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "terms_accepted": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "from_location",
+                    "to_location",
+                    "from_lat",
+                    "from_lng",
+                    "to_lat",
+                    "to_lng",
+                    "pickup_date",
+                    "pickup_time",
+                    "phone"
+                ],
+                "title": "CreatePublicBookingData"
             },
             "DeviceSessionData": {
                 "type": "object",
@@ -1243,6 +4361,134 @@
                     "is_current"
                 ],
                 "title": "DeviceSessionData"
+            },
+            "DriverDashboardData": {
+                "type": "object",
+                "properties": {
+                    "total_trips": {
+                        "type": "integer"
+                    },
+                    "rating": {
+                        "type": "number"
+                    },
+                    "confirmed_trips": {
+                        "type": "integer"
+                    },
+                    "completed_trips": {
+                        "type": "integer"
+                    },
+                    "cancelled_trips": {
+                        "type": "integer"
+                    },
+                    "earnings_today": {
+                        "type": "number"
+                    },
+                    "total_earnings": {
+                        "type": "number"
+                    },
+                    "commission_today": {
+                        "type": "number"
+                    },
+                    "total_commission": {
+                        "type": "number"
+                    },
+                    "total_duration_minutes": {
+                        "type": "integer"
+                    },
+                    "recent_available": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AvailableBookingData"
+                        }
+                    },
+                    "recent_assigned": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AssignedBookingData"
+                        }
+                    }
+                },
+                "required": [
+                    "total_trips",
+                    "rating",
+                    "confirmed_trips",
+                    "completed_trips",
+                    "cancelled_trips",
+                    "earnings_today",
+                    "total_earnings",
+                    "commission_today",
+                    "total_commission",
+                    "total_duration_minutes",
+                    "recent_available",
+                    "recent_assigned"
+                ],
+                "title": "DriverDashboardData"
+            },
+            "DriverRevenueData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "earnings": {
+                        "type": "number"
+                    },
+                    "commission_due": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "id",
+                    "earnings",
+                    "commission_due"
+                ],
+                "title": "DriverRevenueData"
+            },
+            "EnrollmentPersonData": {
+                "type": "object",
+                "properties": {
+                    "position": {
+                        "type": "integer"
+                    },
+                    "full_name": {
+                        "type": "string"
+                    },
+                    "age": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "school_class": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "health_notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "profession": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "position",
+                    "full_name"
+                ],
+                "title": "EnrollmentPersonData"
             },
             "ForgotPasswordData": {
                 "type": "object",
@@ -1337,6 +4583,277 @@
                 ],
                 "title": "PaginationData"
             },
+            "PlaceSearchData": {
+                "type": "object",
+                "properties": {
+                    "places": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlaceSuggestionData"
+                        }
+                    },
+                    "attribution": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "places"
+                ],
+                "title": "PlaceSearchData"
+            },
+            "PlaceSuggestionData": {
+                "type": "object",
+                "properties": {
+                    "label": {
+                        "type": "string"
+                    },
+                    "detail": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "lat": {
+                        "type": "number"
+                    },
+                    "lng": {
+                        "type": "number"
+                    },
+                    "source": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "label",
+                    "lat",
+                    "lng",
+                    "source"
+                ],
+                "title": "PlaceSuggestionData"
+            },
+            "PriceQuoteData": {
+                "type": "object",
+                "properties": {
+                    "distance_km": {
+                        "type": "number"
+                    },
+                    "base_price": {
+                        "type": "integer"
+                    },
+                    "go_price": {
+                        "type": "integer"
+                    },
+                    "return_price": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "trip_price": {
+                        "type": "integer"
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "total_price": {
+                        "type": "integer"
+                    },
+                    "surcharge_amount": {
+                        "type": "integer"
+                    },
+                    "surcharge_free_window": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "distance_km",
+                    "base_price",
+                    "go_price",
+                    "trip_price",
+                    "days",
+                    "total_price",
+                    "surcharge_amount",
+                    "surcharge_free_window"
+                ],
+                "title": "PriceQuoteData"
+            },
+            "PricingSettingsData": {
+                "type": "object",
+                "properties": {
+                    "base_price": {
+                        "type": "integer"
+                    },
+                    "price_per_km": {
+                        "type": "integer"
+                    },
+                    "time_surcharge": {
+                        "type": "integer"
+                    },
+                    "surcharge_free_start_hour": {
+                        "type": "integer"
+                    },
+                    "surcharge_free_end_hour": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "base_price",
+                    "price_per_km",
+                    "time_surcharge",
+                    "surcharge_free_start_hour",
+                    "surcharge_free_end_hour"
+                ],
+                "title": "PricingSettingsData"
+            },
+            "PublicBookingCreatedData": {
+                "type": "object",
+                "properties": {
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "confirmed",
+                            "in_progress",
+                            "completed",
+                            "cancelled",
+                            "expired",
+                            "missed"
+                        ]
+                    },
+                    "status_label": {
+                        "type": "string"
+                    },
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "pickup_date": {
+                        "type": "string"
+                    },
+                    "pickup_time": {
+                        "type": "string"
+                    },
+                    "round_trip": {
+                        "type": "boolean"
+                    },
+                    "return_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_recurring": {
+                        "type": "boolean"
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "total_price": {
+                        "type": "integer"
+                    },
+                    "enrollment_url": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "message": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "booking_number",
+                    "status",
+                    "status_label",
+                    "from_location",
+                    "to_location",
+                    "pickup_date",
+                    "pickup_time",
+                    "round_trip",
+                    "is_recurring",
+                    "days",
+                    "total_price",
+                    "message"
+                ],
+                "title": "PublicBookingCreatedData"
+            },
+            "PublicEnrollmentBookingData": {
+                "type": "object",
+                "properties": {
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "pickup_date": {
+                        "type": "string"
+                    },
+                    "pickup_time": {
+                        "type": "string"
+                    },
+                    "round_trip": {
+                        "type": "boolean"
+                    },
+                    "return_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "week_days": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "special_requests": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "booking_number",
+                    "from_location",
+                    "to_location",
+                    "pickup_date",
+                    "pickup_time",
+                    "round_trip",
+                    "days"
+                ],
+                "title": "PublicEnrollmentBookingData"
+            },
+            "PublicEnrollmentData": {
+                "type": "object",
+                "properties": {
+                    "booking": {
+                        "$ref": "#/components/schemas/PublicEnrollmentBookingData"
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "booking"
+                ],
+                "title": "PublicEnrollmentData"
+            },
             "ResetPasswordData": {
                 "type": "object",
                 "properties": {
@@ -1369,6 +4886,205 @@
                     "is_active"
                 ],
                 "title": "SetAdminUserStatusData"
+            },
+            "SubmitEnrollmentData": {
+                "type": "object",
+                "properties": {
+                    "client_name": {
+                        "type": "string"
+                    },
+                    "whatsapp": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "home_address": {
+                        "type": "string"
+                    },
+                    "kind": {
+                        "type": "string"
+                    },
+                    "school_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "school_contact": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "workplace": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "work_hours": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pickup_landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "dropoff_landmark": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "people": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EnrollmentPersonInputData"
+                        }
+                    },
+                    "id_document_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "id_document_other": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "commitments": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "client_name",
+                    "whatsapp",
+                    "home_address",
+                    "kind",
+                    "people"
+                ],
+                "title": "SubmitEnrollmentData"
+            },
+            "TerminateSubscriptionData": {
+                "type": "object",
+                "properties": {
+                    "cancellation_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "title": "TerminateSubscriptionData"
+            },
+            "TransferSubscriptionData": {
+                "type": "object",
+                "properties": {
+                    "driver_id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "driver_id"
+                ],
+                "title": "TransferSubscriptionData"
+            },
+            "UpdateAdminBookingData": {
+                "type": "object",
+                "properties": {
+                    "client_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "from_lat": {
+                        "type": "number"
+                    },
+                    "from_lng": {
+                        "type": "number"
+                    },
+                    "to_lat": {
+                        "type": "number"
+                    },
+                    "to_lng": {
+                        "type": "number"
+                    },
+                    "pickup_date": {
+                        "type": "string"
+                    },
+                    "pickup_time": {
+                        "type": "string"
+                    },
+                    "base_price": {
+                        "type": "number"
+                    },
+                    "days": {
+                        "type": "integer"
+                    },
+                    "round_trip": {
+                        "type": "boolean"
+                    },
+                    "return_time": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "week_days": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "lun_ven",
+                            "lun_sam",
+                            "lun_dim",
+                            null
+                        ]
+                    },
+                    "special_requests": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "phone",
+                    "from_location",
+                    "to_location",
+                    "from_lat",
+                    "from_lng",
+                    "to_lat",
+                    "to_lng",
+                    "pickup_date",
+                    "pickup_time",
+                    "base_price"
+                ],
+                "title": "UpdateAdminBookingData"
             },
             "UpdateAdminUserPasswordData": {
                 "type": "object",

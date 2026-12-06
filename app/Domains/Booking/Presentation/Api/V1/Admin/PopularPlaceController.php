@@ -28,11 +28,22 @@ final class PopularPlaceController
 
     public function __construct(private readonly BookingJournal $journal) {}
 
+    /**
+     * Les lieux populaires de la recherche de lieux.
+     *
+     * Chaque route rend la liste entière.
+     */
     public function index(Request $request): AdminPopularPlacesData
     {
         return $this->respond($request, 'la lecture des lieux populaires', fn () => null);
     }
 
+    /**
+     * Ajouter un lieu populaire.
+     *
+     * Nom unique sans casse ni accents (422 « Ce lieu existe déjà »), 10 autres noms au plus,
+     * coordonnées dans la zone desservie. Rend la liste entière, en 200.
+     */
     public function store(Request $request): AdminPopularPlacesData
     {
         return $this->respond($request, 'l\'ajout d\'un lieu populaire', function () use ($request) {
@@ -45,6 +56,11 @@ final class PopularPlaceController
         });
     }
 
+    /**
+     * Modifier un lieu populaire.
+     *
+     * Rend la liste entière.
+     */
     public function update(Request $request, string $place): AdminPopularPlacesData
     {
         return $this->respond($request, 'la modification d\'un lieu populaire', function () use ($request, $place) {
@@ -68,6 +84,11 @@ final class PopularPlaceController
         });
     }
 
+    /**
+     * Supprimer un lieu populaire.
+     *
+     * Rend la liste entière, en 200.
+     */
     public function destroy(Request $request, string $place): AdminPopularPlacesData
     {
         return $this->respond($request, 'la suppression d\'un lieu populaire', function () use ($place) {

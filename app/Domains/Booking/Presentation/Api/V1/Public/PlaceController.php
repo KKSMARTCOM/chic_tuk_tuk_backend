@@ -19,11 +19,14 @@ final class PlaceController
     private const MAX_LENGTH = 100;
 
     /**
-     * GET /api/v1/public/places?q=…
+     * Chercher un lieu.
      *
      * Sous 2 caractères, une liste vide sans rien interroger (spec
      * 2026-10-27-recherche-de-lieux, §4.1). `SearchPlaces` ne lève pas sur la panne d'un
      * moteur ; la garde ne couvre que l'imprévu.
+     *
+     * Au plus 8 suggestions, les lieux populaires d'abord. Sous 2 caractères : liste vide ;
+     * plus de 100 : 422. Limitée à 120 par minute.
      */
     public function index(Request $request, SearchPlaces $search): PlaceSearchData
     {

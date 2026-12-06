@@ -30,6 +30,8 @@ final class EnrollmentController
      * Corriger les réponses d'une inscription remplie.
      *
      * `409 ENROLLMENT_NOT_SUBMITTED` : l'inscription n'a pas encore été remplie.
+     *
+     * Mêmes champs et mêmes règles que l'envoi public, sans les engagements.
      */
     public function update(Request $request, string $bookingId, CorrectEnrollment $correct): AdminBookingDetailData
     {
@@ -50,6 +52,14 @@ final class EnrollmentController
         });
     }
 
+    /**
+     * Renouveler le lien d'inscription pour 30 jours.
+     *
+     * Le jeton ne change pas.
+     *
+     * `409 ENROLLMENT_ALREADY_SUBMITTED`, `409 ENROLLMENT_BOOKING_CLOSED` (abonnement résilié
+     * ou annulé).
+     */
     public function renewLink(Request $request, string $bookingId, RenewEnrollmentLink $renew): AdminBookingDetailData
     {
         return $this->guard($request, 'le renouvellement d\'un lien d\'inscription', 'Le lien n\'a pas pu être renouvelé.', 'ENROLLMENT_LINK_FAILED', function () use ($bookingId, $renew) {
@@ -60,6 +70,14 @@ final class EnrollmentController
         });
     }
 
+    /**
+     * Télécharger la pièce d'identité d'une inscription.
+     *
+     * Le fichier lui-même (PDF ou image).
+     *
+     * `410 ENROLLMENT_ID_DOCUMENT_PURGED` : effacée 3 mois après la fin de l'abonnement. `404`
+     * : pas de pièce.
+     */
     public function idDocument(Request $request, string $bookingId): Response
     {
         return $this->guard($request, 'le téléchargement d\'une pièce d\'identité', 'La pièce n\'a pas pu être téléchargée.', 'ENROLLMENT_ID_DOCUMENT_FAILED', function () use ($bookingId) {

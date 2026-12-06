@@ -10,7 +10,7 @@
 */
 
 return [
-    'domains' => ['Identity'],
+    'domains' => ['Identity', 'Booking'],
 
     'user' => env('API_DOCS_USER'),
 
