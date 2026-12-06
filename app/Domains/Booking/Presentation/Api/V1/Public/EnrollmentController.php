@@ -6,45 +6,35 @@ use App\Domains\Booking\Application\Actions\SubmitEnrollment;
 use App\Domains\Booking\Application\Data\PublicEnrollmentData;
 use App\Domains\Booking\Application\Data\SubmitEnrollmentData;
 use App\Domains\Booking\Domain\Rules\EnrollmentAccess;
-use App\Http\Controllers\Controller;
-use App\Shared\Http\ApiException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\JsonResponse;
+use App\Shared\Data\MessageData;
+use App\Shared\Http\ApiDocs\Created;
+use App\Shared\Http\GuardsInternalFailures;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 /** L'inscription d'un abonnement, par son jeton (spec 2026-10-14, §5.1). */
-final class EnrollmentController extends Controller
+#[Group('Booking — Public')]
+final class EnrollmentController
 {
-    public function show(string $token): JsonResponse
+    use GuardsInternalFailures;
+
+    public function show(Request $request, string $token): PublicEnrollmentData
     {
-        try {
+        return $this->guard($request, 'la lecture d\'une inscription', 'Le formulaire n\'a pas pu être chargé. Réessayez.', 'ENROLLMENT_READ_FAILED', function () use ($token) {
             $enrollment = EnrollmentAccess::find($token);
             EnrollmentAccess::assertOpen($enrollment);
 
-            return response()->json(PublicEnrollmentData::fromEnrollment($enrollment));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Inscription : lecture impossible', ['exception' => $e]);
-
-            return response()->json(['message' => 'Le formulaire n\'a pas pu être chargé. Réessayez.', 'code' => 'ENROLLMENT_READ_FAILED'], 500);
-        }
+            return PublicEnrollmentData::fromEnrollment($enrollment);
+        }, []);
     }
 
-    public function submit(Request $request, string $token, SubmitEnrollmentData $data, SubmitEnrollment $submit): JsonResponse
+    #[Created]
+    public function submit(Request $request, string $token, SubmitEnrollmentData $data, SubmitEnrollment $submit): MessageData
     {
-        try {
+        return $this->guard($request, 'l\'envoi d\'une inscription', 'L\'inscription n\'a pas pu être enregistrée. Réessayez.', 'ENROLLMENT_SUBMIT_FAILED', function () use ($request, $token, $data, $submit) {
             $submit($token, $data, $request->file('id_document'));
 
-            return response()->json(['message' => 'Merci, votre inscription est enregistrée.'], 201);
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Inscription : envoi impossible', ['exception' => $e]);
-
-            return response()->json(['message' => 'L\'inscription n\'a pas pu être enregistrée. Réessayez.', 'code' => 'ENROLLMENT_SUBMIT_FAILED'], 500);
-        }
+            return (new MessageData('Merci, votre inscription est enregistrée.'))->created();
+        }, []);
     }
 }

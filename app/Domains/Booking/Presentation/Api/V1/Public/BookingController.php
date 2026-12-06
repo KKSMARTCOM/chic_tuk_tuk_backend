@@ -2,22 +2,28 @@
 
 namespace App\Domains\Booking\Presentation\Api\V1\Public;
 
-use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Application\Actions\CreatePublicBooking;
-use App\Domains\Booking\Application\Data\BookingConfirmationData;
 use App\Domains\Booking\Application\Data\CreatePublicBookingData;
-use App\Http\Controllers\Controller;
+use App\Domains\Booking\Application\Data\PublicBookingCreatedData;
+use App\Domains\Booking\Application\Journal\BookingJournal;
+use App\Shared\Http\ApiDocs\Created;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\UnprocessableEntityHttpException;
 
-final class BookingController extends Controller
+#[Group('Booking — Public')]
+final class BookingController
 {
     /**
      * POST /api/v1/public/bookings
      *
      * Endpoint anonyme : throttling posé sur la route, aucun prix accepté en entrée.
+     *
+     * ⚠️ Son `try/catch` reste écrit à la main, et c'est voulu : toute panne de l'action
+     * devient le même 422 sans détail, jamais un 500.
      */
-    public function store(CreatePublicBookingData $data, CreatePublicBooking $action, BookingJournal $journal)
+    #[Created]
+    public function store(CreatePublicBookingData $data, CreatePublicBooking $action, BookingJournal $journal): PublicBookingCreatedData
     {
         try {
             $booking = $action->execute($data);
@@ -36,9 +42,6 @@ final class BookingController extends Controller
 
         $journal->bookingCreatedOnline($booking);
 
-        return BookingConfirmationData::from($booking)
-            ->additional(['message' => 'Votre demande de réservation a bien été enregistrée.'])
-            ->toResponse(request())
-            ->setStatusCode(201);
+        return PublicBookingCreatedData::fromBooking($booking, 'Votre demande de réservation a bien été enregistrée.')->created();
     }
 }

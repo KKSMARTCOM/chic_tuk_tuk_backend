@@ -5,16 +5,19 @@ namespace App\Domains\Booking\Presentation\Api\V1\Driver;
 use App\Domains\Booking\Application\Actions\BuildDriverDashboard;
 use App\Domains\Booking\Application\Data\DriverDashboardData;
 use App\Shared\Http\ApiException;
-use Illuminate\Http\JsonResponse;
+use App\Shared\Http\GuardsInternalFailures;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 
 /** GET /driver/dashboard — un contrôleur invocable, une seule action. */
+#[Group('Booking — Agent')]
 final class DashboardController
 {
-    public function __invoke(Request $request, BuildDriverDashboard $build): JsonResponse
+    use GuardsInternalFailures;
+
+    public function __invoke(Request $request, BuildDriverDashboard $build): DriverDashboardData
     {
-        try {
+        return $this->guard($request, 'le tableau de bord agent', 'Votre tableau de bord n\'a pas pu être chargé. Réessayez.', 'DRIVER_DASHBOARD_FAILED', function () use ($request, $build) {
             $driver = $request->user()?->driver;
 
             if (! $driver) {
@@ -25,19 +28,7 @@ final class DashboardController
                 );
             }
 
-            return response()->json(DriverDashboardData::fromStats($build($driver), $driver->id));
-        } catch (ApiException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Erreur sur le tableau de bord agent : '.$e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $request->user()?->id,
-            ]);
-
-            return response()->json([
-                'message' => 'Votre tableau de bord n\'a pas pu être chargé. Réessayez.',
-                'code' => 'DRIVER_DASHBOARD_FAILED',
-            ], 500);
-        }
+            return DriverDashboardData::fromStats($build($driver), $driver->id);
+        });
     }
 }

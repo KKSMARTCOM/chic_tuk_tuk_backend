@@ -5,14 +5,15 @@ namespace App\Domains\Booking\Presentation\Api\V1\Public;
 use App\Domains\Booking\Application\Actions\QuotePrice;
 use App\Domains\Booking\Application\Data\CalculatePriceData;
 use App\Domains\Booking\Application\Data\PriceQuoteData;
-use App\Http\Controllers\Controller;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Support\Facades\Log;
 use Symfony\Component\HttpKernel\Exception\ServiceUnavailableHttpException;
 
-final class PricingController extends Controller
+#[Group('Booking — Public')]
+final class PricingController
 {
     /**
-     * POST /api/v1/public/pricing/quote
+     * GET /api/v1/public/pricing/quote
      *
      * Endpoint public : la validation est déclenchée par l'injection de
      * CalculatePriceData, le throttling est posé sur la route.

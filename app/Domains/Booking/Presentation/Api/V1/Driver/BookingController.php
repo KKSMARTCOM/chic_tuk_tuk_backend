@@ -18,51 +18,48 @@ use App\Domains\Booking\Application\Data\CancelBookingData;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Shared\Http\ApiException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\JsonResponse;
+use App\Shared\Http\GuardsInternalFailures;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Les courses de l'espace agent.
  *
- * Mêmes règles de try/catch que le VehicleController de l'espace propriétaire :
- * ValidationException, ApiException et ModelNotFoundException relancées EN PREMIER —
- * elles sont la réponse voulue et le renderer sait déjà les rendre ; le message
- * d'exception va au JOURNAL et jamais dans la réponse ; et on attrape \Throwable et non
- * \Exception, car les \Error (TypeError, ValueError) n'héritent pas d'Exception.
- *
- * ⚠️ ModelNotFoundException DOIT figurer dans le premier catch : attrapée par le
- * \Throwable plus bas, une course introuvable deviendrait un 500 et cesserait d'être
- * introuvable pour paraître en panne.
+ * Les pannes imprévues passent par la garde partagée (`GuardsInternalFailures`), sous le
+ * code `DRIVER_BOOKINGS_FAILED` ; validations, refus métier et courses introuvables
+ * ressortent intacts.
  */
+#[Group('Booking — Agent')]
 final class BookingController
 {
+    use GuardsInternalFailures;
+
     /** Chaque geste de l'agent est tracé APRÈS sa réussite : voir `BookingJournal`. */
     public function __construct(private readonly BookingJournal $journal) {}
 
-    public function available(Request $request, ListAvailableBookings $list): JsonResponse
+    /** @return list<AvailableBookingData> */
+    public function available(Request $request, ListAvailableBookings $list): array
     {
         return $this->lire($request, 'available', fn (Driver $driver) => $list($driver->id)
             // L'agent est passé au Data : `can_be_revoked` dépend de QUI regarde.
-            ->map(fn (Booking $b) => AvailableBookingData::fromModel($b, $driver->id)));
+            ->map(fn (Booking $b) => AvailableBookingData::fromModel($b, $driver->id))->all());
     }
 
-    public function assigned(Request $request, ListAssignedBookings $list): JsonResponse
+    /** @return list<AssignedBookingData> */
+    public function assigned(Request $request, ListAssignedBookings $list): array
     {
         return $this->lire($request, 'assigned', fn (Driver $driver) => $list($driver->id)
-            ->map(fn (Booking $b) => AssignedBookingData::fromModel($b)));
+            ->map(fn (Booking $b) => AssignedBookingData::fromModel($b))->all());
     }
 
-    public function history(Request $request, ListBookingHistory $list): JsonResponse
+    public function history(Request $request, ListBookingHistory $list): BookingHistoryPageData
     {
         return $this->lire($request, 'history', fn (Driver $driver) => BookingHistoryPageData::fromPaginator(
             $list($driver->id, $request->query('search')),
         ));
     }
 
-    public function accept(Request $request, string $id, AcceptBooking $accept): JsonResponse
+    public function accept(Request $request, string $id, AcceptBooking $accept): AssignedBookingData
     {
         return $this->ecrire($request, 'accept', function (Driver $driver) use ($id, $accept) {
             // AcceptBooking ne renvoie rien — comme take() avant elle. La course est
@@ -74,7 +71,7 @@ final class BookingController
         });
     }
 
-    public function start(Request $request, string $id, StartBooking $start): JsonResponse
+    public function start(Request $request, string $id, StartBooking $start): AssignedBookingData
     {
         return $this->ecrire($request, 'start', function (Driver $driver) use ($id, $start) {
             $start($id, $driver->id);
@@ -84,7 +81,7 @@ final class BookingController
         });
     }
 
-    public function complete(Request $request, string $id, CompleteBooking $complete): JsonResponse
+    public function complete(Request $request, string $id, CompleteBooking $complete): AssignedBookingData
     {
         return $this->ecrire($request, 'complete', function (Driver $driver) use ($id, $complete) {
             $complete($id, $driver->id);
@@ -98,13 +95,13 @@ final class BookingController
      * ⚠️ `CancelBookingData` est TYPE-HINTÉE dans la signature, comme le fait déjà
      * Public\BookingController::store : spatie/laravel-data la construit et la valide
      * depuis la requête avant même d'entrer dans la méthode. Une validation ratée lève
-     * donc une ValidationException AVANT le try/catch, et le renderer la traduit en
+     * donc une ValidationException AVANT la garde, et le renderer la traduit en
      * 422 VALIDATION_FAILED — ce qui est le comportement voulu.
      *
      * Le motif est OBLIGATOIRE ici, contrairement au chemin Blade qui lui substitue
      * « Annulée par le Agent » quand le champ est vide.
      */
-    public function cancel(Request $request, string $id, CancelBookingData $data, CancelBooking $cancel): JsonResponse
+    public function cancel(Request $request, string $id, CancelBookingData $data, CancelBooking $cancel): AssignedBookingData
     {
         return $this->ecrire($request, 'cancel', function (Driver $driver) use ($data, $id, $cancel) {
             $booking = $cancel($id, $driver->id, $data->cancellationReason);
@@ -116,7 +113,7 @@ final class BookingController
         });
     }
 
-    public function revoke(Request $request, string $id, RevokeFromSubscription $revoke): JsonResponse
+    public function revoke(Request $request, string $id, RevokeFromSubscription $revoke): AssignedBookingData
     {
         return $this->ecrire($request, 'revoke', function (Driver $driver) use ($id, $revoke) {
             $revoke($id, $driver->id);
@@ -158,32 +155,19 @@ final class BookingController
         );
     }
 
-    private function lire(Request $request, string $quoi, callable $travail): JsonResponse
+    private function lire(Request $request, string $quoi, callable $travail): mixed
     {
         return $this->repondre($request, $quoi, $travail, 'Vos courses n\'ont pas pu être chargées. Réessayez.');
     }
 
-    private function ecrire(Request $request, string $quoi, callable $travail): JsonResponse
+    private function ecrire(Request $request, string $quoi, callable $travail): mixed
     {
         return $this->repondre($request, $quoi, $travail, 'L\'action n\'a pas pu être effectuée. Réessayez.');
     }
 
-    private function repondre(Request $request, string $quoi, callable $travail, string $messageDeSecours): JsonResponse
+    private function repondre(Request $request, string $quoi, callable $travail, string $messageDeSecours): mixed
     {
-        try {
-            return response()->json($travail($this->agent($request)));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error("Erreur sur l'espace agent [{$quoi}] : ".$e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $request->user()?->id,
-            ]);
-
-            return response()->json([
-                'message' => $messageDeSecours,
-                'code' => 'DRIVER_BOOKINGS_FAILED',
-            ], 500);
-        }
+        return $this->guard($request, "l'espace agent [{$quoi}]", $messageDeSecours, 'DRIVER_BOOKINGS_FAILED',
+            fn () => $travail($this->agent($request)));
     }
 }

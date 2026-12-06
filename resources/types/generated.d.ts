@@ -527,6 +527,22 @@ time_surcharge: number;
 surcharge_free_start_hour: number;
 surcharge_free_end_hour: number;
 };
+export type PublicBookingCreatedData = {
+booking_number: string;
+status: App.Domains.Booking.Domain.Enums.BookingStatus;
+status_label: string;
+from_location: string;
+to_location: string;
+pickup_date: string;
+pickup_time: string;
+round_trip: boolean;
+return_time: string | null;
+is_recurring: boolean;
+days: number;
+total_price: number;
+enrollment_url: string | null;
+message: string;
+};
 export type PublicEnrollmentBookingData = {
 booking_number: string;
 from_location: string;
