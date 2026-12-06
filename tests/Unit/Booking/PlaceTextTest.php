@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Booking;
 
-use App\Domains\Booking\Domain\PlaceText;
+use App\Domains\Booking\Domain\Rules\PlaceText;
 use PHPUnit\Framework\TestCase;
 
 /** La comparaison des noms de lieux (spec 2026-10-27-recherche-de-lieux, §4.2). */

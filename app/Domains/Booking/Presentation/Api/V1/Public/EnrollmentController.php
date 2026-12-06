@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Presentation\Api\V1\Public;
 use App\Domains\Booking\Application\Actions\SubmitEnrollment;
 use App\Domains\Booking\Application\Data\PublicEnrollmentData;
 use App\Domains\Booking\Application\Data\SubmitEnrollmentData;
-use App\Domains\Booking\Domain\EnrollmentAccess;
+use App\Domains\Booking\Domain\Rules\EnrollmentAccess;
 use App\Http\Controllers\Controller;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;

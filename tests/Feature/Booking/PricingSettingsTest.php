@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Booking;
 
-use App\Domains\Booking\Domain\PriceCalculator;
+use App\Domains\Booking\Domain\Rules\PriceCalculator;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Booking\Domain\Models\PricingSettings;
 use App\Domains\Identity\Domain\Models\User;

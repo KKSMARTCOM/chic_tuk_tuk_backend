@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Application\Actions;
 use App\Domains\Booking\Application\Data\PlaceSearchData;
 use App\Domains\Booking\Application\Data\PlaceSuggestionData;
 use App\Domains\Booking\Application\PopularPlacesCache;
-use App\Domains\Booking\Domain\PlaceText;
+use App\Domains\Booking\Domain\Rules\PlaceText;
 use App\Domains\Booking\Domain\Models\PopularPlace;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;

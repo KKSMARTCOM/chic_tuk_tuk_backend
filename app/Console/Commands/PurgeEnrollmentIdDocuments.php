@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domains\Audit\Application\ActivityJournal;
-use App\Domains\Booking\Domain\BookingLifecycle;
+use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use Carbon\Carbon;

@@ -9,7 +9,7 @@ use Tests\TestCase;
 /**
  * Le premier jour d'un abonnement doit tomber dans ses jours de circulation.
  *
- * La règle existait — `calculateEndDate()` lève « La date de départ choisie ne
+ * La règle existait — `SubscriptionCalendar::endDate()` lève « La date de départ choisie ne
  * correspond pas aux jours de circulation sélectionnés. » — mais elle partait en
  * `\Exception` générique depuis le service, et le contrôleur public la remplaçait par
  * « La réservation n'a pas pu être enregistrée. Vérifiez votre trajet et réessayez. »

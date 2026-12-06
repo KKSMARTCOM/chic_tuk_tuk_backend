@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Data;
 
-use App\Domains\Booking\Domain\EnrollmentAccess;
+use App\Domains\Booking\Domain\Rules\EnrollmentAccess;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Shared\Data\BaseData;
 use Carbon\CarbonInterface;

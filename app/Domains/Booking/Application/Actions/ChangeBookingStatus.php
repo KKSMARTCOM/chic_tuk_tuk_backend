@@ -2,7 +2,8 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
-use App\Domains\Booking\Domain\BookingLifecycle;
+use App\Domains\Booking\Domain\Enums\BookingStatus;
+use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;
@@ -70,14 +71,14 @@ final class ChangeBookingStatus
             // laisse chercher lequel le serait, et l'écran n'a pas toujours de quoi le
             // dire — un appel direct n'en a jamais.
             $possibles = implode(' ou ', array_map(
-                fn (string $s) => '« '.bookingStatusLabel($s).' »',
+                fn (string $s) => '« '.(BookingStatus::tryFrom($s)?->label() ?? 'Inconnu').' »',
                 $allowed
             ));
 
             throw new ApiException(
                 409,
                 'BOOKING_TRANSITION_REFUSED',
-                'Depuis « '.bookingStatusLabel($booking->status).' », seul '.$possibles.' est possible.'
+                'Depuis « '.(BookingStatus::tryFrom($booking->status)?->label() ?? 'Inconnu').' », seul '.$possibles.' est possible.'
             );
         }
 

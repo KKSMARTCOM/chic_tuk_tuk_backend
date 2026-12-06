@@ -2,6 +2,7 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
+use App\Domains\Booking\Domain\Rules\SubscriptionCalendar;
 use App\Domains\Booking\Domain\Models\Booking;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -45,7 +46,7 @@ final class RecordMissedChild
             if (! $parent->next_recurring_date && $parent->remaining_days <= 1) {
                 $lastChildDate = Booking::where('parent_booking_id', $parent->id)->max('pickup_date');
                 $base = Carbon::parse(max($lastChildDate ?? $parent->pickup_date, now()->toDateString()));
-                $makeupDay = getNextAllowedDay($base, $parent->week_days ?? 'lun_dim');
+                $makeupDay = SubscriptionCalendar::nextAllowedDay($base, $parent->week_days ?? 'lun_dim');
 
                 if ($makeupDay) {
                     $parent->update(['next_recurring_date' => $makeupDay->copy()->subDay()->setTime(1, 0)]);

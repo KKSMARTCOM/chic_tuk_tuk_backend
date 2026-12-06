@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Booking\Domain;
+namespace App\Domains\Booking\Domain\Rules;
 
 /**
  * Les conditions générales d'utilisation que le client accepte en réservant (2026-09-29).

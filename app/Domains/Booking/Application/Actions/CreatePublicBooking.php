@@ -3,7 +3,7 @@
 namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Booking\Application\Data\CreatePublicBookingData;
-use App\Domains\Booking\Domain\Terms;
+use App\Domains\Booking\Domain\Rules\Terms;
 use App\Domains\Booking\Domain\Models\Booking;
 use Illuminate\Support\Facades\DB;
 

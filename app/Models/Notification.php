@@ -3,7 +3,7 @@
 namespace App\Models;
 
 use App\Domains\Identity\Domain\Models\User;
-use App\Domains\Booking\Domain\BookingLifecycle;
+use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Query\Builder as QueryBuilder;

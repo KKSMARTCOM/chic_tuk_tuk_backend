@@ -2,9 +2,10 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
+use App\Domains\Booking\Domain\Rules\SubscriptionCalendar;
 use App\Domains\Booking\Application\Data\UpdateAdminBookingData;
-use App\Domains\Booking\Domain\BookingLifecycle;
-use App\Domains\Booking\Domain\PriceCalculator;
+use App\Domains\Booking\Domain\Rules\BookingLifecycle;
+use App\Domains\Booking\Domain\Rules\PriceCalculator;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
@@ -101,11 +102,11 @@ final class UpdateAdminBooking
                 $pickupDate = $data['pickup_date'] instanceof Carbon ? $data['pickup_date']->toDateString() : ($data['pickup_date'] ?? $booking->pickup_date->toDateString());
                 if ($isRecurring) {
                     // Prochain jour autorisé après J1 → heure du cron
-                    $firstNext = getNextAllowedDay(Carbon::parse($pickupDate), $weekDays);
+                    $firstNext = SubscriptionCalendar::nextAllowedDay(Carbon::parse($pickupDate), $weekDays);
                     $nextRecurringDate = $firstNext?->copy()->subDay()->setTime(1, 0);
 
                     // Date de fin selon jours ouvrés
-                    $subscriptionEndDate = calculateEndDate($pickupDate, $days, $weekDays);
+                    $subscriptionEndDate = SubscriptionCalendar::endDate($pickupDate, $days, $weekDays);
                 } else {
                     $nextRecurringDate = null;
                     $subscriptionEndDate = null;

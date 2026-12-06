@@ -2,6 +2,7 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
+use App\Domains\Booking\Domain\Rules\SubscriptionCalendar;
 use App\Domains\Booking\Domain\Models\Booking;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ final class GenerateNextSubscriptionDay
             }
 
             // Créer la nouvelle course pour le jour suivant
-            $nextAllowedDay = $booking->next_recurring_date ? Carbon::parse($booking->next_recurring_date)->addDay()->startOfDay() : getNextAllowedDay(Carbon::parse($booking->pickup_date), $booking->week_days ?? 'lun_dim');
+            $nextAllowedDay = $booking->next_recurring_date ? Carbon::parse($booking->next_recurring_date)->addDay()->startOfDay() : SubscriptionCalendar::nextAllowedDay(Carbon::parse($booking->pickup_date), $booking->week_days ?? 'lun_dim');
             if (! $nextAllowedDay) {
                 return false;
             }
@@ -57,7 +58,7 @@ final class GenerateNextSubscriptionDay
             $moreToDo = $newRemaining > 1 || $goLeft > 0 || $returnLeft > 0;
 
             // Prochain passage du cron = jour suivant autorisé à 1h
-            $nextAllowedForCron = getNextAllowedDay($nextAllowedDay, $booking->week_days ?? 'lun_dim');
+            $nextAllowedForCron = SubscriptionCalendar::nextAllowedDay($nextAllowedDay, $booking->week_days ?? 'lun_dim');
             $nextRecurring = $moreToDo && $nextAllowedForCron ? $nextAllowedForCron->copy()->subDay()->setTime(1, 0) : null;
 
             $subDriverId = $booking->subscription_driver_id;

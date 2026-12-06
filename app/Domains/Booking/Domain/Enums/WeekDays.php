@@ -29,7 +29,7 @@ enum WeekDays: string
      * Jours de circulation au format Carbon::dayOfWeek — dimanche = 0, PAS la
      * convention ISO où dimanche = 7.
      *
-     * Reproduit à l'identique la table de correspondance de getNextAllowedDay()
+     * Reproduit à l'identique la table de correspondance de SubscriptionCalendar::nextAllowedDay()
      * dans app/Helpers/utils.php, que cette méthode a vocation à remplacer.
      * Changer la convention ici décalerait silencieusement toutes les échéances
      * d'abonnement.

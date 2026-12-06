@@ -3,8 +3,8 @@
 namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Booking\Application\Data\PlaceSuggestionData;
-use App\Domains\Booking\Domain\OsmPlaceFilter;
-use App\Domains\Booking\Domain\PlaceText;
+use App\Domains\Booking\Domain\Rules\OsmPlaceFilter;
+use App\Domains\Booking\Domain\Rules\PlaceText;
 
 /**
  * Les propositions de Photon pendant la frappe (spec 2026-10-27-recherche-de-lieux,

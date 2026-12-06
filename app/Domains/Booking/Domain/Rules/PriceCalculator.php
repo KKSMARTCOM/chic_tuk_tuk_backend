@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Booking\Domain;
+namespace App\Domains\Booking\Domain\Rules;
 
 use App\Domains\Booking\Domain\Models\PricingSettings;
 use Carbon\Carbon;

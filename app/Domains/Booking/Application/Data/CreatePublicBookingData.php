@@ -102,7 +102,7 @@ class CreatePublicBookingData extends BaseData
 
             // Et le PREMIER jour doit tomber dans ces jours de circulation.
             //
-            // La règle existait déjà, dans calculateEndDate() : elle levait une
+            // La règle existait déjà, dans SubscriptionCalendar::endDate() : elle levait une
             // \Exception générique depuis `CreateBooking`, que le contrôleur public
             // remplaçait par « La réservation n'a pas pu être enregistrée. Vérifiez
             // votre trajet et réessayez. » — un message qui envoie sur une fausse piste.
@@ -125,7 +125,7 @@ class CreatePublicBookingData extends BaseData
                 }
 
                 // `daysOfWeek()` suit la convention Carbon — dimanche = 0, PAS l'ISO.
-                // C'est la même table que calculateEndDate() : les deux doivent rester
+                // C'est la même table que SubscriptionCalendar::endDate() : les deux doivent rester
                 // d'accord, sinon la validation laisserait passer ce que le service
                 // refuse ensuite.
                 if ($jours && ! in_array($depart->dayOfWeek, $jours->daysOfWeek(), true)) {

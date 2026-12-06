@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Booking;
 
-use App\Domains\Booking\Domain\PriceCalculator;
+use App\Domains\Booking\Domain\Rules\PriceCalculator;
 use App\Domains\Identity\Domain\ReferenceCatalog;
 use Illuminate\Support\Facades\Route;
 use Tests\TestCase;

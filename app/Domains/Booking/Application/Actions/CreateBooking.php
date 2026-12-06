@@ -2,7 +2,8 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
-use App\Domains\Booking\Domain\PriceCalculator;
+use App\Domains\Booking\Domain\Rules\SubscriptionCalendar;
+use App\Domains\Booking\Domain\Rules\PriceCalculator;
 use App\Domains\Notification\Application\Notifier;
 use App\Domains\Booking\Domain\Models\Booking;
 use Carbon\Carbon;
@@ -53,12 +54,12 @@ final class CreateBooking
         $totalPrice = $tripPrice * ($isRecurring ? $days : 1);
 
         // Calcul de la date du prochain passage du cron pour les courses récurrentes
-        $firstNextDay = getNextAllowedDay(Carbon::parse($data['pickup_date']), $data['week_days'] ?? 'lun_dim');
+        $firstNextDay = SubscriptionCalendar::nextAllowedDay(Carbon::parse($data['pickup_date']), $data['week_days'] ?? 'lun_dim');
         $nextRecurringDate = $isRecurring && $firstNextDay ? $firstNextDay->copy()->subDay()->setTime(1, 0) : null;
 
         $endDate = null;
         if ($isRecurring && isset($data['week_days'])) {
-            $endDate = calculateEndDate($data['pickup_date'], $days, $data['week_days']);
+            $endDate = SubscriptionCalendar::endDate($data['pickup_date'], $days, $data['week_days']);
         }
 
         $booking = Booking::create([

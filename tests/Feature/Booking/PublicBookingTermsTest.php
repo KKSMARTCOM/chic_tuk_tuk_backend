@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Booking;
 
-use App\Domains\Booking\Domain\Terms;
+use App\Domains\Booking\Domain\Rules\Terms;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Identity\Domain\Models\User;

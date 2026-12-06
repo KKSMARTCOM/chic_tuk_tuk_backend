@@ -4,7 +4,7 @@ namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Booking\Application\Data\SubmitEnrollmentData;
-use App\Domains\Booking\Domain\EnrollmentAccess;
+use App\Domains\Booking\Domain\Rules\EnrollmentAccess;
 use App\Domains\Notification\Application\Notifier;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;

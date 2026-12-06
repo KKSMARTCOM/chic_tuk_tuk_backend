@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
-use App\Domains\Booking\Domain\EnrollmentAccess;
+use App\Domains\Booking\Domain\Rules\EnrollmentAccess;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Shared\Http\ApiException;
 

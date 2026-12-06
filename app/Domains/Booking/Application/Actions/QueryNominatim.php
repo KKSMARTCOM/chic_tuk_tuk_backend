@@ -3,7 +3,7 @@
 namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Booking\Application\Data\PlaceSuggestionData;
-use App\Domains\Booking\Domain\OsmPlaceFilter;
+use App\Domains\Booking\Domain\Rules\OsmPlaceFilter;
 
 /**
  * Le repli de la recherche de lieux quand Photon ne répond pas (spec
