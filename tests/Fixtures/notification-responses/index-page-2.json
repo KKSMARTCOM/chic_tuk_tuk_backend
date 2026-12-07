@@ -1,0 +1,48 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "id": "<id>",
+                "title": "Ancienne 4",
+                "message": "Message : Ancienne 4",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 3",
+                "message": "Message : Ancienne 3",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 2",
+                "message": "Message : Ancienne 2",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 1",
+                "message": "Message : Ancienne 1",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            }
+        ],
+        "unread_count": 2,
+        "current_page": 2,
+        "last_page": 2,
+        "per_page": 15,
+        "total": 19
+    }
+}

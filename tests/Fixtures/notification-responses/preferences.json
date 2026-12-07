@@ -1,0 +1,7 @@
+{
+    "status": 200,
+    "body": {
+        "push_notifications": true,
+        "email_notifications": true
+    }
+}

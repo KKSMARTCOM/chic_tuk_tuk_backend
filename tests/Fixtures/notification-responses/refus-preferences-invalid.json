@@ -1,0 +1,12 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Le champ push notifications doit être vrai ou faux.",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "push_notifications": [
+                "Le champ push notifications doit être vrai ou faux."
+            ]
+        }
+    }
+}

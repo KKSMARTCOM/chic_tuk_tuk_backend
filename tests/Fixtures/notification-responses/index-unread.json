@@ -1,0 +1,36 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "id": "<id>",
+                "title": "Pause validée",
+                "message": "Message : Pause validée",
+                "type": "info",
+                "is_read": false,
+                "data": {
+                    "url": "/driver/leaves"
+                },
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Nouvelle réservation disponible",
+                "message": "Message : Nouvelle réservation disponible",
+                "type": "info",
+                "is_read": false,
+                "data": {
+                    "kind": "booking_available",
+                    "booking_id": "<uuid>",
+                    "url": "/driver/available"
+                },
+                "created_at": "<date>"
+            }
+        ],
+        "unread_count": 2,
+        "current_page": 1,
+        "last_page": 1,
+        "per_page": 15,
+        "total": 2
+    }
+}

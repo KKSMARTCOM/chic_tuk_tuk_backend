@@ -1,0 +1,153 @@
+{
+    "status": 200,
+    "body": {
+        "data": [
+            {
+                "id": "<id>",
+                "title": "Pause validée",
+                "message": "Message : Pause validée",
+                "type": "info",
+                "is_read": false,
+                "data": {
+                    "url": "/driver/leaves"
+                },
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Paiement validé",
+                "message": "Message : Paiement validé",
+                "type": "success",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Nouvelle réservation disponible",
+                "message": "Message : Nouvelle réservation disponible",
+                "type": "info",
+                "is_read": false,
+                "data": {
+                    "kind": "booking_available",
+                    "booking_id": "<uuid>",
+                    "url": "/driver/available"
+                },
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 16",
+                "message": "Message : Ancienne 16",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 15",
+                "message": "Message : Ancienne 15",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 14",
+                "message": "Message : Ancienne 14",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 13",
+                "message": "Message : Ancienne 13",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 12",
+                "message": "Message : Ancienne 12",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 11",
+                "message": "Message : Ancienne 11",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 10",
+                "message": "Message : Ancienne 10",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 9",
+                "message": "Message : Ancienne 9",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 8",
+                "message": "Message : Ancienne 8",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 7",
+                "message": "Message : Ancienne 7",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 6",
+                "message": "Message : Ancienne 6",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "title": "Ancienne 5",
+                "message": "Message : Ancienne 5",
+                "type": "info",
+                "is_read": true,
+                "data": null,
+                "created_at": "<date>"
+            }
+        ],
+        "unread_count": 2,
+        "current_page": 1,
+        "last_page": 2,
+        "per_page": 15,
+        "total": 19
+    }
+}

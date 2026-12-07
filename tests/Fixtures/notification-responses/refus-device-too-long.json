@@ -1,0 +1,12 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Le champ token ne peut pas contenir plus de 255 caractères.",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "token": [
+                "Le champ token ne peut pas contenir plus de 255 caractères."
+            ]
+        }
+    }
+}
