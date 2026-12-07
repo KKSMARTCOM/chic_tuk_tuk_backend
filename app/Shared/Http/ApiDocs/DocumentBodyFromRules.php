@@ -4,6 +4,7 @@ namespace App\Shared\Http\ApiDocs;
 
 use Dedoc\Scramble\Contracts\OperationTransformer;
 use Dedoc\Scramble\Support\Generator\Operation;
+use Dedoc\Scramble\Support\Generator\Parameter;
 use Dedoc\Scramble\Support\Generator\RequestBodyObject;
 use Dedoc\Scramble\Support\Generator\Schema;
 use Dedoc\Scramble\Support\Generator\TypeTransformer;
@@ -31,8 +32,15 @@ final class DocumentBodyFromRules implements OperationTransformer
             return;
         }
 
-        $rules = $class::{$attribute->newInstance()->rulesMethod}();
+        $marker = $attribute->newInstance();
+        $rules = $marker->data !== null ? $marker->data::rules() : $class::{$marker->rulesMethod}();
         $parameters = (new RulesToParameters($rules, [], $this->typeTransformer, 'body'))->handle();
+
+        // Les champs du corps ne sont pas aussi des paramètres de query.
+        $operation->parameters = array_values(array_filter(
+            $operation->parameters,
+            fn ($parameter) => ! ($parameter instanceof Parameter && $parameter->in === 'query' && array_key_exists($parameter->name, $rules)),
+        ));
 
         $operation->addRequestBodyObject(
             RequestBodyObject::make()->setContent('application/json', Schema::createFromParameters($parameters))

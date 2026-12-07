@@ -14,6 +14,7 @@ use App\Domains\Notification\Application\Data\DeviceTokenData;
 use App\Domains\Notification\Application\Data\NotificationPageData;
 use App\Domains\Notification\Application\Data\NotificationPreferencesData;
 use App\Domains\Notification\Application\Data\UpdatePreferencesData;
+use App\Shared\Http\ApiDocs\BodyFromRules;
 use App\Shared\Http\ApiDocs\NoContent;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
@@ -159,10 +160,11 @@ final class NotificationController
     /**
      * Oublier un appareil, à la déconnexion.
      *
-     * Répond 204 même si le jeton est inconnu ou appartient à un autre compte, sans rien toucher
-     * dans ce cas.
+     * Le jeton de l'appareil voyage dans le corps, jamais dans l'URL. Répond 204 même si le jeton
+     * est inconnu ou appartient à un autre compte, sans rien toucher dans ce cas.
      */
     #[NoContent]
+    #[BodyFromRules(data: DeviceTokenData::class)]
     public function forgetDevice(Request $request, DeviceTokenData $data, ForgetDevice $forget): Response
     {
         return $this->guard($request, 'le retrait d\'un appareil', 'Cet appareil n\'a pas pu être retiré.', 'DEVICE_FORGET_FAILED', function () use ($request, $data, $forget) {

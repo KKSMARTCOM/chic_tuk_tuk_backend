@@ -342,6 +342,24 @@ class ApiDocsSchemaTest extends TestCase
         }
     }
 
+    /**
+     * Le jeton d'un appareil voyage dans le corps, aux deux routes : dans l'URL, il finirait dans
+     * les journaux d'accès du serveur. Un DELETE se documente sinon en paramètres de query.
+     */
+    public function test_le_jeton_d_un_appareil_est_documente_dans_le_corps(): void
+    {
+        $doc = $this->openApiDocument();
+
+        foreach (['post', 'delete'] as $method) {
+            $operation = $doc['paths']['/notifications/devices'][$method];
+            $inQuery = array_filter($operation['parameters'] ?? [], fn (array $p) => ($p['in'] ?? null) === 'query');
+            $this->assertSame([], array_values($inQuery), "{$method} : aucun paramètre de query");
+            $schema = $this->resolve($doc, $operation['requestBody']['content']['application/json']['schema'] ?? []);
+            $this->assertArrayHasKey('token', $schema['properties'] ?? [], "{$method} : token dans le corps");
+            $this->assertStringContainsString('corps', $operation['description'] ?? '', $method);
+        }
+    }
+
     public function test_la_liste_des_notifications_documente_ses_parametres(): void
     {
         $parameters = array_column($this->openApiDocument()['paths']['/notifications']['get']['parameters'] ?? [], null, 'name');

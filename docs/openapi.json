@@ -2758,21 +2758,29 @@
             },
             "delete": {
                 "operationId": "v1.notifications.devices.destroy",
-                "description": "R\u00e9pond 204 m\u00eame si le jeton est inconnu ou appartient \u00e0 un autre compte, sans rien toucher\ndans ce cas.",
+                "description": "Le jeton de l'appareil voyage dans le corps, jamais dans l'URL. R\u00e9pond 204 m\u00eame si le jeton\nest inconnu ou appartient \u00e0 un autre compte, sans rien toucher dans ce cas.",
                 "summary": "Oublier un appareil, \u00e0 la d\u00e9connexion",
                 "tags": [
                     "Notification \u2014 Compte"
                 ],
-                "parameters": [
-                    {
-                        "name": "token",
-                        "in": "query",
-                        "required": true,
-                        "schema": {
-                            "type": "string"
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "token": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    }
+                                },
+                                "required": [
+                                    "token"
+                                ]
+                            }
                         }
                     }
-                ],
+                },
                 "responses": {
                     "204": {
                         "description": "Pas de contenu."
