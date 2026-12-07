@@ -751,7 +751,7 @@
         "/admin/bookings/{bookingId}/status": {
             "post": {
                 "operationId": "v1.admin.bookings.status",
-                "description": "Statuts permis : `pending`, `confirmed`, `in_progress`, `completed`, `cancelled`.\nTerminer calcule la commission et le gain de l'agent ; annuler un abonnement en attente\nou accept\u00e9 annule ses journ\u00e9es.\n\n`422 BOOKING_STATUS_INVALID`, `409 BOOKING_STATUS_FINAL`, `409\nBOOKING_TRANSITION_REFUSED`, `409 BOOKING_NO_DRIVER`, `409 BOOKING_NOT_CANCELLABLE`,\n`409 BOOKING_NOT_COMPLETABLE`.\n\n**Permission :** `edit-bookings`",
+                "description": "Statuts permis : `pending`, `confirmed`, `in_progress`, `completed`, `cancelled`.\nTerminer calcule la commission et le gain de l'agent ; annuler un abonnement en attente\nou accept\u00e9 annule ses journ\u00e9es.\n\n`422 VALIDATION_FAILED` sur `status` hors de cette liste, `409 BOOKING_STATUS_FINAL`,\n`409 BOOKING_TRANSITION_REFUSED`, `409 BOOKING_NO_DRIVER`, `409 BOOKING_NOT_CANCELLABLE`,\n`409 BOOKING_NOT_COMPLETABLE`.\n\n**Permission :** `edit-bookings`",
                 "summary": "Changer le statut d'une r\u00e9servation",
                 "tags": [
                     "Booking \u2014 Admin"

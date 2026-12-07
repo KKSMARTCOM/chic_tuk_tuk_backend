@@ -222,8 +222,8 @@ final class BookingController
      * Terminer calcule la commission et le gain de l'agent ; annuler un abonnement en attente
      * ou accepté annule ses journées.
      *
-     * `422 BOOKING_STATUS_INVALID`, `409 BOOKING_STATUS_FINAL`, `409
-     * BOOKING_TRANSITION_REFUSED`, `409 BOOKING_NO_DRIVER`, `409 BOOKING_NOT_CANCELLABLE`,
+     * `422 VALIDATION_FAILED` sur `status` hors de cette liste, `409 BOOKING_STATUS_FINAL`,
+     * `409 BOOKING_TRANSITION_REFUSED`, `409 BOOKING_NO_DRIVER`, `409 BOOKING_NOT_CANCELLABLE`,
      * `409 BOOKING_NOT_COMPLETABLE`.
      */
     public function changeStatus(Request $request, string $bookingId, ChangeBookingStatusData $data, ChangeBookingStatus $change): AdminBookingDetailData
