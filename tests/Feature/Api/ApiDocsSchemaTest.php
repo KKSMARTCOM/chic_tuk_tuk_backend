@@ -22,6 +22,19 @@ class ApiDocsSchemaTest extends TestCase
 {
     use RefreshDatabase;
 
+    /** Les chemins de Booking ; les routes publiques, une par une, pour ne pas compter celles d'un autre domaine. */
+    private const BOOKING_PREFIXES = [
+        '/admin/bookings', '/admin/dashboard', '/admin/settings/pricing', '/admin/settings/popular-places',
+        '/driver/bookings', '/driver/dashboard',
+        '/public/pricing', '/public/places', '/public/bookings', '/public/enrollments',
+    ];
+
+    /** Les six routes de Notification qui répondent 204. */
+    private const NOTIFICATION_NO_CONTENT = [
+        ['patch', '/notifications/{id}/read'], ['patch', '/notifications/{id}/unread'], ['delete', '/notifications/{id}'],
+        ['patch', '/notifications/read-all'], ['post', '/notifications/devices'], ['delete', '/notifications/devices'],
+    ];
+
     public function test_le_schema_documente_de_auth_me_a_les_cles_reellement_servies(): void
     {
         config(['api-docs.domains' => ['Identity']]);
@@ -110,7 +123,7 @@ class ApiDocsSchemaTest extends TestCase
 
     public function test_chaque_route_de_booking_est_documentee(): void
     {
-        $operations = $this->bookingOperations($this->openApiDocument());
+        $operations = $this->operationsUnder($this->openApiDocument(), self::BOOKING_PREFIXES);
 
         $this->assertCount(37, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
@@ -284,6 +297,117 @@ class ApiDocsSchemaTest extends TestCase
         }
     }
 
+    // ----- Notification -------------------------------------------------------------------
+
+    public function test_chaque_route_de_notification_est_documentee(): void
+    {
+        $operations = $this->operationsUnder($this->openApiDocument(), ['/notifications']);
+
+        $this->assertCount(10, $operations, implode(', ', array_keys($operations)));
+        foreach ($operations as $name => $operation) {
+            $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
+            $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");
+        }
+        $this->assertStringContainsString('Tout compte connecté', $operations['get /notifications']['description'] ?? '');
+    }
+
+    public function test_le_schema_documente_de_chaque_reponse_de_notification_a_les_cles_servies(): void
+    {
+        $this->assertDocumentedKeysMatchSnapshots('notification-responses', [
+            'index' => ['get', '/notifications'], 'preferences' => ['get', '/notifications/preferences'],
+            'preferences-update' => ['patch', '/notifications/preferences'], 'destroy-read' => ['delete', '/notifications/read'],
+        ]);
+    }
+
+    /** La table `notifications` est la seule à clé entière : un uuid envoyé là répondrait 404. */
+    public function test_l_identifiant_d_une_notification_est_un_entier(): void
+    {
+        $doc = $this->openApiDocument();
+
+        foreach ([['patch', '/notifications/{id}/read'], ['patch', '/notifications/{id}/unread'], ['delete', '/notifications/{id}']] as [$method, $path]) {
+            $parameters = array_column($doc['paths'][$path][$method]['parameters'] ?? [], null, 'name');
+            $this->assertSame('path', $parameters['id']['in'] ?? null, "{$method} {$path}");
+            $this->assertSame('integer', $parameters['id']['schema']['type'] ?? null, "{$method} {$path}");
+        }
+    }
+
+    public function test_les_routes_sans_corps_de_notification_sont_documentees_en_204(): void
+    {
+        $doc = $this->openApiDocument();
+
+        foreach (self::NOTIFICATION_NO_CONTENT as [$method, $path]) {
+            $responses = $doc['paths'][$path][$method]['responses'];
+            $this->assertArrayHasKey('204', $responses, "{$method} {$path}");
+            $this->assertArrayNotHasKey('200', $responses, "{$method} {$path}");
+        }
+    }
+
+    public function test_la_liste_des_notifications_documente_ses_parametres(): void
+    {
+        $parameters = array_column($this->openApiDocument()['paths']['/notifications']['get']['parameters'] ?? [], null, 'name');
+
+        foreach (['page', 'filter'] as $name) {
+            $this->assertSame('query', $parameters[$name]['in'] ?? null, $name);
+        }
+        $this->assertStringContainsString('unread', $parameters['filter']['description'] ?? '');
+    }
+
+    /**
+     * Un champ objet libre (`Record<…>` côté TypeScript) est un objet JSON, pas une liste : la
+     * charge d'une notification (`kind`, `booking_id`, `url`) et les engagements d'une inscription.
+     */
+    public function test_un_objet_libre_est_documente_en_objet(): void
+    {
+        $schemas = $this->openApiDocument()['components']['schemas'];
+
+        $data = $schemas['NotificationData']['properties']['data'];
+        $this->assertEqualsCanonicalizing(['object', 'null'], (array) $data['type']);
+        $this->assertArrayNotHasKey('items', $data);
+
+        $commitments = $schemas['SubmitEnrollmentData']['properties']['commitments'];
+        $this->assertSame('object', $commitments['type']);
+        $this->assertSame(['type' => 'boolean'], $commitments['additionalProperties']);
+    }
+
+    /**
+     * La doc s'adresse à un développeur externe : aucune description publiée ne parle de la
+     * mise en oeuvre. Les descriptions de réponse, que Scramble remplit du nom de la `Data`,
+     * sont écartées.
+     */
+    public function test_aucune_description_publiee_ne_parle_de_la_mise_en_oeuvre(): void
+    {
+        $patterns = [
+            '/Blade|try\/catch|catch\b|Controller|::|\(\)|laravel|spatie|Exception|throttling|injection/i',
+            '/\b[A-Z][a-zA-Z]+(Data|Action)\b/',
+            // Une date de livraison ; l'exemple d'horodatage `2026-10-05T08:00:00` n'est pas visé.
+            '/\b\d{4}-\d{2}-\d{2}\b/',
+        ];
+        $offending = [];
+        $walk = function (mixed $node, string $path) use (&$walk, &$offending, $patterns): void {
+            if (! is_array($node)) {
+                return;
+            }
+            foreach ($node as $key => $value) {
+                $here = "{$path}/{$key}";
+                if (in_array($key, ['summary', 'description'], true) && is_string($value)) {
+                    if (preg_match('#/responses/[^/]+/description$#', $here)) {
+                        continue;
+                    }
+                    foreach ($patterns as $pattern) {
+                        if (preg_match($pattern, $value, $match)) {
+                            $offending[] = "{$here} : « {$match[0]} »";
+                        }
+                    }
+                } else {
+                    $walk($value, $here);
+                }
+            }
+        };
+        $walk($this->openApiDocument(), '');
+
+        $this->assertSame([], $offending, implode("\n", $offending));
+    }
+
     /**
      * @param  array<string, array{0: string, 1: string}>  $routes  instantané → [méthode, chemin]
      */
@@ -311,14 +435,14 @@ class ApiDocsSchemaTest extends TestCase
     }
 
     /**
-     * Les opérations de Booking, par « méthode chemin ».
+     * Les opérations dont le chemin commence par l'un des préfixes, par « méthode chemin ».
      *
      * @param  array<string, mixed>  $doc
+     * @param  list<string>  $prefixes
      * @return array<string, array<string, mixed>>
      */
-    private function bookingOperations(array $doc): array
+    private function operationsUnder(array $doc, array $prefixes): array
     {
-        $prefixes = ['/admin/bookings', '/admin/dashboard', '/admin/settings/pricing', '/admin/settings/popular-places', '/driver/bookings', '/driver/dashboard', '/public/'];
         $operations = [];
         foreach ($doc['paths'] as $path => $methods) {
             foreach ($methods as $method => $operation) {

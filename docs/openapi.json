@@ -3,7 +3,7 @@
     "info": {
         "title": "API Chic TukTuk",
         "version": "1",
-        "description": "API de Chic TukTuk, consomm\u00e9e par l'application web et l'application mobile.\n\n**Authentification** : `POST /auth/login` renvoie un jeton \u00e0 envoyer en `Authorization: Bearer <jeton>`. Le jeton expire apr\u00e8s 14 jours sans activit\u00e9, et au plus tard 90 jours apr\u00e8s la connexion. Une requ\u00eate sans jeton valable re\u00e7oit `401` en JSON.\n\n**Erreurs** : toujours `{ \"message\": \"\u2026\", \"code\": \"\u2026\" }`, avec `errors` (champ \u2192 messages) pour un `422` de validation. Le `code` est stable : c'est lui qu'il faut tester, pas le message.\n\n**Listes** : `filter[champ]=\u2026`, `sort=champ` ou `sort=-champ`, `page`, `per_page`. La r\u00e9ponse porte un objet `pagination`. Un filtre ou un tri inconnu renvoie `400 INVALID_LIST_QUERY`.\n\n**Dates** : `pickup_at` est l'heure murale du B\u00e9nin, sans d\u00e9calage (`2026-12-04 08:30:00`). Les autres horodatages sont en ISO 8601 avec d\u00e9calage."
+        "description": "API de Chic TukTuk, consomm\u00e9e par l'application web et l'application mobile.\n\n**Authentification** : `POST /auth/login` renvoie un jeton \u00e0 envoyer en `Authorization: Bearer <jeton>`. Le jeton expire apr\u00e8s 14 jours sans activit\u00e9, et au plus tard 90 jours apr\u00e8s la connexion. Une requ\u00eate sans jeton valable re\u00e7oit `401` en JSON.\n\n**Erreurs** : toujours `{ \"message\": \"\u2026\", \"code\": \"\u2026\" }`, avec `errors` (champ \u2192 messages) pour un `422` de validation. Le `code` est stable : c'est lui qu'il faut tester, pas le message.\n\n**Listes** : `filter[champ]=\u2026`, `sort=champ` ou `sort=-champ`, `page`, `per_page`. La r\u00e9ponse porte un objet `pagination`. Un filtre ou un tri inconnu renvoie `400 INVALID_LIST_QUERY`.\n\n**Dates** : `pickup_at` est l'heure murale du B\u00e9nin, sans d\u00e9calage (`2026-12-04T08:30:00`). Les autres horodatages sont en ISO 8601 avec d\u00e9calage."
     },
     "servers": [
         {
@@ -30,6 +30,9 @@
         },
         {
             "name": "Identity \u2014 Admin"
+        },
+        {
+            "name": "Notification \u2014 Compte"
         }
     ],
     "security": [
@@ -2582,6 +2585,287 @@
                     }
                 }
             }
+        },
+        "/notifications": {
+            "get": {
+                "operationId": "v1.notifications.index",
+                "description": "Tout compte connect\u00e9, quel que soit son profil : pas de permission. 15 notifications par\npage, les plus r\u00e9centes d'abord. `unread_count` compte toutes les non lues du compte, pas\nseulement celles de la page. Une notification \u00ab Nouvelle r\u00e9servation disponible \u00bb dispara\u00eet\nde la liste et du compte d\u00e8s que la course est prise, et revient si elle se lib\u00e8re.",
+                "summary": "La page de notifications du compte, et le nombre de non lues",
+                "tags": [
+                    "Notification \u2014 Compte"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "filter",
+                        "in": "query",
+                        "description": "`unread` : les non lues seulement. Toute autre valeur, ou son absence : toutes.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`NotificationPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/notifications/read-all": {
+            "patch": {
+                "operationId": "v1.notifications.read-all",
+                "summary": "Marquer toutes ses notifications comme lues",
+                "tags": [
+                    "Notification \u2014 Compte"
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/notifications/read": {
+            "delete": {
+                "operationId": "v1.notifications.destroy-read",
+                "description": "Les non lues restent. `deleted` compte les notifications lues qui \u00e9taient affich\u00e9es dans la\nliste.",
+                "summary": "Supprimer toutes ses notifications lues",
+                "tags": [
+                    "Notification \u2014 Compte"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DeletedNotificationsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DeletedNotificationsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/notifications/preferences": {
+            "get": {
+                "operationId": "v1.notifications.preferences",
+                "description": "Un r\u00e9glage jamais choisi vaut \u00ab activ\u00e9 \u00bb. `push_notifications` gouverne les notifications\nsur les appareils ; la notification reste visible dans la liste dans tous les cas.\n`email_notifications` ne gouverne que l'e-mail des communiqu\u00e9s.",
+                "summary": "Les pr\u00e9f\u00e9rences de notification du compte",
+                "tags": [
+                    "Notification \u2014 Compte"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`NotificationPreferencesData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationPreferencesData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1.notifications.preferences.update",
+                "description": "Ne change que les champs envoy\u00e9s : l'autre r\u00e9glage reste tel quel.",
+                "summary": "Modifier ses pr\u00e9f\u00e9rences de notification",
+                "tags": [
+                    "Notification \u2014 Compte"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdatePreferencesData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`NotificationPreferencesData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/NotificationPreferencesData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/notifications/devices": {
+            "post": {
+                "operationId": "v1.notifications.devices.store",
+                "description": "Le jeton de l'appareil voyage dans le corps, jamais dans l'URL ; 255 caract\u00e8res au plus. Un\njeton d\u00e9j\u00e0 connu passe au compte connect\u00e9 : l'ancien compte du t\u00e9l\u00e9phone n'est plus notifi\u00e9.\nL'appareil est rattach\u00e9 \u00e0 la session en cours et cesse d'\u00eatre notifi\u00e9 quand cette session\nest r\u00e9voqu\u00e9e (d\u00e9connexion, liste des appareils, changement de mot de passe).",
+                "summary": "Enregistrer l'appareil courant pour les notifications push",
+                "tags": [
+                    "Notification \u2014 Compte"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DeviceTokenData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.notifications.devices.destroy",
+                "description": "R\u00e9pond 204 m\u00eame si le jeton est inconnu ou appartient \u00e0 un autre compte, sans rien toucher\ndans ce cas.",
+                "summary": "Oublier un appareil, \u00e0 la d\u00e9connexion",
+                "tags": [
+                    "Notification \u2014 Compte"
+                ],
+                "parameters": [
+                    {
+                        "name": "token",
+                        "in": "query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/notifications/{id}/read": {
+            "patch": {
+                "operationId": "v1.notifications.read",
+                "description": "`404 NOT_FOUND` : notification inconnue, ou celle d'un autre compte. L'identifiant est un\nentier.",
+                "summary": "Marquer une notification comme lue",
+                "tags": [
+                    "Notification \u2014 Compte"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/notifications/{id}/unread": {
+            "patch": {
+                "operationId": "v1.notifications.unread",
+                "description": "`404 NOT_FOUND` : notification inconnue, ou celle d'un autre compte. L'identifiant est un\nentier.",
+                "summary": "Remettre une notification \u00e0 \u00ab non lue \u00bb",
+                "tags": [
+                    "Notification \u2014 Compte"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/notifications/{id}": {
+            "delete": {
+                "operationId": "v1.notifications.destroy",
+                "description": "`404 NOT_FOUND` : notification inconnue, ou celle d'un autre compte. L'identifiant est un\nentier.",
+                "summary": "Supprimer une notification",
+                "tags": [
+                    "Notification \u2014 Compte"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -4432,6 +4716,18 @@
                 ],
                 "title": "CreatePublicBookingData"
             },
+            "DeletedNotificationsData": {
+                "type": "object",
+                "properties": {
+                    "deleted": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "deleted"
+                ],
+                "title": "DeletedNotificationsData"
+            },
             "DeviceSessionData": {
                 "type": "object",
                 "properties": {
@@ -4469,6 +4765,18 @@
                     "is_current"
                 ],
                 "title": "DeviceSessionData"
+            },
+            "DeviceTokenData": {
+                "type": "object",
+                "properties": {
+                    "token": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "token"
+                ],
+                "title": "DeviceTokenData"
             },
             "DriverDashboardData": {
                 "type": "object",
@@ -4666,6 +4974,96 @@
                     "message"
                 ],
                 "title": "MessageData"
+            },
+            "NotificationData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "message": {
+                        "type": "string"
+                    },
+                    "type": {
+                        "type": "string"
+                    },
+                    "is_read": {
+                        "type": "boolean"
+                    },
+                    "data": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "additionalProperties": {}
+                    },
+                    "created_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "message",
+                    "type",
+                    "is_read",
+                    "created_at"
+                ],
+                "title": "NotificationData"
+            },
+            "NotificationPageData": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/NotificationData"
+                        }
+                    },
+                    "unread_count": {
+                        "type": "integer"
+                    },
+                    "current_page": {
+                        "type": "integer"
+                    },
+                    "last_page": {
+                        "type": "integer"
+                    },
+                    "per_page": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "data",
+                    "unread_count",
+                    "current_page",
+                    "last_page",
+                    "per_page",
+                    "total"
+                ],
+                "title": "NotificationPageData"
+            },
+            "NotificationPreferencesData": {
+                "type": "object",
+                "properties": {
+                    "push_notifications": {
+                        "type": "boolean"
+                    },
+                    "email_notifications": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "push_notifications",
+                    "email_notifications"
+                ],
+                "title": "NotificationPreferencesData"
             },
             "PaginationData": {
                 "type": "object",
@@ -5071,9 +5469,9 @@
                         ]
                     },
                     "commitments": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
+                        "type": "object",
+                        "additionalProperties": {
+                            "type": "boolean"
                         }
                     }
                 },
@@ -5210,6 +5608,18 @@
                     "password_confirmation"
                 ],
                 "title": "UpdateAdminUserPasswordData"
+            },
+            "UpdatePreferencesData": {
+                "type": "object",
+                "properties": {
+                    "push_notifications": {
+                        "type": "boolean"
+                    },
+                    "email_notifications": {
+                        "type": "boolean"
+                    }
+                },
+                "title": "UpdatePreferencesData"
             },
             "UpdateProfileData": {
                 "type": "object",

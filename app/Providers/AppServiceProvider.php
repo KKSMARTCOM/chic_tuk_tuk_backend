@@ -8,6 +8,7 @@ use App\Shared\Http\ApiDocs\ApiDocs;
 use App\Shared\Http\ApiDocs\DocumentBodyFromRules;
 use App\Shared\Http\ApiDocs\DocumentConfirmation;
 use App\Shared\Http\ApiDocs\DocumentStatus;
+use App\Shared\Http\ApiDocs\DocumentRecordTypes;
 use App\Shared\Http\ApiDocs\DocumentWallClockTimes;
 use App\Shared\Http\ApiDocs\DocumentPermission;
 use Dedoc\Scramble\Scramble;
@@ -85,7 +86,7 @@ class AppServiceProvider extends ServiceProvider
         Scramble::configure()
             ->routes(fn (Route $route) => ApiDocs::includes($route))
             ->withOperationTransformers([DocumentPermission::class, DocumentStatus::class, DocumentConfirmation::class, DocumentBodyFromRules::class])
-            ->withDocumentTransformers([DocumentWallClockTimes::class]);
+            ->withDocumentTransformers([DocumentWallClockTimes::class, DocumentRecordTypes::class]);
 
         if (env(key: 'APP_ENV') !== 'local') {
             URL::forceScheme(scheme: 'https');

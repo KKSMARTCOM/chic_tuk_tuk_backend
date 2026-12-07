@@ -66,7 +66,7 @@ API de Chic TukTuk, consommée par l'application web et l'application mobile.
 
 **Listes** : `filter[champ]=…`, `sort=champ` ou `sort=-champ`, `page`, `per_page`. La réponse porte un objet `pagination`. Un filtre ou un tri inconnu renvoie `400 INVALID_LIST_QUERY`.
 
-**Dates** : `pickup_at` est l'heure murale du Bénin, sans décalage (`2026-12-04 08:30:00`). Les autres horodatages sont en ISO 8601 avec décalage.
+**Dates** : `pickup_at` est l'heure murale du Bénin, sans décalage (`2026-12-04T08:30:00`). Les autres horodatages sont en ISO 8601 avec décalage.
 MD,
     ],
 

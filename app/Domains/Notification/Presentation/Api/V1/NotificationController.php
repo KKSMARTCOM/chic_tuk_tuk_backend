@@ -17,6 +17,7 @@ use App\Domains\Notification\Application\Data\UpdatePreferencesData;
 use App\Shared\Http\ApiDocs\NoContent;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -33,6 +34,16 @@ final class NotificationController
 {
     use GuardsInternalFailures;
 
+    /**
+     * La page de notifications du compte, et le nombre de non lues.
+     *
+     * Tout compte connecté, quel que soit son profil : pas de permission. 15 notifications par
+     * page, les plus récentes d'abord. `unread_count` compte toutes les non lues du compte, pas
+     * seulement celles de la page. Une notification « Nouvelle réservation disponible » disparaît
+     * de la liste et du compte dès que la course est prise, et revient si elle se libère.
+     */
+    #[QueryParameter('page', 'Numéro de page.', type: 'int', default: 1)]
+    #[QueryParameter('filter', '`unread` : les non lues seulement. Toute autre valeur, ou son absence : toutes.', type: 'string')]
     public function index(Request $request, ListNotifications $list): NotificationPageData
     {
         return $this->guard($request, 'la lecture des notifications', 'Vos notifications n\'ont pas pu être chargées. Réessayez.', 'NOTIFICATIONS_READ_FAILED', function () use ($request, $list) {
@@ -47,6 +58,12 @@ final class NotificationController
         });
     }
 
+    /**
+     * Marquer une notification comme lue.
+     *
+     * `404 NOT_FOUND` : notification inconnue, ou celle d'un autre compte. L'identifiant est un
+     * entier.
+     */
     #[NoContent]
     public function markRead(Request $request, int $id, MarkNotificationRead $mark): Response
     {
@@ -57,6 +74,12 @@ final class NotificationController
         });
     }
 
+    /**
+     * Remettre une notification à « non lue ».
+     *
+     * `404 NOT_FOUND` : notification inconnue, ou celle d'un autre compte. L'identifiant est un
+     * entier.
+     */
     #[NoContent]
     public function markUnread(Request $request, int $id, MarkNotificationRead $mark): Response
     {
@@ -67,6 +90,12 @@ final class NotificationController
         });
     }
 
+    /**
+     * Supprimer une notification.
+     *
+     * `404 NOT_FOUND` : notification inconnue, ou celle d'un autre compte. L'identifiant est un
+     * entier.
+     */
     #[NoContent]
     public function destroy(Request $request, int $id, DeleteNotifications $delete): Response
     {
@@ -77,12 +106,21 @@ final class NotificationController
         });
     }
 
+    /**
+     * Supprimer toutes ses notifications lues.
+     *
+     * Les non lues restent. `deleted` compte les notifications lues qui étaient affichées dans la
+     * liste.
+     */
     public function destroyRead(Request $request, DeleteNotifications $delete): DeletedNotificationsData
     {
         return $this->guard($request, 'la suppression des notifications lues', 'Vos notifications lues n\'ont pas pu être supprimées.', 'NOTIFICATIONS_DELETE_READ_FAILED',
             fn () => new DeletedNotificationsData($delete->read($this->user($request))));
     }
 
+    /**
+     * Marquer toutes ses notifications comme lues.
+     */
     #[NoContent]
     public function markAllRead(Request $request, MarkNotificationRead $mark): Response
     {
@@ -93,6 +131,14 @@ final class NotificationController
         });
     }
 
+    /**
+     * Enregistrer l'appareil courant pour les notifications push.
+     *
+     * Le jeton de l'appareil voyage dans le corps, jamais dans l'URL ; 255 caractères au plus. Un
+     * jeton déjà connu passe au compte connecté : l'ancien compte du téléphone n'est plus notifié.
+     * L'appareil est rattaché à la session en cours et cesse d'être notifié quand cette session
+     * est révoquée (déconnexion, liste des appareils, changement de mot de passe).
+     */
     #[NoContent]
     public function registerDevice(Request $request, DeviceTokenData $data, RegisterDevice $register): Response
     {
@@ -110,6 +156,12 @@ final class NotificationController
         });
     }
 
+    /**
+     * Oublier un appareil, à la déconnexion.
+     *
+     * Répond 204 même si le jeton est inconnu ou appartient à un autre compte, sans rien toucher
+     * dans ce cas.
+     */
     #[NoContent]
     public function forgetDevice(Request $request, DeviceTokenData $data, ForgetDevice $forget): Response
     {
@@ -120,12 +172,24 @@ final class NotificationController
         });
     }
 
+    /**
+     * Les préférences de notification du compte.
+     *
+     * Un réglage jamais choisi vaut « activé ». `push_notifications` gouverne les notifications
+     * sur les appareils ; la notification reste visible dans la liste dans tous les cas.
+     * `email_notifications` ne gouverne que l'e-mail des communiqués.
+     */
     public function preferences(Request $request): NotificationPreferencesData
     {
         return $this->guard($request, 'la lecture des préférences', 'Vos préférences n\'ont pas pu être chargées.', 'PREFERENCES_READ_FAILED',
             fn () => NotificationPreferencesData::fromUser($this->user($request)));
     }
 
+    /**
+     * Modifier ses préférences de notification.
+     *
+     * Ne change que les champs envoyés : l'autre réglage reste tel quel.
+     */
     public function updatePreferences(Request $request, UpdatePreferencesData $data, UpdateNotificationPreferences $update): NotificationPreferencesData
     {
         return $this->guard($request, 'la modification des préférences', 'Vos préférences n\'ont pas pu être enregistrées.', 'PREFERENCES_UPDATE_FAILED',
