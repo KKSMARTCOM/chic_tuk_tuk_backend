@@ -2,7 +2,7 @@
 
 namespace App\Domains\Notification\Application\Data;
 
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 

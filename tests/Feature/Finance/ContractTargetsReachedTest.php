@@ -5,7 +5,7 @@ namespace Tests\Feature\Finance;
 use App\Domains\Finance\Application\Actions\CancelRemunerationStatement;
 use App\Domains\Finance\Application\Actions\ValidateRemunerationStatement;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Models\Payment;
 use App\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;

@@ -4,7 +4,7 @@ namespace Tests\Feature\Finance;
 
 use App\Domains\Finance\Application\Mail\DisbursementMail;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Models\OwnerDisbursement;
 use App\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;

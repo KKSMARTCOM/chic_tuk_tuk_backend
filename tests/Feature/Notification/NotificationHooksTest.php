@@ -12,7 +12,7 @@ use App\Domains\Workforce\Application\Actions\RequestLeave;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Collection;

@@ -4,7 +4,7 @@ namespace Tests\Feature\Booking\Enrollment;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;

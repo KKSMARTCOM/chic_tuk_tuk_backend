@@ -6,7 +6,7 @@ use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Commission;
 use App\Models\Driver;
 use App\Models\LeaveRequest;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 use RuntimeException;

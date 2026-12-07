@@ -2,7 +2,7 @@
 
 namespace App\Domains\Notification\Application\Actions;
 
-use App\Models\FcmToken;
+use App\Domains\Notification\Domain\Models\FcmToken;
 use App\Domains\Identity\Domain\Models\User;
 
 /**

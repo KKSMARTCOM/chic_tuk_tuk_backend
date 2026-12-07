@@ -12,7 +12,7 @@ use App\Models\Commission;
 use App\Models\Driver;
 use App\Models\DriverContract;
 use App\Models\LeaveRequest;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Identity\Domain\Models\User;
 use Database\Seeders\AgentPresentationSeeder;
 use Faker\Generator;

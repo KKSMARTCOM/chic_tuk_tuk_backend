@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Notification\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Booking\Domain\Rules\BookingLifecycle;

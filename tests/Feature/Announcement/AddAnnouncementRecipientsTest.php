@@ -6,7 +6,7 @@ use App\Domains\Announcement\Application\Mail\AnnouncementMail;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\Announcement;
 use App\Models\AnnouncementRecipient;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;

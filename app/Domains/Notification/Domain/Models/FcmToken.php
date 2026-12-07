@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Notification\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 
 /**

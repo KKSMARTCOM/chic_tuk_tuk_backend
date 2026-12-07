@@ -7,7 +7,7 @@ use App\Domains\Workforce\Application\Actions\EndDriverContract;
 use App\Domains\Workforce\Application\Data\EndDriverContractData;
 use App\Models\DriverContract;
 use App\Models\LeaveRequest;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Models\VehicleContract;
 use App\Models\VehiclePause;
 use App\Shared\Http\ApiException;

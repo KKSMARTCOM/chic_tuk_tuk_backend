@@ -6,7 +6,7 @@ use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Notification\Application\NotificationChannel;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 
 /**
  * Qui est prévenu des réservations (2026-12). Sorti mot pour mot du `Notifier`, qui garde

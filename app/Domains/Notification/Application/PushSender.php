@@ -2,7 +2,7 @@
 
 namespace App\Domains\Notification\Application;
 
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Log;
 use Kreait\Firebase\Contract\Messaging;

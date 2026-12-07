@@ -7,7 +7,7 @@ use App\Domains\Fleet\Application\Actions\RemovePreparationStep;
 use App\Domains\Fleet\Application\Actions\UpdatePreparationStep;
 use App\Domains\Fleet\Domain\PreparationSteps;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;

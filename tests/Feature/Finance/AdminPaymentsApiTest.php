@@ -7,7 +7,7 @@ use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Commission;
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Models\Payment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;

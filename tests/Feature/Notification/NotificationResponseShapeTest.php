@@ -5,7 +5,7 @@ namespace Tests\Feature\Notification;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;

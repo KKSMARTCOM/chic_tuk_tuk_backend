@@ -4,8 +4,8 @@ namespace Tests\Feature\Notification;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Notification\Application\PushSender;
-use App\Models\FcmToken;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\FcmToken;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;

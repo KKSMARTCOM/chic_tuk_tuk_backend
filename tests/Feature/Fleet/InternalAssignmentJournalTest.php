@@ -5,7 +5,7 @@ namespace Tests\Feature\Fleet;
 use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
 use App\Models\Driver;
 use App\Models\InternalAssignment;
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;

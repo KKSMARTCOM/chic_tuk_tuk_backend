@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\Notification;
+use App\Domains\Notification\Domain\Models\Notification;
 use Illuminate\Console\Command;
 
 /**
