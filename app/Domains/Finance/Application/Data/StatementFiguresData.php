@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Data;
 
-use App\Domains\Finance\Domain\StatementFigures;
+use App\Domains\Finance\Domain\Rules\StatementFigures;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Data;
 
-use App\Domains\Finance\Domain\PlannedDay;
+use App\Domains\Finance\Domain\Rules\PlannedDay;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 

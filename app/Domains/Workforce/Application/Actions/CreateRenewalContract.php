@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Domains\Finance\Domain\ContractTargets;
+use App\Domains\Finance\Domain\Rules\ContractTargets;
 use App\Domains\Fleet\Application\Actions\EndVehiclePauseBeforeAgentStart;
 use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
 use App\Domains\Workforce\Domain\VehicleAssignmentRules;

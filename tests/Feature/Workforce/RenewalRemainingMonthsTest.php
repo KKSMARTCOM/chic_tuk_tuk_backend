@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Workforce;
 
-use App\Domains\Finance\Domain\ContractTargets;
+use App\Domains\Finance\Domain\Rules\ContractTargets;
 use App\Domains\Workforce\Application\Actions\CreateRenewalContract;
 use App\Models\Driver;
 use App\Models\DriverContract;

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application;
 
-use App\Domains\Finance\Domain\ContractMonthCalculator;
+use App\Domains\Finance\Domain\Rules\ContractMonthCalculator;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;

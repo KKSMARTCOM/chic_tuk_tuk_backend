@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Data;
 
-use App\Domains\Finance\Domain\PaymentPlan;
+use App\Domains\Finance\Domain\Rules\PaymentPlan;
 use App\Models\DriverContract;
 use App\Shared\Data\BaseData;
 

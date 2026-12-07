@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Data;
 
-use App\Domains\Finance\Domain\ContractMonthCalculator;
+use App\Domains\Finance\Domain\Rules\ContractMonthCalculator;
 use App\Models\VehicleContract;
 use App\Shared\Data\BaseData;
 

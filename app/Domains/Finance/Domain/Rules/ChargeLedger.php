@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Finance\Domain;
+namespace App\Domains\Finance\Domain\Rules;
 
 /**
  * Le compte de charges d'un contrat (2026-09-30) — classe pure.

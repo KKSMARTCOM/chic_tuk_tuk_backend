@@ -4,7 +4,7 @@ namespace Tests\Feature\Finance;
 
 use App\Domains\Finance\Application\Actions\BuildStatementFigures;
 use App\Domains\Finance\Application\RemunerationStatementPdf;
-use App\Domains\Finance\Domain\StatementFigures;
+use App\Domains\Finance\Domain\Rules\StatementFigures;
 use App\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;

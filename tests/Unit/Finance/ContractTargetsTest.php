@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Finance;
 
-use App\Domains\Finance\Domain\ContractTargets;
+use App\Domains\Finance\Domain\Rules\ContractTargets;
 use App\Models\VehicleContract;
 use PHPUnit\Framework\TestCase;
 

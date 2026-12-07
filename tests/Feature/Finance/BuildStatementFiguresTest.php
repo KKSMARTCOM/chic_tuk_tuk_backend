@@ -3,7 +3,7 @@
 namespace Tests\Feature\Finance;
 
 use App\Domains\Finance\Application\Actions\BuildStatementFigures;
-use App\Domains\Finance\Domain\StatementFigures;
+use App\Domains\Finance\Domain\Rules\StatementFigures;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
@@ -220,7 +220,7 @@ class BuildStatementFiguresTest extends TestCase
         // L'admin peut prélever aussi les arriérés : rien ne le refuse.
         $august->update(['deducted_spotify' => 5_000, 'deducted_manager' => 30_000]);
         $more = app(BuildStatementFigures::class)($contract, '2026-08', $august->fresh());
-        $this->assertSame([], \App\Domains\Finance\Domain\ChargeLedger::violationsFor($more));
+        $this->assertSame([], \App\Domains\Finance\Domain\Rules\ChargeLedger::violationsFor($more));
         $this->assertEquals($f->totalRevenue - 40_000, $more->balanceDue);
 
         // L'estimation du propriétaire, au mois en cours, ne retient que la charge du mois.

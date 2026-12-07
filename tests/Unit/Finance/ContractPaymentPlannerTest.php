@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Finance;
 
-use App\Domains\Finance\Domain\ContractPaymentPlanner as P;
+use App\Domains\Finance\Domain\Rules\ContractPaymentPlanner as P;
 use Carbon\Carbon;
 use PHPUnit\Framework\TestCase;
 

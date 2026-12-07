@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Data;
 
-use App\Domains\Finance\Domain\ContractTargets;
+use App\Domains\Finance\Domain\Rules\ContractTargets;
 use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Data\BaseData;
 

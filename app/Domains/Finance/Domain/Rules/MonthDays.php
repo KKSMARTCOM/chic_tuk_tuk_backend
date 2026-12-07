@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Finance\Domain;
+namespace App\Domains\Finance\Domain\Rules;
 
 /**
  * Les jours ouvrés d'un mois de contrat, chacun classé une seule fois.

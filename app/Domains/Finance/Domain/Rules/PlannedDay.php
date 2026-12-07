@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Finance\Domain;
+namespace App\Domains\Finance\Domain\Rules;
 
 /** Un jour d'une période de génération, classé une seule fois. */
 final class PlannedDay

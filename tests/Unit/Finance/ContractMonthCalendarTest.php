@@ -2,8 +2,8 @@
 
 namespace Tests\Unit\Finance;
 
-use App\Domains\Finance\Domain\ContractMonthCalendar;
-use App\Domains\Finance\Domain\MonthDays;
+use App\Domains\Finance\Domain\Rules\ContractMonthCalendar;
+use App\Domains\Finance\Domain\Rules\MonthDays;
 use Carbon\Carbon;
 use PHPUnit\Framework\TestCase;
 

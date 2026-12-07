@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Finance\Domain;
+namespace App\Domains\Finance\Domain\Rules;
 
 /**
  * Les chiffres d'un mois de contrat véhicule — ce que le récapitulatif du propriétaire et

@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Application\Data\MonthlyPayoutData;
-use App\Domains\Finance\Domain\ContractMonthCalculator;
+use App\Domains\Finance\Domain\Rules\ContractMonthCalculator;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;

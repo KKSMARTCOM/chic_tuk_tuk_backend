@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Domains\Finance\Domain\StatementFigures;
+use App\Domains\Finance\Domain\Rules\StatementFigures;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 

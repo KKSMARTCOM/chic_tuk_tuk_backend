@@ -3,8 +3,8 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Shared\Support\BeninDate;
-use App\Domains\Finance\Domain\ContractPaymentPlanner;
-use App\Domains\Finance\Domain\PaymentPlan;
+use App\Domains\Finance\Domain\Rules\ContractPaymentPlanner;
+use App\Domains\Finance\Domain\Rules\PaymentPlan;
 use App\Models\DriverContract;
 use App\Models\LeaveRequest;
 use App\Domains\Finance\Domain\Models\Payment;

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Finance;
 
-use App\Domains\Finance\Domain\ContractMonthCalculator;
+use App\Domains\Finance\Domain\Rules\ContractMonthCalculator;
 use App\Models\DriverContract;
 use App\Models\LeaveRequest;
 use App\Domains\Finance\Domain\Models\Payment;

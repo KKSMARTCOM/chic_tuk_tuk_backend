@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Finance\Domain;
+namespace App\Domains\Finance\Domain\Rules;
 
 /**
  * Les images de la fiche de rémunération : le logo et le filigrane, versionnés.

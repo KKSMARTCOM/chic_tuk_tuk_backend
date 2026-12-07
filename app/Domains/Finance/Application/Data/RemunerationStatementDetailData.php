@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Data;
 
 use App\Domains\Finance\Domain\Enums\RemunerationStatementStatus;
-use App\Domains\Finance\Domain\StatementFigures;
+use App\Domains\Finance\Domain\Rules\StatementFigures;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;

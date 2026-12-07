@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Finance;
 
-use App\Domains\Finance\Domain\ChargeLedger;
+use App\Domains\Finance\Domain\Rules\ChargeLedger;
 use PHPUnit\Framework\TestCase;
 
 class ChargeLedgerTest extends TestCase

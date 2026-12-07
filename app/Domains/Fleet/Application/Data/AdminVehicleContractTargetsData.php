@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Data;
 
-use App\Domains\Finance\Domain\ContractTargets;
+use App\Domains\Finance\Domain\Rules\ContractTargets;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 use App\Shared\Data\BaseData;

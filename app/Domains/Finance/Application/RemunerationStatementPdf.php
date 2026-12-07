@@ -2,8 +2,8 @@
 
 namespace App\Domains\Finance\Application;
 
-use App\Domains\Finance\Domain\RemunerationBranding;
-use App\Domains\Finance\Domain\StatementFigures;
+use App\Domains\Finance\Domain\Rules\RemunerationBranding;
+use App\Domains\Finance\Domain\Rules\StatementFigures;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\File;

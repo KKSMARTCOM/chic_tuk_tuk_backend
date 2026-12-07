@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Finance\Domain;
+namespace App\Domains\Finance\Domain\Rules;
 
 /** Le classement d'une période : ce qui se génère, ce qui est sauté, et pourquoi. */
 final class PaymentPlan

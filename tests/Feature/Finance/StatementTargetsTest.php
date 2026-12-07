@@ -3,8 +3,8 @@
 namespace Tests\Feature\Finance;
 
 use App\Domains\Finance\Application\Actions\BuildStatementFigures;
-use App\Domains\Finance\Domain\ChargeLedger;
-use App\Domains\Finance\Domain\StatementFigures;
+use App\Domains\Finance\Domain\Rules\ChargeLedger;
+use App\Domains\Finance\Domain\Rules\StatementFigures;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
