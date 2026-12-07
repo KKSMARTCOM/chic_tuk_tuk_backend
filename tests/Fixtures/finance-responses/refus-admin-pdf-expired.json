@@ -1,0 +1,7 @@
+{
+    "status": 410,
+    "body": {
+        "message": "Fichier indisponible : le PDF a été effacé du serveur au bout d'un an.",
+        "code": "STATEMENT_PDF_EXPIRED"
+    }
+}

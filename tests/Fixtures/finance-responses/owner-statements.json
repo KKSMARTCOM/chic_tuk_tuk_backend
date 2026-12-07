@@ -1,0 +1,15 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "number": "FR-2026-10-001",
+            "month": "2026-10",
+            "balance_due": 82500,
+            "has_pdf": true,
+            "pdf_state": "ready",
+            "downloads_left": 3,
+            "sent_by_email": false
+        }
+    ]
+}

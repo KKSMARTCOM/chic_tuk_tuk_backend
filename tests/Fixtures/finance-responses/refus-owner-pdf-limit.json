@@ -1,0 +1,7 @@
+{
+    "status": 403,
+    "body": {
+        "message": "Limite de téléchargement atteinte.",
+        "code": "STATEMENT_DOWNLOAD_LIMIT"
+    }
+}

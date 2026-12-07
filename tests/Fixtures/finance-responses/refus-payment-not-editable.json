@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Seul un paiement en attente se modifie. Un paiement validé s'annule.",
+        "code": "PAYMENT_NOT_EDITABLE"
+    }
+}

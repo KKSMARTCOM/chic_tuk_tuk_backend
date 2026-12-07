@@ -1,0 +1,55 @@
+{
+    "status": 200,
+    "body": {
+        "statements": [
+            {
+                "id": "<uuid>",
+                "number": null,
+                "status": "draft",
+                "status_label": "Brouillon",
+                "month": "2026-11",
+                "owner_name": "Paul Proprio",
+                "vehicle_number": "T-0001",
+                "owner_id": "<uuid>",
+                "vehicle_id": "<uuid>",
+                "vehicle_contract_id": "<uuid>",
+                "balance_due": 77500,
+                "anomaly_count": 0
+            },
+            {
+                "id": "<uuid>",
+                "number": "FR-2026-10-001",
+                "status": "validated",
+                "status_label": "Validée",
+                "month": "2026-10",
+                "owner_name": "Paul Proprio",
+                "vehicle_number": "T-0001",
+                "owner_id": "<uuid>",
+                "vehicle_id": "<uuid>",
+                "vehicle_contract_id": "<uuid>",
+                "balance_due": 82500,
+                "anomaly_count": 0
+            },
+            {
+                "id": "<uuid>",
+                "number": "FR-2026-09-001",
+                "status": "validated",
+                "status_label": "Validée",
+                "month": "2026-09",
+                "owner_name": "Rita Proprio",
+                "vehicle_number": "T-0002",
+                "owner_id": "<uuid>",
+                "vehicle_id": "<uuid>",
+                "vehicle_contract_id": "<uuid>",
+                "balance_due": 0,
+                "anomaly_count": 1
+            }
+        ],
+        "pagination": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 25,
+            "total": 3
+        }
+    }
+}

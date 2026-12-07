@@ -1,0 +1,26 @@
+{
+    "status": 200,
+    "body": {
+        "disbursements": [
+            {
+                "id": "<uuid>",
+                "paid_on": "2026-11-10",
+                "amount": 50000,
+                "method": "mobile_money",
+                "method_label": "Mobile Money",
+                "reference": "MM-001",
+                "note": "Premier versement",
+                "has_proof": true,
+                "status": "recorded",
+                "cancellation_reason": null,
+                "cancelled_at": null,
+                "created_by_name": "Awa Admin"
+            }
+        ],
+        "summary": {
+            "net_earned": 82500,
+            "disbursed": 50000,
+            "outstanding": 32500
+        }
+    }
+}

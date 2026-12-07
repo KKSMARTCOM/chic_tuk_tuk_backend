@@ -1,0 +1,47 @@
+{
+    "status": 200,
+    "body": {
+        "from": "2026-11-30",
+        "to": "2026-12-04",
+        "daily_amount": 5000,
+        "daily_tax": 0,
+        "daily_net_amount": 5000,
+        "total_net": 5000,
+        "counts": {
+            "out_of_contract": 0,
+            "weekend": 0,
+            "agent_pause": 0,
+            "immobilized": 0,
+            "paid": 4,
+            "cancelled": 0,
+            "to_generate": 1
+        },
+        "days": [
+            {
+                "date": "2026-11-30",
+                "class": "paid",
+                "payment_id": "<uuid>"
+            },
+            {
+                "date": "2026-12-01",
+                "class": "paid",
+                "payment_id": "<uuid>"
+            },
+            {
+                "date": "2026-12-02",
+                "class": "paid",
+                "payment_id": "<uuid>"
+            },
+            {
+                "date": "2026-12-03",
+                "class": "paid",
+                "payment_id": "<uuid>"
+            },
+            {
+                "date": "2026-12-04",
+                "class": "to_generate",
+                "payment_id": null
+            }
+        ]
+    }
+}

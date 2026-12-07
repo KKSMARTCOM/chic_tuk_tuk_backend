@@ -1,0 +1,65 @@
+{
+    "status": 200,
+    "body": {
+        "payment": {
+            "id": "<uuid>",
+            "driver": {
+                "id": "<uuid>",
+                "name": "Koffi Agent",
+                "phone": "+22990000004",
+                "email": "koffi@chictuktuk.com"
+            },
+            "driver_agent_id": null,
+            "amount": 5000,
+            "net_amount": 5000,
+            "payment_type": "contract",
+            "payment_method": "cash",
+            "status": "completed",
+            "payment_date": "2026-12-01",
+            "is_agency": false,
+            "reference_number": null,
+            "notes": null,
+            "contract_months": 24,
+            "driver_contract_id": "<uuid>",
+            "driver_contract_vehicle_number": "T-0001",
+            "vehicle_contract_id": "<uuid>",
+            "vehicle_contract_vehicle_number": "T-0001",
+            "is_editable": false,
+            "can_validate": false,
+            "can_cancel": true,
+            "is_deletable": false,
+            "created_at": "<date>",
+            "collected_on": "2026-12-02",
+            "can_correct_collection_date": true
+        },
+        "driver_situation": {
+            "commissions": {
+                "due": 750,
+                "paid": 500,
+                "balance": 250,
+                "active_count": 1,
+                "driver_earning": 8500
+            },
+            "contract": {
+                "vehicle_number": "T-0001",
+                "start_date": "2026-10-01",
+                "is_active": true,
+                "validated_count": 44,
+                "validated_amount": 220000,
+                "pending_count": 3,
+                "pending_amount": 15000,
+                "late_count": 3,
+                "late_amount": 15000,
+                "last_collected_on": "2026-12-02"
+            },
+            "subscriptions": {
+                "count": 0,
+                "completed_bookings": 0,
+                "due": 0,
+                "paid": 0,
+                "balance": 0,
+                "unallocated_paid": 0
+            }
+        }
+    }
+}

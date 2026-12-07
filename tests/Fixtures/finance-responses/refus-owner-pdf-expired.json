@@ -1,0 +1,7 @@
+{
+    "status": 410,
+    "body": {
+        "message": "Fichier indisponible.",
+        "code": "STATEMENT_PDF_EXPIRED"
+    }
+}

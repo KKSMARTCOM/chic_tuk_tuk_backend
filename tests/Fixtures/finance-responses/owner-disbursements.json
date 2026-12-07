@@ -1,0 +1,18 @@
+{
+    "status": 200,
+    "body": {
+        "summary": {
+            "net_earned": 82500,
+            "disbursed": 50000,
+            "outstanding": 32500
+        },
+        "disbursements": [
+            {
+                "id": "<uuid>",
+                "paid_on": "2026-11-10",
+                "amount": 50000,
+                "has_proof": true
+            }
+        ]
+    }
+}

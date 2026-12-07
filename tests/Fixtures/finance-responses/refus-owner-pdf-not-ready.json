@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Votre fiche est en préparation. Réessayez dans quelques minutes.",
+        "code": "STATEMENT_NOT_READY"
+    }
+}

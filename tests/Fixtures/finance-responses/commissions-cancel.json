@@ -1,0 +1,22 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "status": "cancelled",
+        "amount": 750,
+        "date": "2026-12-04",
+        "driver": {
+            "id": "<uuid>",
+            "name": "Koffi Agent",
+            "phone": "+22990000004",
+            "email": "koffi@chictuktuk.com"
+        },
+        "booking": {
+            "id": "<uuid>",
+            "booking_number": "CTT-LFM5LFM5",
+            "driver_earning": 4250
+        },
+        "created_at": "<date>",
+        "updated_at": "<date>"
+    }
+}

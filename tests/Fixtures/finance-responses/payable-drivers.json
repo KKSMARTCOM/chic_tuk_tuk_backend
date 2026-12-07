@@ -1,0 +1,23 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "name": "Koffi Agent",
+            "agent_id": null,
+            "contract_months": 24,
+            "vehicle_number": "T-0001",
+            "contracts": [
+                {
+                    "id": "<uuid>",
+                    "vehicle_number": "T-0001",
+                    "start_date": "2026-10-01",
+                    "end_date": null,
+                    "status": "active",
+                    "end_reason": null,
+                    "is_active": true
+                }
+            ]
+        }
+    ]
+}

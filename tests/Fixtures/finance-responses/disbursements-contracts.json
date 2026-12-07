@@ -1,0 +1,21 @@
+{
+    "status": 200,
+    "body": {
+        "contracts": [
+            {
+                "id": "<uuid>",
+                "owner_name": "Paul Proprio",
+                "vehicle_number": "T-0001",
+                "status": "active",
+                "outstanding": 22500
+            },
+            {
+                "id": "<uuid>",
+                "owner_name": "Rita Proprio",
+                "vehicle_number": "T-0002",
+                "status": "active",
+                "outstanding": 0
+            }
+        ]
+    }
+}

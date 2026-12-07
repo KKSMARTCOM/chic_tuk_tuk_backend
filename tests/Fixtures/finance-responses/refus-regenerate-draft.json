@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Seule une fiche validée a un PDF à régénérer.",
+        "code": "STATEMENT_NOT_VALIDATED"
+    }
+}

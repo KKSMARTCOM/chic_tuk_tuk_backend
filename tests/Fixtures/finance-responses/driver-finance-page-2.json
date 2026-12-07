@@ -1,0 +1,21 @@
+{
+    "status": 200,
+    "body": {
+        "unique_booking_earnings": 8500,
+        "commission_due": 750,
+        "commission_paid": 0,
+        "commission_balance": 750,
+        "subscription_due": 0,
+        "subscription_paid": 0,
+        "subscription_balance": 0,
+        "unallocated_subscription_paid": 0,
+        "subscriptions": [],
+        "payment_history": {
+            "data": [],
+            "current_page": 2,
+            "last_page": 1,
+            "per_page": 20,
+            "total": 0
+        }
+    }
+}

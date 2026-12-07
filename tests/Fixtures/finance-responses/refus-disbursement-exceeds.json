@@ -1,0 +1,8 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Le versement dépasse ce qui reste dû au propriétaire (32 500 F).",
+        "code": "DISBURSEMENT_EXCEEDS_OUTSTANDING",
+        "outstanding": 32500
+    }
+}

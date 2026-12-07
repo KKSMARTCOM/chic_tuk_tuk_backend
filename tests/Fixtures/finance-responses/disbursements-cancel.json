@@ -1,0 +1,40 @@
+{
+    "status": 200,
+    "body": {
+        "disbursements": [
+            {
+                "id": "<uuid>",
+                "paid_on": "2026-12-04",
+                "amount": 10000,
+                "method": "bank_transfer",
+                "method_label": "Virement",
+                "reference": "VIR-002",
+                "note": null,
+                "has_proof": true,
+                "status": "recorded",
+                "cancellation_reason": null,
+                "cancelled_at": null,
+                "created_by_name": "Awa Admin"
+            },
+            {
+                "id": "<uuid>",
+                "paid_on": "2026-11-10",
+                "amount": 50000,
+                "method": "mobile_money",
+                "method_label": "Mobile Money",
+                "reference": "MM-001",
+                "note": "Corrigé",
+                "has_proof": true,
+                "status": "cancelled",
+                "cancellation_reason": "Mauvais montant",
+                "cancelled_at": "<date>",
+                "created_by_name": "Awa Admin"
+            }
+        ],
+        "summary": {
+            "net_earned": 82500,
+            "disbursed": 10000,
+            "outstanding": 72500
+        }
+    }
+}
