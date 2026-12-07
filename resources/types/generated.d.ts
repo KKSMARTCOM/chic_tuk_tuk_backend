@@ -1055,6 +1055,9 @@ repair_deducted: number;
 repair_remaining: number;
 target_remaining: number;
 };
+export type StatementsGeneratedData = {
+created: number;
+};
 export type UpdatePaymentData = {
 amount: number;
 payment_method: 'cash' | 'bank_transfer' | 'check' | 'mobile_money' | 'other';

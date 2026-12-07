@@ -43,7 +43,7 @@ final class DocumentBodyFromRules implements OperationTransformer
         ));
 
         $operation->addRequestBodyObject(
-            RequestBodyObject::make()->setContent('application/json', Schema::createFromParameters($parameters))
+            RequestBodyObject::make()->setContent($marker->mediaType, Schema::createFromParameters($parameters))
         );
     }
 }

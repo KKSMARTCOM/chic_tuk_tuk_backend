@@ -2,32 +2,30 @@
 
 namespace App\Domains\Finance\Presentation\Api\V1\Admin;
 
-use App\Domains\Finance\Application\Actions\PresentStatementFigures;
-use App\Domains\Finance\Application\Journal\FinanceJournal;
-use App\Domains\Finance\Application\Actions\BuildStatementFigures;
 use App\Domains\Finance\Application\Actions\CancelRemunerationStatement;
 use App\Domains\Finance\Application\Actions\GenerateRemunerationStatements;
 use App\Domains\Finance\Application\Actions\ListRemunerationStatements;
 use App\Domains\Finance\Application\Actions\PurgeCancelledStatements;
+use App\Domains\Finance\Application\Actions\RegenerateRemunerationStatementPdf;
+use App\Domains\Finance\Application\Actions\RenderRemunerationStatementPdf;
 use App\Domains\Finance\Application\Actions\SendRemunerationStatement;
+use App\Domains\Finance\Application\Actions\ShowRemunerationStatement;
 use App\Domains\Finance\Application\Actions\UpdateRemunerationStatement;
 use App\Domains\Finance\Application\Actions\ValidateRemunerationStatement;
+use App\Domains\Finance\Application\Data\AdminRemunerationStatementPageData;
 use App\Domains\Finance\Application\Data\CancelRemunerationStatementData;
 use App\Domains\Finance\Application\Data\GenerateRemunerationStatementsData;
+use App\Domains\Finance\Application\Data\PurgedData;
 use App\Domains\Finance\Application\Data\RemunerationStatementDetailData;
+use App\Domains\Finance\Application\Data\StatementsGeneratedData;
 use App\Domains\Finance\Application\Data\UpdateRemunerationStatementData;
 use App\Domains\Finance\Application\Data\ValidateRemunerationStatementData;
-use App\Domains\Finance\Application\RemunerationStatementPdf;
-use App\Domains\Finance\Domain\Models\RemunerationStatement;
-use App\Shared\Http\ApiException;
+use App\Domains\Finance\Application\Journal\FinanceJournal;
+use App\Shared\Http\GuardsInternalFailures;
 use Carbon\Carbon;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\JsonResponse;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
 
 /**
  * Les fiches de rémunération, vues de l'administration (2026-09-30).
@@ -35,206 +33,122 @@ use Illuminate\Validation\ValidationException;
  * Relire et ajuster se délègue ; valider, envoyer et annuler restent à l'administrateur —
  * les permissions sont posées sur les routes.
  */
+#[Group('Finance — Admin')]
 final class RemunerationStatementController
 {
+    use GuardsInternalFailures;
+
     /** Chaque écriture est tracée APRÈS sa réussite : voir `FinanceJournal`. */
     public function __construct(
         private readonly FinanceJournal $journal,
-        private readonly BuildStatementFigures $build,
-        private readonly ValidateRemunerationStatement $validate,
+        private readonly ShowRemunerationStatement $show,
     ) {}
 
-    public function index(Request $request, ListRemunerationStatements $list): JsonResponse
+    public function index(Request $request, ListRemunerationStatements $list): AdminRemunerationStatementPageData
     {
-        try {
-            return response()->json($list($request->query()));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la liste des fiches de rémunération',
-                'La liste des fiches de rémunération n\'a pas pu être chargée. Réessayez.', 'ADMIN_REMUNERATION_STATEMENTS_FAILED');
-        }
+        return $this->guard($request, 'la liste des fiches de rémunération',
+            'La liste des fiches de rémunération n\'a pas pu être chargée. Réessayez.', 'ADMIN_REMUNERATION_STATEMENTS_FAILED',
+            fn () => $list($request->query()));
     }
 
-    public function show(Request $request, string $id): JsonResponse
+    public function show(Request $request, string $id): RemunerationStatementDetailData
     {
-        try {
-            return response()->json($this->detail($this->find($id)));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la fiche de rémunération',
-                'Cette fiche de rémunération n\'a pas pu être chargée. Réessayez.', 'ADMIN_REMUNERATION_STATEMENT_FAILED');
-        }
+        return $this->guard($request, 'la fiche de rémunération',
+            'Cette fiche de rémunération n\'a pas pu être chargée. Réessayez.', 'ADMIN_REMUNERATION_STATEMENT_FAILED',
+            fn () => ($this->show)($id));
     }
 
-    public function update(Request $request, string $id, UpdateRemunerationStatementData $data, UpdateRemunerationStatement $update): JsonResponse
+    public function update(Request $request, string $id, UpdateRemunerationStatementData $data, UpdateRemunerationStatement $update): RemunerationStatementDetailData
     {
-        try {
-            $statement = $update($this->find($id), $data);
-
-            return response()->json($this->detail($this->find($statement->id)));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'l\'enregistrement de la fiche de rémunération',
-                'Cette fiche de rémunération n\'a pas pu être enregistrée.', 'ADMIN_REMUNERATION_STATEMENT_UPDATE_FAILED');
-        }
+        return $this->guard($request, 'l\'enregistrement de la fiche de rémunération',
+            'Cette fiche de rémunération n\'a pas pu être enregistrée.', 'ADMIN_REMUNERATION_STATEMENT_UPDATE_FAILED',
+            fn () => ($this->show)($update($this->show->find($id), $data)->id));
     }
 
-    public function generate(Request $request, GenerateRemunerationStatementsData $data, GenerateRemunerationStatements $generate): JsonResponse
+    public function generate(Request $request, GenerateRemunerationStatementsData $data, GenerateRemunerationStatements $generate): StatementsGeneratedData
     {
-        try {
-            return response()->json(['created' => $generate($data->month, $data->vehicleContractId)]);
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la génération des fiches de rémunération',
-                'Les brouillons n\'ont pas pu être générés. Réessayez.', 'ADMIN_REMUNERATION_GENERATE_FAILED');
-        }
+        return $this->guard($request, 'la génération des fiches de rémunération',
+            'Les brouillons n\'ont pas pu être générés. Réessayez.', 'ADMIN_REMUNERATION_GENERATE_FAILED',
+            fn () => new StatementsGeneratedData($generate($data->month, $data->vehicleContractId)));
     }
 
-    public function validateStatement(Request $request, string $id, ValidateRemunerationStatementData $data): JsonResponse
+    public function validateStatement(Request $request, string $id, ValidateRemunerationStatementData $data, ValidateRemunerationStatement $validate): RemunerationStatementDetailData
     {
-        try {
-            $statement = ($this->validate)($this->find($id), $request->user(), $data->issuedOn !== null ? Carbon::parse($data->issuedOn) : null, $data->send);
-            $statement = $this->find($statement->id);
-            $this->journal->remunerationStatementValidated($statement);
+        return $this->guard($request, 'la validation de la fiche de rémunération',
+            'Cette fiche de rémunération n\'a pas pu être validée.', 'ADMIN_REMUNERATION_VALIDATE_FAILED',
+            function () use ($request, $id, $data, $validate) {
+                $statement = $validate($this->show->find($id), $request->user(), $data->issuedOn !== null ? Carbon::parse($data->issuedOn) : null, $data->send);
+                $this->journal->remunerationStatementValidated($this->show->find($statement->id));
 
-            return response()->json($this->detail($statement));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la validation de la fiche de rémunération',
-                'Cette fiche de rémunération n\'a pas pu être validée.', 'ADMIN_REMUNERATION_VALIDATE_FAILED');
-        }
+                return ($this->show)($statement->id);
+            });
     }
 
-    public function cancel(Request $request, string $id, CancelRemunerationStatementData $data, CancelRemunerationStatement $cancel): JsonResponse
+    public function cancel(Request $request, string $id, CancelRemunerationStatementData $data, CancelRemunerationStatement $cancel): RemunerationStatementDetailData
     {
-        try {
-            $statement = $this->find($id);
-            $replacement = $cancel($statement, $request->user(), $data->reason);
-            $this->journal->remunerationStatementCancelled($statement->refresh(), $data->reason);
+        return $this->guard($request, 'l\'annulation de la fiche de rémunération',
+            'Cette fiche de rémunération n\'a pas pu être annulée.', 'ADMIN_REMUNERATION_CANCEL_FAILED',
+            function () use ($request, $id, $data, $cancel) {
+                $statement = $this->show->find($id);
+                $replacement = $cancel($statement, $request->user(), $data->reason);
+                $this->journal->remunerationStatementCancelled($statement->refresh(), $data->reason);
 
-            return response()->json($this->detail($this->find($replacement->id)));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'l\'annulation de la fiche de rémunération',
-                'Cette fiche de rémunération n\'a pas pu être annulée.', 'ADMIN_REMUNERATION_CANCEL_FAILED');
-        }
+                return ($this->show)($replacement->id);
+            });
     }
 
     /** Envoyer une fiche validée sans envoi, ou la renvoyer à la demande du propriétaire (2026-10-02). */
-    public function send(Request $request, string $id, SendRemunerationStatement $send): JsonResponse
+    public function send(Request $request, string $id, SendRemunerationStatement $send): RemunerationStatementDetailData
     {
-        try {
-            $statement = $this->find($id);
-            $resend = $statement->sent_at !== null;
-            $send($statement);
-            $this->journal->remunerationStatementSendRequested($statement, $resend);
+        return $this->guard($request, 'l\'envoi de la fiche de rémunération',
+            'Cette fiche de rémunération n\'a pas pu être envoyée.', 'ADMIN_REMUNERATION_SEND_FAILED',
+            function () use ($id, $send) {
+                $statement = $this->show->find($id);
+                $resend = $statement->sent_at !== null;
+                $send($statement);
+                $this->journal->remunerationStatementSendRequested($statement, $resend);
 
-            return response()->json($this->detail($this->find($id)));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'l\'envoi de la fiche de rémunération',
-                'Cette fiche de rémunération n\'a pas pu être envoyée.', 'ADMIN_REMUNERATION_SEND_FAILED');
-        }
+                return ($this->show)($id);
+            });
     }
 
     /** Vider les fiches annulées — `purge-remuneration-statements`, portée par la route (2026-10-01). */
-    public function purgeCancelled(Request $request, PurgeCancelledStatements $purge): JsonResponse
+    public function purgeCancelled(Request $request, PurgeCancelledStatements $purge): PurgedData
     {
-        try {
-            $numbers = $purge();
-            if ($numbers !== []) {
-                $this->journal->cancelledStatementsPurged($numbers);
-            }
+        return $this->guard($request, 'la purge des fiches annulées',
+            'Les fiches annulées n\'ont pas pu être vidées.', 'ADMIN_REMUNERATION_PURGE_FAILED',
+            function () use ($purge) {
+                $numbers = $purge();
+                if ($numbers !== []) {
+                    $this->journal->cancelledStatementsPurged($numbers);
+                }
 
-            return response()->json(['deleted' => count($numbers)]);
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la purge des fiches annulées',
-                'Les fiches annulées n\'ont pas pu être vidées.', 'ADMIN_REMUNERATION_PURGE_FAILED');
-        }
+                return new PurgedData(count($numbers));
+            });
     }
 
     /**
-     * Le PDF, jamais servi directement depuis le disque. Un brouillon porte le
-     * filigrane « BROUILLON » ; une fiche validée sert le PDF rangé, ou le refait depuis ses
-     * chiffres figés tant que la tâche en file ne l'a pas encore produit.
+     * Le PDF de la fiche. Sans garde, comme avant le rangement : une panne y tombe sur le
+     * rendu de dernier recours.
      */
-    public function pdf(Request $request, string $id, RemunerationStatementPdf $pdf): Response
+    public function pdf(string $id, RenderRemunerationStatementPdf $render): Response
     {
-        $statement = $this->find($id);
+        $file = $render($id);
 
-        // Effacé au bout d'un an : l'admin le régénère, il n'est pas refait en silence.
-        if ($statement->status !== 'draft' && $statement->pdf_purged_at !== null) {
-            throw new ApiException(410, 'STATEMENT_PDF_EXPIRED', 'Fichier indisponible : le PDF a été effacé du serveur au bout d\'un an.');
-        }
-
-        $bytes = match (true) {
-            $statement->status === 'draft' => $pdf->render(($this->build)($statement->contract, $statement->monthKey(), $statement), null, true, null),
-            $statement->pdf_path !== null && Storage::disk('local')->exists($statement->pdf_path) => Storage::disk('local')->get($statement->pdf_path),
-            default => $pdf->render(app(PresentStatementFigures::class)($statement), $statement->number, false, $statement->issued_on ?? $statement->validated_at),
-        };
-
-        return response($bytes, 200, [
+        return response($file->bytes, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="'.($statement->number ?? 'brouillon').'.pdf"',
+            'Content-Disposition' => 'inline; filename="'.($file->number ?? 'brouillon').'.pdf"',
         ]);
     }
 
     /** Reproduire le PDF effacé depuis les chiffres figés : même numéro, même date (2026-10-01). */
-    public function regeneratePdf(Request $request, string $id, RemunerationStatementPdf $pdf): JsonResponse
+    public function regeneratePdf(Request $request, string $id, RegenerateRemunerationStatementPdf $regenerate): RemunerationStatementDetailData
     {
-        try {
-            $statement = $this->find($id);
-            if ($statement->status !== 'validated') {
-                throw new ApiException(409, 'STATEMENT_NOT_VALIDATED', 'Seule une fiche validée a un PDF à régénérer.');
-            }
-            $path = sprintf('statements/%s/%s.pdf', $statement->month->format('Y'), $statement->number);
-            Storage::disk('local')->put($path, $pdf->render(
-                app(PresentStatementFigures::class)($statement), $statement->number, false, $statement->issued_on ?? $statement->validated_at,
-            ));
-            // Le compteur du propriétaire ne bouge pas : la régénération sert l'archive.
-            $statement->update(['pdf_path' => $path, 'pdf_generated_at' => now(), 'pdf_purged_at' => null]);
+        return $this->guard($request, 'la régénération du PDF', 'Le PDF n\'a pas pu être régénéré.', 'ADMIN_REMUNERATION_PDF_REGENERATE_FAILED',
+            function () use ($id, $regenerate) {
+                $regenerate($id);
 
-            return response()->json($this->detail($this->find($id)));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->failure($e, $request, 'la régénération du PDF', 'Le PDF n\'a pas pu être régénéré.', 'ADMIN_REMUNERATION_PDF_REGENERATE_FAILED');
-        }
-    }
-
-    private function find(string $id): RemunerationStatement
-    {
-        return RemunerationStatement::with(['contract.vehicle.owner', 'validator'])->findOrFail($id);
-    }
-
-    /** Figés pour une fiche validée ou annulée, recalculés pour un brouillon. */
-    private function detail(RemunerationStatement $statement): RemunerationStatementDetailData
-    {
-        if ($statement->status !== 'draft') {
-            return RemunerationStatementDetailData::fromStatement($statement, app(PresentStatementFigures::class)($statement), []);
-        }
-
-        $figures = ($this->build)($statement->contract, $statement->monthKey(), $statement);
-
-        return RemunerationStatementDetailData::fromStatement($statement, $figures, $this->validate->blockers($statement, $figures));
-    }
-
-    private function failure(\Throwable $e, Request $request, string $what, string $message, string $code): JsonResponse
-    {
-        Log::error("Erreur lors de {$what} : ".$e->getMessage(), [
-            'exception' => $e,
-            'user_id' => $request->user()?->id,
-        ]);
-
-        return response()->json(['message' => $message, 'code' => $code], 500);
+                return ($this->show)($id);
+            });
     }
 }
