@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Models\DriverContract;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Models\VehicleContract;
@@ -18,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 final class GenerateDailyContractPayments
 {
     public function __construct(
-        private readonly ActivityJournal $journal,
+        private readonly FinanceJournal $journal,
         private readonly PlanDriverContractPayments $plan,
     ) {}
 

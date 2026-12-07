@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Presentation\Api\V1\Admin;
 
 use App\Domains\Finance\Application\Actions\PresentStatementFigures;
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Application\Actions\BuildStatementFigures;
 use App\Domains\Finance\Application\Actions\CancelRemunerationStatement;
 use App\Domains\Finance\Application\Actions\GenerateRemunerationStatements;
@@ -37,9 +37,9 @@ use Illuminate\Validation\ValidationException;
  */
 final class RemunerationStatementController
 {
-    /** Chaque écriture est tracée APRÈS sa réussite : voir `ActivityJournal`. */
+    /** Chaque écriture est tracée APRÈS sa réussite : voir `FinanceJournal`. */
     public function __construct(
-        private readonly ActivityJournal $journal,
+        private readonly FinanceJournal $journal,
         private readonly BuildStatementFigures $build,
         private readonly ValidateRemunerationStatement $validate,
     ) {}

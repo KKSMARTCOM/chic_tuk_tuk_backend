@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Audit;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Audit\Domain\ActivityEvent;
 use App\Domains\Finance\Application\Actions\GenerateDailyContractPayments;
 use App\Domains\Finance\Application\Actions\GenerateRemunerationStatements;
@@ -187,7 +187,7 @@ class ActivityJournalFleetFinanceTest extends TestCase
 
     public function test_valider_une_fiche_de_remuneration_dit_son_numero_et_le_proprietaire(): void
     {
-        app(ActivityJournal::class)->remunerationStatementValidated($this->statement());
+        app(FinanceJournal::class)->remunerationStatementValidated($this->statement());
 
         $entry = $this->last('remuneration_statement.validated');
         $this->assertSame('a validé la fiche de rémunération FR-2026-10-001 de Eude Assogba', $entry->description);
@@ -196,7 +196,7 @@ class ActivityJournalFleetFinanceTest extends TestCase
 
     public function test_l_envoi_d_une_fiche_est_au_nom_du_systeme(): void
     {
-        app(ActivityJournal::class)->remunerationStatementSent($this->statement());
+        app(FinanceJournal::class)->remunerationStatementSent($this->statement());
 
         $entry = $this->last('remuneration_statement.sent');
         $this->assertSame('a envoyé la fiche de rémunération FR-2026-10-001 à Eude Assogba', $entry->description);
@@ -206,7 +206,7 @@ class ActivityJournalFleetFinanceTest extends TestCase
 
     public function test_l_annulation_d_une_fiche_dit_son_motif(): void
     {
-        app(ActivityJournal::class)->remunerationStatementCancelled($this->statement(), 'Erreur sur les charges');
+        app(FinanceJournal::class)->remunerationStatementCancelled($this->statement(), 'Erreur sur les charges');
 
         $entry = $this->last('remuneration_statement.cancelled');
         $this->assertSame('a annulé la fiche de rémunération FR-2026-10-001 de Eude Assogba : Erreur sur les charges', $entry->description);

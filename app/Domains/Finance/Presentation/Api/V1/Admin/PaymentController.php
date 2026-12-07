@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Application\Actions\CancelPayment;
 use App\Domains\Finance\Application\Actions\CancelPaymentsBatch;
 use App\Domains\Finance\Application\Actions\CorrectCollectionDate;
@@ -46,8 +46,8 @@ final class PaymentController
 {
     use GuardsInternalFailures;
 
-    /** Chaque écriture est tracée APRÈS sa réussite : voir `ActivityJournal`. */
-    public function __construct(private readonly ActivityJournal $journal) {}
+    /** Chaque écriture est tracée APRÈS sa réussite : voir `FinanceJournal`. */
+    public function __construct(private readonly FinanceJournal $journal) {}
 
     public function index(Request $request, ListPayments $list): JsonResponse
     {

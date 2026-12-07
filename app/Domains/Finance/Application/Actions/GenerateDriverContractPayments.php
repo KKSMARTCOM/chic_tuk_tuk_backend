@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Application\Data\ContractPaymentGenerationData;
 use App\Models\DriverContract;
 use App\Domains\Finance\Domain\Models\Payment;
@@ -22,7 +22,7 @@ final class GenerateDriverContractPayments
 {
     public function __construct(
         private readonly PlanDriverContractPayments $plan,
-        private readonly ActivityJournal $journal,
+        private readonly FinanceJournal $journal,
     ) {}
 
     /**

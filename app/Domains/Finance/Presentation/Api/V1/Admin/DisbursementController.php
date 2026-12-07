@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Application\Actions\CancelDisbursement;
 use App\Domains\Finance\Application\Actions\ListDisbursableContracts;
 use App\Domains\Finance\Application\Actions\RecordDisbursement;
@@ -35,7 +35,7 @@ final class DisbursementController
     use GuardsInternalFailures;
 
     public function __construct(
-        private readonly ActivityJournal $journal,
+        private readonly FinanceJournal $journal,
         private readonly Notifier $notifier,
     ) {}
 

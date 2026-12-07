@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Jobs;
 
 use App\Domains\Finance\Application\Actions\PresentStatementFigures;
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Application\Mail\RemunerationStatementMail;
 use App\Domains\Finance\Application\RemunerationStatementPdf;
 use App\Domains\Notification\Application\Notifier;
@@ -34,7 +34,7 @@ final class IssueRemunerationStatement implements ShouldQueue
 
     public function __construct(public readonly string $statementId) {}
 
-    public function handle(RemunerationStatementPdf $pdf, Notifier $notifier, ActivityJournal $journal): void
+    public function handle(RemunerationStatementPdf $pdf, Notifier $notifier, FinanceJournal $journal): void
     {
         $statement = RemunerationStatement::with('contract.vehicle.owner')->find($this->statementId);
         if (! $statement || $statement->status !== 'validated' || $statement->sent_at !== null) {

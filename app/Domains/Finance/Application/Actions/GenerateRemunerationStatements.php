@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 use Carbon\Carbon;
@@ -16,7 +16,7 @@ use Carbon\Carbon;
  */
 final class GenerateRemunerationStatements
 {
-    public function __construct(private readonly ActivityJournal $journal) {}
+    public function __construct(private readonly FinanceJournal $journal) {}
 
     public function __invoke(string $monthKey, ?string $vehicleContractId = null): int
     {
