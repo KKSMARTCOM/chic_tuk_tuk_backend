@@ -29,6 +29,14 @@ class ApiDocsSchemaTest extends TestCase
         '/public/pricing', '/public/places', '/public/bookings', '/public/enrollments',
     ];
 
+    /** Les chemins de Finance. */
+    private const FINANCE_PREFIXES = [
+        '/admin/payments', '/admin/commissions', '/admin/remuneration-statements', '/admin/disbursements',
+        '/admin/vehicle-contracts/{contractId}/disbursements', '/admin/driver-contracts/{id}/payments',
+        '/driver/finance', '/owner/statements', '/owner/vehicles/{id}/statements', '/owner/vehicles/{id}/disbursements',
+        '/owner/disbursements',
+    ];
+
     /** Les six routes de Notification qui répondent 204. */
     private const NOTIFICATION_NO_CONTENT = [
         ['patch', '/notifications/{id}/read'], ['patch', '/notifications/{id}/unread'], ['delete', '/notifications/{id}'],
@@ -385,6 +393,131 @@ class ApiDocsSchemaTest extends TestCase
         $commitments = $schemas['SubmitEnrollmentData']['properties']['commitments'];
         $this->assertSame('object', $commitments['type']);
         $this->assertSame(['type' => 'boolean'], $commitments['additionalProperties']);
+    }
+
+    // ----- Finance ------------------------------------------------------------------------
+
+    public function test_chaque_route_de_finance_est_documentee(): void
+    {
+        $operations = $this->operationsUnder($this->openApiDocument(), self::FINANCE_PREFIXES);
+
+        $this->assertCount(39, $operations, implode(', ', array_keys($operations)));
+        foreach ($operations as $name => $operation) {
+            $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
+            $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");
+        }
+    }
+
+    /**
+     * Chaque réponse JSON documentée de Finance porte les clés de la réponse réelle, figée dans
+     * les instantanés de `FinanceResponseShapeTest` (les fichiers sont vérifiés à part).
+     */
+    public function test_le_schema_documente_de_chaque_reponse_de_finance_a_les_cles_servies(): void
+    {
+        $this->assertDocumentedKeysMatchSnapshots('finance-responses', [
+            'payments-index' => ['get', '/admin/payments'], 'payments-show' => ['get', '/admin/payments/{paymentId}'],
+            'payable-drivers' => ['get', '/admin/payments/payable-drivers'],
+            'payments-store' => ['post', '/admin/payments'], 'payments-update' => ['put', '/admin/payments/{paymentId}'],
+            'payments-validate' => ['post', '/admin/payments/{paymentId}/validate'],
+            'payments-collected-on' => ['patch', '/admin/payments/{paymentId}/collected-on'],
+            'payments-cancel' => ['post', '/admin/payments/{paymentId}/cancel'],
+            'payments-validate-batch' => ['post', '/admin/payments/validate-batch'],
+            'payments-cancel-batch' => ['post', '/admin/payments/cancel-batch'],
+            'payments-purge-cancelled' => ['delete', '/admin/payments/cancelled'],
+            'generation-preview' => ['post', '/admin/driver-contracts/{id}/payments/preview'],
+            'generation-generate' => ['post', '/admin/driver-contracts/{id}/payments/generate'],
+            'commissions-index' => ['get', '/admin/commissions'], 'commissions-show' => ['get', '/admin/commissions/{commissionId}'],
+            'commissions-cancel' => ['post', '/admin/commissions/{commissionId}/cancel'],
+            'statements-index' => ['get', '/admin/remuneration-statements'],
+            'statements-show-draft' => ['get', '/admin/remuneration-statements/{id}'],
+            'statements-update' => ['patch', '/admin/remuneration-statements/{id}'],
+            'statements-generate' => ['post', '/admin/remuneration-statements/generate'],
+            'statements-validate' => ['post', '/admin/remuneration-statements/{id}/validate'],
+            'statements-send' => ['post', '/admin/remuneration-statements/{id}/send'],
+            'statements-cancel' => ['post', '/admin/remuneration-statements/{id}/cancel'],
+            'statements-purge-cancelled' => ['delete', '/admin/remuneration-statements/cancelled'],
+            'statements-regenerate-pdf' => ['post', '/admin/remuneration-statements/{id}/pdf'],
+            'disbursements-index' => ['get', '/admin/vehicle-contracts/{contractId}/disbursements'],
+            'disbursements-store' => ['post', '/admin/vehicle-contracts/{contractId}/disbursements'],
+            'disbursements-update' => ['patch', '/admin/disbursements/{id}'],
+            'disbursements-contracts' => ['get', '/admin/disbursements/contracts'],
+            'disbursements-cancel' => ['post', '/admin/disbursements/{id}/cancel'],
+            'driver-finance' => ['get', '/driver/finance'],
+            'owner-statements' => ['get', '/owner/vehicles/{id}/statements'],
+            'owner-disbursements' => ['get', '/owner/vehicles/{id}/disbursements'],
+        ]);
+    }
+
+    /** Un PDF ou une preuve ne se lisent pas en JSON : la doc les annonce comme des fichiers. */
+    public function test_les_fichiers_sont_documentes_comme_des_fichiers(): void
+    {
+        $doc = $this->openApiDocument();
+        $files = [
+            ['/admin/remuneration-statements/{id}/pdf', 'application/pdf'],
+            ['/owner/statements/{id}/pdf', 'application/pdf'],
+            ['/admin/disbursements/{id}/proof', 'application/octet-stream'],
+            ['/owner/disbursements/{id}/proof', 'application/octet-stream'],
+            ['/admin/bookings/{bookingId}/enrollment/id-document', 'application/octet-stream'],
+        ];
+
+        foreach ($files as [$path, $mediaType]) {
+            $content = $doc['paths'][$path]['get']['responses']['200']['content'] ?? null;
+            $this->assertNotNull($content, $path);
+            $this->assertArrayNotHasKey('application/json', $content, $path);
+            $this->assertSame(['type' => 'string', 'format' => 'binary'], $content[$mediaType]['schema'] ?? null, $path);
+        }
+    }
+
+    /** La preuve d'un versement est un fichier : le corps part en multipart. */
+    public function test_un_versement_s_envoie_en_multipart(): void
+    {
+        $doc = $this->openApiDocument();
+
+        foreach ([['/admin/vehicle-contracts/{contractId}/disbursements', 'post'], ['/admin/disbursements/{id}', 'patch']] as [$path, $method]) {
+            $schema = $doc['paths'][$path][$method]['requestBody']['content']['multipart/form-data']['schema'] ?? null;
+            $this->assertNotNull($schema, "{$method} {$path}");
+            $this->assertSame('binary', $this->resolve($doc, $schema)['properties']['proof']['format'] ?? null, "{$method} {$path}");
+        }
+        $this->assertStringContainsString('_method=PATCH', $doc['paths']['/admin/disbursements/{id}']['patch']['description'] ?? '');
+    }
+
+    public function test_les_codes_des_pdf_sont_documentes(): void
+    {
+        $doc = $this->openApiDocument();
+
+        $owner = $doc['paths']['/owner/statements/{id}/pdf']['get']['description'] ?? '';
+        foreach (['STATEMENT_PDF_EXPIRED', 'STATEMENT_NOT_READY', 'STATEMENT_DOWNLOAD_LIMIT'] as $code) {
+            $this->assertStringContainsString($code, $owner);
+        }
+        $this->assertStringContainsString('STATEMENT_PDF_EXPIRED', $doc['paths']['/admin/remuneration-statements/{id}/pdf']['get']['description'] ?? '');
+    }
+
+    /** Les filtres sont lus dans l'action de chaque liste, pour qu'un filtre ajouté sans doc fasse échouer le test. */
+    public function test_les_listes_de_finance_documentent_leurs_parametres(): void
+    {
+        $doc = $this->openApiDocument();
+        $lists = [
+            '/admin/payments' => 'ListPayments', '/admin/commissions' => 'ListCommissions',
+            '/admin/remuneration-statements' => 'ListRemunerationStatements',
+        ];
+
+        foreach ($lists as $path => $action) {
+            $source = (string) file_get_contents(app_path("Domains/Finance/Application/Actions/{$action}.php"));
+            preg_match_all("/(?:exact|callback)\\('([a-z_]+)'/", $source, $matches);
+            $filters = array_map(fn (string $name) => "filter[{$name}]", $matches[1]);
+            if (str_contains($source, 'ListQuery::search(')) {
+                $filters[] = 'filter[search]';
+            }
+            $this->assertNotEmpty($matches[1], $action);
+
+            $parameters = array_column($doc['paths'][$path]['get']['parameters'] ?? [], null, 'name');
+            foreach ([...$filters, 'page', 'per_page', 'sort'] as $name) {
+                $this->assertSame('query', $parameters[$name]['in'] ?? null, "{$path} : {$name}");
+            }
+        }
+
+        $parameters = array_column($doc['paths']['/driver/finance']['get']['parameters'] ?? [], null, 'name');
+        $this->assertSame('query', $parameters['page']['in'] ?? null);
     }
 
     /**

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use App\Shared\Http\ApiDocs\ApiDocs;
 use App\Shared\Http\ApiDocs\DocumentBodyFromRules;
 use App\Shared\Http\ApiDocs\DocumentConfirmation;
+use App\Shared\Http\ApiDocs\DocumentFileResponse;
 use App\Shared\Http\ApiDocs\DocumentStatus;
 use App\Shared\Http\ApiDocs\DocumentRecordTypes;
 use App\Shared\Http\ApiDocs\DocumentWallClockTimes;
@@ -85,7 +86,7 @@ class AppServiceProvider extends ServiceProvider
         // permission de chaque route lue sur son middleware.
         Scramble::configure()
             ->routes(fn (Route $route) => ApiDocs::includes($route))
-            ->withOperationTransformers([DocumentPermission::class, DocumentStatus::class, DocumentConfirmation::class, DocumentBodyFromRules::class])
+            ->withOperationTransformers([DocumentPermission::class, DocumentStatus::class, DocumentFileResponse::class, DocumentConfirmation::class, DocumentBodyFromRules::class])
             ->withDocumentTransformers([DocumentWallClockTimes::class, DocumentRecordTypes::class]);
 
         if (env(key: 'APP_ENV') !== 'local') {

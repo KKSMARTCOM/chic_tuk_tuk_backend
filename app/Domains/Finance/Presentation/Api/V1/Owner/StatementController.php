@@ -5,6 +5,7 @@ namespace App\Domains\Finance\Presentation\Api\V1\Owner;
 use App\Domains\Finance\Application\Actions\DownloadOwnerStatementPdf;
 use App\Domains\Finance\Application\Actions\ListOwnerVehicleStatements;
 use App\Domains\Finance\Application\Data\OwnerStatementData;
+use App\Shared\Http\ApiDocs\FileResponse;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
@@ -22,7 +23,16 @@ final class StatementController
 {
     use GuardsInternalFailures;
 
-    /** @return list<OwnerStatementData> */
+    /**
+     * Les fiches de rémunération validées d'un véhicule.
+     *
+     * Les fiches validées des contrats de ce véhicule, de la plus récente à la plus ancienne ; ni brouillon ni fiche
+     * annulée.
+     *
+     * `404` : véhicule qui n'est pas le sien (jamais `403`), ou fiches pas encore ouvertes aux propriétaires.
+     *
+     * @return list<OwnerStatementData>
+     */
     public function index(Request $request, string $id, ListOwnerVehicleStatements $list): array
     {
         return $this->guard($request, 'la liste des fiches de rémunération',
@@ -30,6 +40,18 @@ final class StatementController
             fn () => $list($request->user()->id, $id));
     }
 
+    /**
+     * Le PDF d'une fiche de rémunération.
+     *
+     * Trois téléchargements par fiche ; au-delà, la fiche se redemande à l'agence. La portée passe
+     * par le véhicule du propriétaire.
+     *
+     * `404` : fiche d'autrui, brouillon, fiche annulée, ou fiches pas encore ouvertes aux propriétaires (jamais `403`).
+     * `409 STATEMENT_NOT_READY` : le PDF est encore en préparation ; réessayer un peu plus tard.
+     * `410 STATEMENT_PDF_EXPIRED` : le PDF a été effacé au bout d'un an.
+     * `403 STATEMENT_DOWNLOAD_LIMIT` : les trois téléchargements sont faits.
+     */
+    #[FileResponse('application/pdf')]
     public function pdf(Request $request, string $id, DownloadOwnerStatementPdf $download): Response
     {
         return $this->guard($request, 'le PDF d\'une fiche de rémunération',

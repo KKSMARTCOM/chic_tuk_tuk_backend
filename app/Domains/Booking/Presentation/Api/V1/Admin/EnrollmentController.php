@@ -9,6 +9,7 @@ use App\Domains\Booking\Application\Data\AdminBookingDetailData;
 use App\Domains\Booking\Application\Data\SubmitEnrollmentData;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
+use App\Shared\Http\ApiDocs\FileResponse;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
@@ -78,6 +79,7 @@ final class EnrollmentController
      * `410 ENROLLMENT_ID_DOCUMENT_PURGED` : effacée 3 mois après la fin de l'abonnement. `404`
      * : pas de pièce.
      */
+    #[FileResponse]
     public function idDocument(Request $request, string $bookingId): Response
     {
         return $this->guard($request, 'le téléchargement d\'une pièce d\'identité', 'La pièce n\'a pas pu être téléchargée.', 'ENROLLMENT_ID_DOCUMENT_FAILED', function () use ($bookingId) {

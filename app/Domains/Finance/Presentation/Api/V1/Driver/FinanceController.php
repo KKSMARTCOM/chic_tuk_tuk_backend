@@ -7,6 +7,7 @@ use App\Domains\Finance\Application\Data\DriverFinanceData;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 
 /** GET /driver/finance — situation financière de l'agent authentifié. */
@@ -15,6 +16,15 @@ final class FinanceController
 {
     use GuardsInternalFailures;
 
+    /**
+     * La situation financière de l'agent connecté.
+     *
+     * Gains des courses, commissions dues et payées, revenu d'abonnement, et ses paiements validés
+     * de commission et d'abonnement, 20 par page, du plus récent au plus ancien.
+     *
+     * `409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.
+     */
+    #[QueryParameter('page', 'Numéro de page des paiements.', type: 'int', default: 1)]
     public function __invoke(Request $request, BuildDriverFinanceOverview $build): DriverFinanceData
     {
         return $this->guard($request, 'la situation financière de l\'agent',

@@ -5,6 +5,7 @@ namespace App\Domains\Finance\Presentation\Api\V1\Owner;
 use App\Domains\Finance\Application\Actions\FindOwnerDisbursementProof;
 use App\Domains\Finance\Application\Actions\ShowOwnerDisbursements;
 use App\Domains\Finance\Application\Data\OwnerDisbursementsData;
+use App\Shared\Http\ApiDocs\FileResponse;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
@@ -22,12 +23,28 @@ final class DisbursementController
 
     private const FAILED = 'Les versements n\'ont pas pu être chargés. Réessayez.';
 
+    /**
+     * Les versements reçus pour un véhicule.
+     *
+     * Le résumé (cumul du revenu net, revenu versé, dû) ne porte jamais de montant négatif ; chaque
+     * versement porte sa date (`paid_on`, un jour du Bénin), son montant et `has_proof`. Seulement
+     * les contrats du propriétaire sur ce véhicule. `summary` et `disbursements` valent `null` tant
+     * que les fiches ne sont pas ouvertes aux propriétaires.
+     *
+     * `404` : véhicule qui n'est pas le sien (jamais `403`).
+     */
     public function index(Request $request, string $id, ShowOwnerDisbursements $show): OwnerDisbursementsData
     {
         return $this->guard($request, 'la lecture des versements', self::FAILED, 'OWNER_DISBURSEMENTS_READ_FAILED',
             fn () => $show($request->user()->id, $id));
     }
 
+    /**
+     * La preuve d'un versement.
+     *
+     * `404` : versement d'autrui, annulé, sans preuve, ou fiches pas encore ouvertes aux propriétaires (jamais `403`).
+     */
+    #[FileResponse]
     public function proof(Request $request, string $id, FindOwnerDisbursementProof $find): StreamedResponse
     {
         return $this->guard($request, 'la preuve d\'un versement', self::FAILED, 'OWNER_DISBURSEMENT_PROOF_FAILED',

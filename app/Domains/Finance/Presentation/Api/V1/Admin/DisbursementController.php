@@ -14,6 +14,7 @@ use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Domains\Fleet\Application\Actions\AttachPreparationProof;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiDocs\BodyFromRules;
+use App\Shared\Http\ApiDocs\FileResponse;
 use App\Shared\Http\GuardsInternalFailures;
 use App\Shared\Support\BeninDate;
 use Dedoc\Scramble\Attributes\Group;
@@ -40,19 +41,43 @@ final class DisbursementController
         private readonly FinanceNotifications $notifier,
     ) {}
 
+    /**
+     * Les versements faits au propriétaire d'un contrat.
+     *
+     * Avec le résumé : cumul du revenu net (soldes dus des fiches validées), revenu versé, et dû —
+     * la différence, négative si une fiche a été annulée après des versements. `paid_on` est un
+     * jour du Bénin, sans heure.
+     *
+     * `404` : contrat introuvable.
+     */
     public function index(Request $request, string $contractId): AdminDisbursementsData
     {
         return $this->guard($request, 'la lecture des versements', self::FAILED, 'ADMIN_DISBURSEMENT_FAILED',
             fn () => AdminDisbursementsData::forContract(VehicleContract::findOrFail($contractId)));
     }
 
-    /** Les contrats proposés au type « Versement propriétaire » de l'ajout d'un paiement. */
+    /**
+     * Les contrats auxquels un versement peut être fait.
+     *
+     * Ceux qui ont au moins une fiche validée, avec propriétaire, immatriculation et dû.
+     */
     public function contracts(Request $request, ListDisbursableContracts $list): DisbursableContractsData
     {
         return $this->guard($request, 'la lecture des contrats à verser', self::FAILED, 'ADMIN_DISBURSEMENT_FAILED',
             fn () => $list());
     }
 
+    /**
+     * Enregistrer un versement au propriétaire.
+     *
+     * Corps en `multipart/form-data` : la preuve (`proof`, PDF ou image, 10 Mo au plus) est un
+     * fichier. `paid_on` est un jour du Bénin, jamais dans le futur ni avant le début du contrat.
+     * Le propriétaire est prévenu, et reçoit un e-mail avec la preuve, si le versement est daté du
+     * jour de la mise en service des notifications ou après, et si les fiches lui sont visibles.
+     *
+     * `404` : contrat introuvable.
+     * `422 DISBURSEMENT_EXCEEDS_OUTSTANDING` : le montant dépasse le dû, rendu dans `outstanding`.
+     */
     #[BodyFromRules(rulesMethod: 'rules', mediaType: 'multipart/form-data')]
     public function store(Request $request, string $contractId, RecordDisbursement $record): AdminDisbursementsData
     {
@@ -68,6 +93,16 @@ final class DisbursementController
         });
     }
 
+    /**
+     * Corriger un versement.
+     *
+     * Corps en `multipart/form-data`, tous les champs facultatifs ; `remove_proof` retire la preuve.
+     * Un client qui ne sait pas envoyer de multipart en PATCH envoie un POST avec `_method=PATCH`.
+     * Aucune notification.
+     *
+     * `409 DISBURSEMENT_CANCELLED` : un versement annulé ne se corrige plus.
+     * `422 DISBURSEMENT_EXCEEDS_OUTSTANDING` : le montant dépasse le dû plus l'ancien montant.
+     */
     #[BodyFromRules(rulesMethod: 'updateRules', mediaType: 'multipart/form-data')]
     public function update(Request $request, string $id, UpdateDisbursement $update): AdminDisbursementsData
     {
@@ -84,6 +119,14 @@ final class DisbursementController
         });
     }
 
+    /**
+     * Annuler un versement, avec un motif.
+     *
+     * Il reste visible et ne compte plus dans le revenu versé ; un versement ne se supprime jamais.
+     * Aucune notification.
+     *
+     * `409 DISBURSEMENT_CANCELLED` : déjà annulé.
+     */
     #[BodyFromRules(rulesMethod: 'cancelRules')]
     public function cancel(Request $request, string $id, CancelDisbursement $cancel): AdminDisbursementsData
     {
@@ -96,6 +139,12 @@ final class DisbursementController
         });
     }
 
+    /**
+     * La preuve d'un versement.
+     *
+     * `404` : versement introuvable, sans preuve, ou fichier disparu.
+     */
+    #[FileResponse]
     public function proof(Request $request, string $id): StreamedResponse
     {
         return $this->guard($request, 'le téléchargement de la preuve d\'un versement', self::FAILED, 'ADMIN_DISBURSEMENT_FAILED', function () use ($id) {

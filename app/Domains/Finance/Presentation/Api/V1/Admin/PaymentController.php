@@ -36,6 +36,7 @@ use App\Shared\Http\ApiDocs\NoContent;
 use App\Shared\Http\GuardsInternalFailures;
 use Carbon\Carbon;
 use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Collection;
@@ -55,32 +56,83 @@ final class PaymentController
     /** Chaque écriture est tracée APRÈS sa réussite : voir `FinanceJournal`. */
     public function __construct(private readonly FinanceJournal $journal) {}
 
+    /**
+     * La liste des paiements.
+     *
+     * Paginée et triée par l'API, avec les compteurs de tout l'ensemble filtré (pas de la page).
+     * Les paiements annulés sont masqués tant que `filter[status]` n'est pas donné.
+     * `payment_date` est un jour du Bénin, sans heure.
+     *
+     * `400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste.
+     */
+    #[QueryParameter('filter[driver_id]', 'L\'agent (identifiant de l\'agent, pas de son compte).', type: 'string')]
+    #[QueryParameter('filter[status]', 'Un statut : `pending`, `completed`, `cancelled`, `failed`. Sans lui, les annulés sont masqués.', type: 'string')]
+    #[QueryParameter('filter[payment_type]', 'Un type : `commission`, `contract`, `subscription_revenue`.', type: 'string')]
+    #[QueryParameter('filter[search]', 'Contenu dans le nom de l\'agent ou la référence, sans casse.', type: 'string')]
+    #[QueryParameter('filter[date_from]', 'Paiements datés de ce jour ou après (`AAAA-MM-JJ`).', type: 'string')]
+    #[QueryParameter('filter[date_to]', 'Paiements datés de ce jour ou avant (`AAAA-MM-JJ`).', type: 'string')]
+    #[QueryParameter('filter[owner_id]', 'Les paiements de contrat qui reviennent à ce propriétaire, sans ceux qui reviennent à l\'agence.', type: 'string')]
+    #[QueryParameter('filter[anomaly]', 'Une anomalie à nettoyer : `no_month`, `no_contract`, `stopped_day`, `duplicate`, `pending_past`.', type: 'string')]
+    #[QueryParameter('sort', 'Un de `amount`, `payment_date`, `created_at` ; `-` devant pour l\'ordre décroissant. Par défaut `-payment_date`, puis `-created_at`.', type: 'string', default: '-payment_date')]
+    #[QueryParameter('page', 'Numéro de page.', type: 'int', default: 1)]
+    #[QueryParameter('per_page', 'Paiements par page, au plus 100.', type: 'int', default: 25)]
     public function index(Request $request, ListPayments $list): AdminPaymentPageData
     {
         return $this->guard($request, 'la liste des paiements', 'La liste des paiements n\'a pas pu être chargée. Réessayez.', 'ADMIN_PAYMENTS_FAILED',
             fn () => $list($request->query()));
     }
 
-    /** @return list<AdminPaymentDriverOptionData> */
+    /**
+     * Les agents à qui l'on peut saisir un paiement.
+     *
+     * Par défaut, les agents sous contrat agent actif. `type=contract` : tous ceux qui en ont eu un,
+     * même terminé ; `type=subscription_revenue` : ceux à qui un revenu d'abonnement reste dû.
+     *
+     * @return list<AdminPaymentDriverOptionData>
+     */
+    #[QueryParameter('type', 'Le type de paiement à saisir : `contract` ou `subscription_revenue` ; absent, les agents sous contrat actif.', type: 'string')]
     public function payableDrivers(Request $request, ListPayableDrivers $list): array
     {
         return $this->guard($request, 'la liste des agents payables', 'Les agents n\'ont pas pu être chargés. Réessayez.', 'PAYABLE_DRIVERS_FAILED',
             fn () => $list($request->query('type')));
     }
 
-    /** @return list<AdminPaymentSubscriptionOptionData> */
+    /**
+     * Les abonnements d'un agent pour lesquels un revenu d'abonnement peut être saisi.
+     *
+     * @return list<AdminPaymentSubscriptionOptionData>
+     */
     public function payableDriverSubscriptions(Request $request, string $driverId, ListDriverSubscriptionPaymentOptions $list): array
     {
         return $this->guard($request, 'les abonnements payables de l’agent', 'Les abonnements payables n\'ont pas pu être chargés. Réessayez.', 'PAYABLE_SUBSCRIPTIONS_FAILED',
             fn () => $list($driverId));
     }
 
+    /**
+     * La fiche d'un paiement.
+     *
+     * Avec la situation de l'agent : commissions dues et payées, paiements de son contrat agent en
+     * cours (à défaut le dernier), revenu d'abonnement.
+     *
+     * `404` : paiement introuvable.
+     */
     public function show(Request $request, string $paymentId, ShowPaymentDetail $show): AdminPaymentDetailData
     {
         return $this->guard($request, 'la fiche du paiement', 'Ce paiement n\'a pas pu être chargé. Réessayez.', 'ADMIN_PAYMENT_FAILED',
             fn () => $show($paymentId));
     }
 
+    /**
+     * Saisir un paiement.
+     *
+     * Il naît en attente. Un paiement de contrat porte le contrat agent (`driver_contract_id`, même
+     * terminé) et prend le mois de sa date. `payment_date` est un jour du Bénin, sans heure.
+     *
+     * `409 PAYMENT_EXCEEDS_BALANCE` : le montant dépasse ce qui reste dû (commission, solde du contrat).
+     * `409 PAYMENT_WITHOUT_CONTRACT` : paiement de contrat sans contrat agent.
+     * `409 SUBSCRIPTION_REQUIRED`, `409 SUBSCRIPTION_REVENUE_NOT_FOUND` : revenu d'abonnement sans abonnement valable.
+     * `422` : date avant le début du contrat, contrat d'un autre agent, encaissement qu'une fiche déjà arrêtée aurait dû compter.
+     */
     #[Created]
     public function store(Request $request, CreatePaymentData $data, ShowPaymentDetail $show, CreatePayment $create): AdminPaymentDetailData
     {
@@ -93,6 +145,15 @@ final class PaymentController
             });
     }
 
+    /**
+     * Modifier un paiement en attente.
+     *
+     * Ni le type, ni l'agent, ni le contrat, ni le statut ne changent.
+     *
+     * `409 PAYMENT_NOT_EDITABLE` : le paiement n'est plus en attente.
+     * `409 PAYMENT_EXCEEDS_BALANCE` : le montant dépasse ce qui reste dû.
+     * `409 PAYMENT_SUBSCRIPTION_IMMUTABLE` : l'abonnement d'un revenu d'abonnement ne change pas.
+     */
     public function update(Request $request, string $paymentId, UpdatePaymentData $data, ShowPaymentDetail $show, UpdatePayment $updatePayment): AdminPaymentDetailData
     {
         return $this->guard($request, 'la modification du paiement', 'Ce paiement n\'a pas pu être modifié.', 'PAYMENT_UPDATE_FAILED',
@@ -104,6 +165,15 @@ final class PaymentController
             });
     }
 
+    /**
+     * Valider un paiement en attente.
+     *
+     * L'agent est prévenu. `collected_on`, la date d'encaissement, est un jour du Bénin ; sans elle,
+     * le paiement compte comme encaissé.
+     *
+     * `409 PAYMENT_NOT_PENDING` : le paiement n'est pas en attente.
+     * `422` sur `collected_on` : une fiche déjà arrêtée aurait dû compter cet encaissement.
+     */
     public function validatePayment(Request $request, string $paymentId, ValidatePaymentData $data, ShowPaymentDetail $show, ValidatePayment $validate): AdminPaymentDetailData
     {
         return $this->guard($request, 'la validation du paiement', 'Ce paiement n\'a pas pu être validé.', 'PAYMENT_VALIDATE_FAILED',
@@ -115,7 +185,14 @@ final class PaymentController
             });
     }
 
-    /** Valider en groupe, à une date d'encaissement — silencieux par défaut (2026-10-01). */
+    /**
+     * Valider des paiements en groupe, à une même date d'encaissement.
+     *
+     * Silencieux, sauf `notify_drivers` : chaque agent est alors prévenu une fois par paiement.
+     * Tout ou rien.
+     *
+     * `409 PAYMENT_NOT_PENDING` : l'un des paiements n'est pas en attente.
+     */
     public function validateBatch(Request $request, ValidatePaymentsBatchData $data, ValidatePaymentsBatch $validate): PaymentsValidatedData
     {
         return $this->guard($request, 'la validation groupée des paiements', 'Les paiements n\'ont pas pu être validés.', 'PAYMENTS_BATCH_VALIDATE_FAILED',
@@ -127,7 +204,15 @@ final class PaymentController
             });
     }
 
-    /** Annuler en groupe, avec un motif — silencieux par défaut (2026-10-01). */
+    /**
+     * Annuler des paiements en groupe, avec un motif.
+     *
+     * Silencieux, sauf `notify_drivers`. Tout ou rien.
+     *
+     * `409 PAYMENT_NOT_FOUND` : l'un des paiements n'existe pas.
+     * `409 PAYMENT_ALREADY_CANCELLED` : l'un d'eux est déjà annulé.
+     * `409 PAYMENT_IN_VALIDATED_STATEMENT` : l'un d'eux est compté dans une fiche de rémunération validée.
+     */
     public function cancelBatch(Request $request, CancelPaymentsBatchData $data, CancelPaymentsBatch $cancel): PaymentsCancelledData
     {
         return $this->guard($request, 'l\'annulation groupée des paiements', 'Les paiements n\'ont pas pu être annulés.', 'PAYMENTS_BATCH_CANCEL_FAILED',
@@ -140,8 +225,12 @@ final class PaymentController
     }
 
     /**
-     * Vider les paiements de contrat annulés — `purge-payments`, l'administrateur seul (2026-10-01) ;
-     * tous, ou la sélection de la liste (2026-11-03).
+     * Vider les paiements de contrat annulés.
+     *
+     * Tous, ou seulement `payment_ids`, tout ou rien. Réservé à l'administrateur.
+     *
+     * `409 PAYMENT_NOT_FOUND` : un paiement de la sélection n'existe pas.
+     * `409 PAYMENT_NOT_CANCELLED` : un paiement de la sélection n'est pas annulé, ou est une commission.
      */
     public function purgeCancelled(Request $request, PurgeCancelledPaymentsData $data, PurgeCancelledPayments $purge): PurgedData
     {
@@ -156,6 +245,15 @@ final class PaymentController
             });
     }
 
+    /**
+     * Corriger la date d'encaissement d'un paiement validé.
+     *
+     * `collected_on` est un jour du Bénin.
+     *
+     * `409 PAYMENT_NOT_COLLECTED` : le paiement n'est pas validé.
+     * `409 PAYMENT_IN_VALIDATED_STATEMENT` : il est compté dans une fiche de rémunération validée.
+     * `422` sur `collected_on` : une fiche déjà arrêtée aurait dû compter cet encaissement.
+     */
     public function correctCollectionDate(Request $request, string $paymentId, CorrectCollectionDateData $data, ShowPaymentDetail $show, CorrectCollectionDate $correct): AdminPaymentDetailData
     {
         return $this->guard($request, 'la correction de la date d\'encaissement', 'La date d\'encaissement n\'a pas pu être corrigée.', 'PAYMENT_COLLECTED_ON_FAILED',
@@ -167,6 +265,14 @@ final class PaymentController
             });
     }
 
+    /**
+     * Annuler un paiement.
+     *
+     * L'agent est prévenu. Un paiement annulé ne compte plus comme payé.
+     *
+     * `409 PAYMENT_ALREADY_CANCELLED` : déjà annulé.
+     * `409 PAYMENT_IN_VALIDATED_STATEMENT` : compté dans une fiche de rémunération validée ; annuler la fiche le libère.
+     */
     public function cancel(Request $request, string $paymentId, ShowPaymentDetail $show, CancelPayment $cancelPayment): AdminPaymentDetailData
     {
         return $this->guard($request, 'l\'annulation du paiement', 'Ce paiement n\'a pas pu être annulé.', 'PAYMENT_CANCEL_FAILED',
@@ -178,6 +284,11 @@ final class PaymentController
             });
     }
 
+    /**
+     * Supprimer un paiement en attente.
+     *
+     * `409 PAYMENT_NOT_DELETABLE` : seul un paiement en attente se supprime ; un paiement validé s'annule.
+     */
     #[NoContent]
     public function destroy(Request $request, string $paymentId, DeletePayment $deletePayment): Response
     {

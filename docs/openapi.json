@@ -23,10 +23,19 @@
             "name": "Identity \u2014 Compte"
         },
         {
+            "name": "Finance \u2014 Propri\u00e9taire"
+        },
+        {
             "name": "Booking \u2014 Agent"
         },
         {
+            "name": "Finance \u2014 Agent"
+        },
+        {
             "name": "Booking \u2014 Admin"
+        },
+        {
+            "name": "Finance \u2014 Admin"
         },
         {
             "name": "Identity \u2014 Admin"
@@ -621,11 +630,12 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "",
+                        "description": "Le fichier.",
                         "content": {
-                            "application/json": {
+                            "application/octet-stream": {
                                 "schema": {
-                                    "type": "object"
+                                    "type": "string",
+                                    "format": "binary"
                                 }
                             }
                         }
@@ -1805,6 +1815,1719 @@
                     }
                 },
                 "security": []
+            }
+        },
+        "/admin/vehicle-contracts/{contractId}/disbursements": {
+            "get": {
+                "operationId": "v1.admin.vehicle-contracts.disbursements.index",
+                "description": "Avec le r\u00e9sum\u00e9 : cumul du revenu net (soldes dus des fiches valid\u00e9es), revenu vers\u00e9, et d\u00fb \u2014\nla diff\u00e9rence, n\u00e9gative si une fiche a \u00e9t\u00e9 annul\u00e9e apr\u00e8s des versements. `paid_on` est un\njour du B\u00e9nin, sans heure.\n\n`404` : contrat introuvable.\n\n**Permission :** `view-disbursements`",
+                "summary": "Les versements faits au propri\u00e9taire d'un contrat",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminDisbursementsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDisbursementsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.vehicle-contracts.disbursements.store",
+                "description": "Corps en `multipart/form-data` : la preuve (`proof`, PDF ou image, 10 Mo au plus) est un\nfichier. `paid_on` est un jour du B\u00e9nin, jamais dans le futur ni avant le d\u00e9but du contrat.\nLe propri\u00e9taire est pr\u00e9venu, et re\u00e7oit un e-mail avec la preuve, si le versement est dat\u00e9 du\njour de la mise en service des notifications ou apr\u00e8s, et si les fiches lui sont visibles.\n\n`404` : contrat introuvable.\n`422 DISBURSEMENT_EXCEEDS_OUTSTANDING` : le montant d\u00e9passe le d\u00fb, rendu dans `outstanding`.\n\n**Permission :** `create-disbursements`",
+                "summary": "Enregistrer un versement au propri\u00e9taire",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "paid_on": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "amount": {
+                                        "type": "number"
+                                    },
+                                    "method": {
+                                        "type": "string",
+                                        "enum": [
+                                            "mobile_money",
+                                            "bank_transfer"
+                                        ]
+                                    },
+                                    "reference": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 100
+                                    },
+                                    "note": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 1000
+                                    },
+                                    "proof": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "binary",
+                                        "contentMediaType": "application/octet-stream",
+                                        "description": "Maximum file size: 10240 kilobytes."
+                                    }
+                                },
+                                "required": [
+                                    "paid_on",
+                                    "amount",
+                                    "method"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminDisbursementsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDisbursementsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/disbursements/contracts": {
+            "get": {
+                "operationId": "v1.admin.disbursements.contracts",
+                "description": "Ceux qui ont au moins une fiche valid\u00e9e, avec propri\u00e9taire, immatriculation et d\u00fb.\n\n**Permission :** `create-disbursements`",
+                "summary": "Les contrats auxquels un versement peut \u00eatre fait",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DisbursableContractsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DisbursableContractsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/disbursements/{id}/proof": {
+            "get": {
+                "operationId": "v1.admin.disbursements.proof",
+                "description": "`404` : versement introuvable, sans preuve, ou fichier disparu.\n\n**Permission :** `view-disbursements`",
+                "summary": "La preuve d'un versement",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Le fichier.",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/disbursements/{id}": {
+            "patch": {
+                "operationId": "v1.admin.disbursements.update",
+                "description": "Corps en `multipart/form-data`, tous les champs facultatifs ; `remove_proof` retire la preuve.\nUn client qui ne sait pas envoyer de multipart en PATCH envoie un POST avec `_method=PATCH`.\nAucune notification.\n\n`409 DISBURSEMENT_CANCELLED` : un versement annul\u00e9 ne se corrige plus.\n`422 DISBURSEMENT_EXCEEDS_OUTSTANDING` : le montant d\u00e9passe le d\u00fb plus l'ancien montant.\n\n**Permission :** `edit-disbursements`",
+                "summary": "Corriger un versement",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "paid_on": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "amount": {
+                                        "type": "number"
+                                    },
+                                    "method": {
+                                        "type": "string",
+                                        "enum": [
+                                            "mobile_money",
+                                            "bank_transfer"
+                                        ]
+                                    },
+                                    "reference": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 100
+                                    },
+                                    "note": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "maxLength": 1000
+                                    },
+                                    "proof": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "binary",
+                                        "contentMediaType": "application/octet-stream",
+                                        "description": "Maximum file size: 10240 kilobytes."
+                                    },
+                                    "remove_proof": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminDisbursementsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDisbursementsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/disbursements/{id}/cancel": {
+            "post": {
+                "operationId": "v1.admin.disbursements.cancel",
+                "description": "Il reste visible et ne compte plus dans le revenu vers\u00e9 ; un versement ne se supprime jamais.\nAucune notification.\n\n`409 DISBURSEMENT_CANCELLED` : d\u00e9j\u00e0 annul\u00e9.\n\n**Permission :** `edit-disbursements`",
+                "summary": "Annuler un versement, avec un motif",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "reason": {
+                                        "type": "string",
+                                        "maxLength": 1000
+                                    }
+                                },
+                                "required": [
+                                    "reason"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminDisbursementsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDisbursementsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/commissions": {
+            "get": {
+                "operationId": "v1.admin.commissions.index",
+                "description": "Une commission na\u00eet de chaque course termin\u00e9e. Pagin\u00e9e et tri\u00e9e par l'API ; les compteurs\nportent sur tout l'ensemble filtr\u00e9.\n\n`400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste.\n\n**Permission :** `view-commissions`",
+                "summary": "La liste des commissions",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[driver_id]",
+                        "in": "query",
+                        "description": "L'agent (identifiant de l'agent, pas de son compte).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "description": "`active` (due) ou `cancelled` (annul\u00e9e).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[search]",
+                        "in": "query",
+                        "description": "Contenu dans le nom de l'agent ou le num\u00e9ro de la course, sans casse.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Un de `amount`, `date`, `created_at` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-created_at`.",
+                        "schema": {
+                            "type": "string",
+                            "default": "-created_at"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Commissions par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminCommissionPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminCommissionPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/commissions/{commissionId}": {
+            "get": {
+                "operationId": "v1.admin.commissions.show",
+                "description": "`404` : commission introuvable.\n\n**Permission :** `view-commissions`",
+                "summary": "La fiche d'une commission",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "commissionId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminCommissionData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminCommissionData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/commissions/{commissionId}/cancel": {
+            "post": {
+                "operationId": "v1.admin.commissions.cancel",
+                "description": "Une commission ne se supprime pas : annul\u00e9e, elle reste visible et ne compte plus dans ce que\nl'agent doit. R\u00e9serv\u00e9 \u00e0 l'administrateur.\n\n`409 COMMISSION_ALREADY_CANCELLED` : d\u00e9j\u00e0 annul\u00e9e.\n\n**Permission :** `delete-commissions`",
+                "summary": "Annuler une commission",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "commissionId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminCommissionData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminCommissionData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/payments/payable-drivers": {
+            "get": {
+                "operationId": "v1.admin.payments.payable-drivers",
+                "description": "Par d\u00e9faut, les agents sous contrat agent actif. `type=contract` : tous ceux qui en ont eu un,\nm\u00eame termin\u00e9 ; `type=subscription_revenue` : ceux \u00e0 qui un revenu d'abonnement reste d\u00fb.\n\n**Permission :** `create-payments`",
+                "summary": "Les agents \u00e0 qui l'on peut saisir un paiement",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "type",
+                        "in": "query",
+                        "description": "Le type de paiement \u00e0 saisir : `contract` ou `subscription_revenue` ; absent, les agents sous contrat actif.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AdminPaymentDriverOptionData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/payments/payable-drivers/{driverId}/subscriptions": {
+            "get": {
+                "operationId": "v1.admin.payments.payable-driver-subscriptions",
+                "description": "**Permission :** `create-payments`",
+                "summary": "Les abonnements d'un agent pour lesquels un revenu d'abonnement peut \u00eatre saisi",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "driverId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AdminPaymentSubscriptionOptionData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/payments": {
+            "get": {
+                "operationId": "v1.admin.payments.index",
+                "description": "Pagin\u00e9e et tri\u00e9e par l'API, avec les compteurs de tout l'ensemble filtr\u00e9 (pas de la page).\nLes paiements annul\u00e9s sont masqu\u00e9s tant que `filter[status]` n'est pas donn\u00e9.\n`payment_date` est un jour du B\u00e9nin, sans heure.\n\n`400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste.\n\n**Permission :** `view-payments`",
+                "summary": "La liste des paiements",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[driver_id]",
+                        "in": "query",
+                        "description": "L'agent (identifiant de l'agent, pas de son compte).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "description": "Un statut : `pending`, `completed`, `cancelled`, `failed`. Sans lui, les annul\u00e9s sont masqu\u00e9s.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[payment_type]",
+                        "in": "query",
+                        "description": "Un type : `commission`, `contract`, `subscription_revenue`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[search]",
+                        "in": "query",
+                        "description": "Contenu dans le nom de l'agent ou la r\u00e9f\u00e9rence, sans casse.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[date_from]",
+                        "in": "query",
+                        "description": "Paiements dat\u00e9s de ce jour ou apr\u00e8s (`AAAA-MM-JJ`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[date_to]",
+                        "in": "query",
+                        "description": "Paiements dat\u00e9s de ce jour ou avant (`AAAA-MM-JJ`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[owner_id]",
+                        "in": "query",
+                        "description": "Les paiements de contrat qui reviennent \u00e0 ce propri\u00e9taire, sans ceux qui reviennent \u00e0 l'agence.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[anomaly]",
+                        "in": "query",
+                        "description": "Une anomalie \u00e0 nettoyer : `no_month`, `no_contract`, `stopped_day`, `duplicate`, `pending_past`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Un de `amount`, `payment_date`, `created_at` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-payment_date`, puis `-created_at`.",
+                        "schema": {
+                            "type": "string",
+                            "default": "-payment_date"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Paiements par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminPaymentPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPaymentPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.payments.store",
+                "description": "Il na\u00eet en attente. Un paiement de contrat porte le contrat agent (`driver_contract_id`, m\u00eame\ntermin\u00e9) et prend le mois de sa date. `payment_date` est un jour du B\u00e9nin, sans heure.\n\n`409 PAYMENT_EXCEEDS_BALANCE` : le montant d\u00e9passe ce qui reste d\u00fb (commission, solde du contrat).\n`409 PAYMENT_WITHOUT_CONTRACT` : paiement de contrat sans contrat agent.\n`409 SUBSCRIPTION_REQUIRED`, `409 SUBSCRIPTION_REVENUE_NOT_FOUND` : revenu d'abonnement sans abonnement valable.\n`422` : date avant le d\u00e9but du contrat, contrat d'un autre agent, encaissement qu'une fiche d\u00e9j\u00e0 arr\u00eat\u00e9e aurait d\u00fb compter.\n\n**Permission :** `create-payments`",
+                "summary": "Saisir un paiement",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreatePaymentData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`AdminPaymentDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPaymentDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/payments/{paymentId}": {
+            "get": {
+                "operationId": "v1.admin.payments.show",
+                "description": "Avec la situation de l'agent : commissions dues et pay\u00e9es, paiements de son contrat agent en\ncours (\u00e0 d\u00e9faut le dernier), revenu d'abonnement.\n\n`404` : paiement introuvable.\n\n**Permission :** `view-payments`",
+                "summary": "La fiche d'un paiement",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "paymentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminPaymentDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPaymentDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.admin.payments.update",
+                "description": "Ni le type, ni l'agent, ni le contrat, ni le statut ne changent.\n\n`409 PAYMENT_NOT_EDITABLE` : le paiement n'est plus en attente.\n`409 PAYMENT_EXCEEDS_BALANCE` : le montant d\u00e9passe ce qui reste d\u00fb.\n`409 PAYMENT_SUBSCRIPTION_IMMUTABLE` : l'abonnement d'un revenu d'abonnement ne change pas.\n\n**Permission :** `edit-payments`",
+                "summary": "Modifier un paiement en attente",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "paymentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdatePaymentData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminPaymentDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPaymentDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.payments.destroy",
+                "description": "`409 PAYMENT_NOT_DELETABLE` : seul un paiement en attente se supprime ; un paiement valid\u00e9 s'annule.\n\n**Permission :** `delete-payments`",
+                "summary": "Supprimer un paiement en attente",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "paymentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/payments/validate-batch": {
+            "post": {
+                "operationId": "v1.admin.payments.validate-batch",
+                "description": "Silencieux, sauf `notify_drivers` : chaque agent est alors pr\u00e9venu une fois par paiement.\nTout ou rien.\n\n`409 PAYMENT_NOT_PENDING` : l'un des paiements n'est pas en attente.\n\n**Permission :** `edit-payments`",
+                "summary": "Valider des paiements en groupe, \u00e0 une m\u00eame date d'encaissement",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ValidatePaymentsBatchData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PaymentsValidatedData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentsValidatedData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/payments/cancel-batch": {
+            "post": {
+                "operationId": "v1.admin.payments.cancel-batch",
+                "description": "Silencieux, sauf `notify_drivers`. Tout ou rien.\n\n`409 PAYMENT_NOT_FOUND` : l'un des paiements n'existe pas.\n`409 PAYMENT_ALREADY_CANCELLED` : l'un d'eux est d\u00e9j\u00e0 annul\u00e9.\n`409 PAYMENT_IN_VALIDATED_STATEMENT` : l'un d'eux est compt\u00e9 dans une fiche de r\u00e9mun\u00e9ration valid\u00e9e.\n\n**Permission :** `edit-payments`",
+                "summary": "Annuler des paiements en groupe, avec un motif",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelPaymentsBatchData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PaymentsCancelledData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PaymentsCancelledData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/payments/{paymentId}/collected-on": {
+            "patch": {
+                "operationId": "v1.admin.payments.collected-on",
+                "description": "`collected_on` est un jour du B\u00e9nin.\n\n`409 PAYMENT_NOT_COLLECTED` : le paiement n'est pas valid\u00e9.\n`409 PAYMENT_IN_VALIDATED_STATEMENT` : il est compt\u00e9 dans une fiche de r\u00e9mun\u00e9ration valid\u00e9e.\n`422` sur `collected_on` : une fiche d\u00e9j\u00e0 arr\u00eat\u00e9e aurait d\u00fb compter cet encaissement.\n\n**Permission :** `edit-payments`",
+                "summary": "Corriger la date d'encaissement d'un paiement valid\u00e9",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "paymentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CorrectCollectionDateData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminPaymentDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPaymentDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/payments/{paymentId}/validate": {
+            "post": {
+                "operationId": "v1.admin.payments.validate",
+                "description": "L'agent est pr\u00e9venu. `collected_on`, la date d'encaissement, est un jour du B\u00e9nin ; sans elle,\nle paiement compte comme encaiss\u00e9.\n\n`409 PAYMENT_NOT_PENDING` : le paiement n'est pas en attente.\n`422` sur `collected_on` : une fiche d\u00e9j\u00e0 arr\u00eat\u00e9e aurait d\u00fb compter cet encaissement.\n\n**Permission :** `edit-payments`",
+                "summary": "Valider un paiement en attente",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "paymentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ValidatePaymentData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminPaymentDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPaymentDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/payments/{paymentId}/cancel": {
+            "post": {
+                "operationId": "v1.admin.payments.cancel",
+                "description": "L'agent est pr\u00e9venu. Un paiement annul\u00e9 ne compte plus comme pay\u00e9.\n\n`409 PAYMENT_ALREADY_CANCELLED` : d\u00e9j\u00e0 annul\u00e9.\n`409 PAYMENT_IN_VALIDATED_STATEMENT` : compt\u00e9 dans une fiche de r\u00e9mun\u00e9ration valid\u00e9e ; annuler la fiche le lib\u00e8re.\n\n**Permission :** `edit-payments`",
+                "summary": "Annuler un paiement",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "paymentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminPaymentDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPaymentDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/payments/cancelled": {
+            "delete": {
+                "operationId": "v1.admin.payments.purge-cancelled",
+                "description": "Tous, ou seulement `payment_ids`, tout ou rien. R\u00e9serv\u00e9 \u00e0 l'administrateur.\n\n`409 PAYMENT_NOT_FOUND` : un paiement de la s\u00e9lection n'existe pas.\n`409 PAYMENT_NOT_CANCELLED` : un paiement de la s\u00e9lection n'est pas annul\u00e9, ou est une commission.\n\n**Permission :** `purge-payments`",
+                "summary": "Vider les paiements de contrat annul\u00e9s",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "payment_ids[]",
+                        "in": "query",
+                        "schema": {
+                            "type": [
+                                "array",
+                                "null"
+                            ],
+                            "items": {
+                                "type": "string"
+                            }
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PurgedData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PurgedData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/driver-contracts/{id}/payments/preview": {
+            "post": {
+                "operationId": "v1.admin.driver-contracts.payments.preview",
+                "description": "Classe chaque jour de `from` \u00e0 `to` (jours du B\u00e9nin, sans heure) : hors contrat, week-end,\npause de l'agent, immobilisation, d\u00e9j\u00e0 pay\u00e9 (par n'importe quel agent du m\u00eame contrat\npropri\u00e9taire), annul\u00e9, ou \u00e0 g\u00e9n\u00e9rer. Rien n'est \u00e9crit. Le contrat agent peut \u00eatre en cours ou\ntermin\u00e9.\n\n`409 CONTRACT_WITHOUT_DAILY_AMOUNT` : le contrat propri\u00e9taire n'a pas de versement journalier.\n`422` sur `from` : la p\u00e9riode est hors du contrat de l'agent, ou toute \u00e0 venir.\n\n**Permission :** `create-payments`",
+                "summary": "L'aper\u00e7u de la g\u00e9n\u00e9ration des paiements d'une p\u00e9riode, pour un contrat agent",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ContractPaymentPeriodData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ContractPaymentPreviewData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractPaymentPreviewData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/driver-contracts/{id}/payments/generate": {
+            "post": {
+                "operationId": "v1.admin.driver-contracts.payments.generate",
+                "description": "Les jours \u00e0 g\u00e9n\u00e9rer, plus les jours au paiement annul\u00e9 coch\u00e9s dans `regenerate_cancelled`.\n`expected` reprend les jours \u00e0 g\u00e9n\u00e9rer vus dans l'aper\u00e7u : un jour pay\u00e9 entre-temps est saut\u00e9\nsans erreur et rendu dans `skipped`. Aucune notification.\n\n`409 CONTRACT_WITHOUT_DAILY_AMOUNT` : le contrat propri\u00e9taire n'a pas de versement journalier.\n`422` sur `regenerate_cancelled` : un jour coch\u00e9 n'a pas de paiement annul\u00e9.\n\n**Permission :** `create-payments`",
+                "summary": "G\u00e9n\u00e9rer les paiements en attente d'une p\u00e9riode, pour un contrat agent",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GenerateContractPaymentsData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`ContractPaymentGenerationData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ContractPaymentGenerationData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/remuneration-statements/generate": {
+            "post": {
+                "operationId": "v1.admin.remuneration-statements.generate",
+                "description": "Pour tous les contrats commenc\u00e9s et non annul\u00e9s, ou le seul `vehicle_contract_id`. Un contrat qui a d\u00e9j\u00e0 sa fiche du\nmois est saut\u00e9, comme tout mois avant la mise en service des fiches ; `created` compte les brouillons cr\u00e9\u00e9s.\n\n**Permission :** `edit-remuneration-statements`",
+                "summary": "G\u00e9n\u00e9rer les brouillons d'un mois",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GenerateRemunerationStatementsData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`StatementsGeneratedData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/StatementsGeneratedData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/remuneration-statements": {
+            "get": {
+                "operationId": "v1.admin.remuneration-statements.index",
+                "description": "Une fiche par contrat propri\u00e9taire et par mois. Pagin\u00e9e et tri\u00e9e par l'API.\n\n`400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste.\n\n**Permission :** `view-remuneration-statements`",
+                "summary": "La liste des fiches de r\u00e9mun\u00e9ration",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "description": "Un statut : `draft` (brouillon), `validated`, `cancelled`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[month]",
+                        "in": "query",
+                        "description": "Un mois, `AAAA-MM` ; une autre forme est ignor\u00e9e.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[owner_id]",
+                        "in": "query",
+                        "description": "Les fiches des contrats de ce propri\u00e9taire.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Un de `month`, `created_at` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-month`.",
+                        "schema": {
+                            "type": "string",
+                            "default": "-month"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Fiches par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminRemunerationStatementPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminRemunerationStatementPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/remuneration-statements/{id}": {
+            "get": {
+                "operationId": "v1.admin.remuneration-statements.show",
+                "description": "Un brouillon est recalcul\u00e9 \u00e0 chaque lecture depuis les paiements ; une fiche valid\u00e9e rend ses\nchiffres fig\u00e9s et ne se relit plus jamais depuis les paiements. `blocking` annonce ce qui\nemp\u00eache la validation ; `siblings`, les fiches du m\u00eame contrat, mois par mois.\n\n`404` : fiche introuvable.\n\n**Permission :** `view-remuneration-statements`",
+                "summary": "Le d\u00e9tail d'une fiche de r\u00e9mun\u00e9ration",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`RemunerationStatementDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RemunerationStatementDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1.admin.remuneration-statements.update",
+                "description": "Pr\u00e9l\u00e8vements par ligne (`null` : la valeur propos\u00e9e, la charge du mois), restes d'ouverture\n(premi\u00e8re fiche du contrat seulement), r\u00e9paration, note, date d'\u00e9tablissement `issued_on`\n(un jour du B\u00e9nin).\n\n`409 STATEMENT_NOT_DRAFT` : seul un brouillon se modifie ; une fiche valid\u00e9e s'annule.\n`422` : pr\u00e9lever plus que le reste d'une ligne, solde d\u00fb n\u00e9gatif, retenue de r\u00e9paration au-del\u00e0 du reste ou des recettes.\n\n**Permission :** `edit-remuneration-statements`",
+                "summary": "Ajuster un brouillon",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateRemunerationStatementData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`RemunerationStatementDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RemunerationStatementDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/remuneration-statements/{id}/pdf": {
+            "get": {
+                "operationId": "v1.admin.remuneration-statements.pdf",
+                "description": "Un brouillon se rend \u00e0 la vol\u00e9e, sans num\u00e9ro ; une fiche valid\u00e9e rend son PDF rang\u00e9.\nL'administration t\u00e9l\u00e9charge sans limite.\n\n`404` : fiche introuvable.\n`410 STATEMENT_PDF_EXPIRED` : le PDF a \u00e9t\u00e9 effac\u00e9 au bout d'un an ; le r\u00e9g\u00e9n\u00e9rer.\n\n**Permission :** `view-remuneration-statements`",
+                "summary": "Le PDF d'une fiche",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Le fichier.",
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.remuneration-statements.pdf.regenerate",
+                "description": "M\u00eame num\u00e9ro, m\u00eame date ; le compteur de t\u00e9l\u00e9chargements du propri\u00e9taire ne bouge pas.\n\n`409 STATEMENT_NOT_VALIDATED` : seule une fiche valid\u00e9e a un PDF \u00e0 reproduire.\n\n**Permission :** `validate-remuneration-statements`",
+                "summary": "Reproduire le PDF d'une fiche valid\u00e9e depuis ses chiffres fig\u00e9s",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`RemunerationStatementDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RemunerationStatementDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/remuneration-statements/cancelled": {
+            "delete": {
+                "operationId": "v1.admin.remuneration-statements.purge-cancelled",
+                "description": "Leurs num\u00e9ros ne sont jamais r\u00e9attribu\u00e9s. R\u00e9serv\u00e9 \u00e0 l'administrateur.\n\n**Permission :** `purge-remuneration-statements`",
+                "summary": "Vider les fiches annul\u00e9es",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PurgedData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PurgedData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/remuneration-statements/{id}/cancel": {
+            "post": {
+                "operationId": "v1.admin.remuneration-statements.cancel",
+                "description": "Elle garde son num\u00e9ro et son PDF ; ses paiements sont d\u00e9tach\u00e9s et un brouillon la remplace,\nrendu par la r\u00e9ponse. Le propri\u00e9taire est pr\u00e9venu si la fiche lui avait \u00e9t\u00e9 envoy\u00e9e.\nR\u00e9serv\u00e9 \u00e0 l'administrateur.\n\n`409 STATEMENT_NOT_VALIDATED` : seule une fiche valid\u00e9e s'annule.\n`409 STATEMENT_LATER_VALIDATED` : une fiche plus r\u00e9cente du contrat est valid\u00e9e ; l'annuler d'abord.\n`409 STATEMENT_ENDS_CONTRACT` : la fiche a sold\u00e9 le contrat.\n\n**Permission :** `cancel-remuneration-statements`",
+                "summary": "Annuler une fiche valid\u00e9e, avec un motif",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CancelRemunerationStatementData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`RemunerationStatementDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RemunerationStatementDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/remuneration-statements/{id}/validate": {
+            "post": {
+                "operationId": "v1.admin.remuneration-statements.validate",
+                "description": "Le PDF est produit ensuite, en file. Avec `send` (par d\u00e9faut), le propri\u00e9taire est pr\u00e9venu et\nre\u00e7oit la fiche par e-mail ; `send: false` valide sans rien envoyer. `issued_on`, la date\nd'\u00e9tablissement, est un jour du B\u00e9nin.\n\n`409 STATEMENT_NOT_DRAFT` : la fiche n'est plus un brouillon.\n`409 STATEMENT_PREVIOUS_NOT_VALIDATED` : la fiche du mois pr\u00e9c\u00e9dent du m\u00eame contrat doit \u00eatre valid\u00e9e d'abord.\n`409 STATEMENT_MONTH_NOT_OVER` : le mois n'est pas termin\u00e9.\n`409 STATEMENT_AFTER_CONTRACT_END` : le mois est apr\u00e8s la fin du contrat.\n`409 STATEMENT_PAYMENTS_CHANGED` : des paiements ont chang\u00e9 pendant la validation ; recharger.\n`409 STATEMENTS_HIDDEN_FROM_OWNERS` : fiches cach\u00e9es aux propri\u00e9taires ; valider sans envoyer.\n`422` : un \u00e9cart entre recettes et paiements, ou un pr\u00e9l\u00e8vement refus\u00e9 (voir `blocking`).\n\n**Permission :** `validate-remuneration-statements`",
+                "summary": "Valider une fiche : la figer, la num\u00e9roter, rattacher ses paiements",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ValidateRemunerationStatementData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`RemunerationStatementDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RemunerationStatementDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/remuneration-statements/{id}/send": {
+            "post": {
+                "operationId": "v1.admin.remuneration-statements.send",
+                "description": "Le PDF rang\u00e9 repart par e-mail, avec une notification au propri\u00e9taire ; rien n'est recalcul\u00e9.\n\n`409 STATEMENT_NOT_VALIDATED` : seule une fiche valid\u00e9e s'envoie.\n`409 STATEMENT_PDF_EXPIRED` : le PDF a \u00e9t\u00e9 effac\u00e9 ; le r\u00e9g\u00e9n\u00e9rer d'abord.\n`409 STATEMENTS_HIDDEN_FROM_OWNERS` : fiches cach\u00e9es aux propri\u00e9taires.\n\n**Permission :** `validate-remuneration-statements`",
+                "summary": "Envoyer une fiche valid\u00e9e sans envoi, ou la renvoyer",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`RemunerationStatementDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RemunerationStatementDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/driver/finance": {
+            "get": {
+                "operationId": "v1.driver.finance",
+                "description": "Gains des courses, commissions dues et pay\u00e9es, revenu d'abonnement, et ses paiements valid\u00e9s\nde commission et d'abonnement, 20 par page, du plus r\u00e9cent au plus ancien.\n\n`409 DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.",
+                "summary": "La situation financi\u00e8re de l'agent connect\u00e9",
+                "tags": [
+                    "Finance \u2014 Agent"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page des paiements.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DriverFinanceData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DriverFinanceData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/owner/vehicles/{id}/statements": {
+            "get": {
+                "operationId": "v1.owner.vehicles.statements",
+                "description": "Les fiches valid\u00e9es des contrats de ce v\u00e9hicule, de la plus r\u00e9cente \u00e0 la plus ancienne ; ni brouillon ni fiche\nannul\u00e9e.\n\n`404` : v\u00e9hicule qui n'est pas le sien (jamais `403`), ou fiches pas encore ouvertes aux propri\u00e9taires.\n\n**Permission :** `view-own-payments`",
+                "summary": "Les fiches de r\u00e9mun\u00e9ration valid\u00e9es d'un v\u00e9hicule",
+                "tags": [
+                    "Finance \u2014 Propri\u00e9taire"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/OwnerStatementData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/owner/statements/{id}/pdf": {
+            "get": {
+                "operationId": "v1.owner.statements.pdf",
+                "description": "Trois t\u00e9l\u00e9chargements par fiche ; au-del\u00e0, la fiche se redemande \u00e0 l'agence. La port\u00e9e passe\npar le v\u00e9hicule du propri\u00e9taire.\n\n`404` : fiche d'autrui, brouillon, fiche annul\u00e9e, ou fiches pas encore ouvertes aux propri\u00e9taires (jamais `403`).\n`409 STATEMENT_NOT_READY` : le PDF est encore en pr\u00e9paration ; r\u00e9essayer un peu plus tard.\n`410 STATEMENT_PDF_EXPIRED` : le PDF a \u00e9t\u00e9 effac\u00e9 au bout d'un an.\n`403 STATEMENT_DOWNLOAD_LIMIT` : les trois t\u00e9l\u00e9chargements sont faits.\n\n**Permission :** `view-own-payments`",
+                "summary": "Le PDF d'une fiche de r\u00e9mun\u00e9ration",
+                "tags": [
+                    "Finance \u2014 Propri\u00e9taire"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Le fichier.",
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/owner/vehicles/{id}/disbursements": {
+            "get": {
+                "operationId": "v1.owner.vehicles.disbursements",
+                "description": "Le r\u00e9sum\u00e9 (cumul du revenu net, revenu vers\u00e9, d\u00fb) ne porte jamais de montant n\u00e9gatif ; chaque\nversement porte sa date (`paid_on`, un jour du B\u00e9nin), son montant et `has_proof`. Seulement\nles contrats du propri\u00e9taire sur ce v\u00e9hicule. `summary` et `disbursements` valent `null` tant\nque les fiches ne sont pas ouvertes aux propri\u00e9taires.\n\n`404` : v\u00e9hicule qui n'est pas le sien (jamais `403`).\n\n**Permission :** `view-own-payments`",
+                "summary": "Les versements re\u00e7us pour un v\u00e9hicule",
+                "tags": [
+                    "Finance \u2014 Propri\u00e9taire"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnerDisbursementsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerDisbursementsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/owner/disbursements/{id}/proof": {
+            "get": {
+                "operationId": "v1.owner.disbursements.proof",
+                "description": "`404` : versement d'autrui, annul\u00e9, sans preuve, ou fiches pas encore ouvertes aux propri\u00e9taires (jamais `403`).\n\n**Permission :** `view-own-payments`",
+                "summary": "La preuve d'un versement",
+                "tags": [
+                    "Finance \u2014 Propri\u00e9taire"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Le fichier.",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
             }
         },
         "/admin/users": {
@@ -3380,6 +5103,127 @@
                 ],
                 "title": "AdminBookingPageData"
             },
+            "AdminCommissionBookingData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver_earning": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "id",
+                    "driver_earning"
+                ],
+                "title": "AdminCommissionBookingData"
+            },
+            "AdminCommissionData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleContractPartyData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "booking": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminCommissionBookingData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "updated_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "amount",
+                    "created_at",
+                    "updated_at"
+                ],
+                "title": "AdminCommissionData"
+            },
+            "AdminCommissionPageData": {
+                "type": "object",
+                "properties": {
+                    "commissions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminCommissionData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    },
+                    "stats": {
+                        "$ref": "#/components/schemas/AdminCommissionStatsData"
+                    },
+                    "drivers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminPaymentDriverOptionData"
+                        }
+                    }
+                },
+                "required": [
+                    "commissions",
+                    "pagination",
+                    "stats"
+                ],
+                "title": "AdminCommissionPageData"
+            },
+            "AdminCommissionStatsData": {
+                "type": "object",
+                "properties": {
+                    "total_revenue": {
+                        "type": "number"
+                    },
+                    "total_count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "total_revenue",
+                    "total_count"
+                ],
+                "title": "AdminCommissionStatsData"
+            },
             "AdminDashboardData": {
                 "type": "object",
                 "properties": {
@@ -3433,6 +5277,229 @@
                     "top_drivers"
                 ],
                 "title": "AdminDashboardData"
+            },
+            "AdminDisbursementData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "paid_on": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "method": {
+                        "type": "string"
+                    },
+                    "method_label": {
+                        "type": "string"
+                    },
+                    "reference": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "has_proof": {
+                        "type": "boolean"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "cancellation_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cancelled_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "paid_on",
+                    "amount",
+                    "method",
+                    "method_label",
+                    "has_proof",
+                    "status"
+                ],
+                "title": "AdminDisbursementData"
+            },
+            "AdminDisbursementsData": {
+                "type": "object",
+                "properties": {
+                    "disbursements": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminDisbursementData"
+                        }
+                    },
+                    "summary": {
+                        "$ref": "#/components/schemas/DisbursementSummaryData"
+                    }
+                },
+                "required": [
+                    "disbursements",
+                    "summary"
+                ],
+                "title": "AdminDisbursementsData"
+            },
+            "AdminDriverCommissionSituationData": {
+                "type": "object",
+                "properties": {
+                    "due": {
+                        "type": "number"
+                    },
+                    "paid": {
+                        "type": "number"
+                    },
+                    "balance": {
+                        "type": "number"
+                    },
+                    "active_count": {
+                        "type": "integer"
+                    },
+                    "driver_earning": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "due",
+                    "paid",
+                    "balance",
+                    "active_count",
+                    "driver_earning"
+                ],
+                "title": "AdminDriverCommissionSituationData"
+            },
+            "AdminDriverContractSituationData": {
+                "type": "object",
+                "properties": {
+                    "vehicle_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "validated_count": {
+                        "type": "integer"
+                    },
+                    "validated_amount": {
+                        "type": "number"
+                    },
+                    "pending_count": {
+                        "type": "integer"
+                    },
+                    "pending_amount": {
+                        "type": "number"
+                    },
+                    "late_count": {
+                        "type": "integer"
+                    },
+                    "late_amount": {
+                        "type": "number"
+                    },
+                    "last_collected_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "start_date",
+                    "is_active",
+                    "validated_count",
+                    "validated_amount",
+                    "pending_count",
+                    "pending_amount",
+                    "late_count",
+                    "late_amount"
+                ],
+                "title": "AdminDriverContractSituationData"
+            },
+            "AdminDriverSituationData": {
+                "type": "object",
+                "properties": {
+                    "commissions": {
+                        "$ref": "#/components/schemas/AdminDriverCommissionSituationData"
+                    },
+                    "contract": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminDriverContractSituationData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "subscriptions": {
+                        "$ref": "#/components/schemas/AdminDriverSubscriptionSituationData"
+                    }
+                },
+                "required": [
+                    "commissions",
+                    "subscriptions"
+                ],
+                "title": "AdminDriverSituationData"
+            },
+            "AdminDriverSubscriptionSituationData": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "completed_bookings": {
+                        "type": "integer"
+                    },
+                    "due": {
+                        "type": "number"
+                    },
+                    "paid": {
+                        "type": "number"
+                    },
+                    "balance": {
+                        "type": "number"
+                    },
+                    "unallocated_paid": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "count",
+                    "completed_bookings",
+                    "due",
+                    "paid",
+                    "balance",
+                    "unallocated_paid"
+                ],
+                "title": "AdminDriverSubscriptionSituationData"
             },
             "AdminEnrollmentData": {
                 "type": "object",
@@ -3578,6 +5645,335 @@
                     "people"
                 ],
                 "title": "AdminEnrollmentData"
+            },
+            "AdminPaymentData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "driver": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleContractPartyData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "driver_agent_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "net_amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "payment_type": {
+                        "type": "string"
+                    },
+                    "payment_method": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "payment_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_agency": {
+                        "type": "boolean"
+                    },
+                    "reference_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "driver_contract_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver_contract_vehicle_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_contract_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_contract_vehicle_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_editable": {
+                        "type": "boolean"
+                    },
+                    "can_validate": {
+                        "type": "boolean"
+                    },
+                    "can_cancel": {
+                        "type": "boolean"
+                    },
+                    "is_deletable": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "collected_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "can_correct_collection_date": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "amount",
+                    "payment_type",
+                    "payment_method",
+                    "status",
+                    "is_agency",
+                    "is_editable",
+                    "can_validate",
+                    "can_cancel",
+                    "is_deletable",
+                    "created_at"
+                ],
+                "title": "AdminPaymentData"
+            },
+            "AdminPaymentDetailData": {
+                "type": "object",
+                "properties": {
+                    "payment": {
+                        "$ref": "#/components/schemas/AdminPaymentData"
+                    },
+                    "driver_situation": {
+                        "$ref": "#/components/schemas/AdminDriverSituationData"
+                    }
+                },
+                "required": [
+                    "payment",
+                    "driver_situation"
+                ],
+                "title": "AdminPaymentDetailData"
+            },
+            "AdminPaymentDriverContractOptionData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "end_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "start_date",
+                    "status",
+                    "is_active"
+                ],
+                "title": "AdminPaymentDriverContractOptionData"
+            },
+            "AdminPaymentDriverOptionData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "agent_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "vehicle_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contracts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminPaymentDriverContractOptionData"
+                        }
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "title": "AdminPaymentDriverOptionData"
+            },
+            "AdminPaymentPageData": {
+                "type": "object",
+                "properties": {
+                    "payments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminPaymentData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    },
+                    "stats": {
+                        "$ref": "#/components/schemas/AdminPaymentStatsData"
+                    },
+                    "drivers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminPaymentDriverOptionData"
+                        }
+                    }
+                },
+                "required": [
+                    "payments",
+                    "pagination",
+                    "stats",
+                    "drivers"
+                ],
+                "title": "AdminPaymentPageData"
+            },
+            "AdminPaymentStatsData": {
+                "type": "object",
+                "properties": {
+                    "total_paid": {
+                        "type": "number"
+                    },
+                    "total_due": {
+                        "type": "number"
+                    },
+                    "balance_due": {
+                        "type": "number"
+                    },
+                    "paid_this_month": {
+                        "type": "number"
+                    },
+                    "validated_payments_amount": {
+                        "type": "number"
+                    },
+                    "validated_payments_count": {
+                        "type": "integer"
+                    },
+                    "pending_payments_amount": {
+                        "type": "number"
+                    },
+                    "pending_payments_count": {
+                        "type": "integer"
+                    },
+                    "cancelled_payments_amount": {
+                        "type": "number"
+                    },
+                    "cancelled_payments_count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "total_paid",
+                    "total_due",
+                    "balance_due",
+                    "paid_this_month",
+                    "validated_payments_amount",
+                    "validated_payments_count",
+                    "pending_payments_amount",
+                    "pending_payments_count",
+                    "cancelled_payments_amount",
+                    "cancelled_payments_count"
+                ],
+                "title": "AdminPaymentStatsData"
+            },
+            "AdminPaymentSubscriptionOptionData": {
+                "type": "object",
+                "properties": {
+                    "subscription_booking_id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "balance_due": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "subscription_booking_id",
+                    "booking_number",
+                    "balance_due"
+                ],
+                "title": "AdminPaymentSubscriptionOptionData"
             },
             "AdminPermissionCatalogData": {
                 "type": "object",
@@ -3755,6 +6151,87 @@
                     "created_at"
                 ],
                 "title": "AdminRecentBookingData"
+            },
+            "AdminRemunerationStatementListItemData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "status_label": {
+                        "type": "string"
+                    },
+                    "month": {
+                        "type": "string"
+                    },
+                    "owner_name": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "owner_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_contract_id": {
+                        "type": "string"
+                    },
+                    "balance_due": {
+                        "type": "number"
+                    },
+                    "anomaly_count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "status_label",
+                    "month",
+                    "owner_name",
+                    "vehicle_number",
+                    "vehicle_contract_id",
+                    "balance_due",
+                    "anomaly_count"
+                ],
+                "title": "AdminRemunerationStatementListItemData"
+            },
+            "AdminRemunerationStatementPageData": {
+                "type": "object",
+                "properties": {
+                    "statements": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminRemunerationStatementListItemData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    }
+                },
+                "required": [
+                    "statements",
+                    "pagination"
+                ],
+                "title": "AdminRemunerationStatementPageData"
             },
             "AdminRoleDetailData": {
                 "type": "object",
@@ -4057,6 +6534,36 @@
                     "inactive"
                 ],
                 "title": "AdminUserStatsData"
+            },
+            "AdminVehicleContractPartyData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "title": "AdminVehicleContractPartyData"
             },
             "AssignDriverData": {
                 "type": "object",
@@ -4518,6 +7025,40 @@
                 ],
                 "title": "CancelBookingData"
             },
+            "CancelPaymentsBatchData": {
+                "type": "object",
+                "properties": {
+                    "payment_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "reason": {
+                        "type": "string"
+                    },
+                    "notify_drivers": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "payment_ids",
+                    "reason"
+                ],
+                "title": "CancelPaymentsBatchData"
+            },
+            "CancelRemunerationStatementData": {
+                "type": "object",
+                "properties": {
+                    "reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "reason"
+                ],
+                "title": "CancelRemunerationStatementData"
+            },
             "ChangeBookingStatusData": {
                 "type": "object",
                 "properties": {
@@ -4556,6 +7097,103 @@
                     "password_confirmation"
                 ],
                 "title": "ChangePasswordData"
+            },
+            "ContractPaymentGenerationData": {
+                "type": "object",
+                "properties": {
+                    "created": {
+                        "type": "integer"
+                    },
+                    "total_net": {
+                        "type": "number"
+                    },
+                    "skipped": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "created",
+                    "total_net",
+                    "skipped"
+                ],
+                "title": "ContractPaymentGenerationData"
+            },
+            "ContractPaymentPeriodData": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "from",
+                    "to"
+                ],
+                "title": "ContractPaymentPeriodData"
+            },
+            "ContractPaymentPreviewData": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "daily_amount": {
+                        "type": "number"
+                    },
+                    "daily_tax": {
+                        "type": "number"
+                    },
+                    "daily_net_amount": {
+                        "type": "number"
+                    },
+                    "total_net": {
+                        "type": "number"
+                    },
+                    "counts": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PlannedDayData"
+                        }
+                    }
+                },
+                "required": [
+                    "from",
+                    "to",
+                    "daily_amount",
+                    "daily_tax",
+                    "daily_net_amount",
+                    "total_net",
+                    "counts",
+                    "days"
+                ],
+                "title": "ContractPaymentPreviewData"
+            },
+            "CorrectCollectionDateData": {
+                "type": "object",
+                "properties": {
+                    "collected_on": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "collected_on"
+                ],
+                "title": "CorrectCollectionDateData"
             },
             "CreateAdminBookingData": {
                 "type": "object",
@@ -4640,6 +7278,58 @@
                     "base_price"
                 ],
                 "title": "CreateAdminBookingData"
+            },
+            "CreatePaymentData": {
+                "type": "object",
+                "properties": {
+                    "driver_id": {
+                        "type": "string"
+                    },
+                    "payment_type": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "payment_method": {
+                        "type": "string"
+                    },
+                    "payment_date": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reference_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver_contract_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "subscription_booking_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "driver_id",
+                    "payment_type",
+                    "amount",
+                    "payment_method",
+                    "payment_date"
+                ],
+                "title": "CreatePaymentData"
             },
             "CreatePublicBookingData": {
                 "type": "object",
@@ -4786,6 +7476,73 @@
                 ],
                 "title": "DeviceTokenData"
             },
+            "DisbursableContractData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "owner_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "outstanding": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "outstanding"
+                ],
+                "title": "DisbursableContractData"
+            },
+            "DisbursableContractsData": {
+                "type": "object",
+                "properties": {
+                    "contracts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DisbursableContractData"
+                        }
+                    }
+                },
+                "required": [
+                    "contracts"
+                ],
+                "title": "DisbursableContractsData"
+            },
+            "DisbursementSummaryData": {
+                "type": "object",
+                "properties": {
+                    "net_earned": {
+                        "type": "number"
+                    },
+                    "disbursed": {
+                        "type": "number"
+                    },
+                    "outstanding": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "net_earned",
+                    "disbursed",
+                    "outstanding"
+                ],
+                "title": "DisbursementSummaryData"
+            },
             "DriverDashboardData": {
                 "type": "object",
                 "properties": {
@@ -4848,6 +7605,128 @@
                 ],
                 "title": "DriverDashboardData"
             },
+            "DriverFinanceData": {
+                "type": "object",
+                "properties": {
+                    "unique_booking_earnings": {
+                        "type": "number"
+                    },
+                    "commission_due": {
+                        "type": "number"
+                    },
+                    "commission_paid": {
+                        "type": "number"
+                    },
+                    "commission_balance": {
+                        "type": "number"
+                    },
+                    "subscription_due": {
+                        "type": "number"
+                    },
+                    "subscription_paid": {
+                        "type": "number"
+                    },
+                    "subscription_balance": {
+                        "type": "number"
+                    },
+                    "unallocated_subscription_paid": {
+                        "type": "number"
+                    },
+                    "subscriptions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DriverSubscriptionFinanceData"
+                        }
+                    },
+                    "payment_history": {
+                        "$ref": "#/components/schemas/DriverPaymentHistoryPageData"
+                    }
+                },
+                "required": [
+                    "unique_booking_earnings",
+                    "commission_due",
+                    "commission_paid",
+                    "commission_balance",
+                    "subscription_due",
+                    "subscription_paid",
+                    "subscription_balance",
+                    "unallocated_subscription_paid",
+                    "subscriptions",
+                    "payment_history"
+                ],
+                "title": "DriverFinanceData"
+            },
+            "DriverPaymentHistoryData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "payment_type": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "payment_date": {
+                        "type": "string"
+                    },
+                    "payment_method": {
+                        "type": "string"
+                    },
+                    "subscription_booking_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reference_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "payment_type",
+                    "amount",
+                    "payment_date",
+                    "payment_method"
+                ],
+                "title": "DriverPaymentHistoryData"
+            },
+            "DriverPaymentHistoryPageData": {
+                "type": "object",
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/DriverPaymentHistoryData"
+                        }
+                    },
+                    "current_page": {
+                        "type": "integer"
+                    },
+                    "last_page": {
+                        "type": "integer"
+                    },
+                    "per_page": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "data",
+                    "current_page",
+                    "last_page",
+                    "per_page",
+                    "total"
+                ],
+                "title": "DriverPaymentHistoryPageData"
+            },
             "DriverRevenueData": {
                 "type": "object",
                 "properties": {
@@ -4873,6 +7752,38 @@
                     "commission_due"
                 ],
                 "title": "DriverRevenueData"
+            },
+            "DriverSubscriptionFinanceData": {
+                "type": "object",
+                "properties": {
+                    "subscription_id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "bookings_count": {
+                        "type": "integer"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "paid": {
+                        "type": "number"
+                    },
+                    "balance_due": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "subscription_id",
+                    "booking_number",
+                    "bookings_count",
+                    "amount",
+                    "paid",
+                    "balance_due"
+                ],
+                "title": "DriverSubscriptionFinanceData"
             },
             "EnrollmentPersonData": {
                 "type": "object",
@@ -4925,6 +7836,52 @@
                     "email"
                 ],
                 "title": "ForgotPasswordData"
+            },
+            "GenerateContractPaymentsData": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "regenerate_cancelled": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "expected": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "from",
+                    "to"
+                ],
+                "title": "GenerateContractPaymentsData"
+            },
+            "GenerateRemunerationStatementsData": {
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "string"
+                    },
+                    "vehicle_contract_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "month"
+                ],
+                "title": "GenerateRemunerationStatementsData"
             },
             "LoginData": {
                 "type": "object",
@@ -5073,6 +8030,92 @@
                 ],
                 "title": "NotificationPreferencesData"
             },
+            "OwnerDisbursementData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "paid_on": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "has_proof": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "paid_on",
+                    "amount",
+                    "has_proof"
+                ],
+                "title": "OwnerDisbursementData"
+            },
+            "OwnerDisbursementsData": {
+                "type": "object",
+                "properties": {
+                    "summary": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/DisbursementSummaryData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "disbursements": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/OwnerDisbursementData"
+                        }
+                    }
+                },
+                "title": "OwnerDisbursementsData"
+            },
+            "OwnerStatementData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "string"
+                    },
+                    "month": {
+                        "type": "string"
+                    },
+                    "balance_due": {
+                        "type": "number"
+                    },
+                    "has_pdf": {
+                        "type": "boolean"
+                    },
+                    "pdf_state": {
+                        "type": "string"
+                    },
+                    "downloads_left": {
+                        "type": "integer"
+                    },
+                    "sent_by_email": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "number",
+                    "month",
+                    "balance_due",
+                    "has_pdf"
+                ],
+                "title": "OwnerStatementData"
+            },
             "PaginationData": {
                 "type": "object",
                 "properties": {
@@ -5096,6 +8139,30 @@
                     "total"
                 ],
                 "title": "PaginationData"
+            },
+            "PaymentsCancelledData": {
+                "type": "object",
+                "properties": {
+                    "cancelled": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "cancelled"
+                ],
+                "title": "PaymentsCancelledData"
+            },
+            "PaymentsValidatedData": {
+                "type": "object",
+                "properties": {
+                    "validated": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "validated"
+                ],
+                "title": "PaymentsValidatedData"
             },
             "PlaceSearchData": {
                 "type": "object",
@@ -5144,6 +8211,28 @@
                     "source"
                 ],
                 "title": "PlaceSuggestionData"
+            },
+            "PlannedDayData": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string"
+                    },
+                    "class": {
+                        "type": "string"
+                    },
+                    "payment_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "date",
+                    "class"
+                ],
+                "title": "PlannedDayData"
             },
             "PriceQuoteData": {
                 "type": "object",
@@ -5368,6 +8457,218 @@
                 ],
                 "title": "PublicEnrollmentData"
             },
+            "PurgedData": {
+                "type": "object",
+                "properties": {
+                    "deleted": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "deleted"
+                ],
+                "title": "PurgedData"
+            },
+            "RemunerationStatementDetailData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "status_label": {
+                        "type": "string"
+                    },
+                    "month": {
+                        "type": "string"
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_first_statement": {
+                        "type": "boolean"
+                    },
+                    "can_validate": {
+                        "type": "boolean"
+                    },
+                    "blocking": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "figures": {
+                        "$ref": "#/components/schemas/StatementFiguresData"
+                    },
+                    "opening": {
+                        "$ref": "#/components/schemas/RemunerationStatementOpeningData"
+                    },
+                    "repair_opened": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "repair_deducted": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "validated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "validated_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sent_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cancelled_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "cancel_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "replaces_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "replaced_by_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "has_pdf": {
+                        "type": "boolean"
+                    },
+                    "issued_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "delivery": {
+                        "type": "string"
+                    },
+                    "pdf_state": {
+                        "type": "string"
+                    },
+                    "owner_download_count": {
+                        "type": "integer"
+                    },
+                    "owner_email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "owner_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "siblings": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RemunerationStatementSiblingData"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "status_label",
+                    "month",
+                    "is_first_statement",
+                    "can_validate",
+                    "blocking",
+                    "figures",
+                    "opening",
+                    "has_pdf"
+                ],
+                "title": "RemunerationStatementDetailData"
+            },
+            "RemunerationStatementOpeningData": {
+                "type": "object",
+                "properties": {
+                    "internet": {
+                        "type": "number"
+                    },
+                    "spotify": {
+                        "type": "number"
+                    },
+                    "manager": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "internet",
+                    "spotify",
+                    "manager"
+                ],
+                "title": "RemunerationStatementOpeningData"
+            },
+            "RemunerationStatementSiblingData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "month": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "status_label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "month",
+                    "status",
+                    "status_label"
+                ],
+                "title": "RemunerationStatementSiblingData"
+            },
             "ResetPasswordData": {
                 "type": "object",
                 "properties": {
@@ -5400,6 +8701,199 @@
                     "is_active"
                 ],
                 "title": "SetAdminUserStatusData"
+            },
+            "StatementFiguresData": {
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "string"
+                    },
+                    "owner_name": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "business_days": {
+                        "type": "integer"
+                    },
+                    "pause_days": {
+                        "type": "integer"
+                    },
+                    "immobilization_days": {
+                        "type": "integer"
+                    },
+                    "counted_days": {
+                        "type": "integer"
+                    },
+                    "daily_amount": {
+                        "type": "number"
+                    },
+                    "revenue": {
+                        "type": "number"
+                    },
+                    "recovered": {
+                        "type": "number"
+                    },
+                    "pending_count": {
+                        "type": "integer"
+                    },
+                    "pending_amount": {
+                        "type": "number"
+                    },
+                    "charges": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "deducted_total": {
+                        "type": "number"
+                    },
+                    "balance_due": {
+                        "type": "number"
+                    },
+                    "revenue_within_target": {
+                        "type": "number"
+                    },
+                    "revenue_beyond_target": {
+                        "type": "number"
+                    },
+                    "agency_share": {
+                        "type": "number"
+                    },
+                    "cumulative_revenue": {
+                        "type": "number"
+                    },
+                    "cumulative_charges": {
+                        "type": "number"
+                    },
+                    "cumulative_net": {
+                        "type": "number"
+                    },
+                    "worked_months": {
+                        "type": "integer"
+                    },
+                    "pause_days_taken": {
+                        "type": "integer"
+                    },
+                    "pause_allowance": {
+                        "type": "integer"
+                    },
+                    "is_first_statement": {
+                        "type": "boolean"
+                    },
+                    "anomalies": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "calendar_days": {
+                        "type": "integer"
+                    },
+                    "recovered_count": {
+                        "type": "integer"
+                    },
+                    "total_revenue": {
+                        "type": "number"
+                    },
+                    "received_amount": {
+                        "type": "number"
+                    },
+                    "gap": {
+                        "type": "number"
+                    },
+                    "gap_causes": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "legacy_layout": {
+                        "type": "boolean"
+                    },
+                    "repair_outstanding": {
+                        "type": "number"
+                    },
+                    "repair_opened": {
+                        "type": "number"
+                    },
+                    "repair_proposed": {
+                        "type": "number"
+                    },
+                    "repair_deducted": {
+                        "type": "number"
+                    },
+                    "repair_remaining": {
+                        "type": "number"
+                    },
+                    "target_remaining": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "month",
+                    "owner_name",
+                    "vehicle_number",
+                    "contract_months",
+                    "start_date",
+                    "business_days",
+                    "pause_days",
+                    "immobilization_days",
+                    "counted_days",
+                    "daily_amount",
+                    "revenue",
+                    "recovered",
+                    "pending_count",
+                    "pending_amount",
+                    "charges",
+                    "deducted_total",
+                    "balance_due",
+                    "revenue_within_target",
+                    "revenue_beyond_target",
+                    "agency_share",
+                    "cumulative_revenue",
+                    "cumulative_charges",
+                    "cumulative_net",
+                    "worked_months",
+                    "pause_days_taken",
+                    "pause_allowance",
+                    "is_first_statement",
+                    "anomalies",
+                    "calendar_days",
+                    "recovered_count",
+                    "total_revenue",
+                    "received_amount",
+                    "gap",
+                    "gap_causes",
+                    "legacy_layout",
+                    "repair_outstanding",
+                    "repair_opened",
+                    "repair_proposed",
+                    "repair_deducted",
+                    "repair_remaining",
+                    "target_remaining"
+                ],
+                "title": "StatementFiguresData"
+            },
+            "StatementsGeneratedData": {
+                "type": "object",
+                "properties": {
+                    "created": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "created"
+                ],
+                "title": "StatementsGeneratedData"
             },
             "SubmitEnrollmentData": {
                 "type": "object",
@@ -5617,6 +9111,38 @@
                 ],
                 "title": "UpdateAdminUserPasswordData"
             },
+            "UpdatePaymentData": {
+                "type": "object",
+                "properties": {
+                    "amount": {
+                        "type": "number"
+                    },
+                    "payment_method": {
+                        "type": "string"
+                    },
+                    "payment_date": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reference_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "amount",
+                    "payment_method",
+                    "payment_date"
+                ],
+                "title": "UpdatePaymentData"
+            },
             "UpdatePreferencesData": {
                 "type": "object",
                 "properties": {
@@ -5650,6 +9176,72 @@
                     "phone"
                 ],
                 "title": "UpdateProfileData"
+            },
+            "UpdateRemunerationStatementData": {
+                "type": "object",
+                "properties": {
+                    "deducted_internet": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "deducted_spotify": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "deducted_manager": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "opening_internet": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "opening_spotify": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "opening_manager": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "repair_opened": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "repair_deducted": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "issued_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "title": "UpdateRemunerationStatementData"
             },
             "UserData": {
                 "type": "object",
@@ -5708,6 +9300,55 @@
                     "permissions"
                 ],
                 "title": "UserData"
+            },
+            "ValidatePaymentData": {
+                "type": "object",
+                "properties": {
+                    "collected_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "title": "ValidatePaymentData"
+            },
+            "ValidatePaymentsBatchData": {
+                "type": "object",
+                "properties": {
+                    "payment_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "collected_on": {
+                        "type": "string"
+                    },
+                    "notify_drivers": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "payment_ids",
+                    "collected_on"
+                ],
+                "title": "ValidatePaymentsBatchData"
+            },
+            "ValidateRemunerationStatementData": {
+                "type": "object",
+                "properties": {
+                    "issued_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "send": {
+                        "type": "boolean"
+                    }
+                },
+                "title": "ValidateRemunerationStatementData"
             }
         },
         "responses": {
