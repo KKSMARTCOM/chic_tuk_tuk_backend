@@ -2,7 +2,7 @@
 
 La cloche de chaque compte (liste, lu / non lu, suppression), ses appareils enregistrés pour le
 push et ses préférences ; et la plomberie d'envoi dont se servent tous les domaines. Les mêmes
-routes servent les quatre profils. Rangé et documenté le 2026-12-XX.
+routes servent les quatre profils. Rangé et documenté le 2026-12-07 (staging).
 
 ## Modèles (`Domain/Models`)
 
