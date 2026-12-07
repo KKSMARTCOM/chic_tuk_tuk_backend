@@ -10,7 +10,7 @@ use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
- * Ouvrir un communiqué (spec 2026-10-13, §5.4).
+ * Ouvrir un communiqué (2026-10-13).
  *
  * ⚠️ La recherche part de la LIGNE DESTINATAIRE de l'utilisateur : le communiqué d'autrui et
  * le brouillon sont introuvables (404), sans révéler qu'ils existent. Le retiré répond 410 :

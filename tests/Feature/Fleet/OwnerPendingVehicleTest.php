@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Un contrat en attente, côté propriétaire et côté génération (spec 2026-10-09, §5.2, §5.3). */
+/** Un contrat en attente, côté propriétaire et côté génération (2026-10-09). */
 class OwnerPendingVehicleTest extends TestCase
 {
     use RefreshDatabase;

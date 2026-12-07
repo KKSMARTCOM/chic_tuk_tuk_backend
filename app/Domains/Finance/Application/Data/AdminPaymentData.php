@@ -34,7 +34,7 @@ final class AdminPaymentData extends BaseData
         #[TypeScriptType(PaymentStatus::class)]
         public string $status,
         public ?string $paymentDate,
-        /** Après la fin du contrat propriétaire : revient à l'agence (spec 2026-10-12, §5). */
+        /** Après la fin du contrat propriétaire : revient à l'agence (2026-10-12). */
         public bool $isAgency,
         public ?string $referenceNumber,
         public ?string $notes,

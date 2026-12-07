@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
-/** Les colonnes de la reconstitution des fiches (spec 2026-10-01, §4.2 et §7). */
+/** Les colonnes de la reconstitution des fiches (2026-10-01). */
 class ReconstitutionSchemaTest extends TestCase
 {
     use RefreshDatabase;

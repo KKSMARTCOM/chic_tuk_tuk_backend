@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Valider une fiche : la figer, la numéroter, rattacher ses paiements (spec §5.4).
+ * Valider une fiche : la figer, la numéroter, rattacher ses paiements.
  *
  * Une transaction, puis — APRÈS elle — la tâche qui produit le PDF, notifie et envoie
  * l'e-mail : un e-mail parti pour une transaction annulée annoncerait une fiche qui
@@ -69,7 +69,7 @@ final class ValidateRemunerationStatement
             if ($issueViolations !== []) {
                 throw ValidationException::withMessages($issueViolations);
             }
-            // Les chiffres se lisent à la date d'établissement (spec 2026-10-01, §4.3).
+            // Les chiffres se lisent à la date d'établissement (2026-10-01).
             $statement->issued_on = $issuedOn;
 
             $figures = ($this->figures)($statement->contract, $statement->monthKey(), $statement);
@@ -110,7 +110,7 @@ final class ValidateRemunerationStatement
                 'delivery' => $send ? 'email' : 'none',
             ]);
 
-            // Les cumuls atteints par cette fiche (spec 2026-10-12, §4.1) : posés une fois.
+            // Les cumuls atteints par cette fiche (2026-10-12) : posés une fois.
             $contract = $statement->contract;
             $targets = [
                 'revenue' => ['revenue_reached_month', $figures->cumulativeRevenue, ContractTargets::revenue($contract)],
@@ -182,7 +182,7 @@ final class ValidateRemunerationStatement
 
     /**
      * La date d'établissement : après la fin du mois, pas dans le futur, et jamais avant
-     * celle de la fiche validée du mois précédent (spec 2026-10-01, §4.4).
+     * celle de la fiche validée du mois précédent (2026-10-01).
      *
      * @return array<string, string>
      */
@@ -224,7 +224,7 @@ final class ValidateRemunerationStatement
         $violations = ChargeLedger::repairViolations($figures) ?: ChargeLedger::violationsFor($figures);
 
         // Un jour comptabilisé est un jour payé : un écart entre les jours et l'argent reçu se
-        // corrige avant la validation, jamais après (spec 2026-10-22, §3.4).
+        // corrige avant la validation, jamais après (2026-10-22).
         if (abs($figures->gap) >= 0.01) {
             $fcfa = fn (float $amount) => number_format($amount, 0, ',', ' ').' F';
             $violations['gap'] = "Les jours comptabilisés ({$figures->countedDays} × {$fcfa($figures->dailyAmount)} = {$fcfa($figures->totalRevenue)})"

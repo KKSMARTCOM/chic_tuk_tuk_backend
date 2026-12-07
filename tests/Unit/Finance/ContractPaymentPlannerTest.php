@@ -6,7 +6,7 @@ use App\Domains\Finance\Domain\ContractPaymentPlanner as P;
 use Carbon\Carbon;
 use PHPUnit\Framework\TestCase;
 
-/** Le classement des jours d'une période pour un contrat agent (spec 2026-10-01, §3.2). */
+/** Le classement des jours d'une période pour un contrat agent (2026-10-01). */
 class ContractPaymentPlannerTest extends TestCase
 {
     private function pause(string $start, ?string $end, string $reason): object

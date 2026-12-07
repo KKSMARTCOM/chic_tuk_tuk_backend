@@ -68,7 +68,7 @@ final class CreatePayment
         // La date doit suivre le début du CONTRAT VÉHICULE, qui porte les fiches — pas celui de
         // l'agent : un agent parti règle souvent son arriéré après son départ (2026-10-01).
         // Après la fin du contrat véhicule, le paiement revient à l'agence et n'entre dans
-        // aucune fiche (spec 2026-10-12, §5).
+        // aucune fiche (2026-10-12).
         if ($isContract && ! empty($data['vehicle_contract_id'])) {
             $vehicleContract = VehicleContract::findOrFail($data['vehicle_contract_id']);
             $date = Carbon::parse($data['payment_date'])->startOfDay();
@@ -78,8 +78,8 @@ final class CreatePayment
             }
         }
 
-        // Il naît validé, encaissé à sa date : mêmes garde-fous qu'une validation (spec
-        // 2026-10-01, §4.4), sous le champ de la date du formulaire.
+        // Il naît validé, encaissé à sa date : mêmes garde-fous qu'une validation (2026-10-01),
+        // sous le champ de la date du formulaire.
         if ($isContract) {
             try {
                 ($this->checkCollectionDate)(new Payment([

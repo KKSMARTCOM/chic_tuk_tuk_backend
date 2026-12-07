@@ -9,7 +9,7 @@ use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** La purge de nuit des notifications (spec 2026-10-27-liste-des-notifications, §4). */
+/** La purge de nuit des notifications (2026-10-27). */
 class PurgeNotificationsTest extends TestCase
 {
     use RefreshDatabase;

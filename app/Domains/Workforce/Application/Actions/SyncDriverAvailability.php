@@ -5,7 +5,7 @@ namespace App\Domains\Workforce\Application\Actions;
 use App\Models\Driver;
 
 /**
- * Recalcule la disponibilité d'un agent (spec 2026-10-21, §4.1) — le SEUL endroit où elle se
+ * Recalcule la disponibilité d'un agent (2026-10-21) — le SEUL endroit où elle se
  * décide.
  *
  * Disponible ⇔ un travail (contrat agent actif, ou affectation interne en cours) ET aucune

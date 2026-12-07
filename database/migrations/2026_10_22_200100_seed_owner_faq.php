@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 /**
- * Le glossaire de départ de la FAQ propriétaire (spec 2026-10-22-faq-proprietaire, annexe A),
+ * Le glossaire de départ de la FAQ propriétaire (2026-10-22),
  * recopié mot pour mot, en Markdown, TOUT MASQUÉ : l'admin le relit avant de le montrer. Une
  * migration et non un seeder, pour qu'il ne passe qu'une fois ; elle ne fait rien si la FAQ
  * a déjà une rubrique.

@@ -5,7 +5,7 @@ namespace App\Domains\Finance\Domain;
 use App\Models\VehicleContract;
 
 /**
- * Les deux totaux qui terminent un contrat propriétaire (spec 2026-10-12, §2) : le revenu
+ * Les deux totaux qui terminent un contrat propriétaire (2026-10-12) : le revenu
  * total et le total des charges, connus dès la signature. Classe pure.
  */
 final class ContractTargets
@@ -33,7 +33,7 @@ final class ContractTargets
         ];
     }
 
-    /** La durée restante proposée au renouvellement : la durée moins les mois TRAVAILLÉS (spec 2026-10-12, §6). */
+    /** La durée restante proposée au renouvellement : la durée moins les mois TRAVAILLÉS (2026-10-12). */
     public static function remainingMonths(VehicleContract $contract): int
     {
         return max(0, (int) $contract->contract_months - ContractMonthCalculator::for($contract)->workedMonths());

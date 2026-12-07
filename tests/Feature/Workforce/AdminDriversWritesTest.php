@@ -45,7 +45,7 @@ class AdminDriversWritesTest extends TestCase
         return $this->withHeader('Authorization', "Bearer {$token}");
     }
 
-    // ----- Disponibilité : plus de bascule manuelle (spec 2026-10-21, §4.1) ----------
+    // ----- Disponibilité : plus de bascule manuelle (2026-10-21) ----------
 
     public function test_la_disponibilite_ne_se_bascule_plus_a_la_main(): void
     {
@@ -59,7 +59,7 @@ class AdminDriversWritesTest extends TestCase
         $this->assertTrue($driver->refresh()->is_available);
     }
 
-    // ----- Statut du compte : l'administrateur seul (spec 2026-10-21, §4.3) ---------
+    // ----- Statut du compte : l'administrateur seul (2026-10-21) ---------
 
     public function test_manage_driver_accounts_bascule_le_statut_du_compte(): void
     {

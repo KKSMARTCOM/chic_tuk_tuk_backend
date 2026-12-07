@@ -16,7 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
-/** Générer les paiements d'une période pour un contrat agent, en cours ou terminé (spec 2026-10-01, §3). */
+/** Générer les paiements d'une période pour un contrat agent, en cours ou terminé (2026-10-01). */
 final class ContractPaymentGenerationController
 {
     public function preview(Request $request, string $id, ContractPaymentPeriodData $data, PlanDriverContractPayments $plan): JsonResponse

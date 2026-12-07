@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Symfony\Component\HttpFoundation\Response;
 
-/** L'inscription d'un abonnement, vue de l'administration (spec 2026-10-14, §5.2). */
+/** L'inscription d'un abonnement, vue de l'administration (2026-10-14). */
 #[Group('Booking — Admin')]
 final class EnrollmentController
 {
@@ -43,7 +43,7 @@ final class EnrollmentController
             }
             $validated = Validator::make($request->all(), SubmitEnrollmentData::answerRules(), SubmitEnrollmentData::messages())->validate();
             $fields = $correct($enrollment, SubmitEnrollmentData::from($validated + ['commitments' => []]), $request->user());
-            // Une correction qui ne change rien n'a rien à tracer (relecture du 2026-10-14).
+            // Une correction qui ne change rien n'a rien à tracer (2026-10-14).
             if ($fields !== []) {
                 $this->journal->enrollmentCorrected($enrollment->fresh('booking'), $fields);
             }

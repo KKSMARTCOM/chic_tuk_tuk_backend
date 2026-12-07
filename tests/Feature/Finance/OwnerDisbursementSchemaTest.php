@@ -12,7 +12,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
-/** Spec 2026-10-22-versement-proprietaire, §3 et §4.6. */
 class OwnerDisbursementSchemaTest extends TestCase
 {
     use RefreshDatabase;

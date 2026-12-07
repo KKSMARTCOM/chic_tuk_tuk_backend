@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Un agent sur un véhicule « en interne » (spec 2026-10-09) : aucun paiement, invisible du
+ * Un agent sur un véhicule « en interne » (2026-10-09) : aucun paiement, invisible du
  * propriétaire. ⚠️ Aucun code des paiements, des pauses ni des fiches ne doit lire ce modèle.
  */
 class InternalAssignment extends Model

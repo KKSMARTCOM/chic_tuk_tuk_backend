@@ -9,7 +9,7 @@ use Tests\Concerns\AssertsResponseSnapshots;
 use Tests\TestCase;
 
 /**
- * Le garde-fou des instantanés lui-même (revue finale de Booking, 2026-12-06).
+ * Le garde-fou des instantanés lui-même (2026-12-06).
  */
 class AssertsResponseSnapshotsTest extends TestCase
 {

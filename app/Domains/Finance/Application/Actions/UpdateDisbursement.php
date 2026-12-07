@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Corriger un versement (spec 2026-10-22-versement-proprietaire, §4.3) : tous ses champs, preuve
+ * Corriger un versement (2026-10-22) : tous ses champs, preuve
  * comprise, dans la limite du dû augmenté de son ancien montant. Un versement annulé ne se
  * corrige pas.
  */
@@ -38,7 +38,7 @@ final class UpdateDisbursement
                 $before = self::snapshot($disbursement);
                 $disbursement->fill(array_intersect_key($data, array_flip(self::FIELDS)));
                 // Le plafond ne joue qu'à la hausse : une baisse, ou un montant inchangé, se corrige
-                // toujours — même quand une fiche annulée a rendu le dû négatif (relecture finale).
+                // toujours — même quand une fiche annulée a rendu le dû négatif.
                 if (array_key_exists('amount', $data) && (float) $data['amount'] > (float) $before['amount']) {
                     $outstanding = ($this->summary)([$disbursement->vehicle_contract_id])->outstanding + (float) $before['amount'];
                     RecordDisbursement::assertWithinOutstanding($outstanding, (float) $data['amount']);

@@ -27,7 +27,7 @@ final class ContractMonthFigures
         public readonly int $countedDaysWithoutPayment,
         /** @var list<string> les jours du calendrier (ni pause, ni immobilisation), `Y-m-d` */
         public readonly array $countedDates = [],
-        /** Paiements en attente posés sur un jour du calendrier (spec 2026-10-22, §3.1). */
+        /** Paiements en attente posés sur un jour du calendrier (2026-10-22). */
         public readonly int $pendingOnCountedDays = 0,
         public readonly float $pendingOnCountedAmount = 0,
         /** Paiements non annulés en trop sur un même jour du calendrier (le premier ne compte pas). */

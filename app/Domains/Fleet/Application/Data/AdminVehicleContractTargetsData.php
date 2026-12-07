@@ -8,7 +8,7 @@ use App\Models\VehicleContract;
 use App\Shared\Data\BaseData;
 
 /**
- * Où en est un contrat propriétaire de ses deux cumuls (spec 2026-10-12, §7.1), selon sa
+ * Où en est un contrat propriétaire de ses deux cumuls (2026-10-12), selon sa
  * dernière fiche validée : l'écran admin les montre à la place d'une date de fin.
  */
 final class AdminVehicleContractTargetsData extends BaseData

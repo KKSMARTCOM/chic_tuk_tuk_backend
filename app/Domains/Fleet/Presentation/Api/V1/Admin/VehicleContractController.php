@@ -119,7 +119,7 @@ final class VehicleContractController
         }
     }
 
-    /** Solder le contrat aux deux cumuls atteints (spec 2026-10-12, §4.2). */
+    /** Solder le contrat aux deux cumuls atteints (2026-10-12). */
     public function settle(Request $request, string $contractId, SettleVehicleContract $settle, ShowVehicleContractDetail $show): JsonResponse
     {
         try {

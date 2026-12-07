@@ -6,8 +6,8 @@ use App\Domains\Booking\Application\Data\PlaceSuggestionData;
 use App\Domains\Booking\Domain\Rules\OsmPlaceFilter;
 
 /**
- * Le repli de la recherche de lieux quand Photon ne répond pas (spec
- * 2026-10-27-recherche-de-lieux, §4.4) : la recherche que le landing faisait lui-même.
+ * Le repli de la recherche de lieux quand Photon ne répond pas (2026-10-27) : la recherche que le
+ * landing faisait lui-même.
  * Lève `RuntimeException` sur tout échec.
  */
 final class QueryNominatim

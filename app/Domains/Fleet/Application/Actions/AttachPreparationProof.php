@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Joindre ou remplacer la preuve d'une étape (spec 2026-10-20, §4.2, §4.6). Le statut est relu
+ * Joindre ou remplacer la preuve d'une étape (2026-10-20). Le statut est relu
  * sous verrou AVANT de ranger le fichier : un contrat passé en service entre-temps ne garde rien.
  */
 final class AttachPreparationProof

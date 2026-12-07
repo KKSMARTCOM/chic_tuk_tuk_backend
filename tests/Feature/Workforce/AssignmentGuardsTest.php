@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Les gardes d'affectation (spec 2026-10-21, §3.5 et §4.4) : un véhicule quitté par son agent
+ * Les gardes d'affectation (2026-10-21) : un véhicule quitté par son agent
  * ne repart que par reconduction, et un compte fermé ne reçoit plus de travail. Les chemins
  * du formulaire d'agent sont dans `AdminDriverUpdateApiTest`.
  */

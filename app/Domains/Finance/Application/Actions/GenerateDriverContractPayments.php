@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Créer les paiements EN ATTENTE d'une période (spec 2026-10-01, §3.3).
+ * Créer les paiements EN ATTENTE d'une période (2026-10-01).
  *
  * Une transaction, le contrat agent verrouillé : deux générations simultanées ne créent
  * jamais deux fois le même jour. Le classement est refait DANS la transaction ; un jour

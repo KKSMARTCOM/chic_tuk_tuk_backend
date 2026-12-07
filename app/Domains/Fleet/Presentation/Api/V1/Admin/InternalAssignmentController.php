@@ -20,7 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
-/** Les affectations internes (spec 2026-10-09, §5.1). */
+/** Les affectations internes (2026-10-09). */
 final class InternalAssignmentController
 {
     use GuardsInternalFailures;

@@ -16,7 +16,7 @@ final class UpdateRemunerationStatementData extends BaseData
         public ?float $openingSpotify = null,
         public ?float $openingManager = null,
         public ?string $note = null,
-        /** La réparation du tricycle (spec 2026-11-09) : montant ouvert sur cette fiche, null = 0. */
+        /** La réparation du tricycle (2026-11-09) : montant ouvert sur cette fiche, null = 0. */
         public ?float $repairOpened = null,
         /** Retenu ce mois : null = la valeur proposée. */
         public ?float $repairDeducted = null,

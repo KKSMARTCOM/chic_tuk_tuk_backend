@@ -10,7 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** L'audit des paiements de contrat avant reconstitution, en lecture seule (spec 2026-10-01, §9.1). */
+/** L'audit des paiements de contrat avant reconstitution, en lecture seule (2026-10-01). */
 class AuditContractPaymentsTest extends TestCase
 {
     use RefreshDatabase;

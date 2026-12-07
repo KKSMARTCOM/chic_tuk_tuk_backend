@@ -239,7 +239,7 @@ final class Notifier
     }
 
     /**
-     * Un versement fait au propriétaire (spec 2026-10-22-versement-proprietaire, §4.4). Trois
+     * Un versement fait au propriétaire (2026-10-22). Trois
      * conditions, sans quoi il ne part pas : daté au plus tôt du jour de la livraison (le
      * réglage absent, rien ne part — la régularisation de l'historique reste silencieuse),
      * fiches visibles aux propriétaires, et le propriétaire du contrat l'est encore du
@@ -290,7 +290,7 @@ final class Notifier
         }
     }
 
-    /** Une étape de préparation cochée : le propriétaire suit son véhicule (spec 2026-10-20, §4.4). */
+    /** Une étape de préparation cochée : le propriétaire suit son véhicule (2026-10-20). */
     public function preparationStepDone(VehicleContractPreparationStep $step): void
     {
         $vehicle = $step->vehicleContract?->vehicle;
@@ -324,7 +324,7 @@ final class Notifier
     }
 
     /**
-     * Un cumul du contrat atteint à la validation d'une fiche (spec 2026-10-12, §4.1).
+     * Un cumul du contrat atteint à la validation d'une fiche (2026-10-12).
      *
      * @param  'revenue'|'charges'  $target
      */
@@ -336,7 +336,7 @@ final class Notifier
         $this->channel->versLesAdmins('Cumul du contrat atteint', "{$plate} : {$what} (fiche de ".$month->translatedFormat('F Y').').', 'info', "/admin/vehicle-contracts/{$contract->id}");
     }
 
-    /** Les deux cumuls atteints : le contrat peut être soldé (spec 2026-10-12, §4.1). */
+    /** Les deux cumuls atteints : le contrat peut être soldé (2026-10-12). */
     public function contractReadyToSettle(VehicleContract $contract): void
     {
         $plate = $contract->vehicle?->vehicle_number ?? '';
@@ -344,7 +344,7 @@ final class Notifier
         $this->channel->versLesAdmins('Contrat à solder', "{$plate} : les deux cumuls sont atteints : vous pouvez solder le contrat.", 'warning', "/admin/vehicle-contracts/{$contract->id}");
     }
 
-    /** Le contrat soldé par l'admin (spec 2026-10-12, §4.2). */
+    /** Le contrat soldé par l'admin (2026-10-12). */
     public function vehicleContractSettled(VehicleContract $contract): void
     {
         $vehicle = $contract->vehicle;
@@ -402,7 +402,7 @@ final class Notifier
     // ----- Communiqués -------------------------------------------------------
 
     /**
-     * Un communiqué arrive chez l'un de ses destinataires (spec 2026-10-13, §5.2).
+     * Un communiqué arrive chez l'un de ses destinataires (2026-10-13).
      *
      * ⚠️ Un appel PAR destinataire, depuis le job `DeliverAnnouncement` : la liste a été
      * arrêtée à l'envoi, et ce n'est pas au Notifier de la recalculer. `announcement_id`

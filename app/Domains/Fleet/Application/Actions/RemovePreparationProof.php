@@ -8,8 +8,8 @@ use App\Models\VehicleContractPreparationStep;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Retirer la preuve d'une étape, fichier compris (spec 2026-10-20, §4.2). Rend `false` si l'étape
- * n'en avait pas : le contrôleur ne trace alors rien (mineur M-6).
+ * Retirer la preuve d'une étape, fichier compris (2026-10-20). Rend `false` si l'étape
+ * n'en avait pas : le contrôleur ne trace alors rien.
  */
 final class RemovePreparationProof
 {

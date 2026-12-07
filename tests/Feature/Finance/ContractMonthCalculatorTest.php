@@ -14,7 +14,7 @@ use Tests\TestCase;
 
 /**
  * Les chiffres mensuels d'un contrat véhicule. Les deux premiers scénarios reproduisent
- * les fiches réelles de juillet 2026 (spec §8), la date du jour figée au 1er août.
+ * les fiches réelles de juillet 2026, la date du jour figée au 1er août.
  */
 class ContractMonthCalculatorTest extends TestCase
 {
@@ -69,7 +69,7 @@ class ContractMonthCalculatorTest extends TestCase
         $this->assertSame(5, $july->countedDays);
         $this->assertEquals(21_848, $july->validatedAmount);
         // Le 31, comptabilisé, n'a aucun paiement : l'écart que la fiche manuelle a
-        // vraisemblablement absorbé en affichant 22 jours ouvrés (spec §10).
+        // vraisemblablement absorbé en affichant 22 jours ouvrés.
         $this->assertSame(1, $july->countedDaysWithoutPayment);
         $this->assertTrue($july->isWorked);
     }
@@ -129,7 +129,7 @@ class ContractMonthCalculatorTest extends TestCase
         $contract = VehicleContract::factory()->create(['start_date' => '2026-07-01']);
         $driverContract = DriverContract::factory()->forVehicleContract($contract)->create();
         // Saisie après coup (`AddHistoricalLeave`) : aucune pause véhicule, par construction.
-        // Décision du 2026-09-30 (spec §3.2) : ses jours sont des jours de PAUSE.
+        // Décision du 2026-09-30 : ses jours sont des jours de PAUSE.
         LeaveRequest::factory()->create([
             'driver_contract_id' => $driverContract->id,
             'start_date' => '2026-07-06', 'end_date' => '2026-07-08', 'status' => 'completed',

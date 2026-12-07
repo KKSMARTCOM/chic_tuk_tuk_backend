@@ -31,7 +31,7 @@ final class ValidatePayment
 
         // Le contrat véhicule verrouillé, comme à la validation d'une fiche : sinon un paiement
         // validé pendant qu'une fiche du même contrat se valide passerait le garde-fou et
-        // glisserait dans la fiche suivante (revue du 2026-10-01).
+        // glisserait dans la fiche suivante (2026-10-01).
         $payment = DB::transaction(function () use ($payment, $collectedOn) {
             if ($payment->vehicle_contract_id !== null) {
                 VehicleContract::query()->lockForUpdate()->find($payment->vehicle_contract_id);

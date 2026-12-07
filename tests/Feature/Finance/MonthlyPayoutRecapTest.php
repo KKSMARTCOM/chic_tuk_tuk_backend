@@ -152,7 +152,7 @@ class MonthlyPayoutRecapTest extends TestCase
         $contract = VehicleContract::factory()->forVehicle($vehicle)->create(['start_date' => '2026-07-01']);
         // Un seul paiement : le calendrier compte 10 jours ouvrés du 1er au 14 — le 15 attend
         // son paiement de 23:30 —, mais l'estimation du mois en cours ne compte que les jours
-        // payés (spec 2026-10-22, §4.3).
+        // payés (2026-10-22).
         Payment::factory()->onDay('2026-07-01')->create(['vehicle_contract_id' => $contract->id]);
 
         $this->withHeader('Authorization', "Bearer {$token}")
@@ -214,7 +214,7 @@ class MonthlyPayoutRecapTest extends TestCase
         // Mêmes bornes que l'immobilisation ci-dessus, même comptage en jours ouvrés,
         // mais une ligne distincte : pause d'agent et immobilisation ne se confondent
         // pas, malgré la route Blade qui les appelait toutes deux « leaves ». Pause
-        // saisie sans pause véhicule : c'est le cas d'une pause historique (spec §3.2).
+        // saisie sans pause véhicule : c'est le cas d'une pause historique.
         $this->assertSame(2, $mars['agent_leave_days']);
         $this->assertSame(0, $mars['immobilization_days']);
     }
@@ -296,7 +296,7 @@ class MonthlyPayoutRecapTest extends TestCase
         $this->assertTrue($october['has_pdf']);
     }
 
-    // La réparation du tricycle (spec 2026-11-09) : le mois validé la montre, l'estimation la retient.
+    // La réparation du tricycle (2026-11-09) : le mois validé la montre, l'estimation la retient.
     public function test_a_validated_month_shows_its_repair_and_the_estimate_withholds_the_rest(): void
     {
         $this->atNovember();

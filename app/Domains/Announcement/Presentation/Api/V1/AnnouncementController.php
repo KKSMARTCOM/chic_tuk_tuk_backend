@@ -21,7 +21,7 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Les communiqués reçus (spec 2026-10-13, §7.2).
+ * Les communiqués reçus (2026-10-13).
  *
  * ⚠️ Comme `/notifications` : ni `abilities:` ni `permission:`, les quatre espaces s'en
  * servent. La portée vient de la ligne destinataire de `Auth::user()`.

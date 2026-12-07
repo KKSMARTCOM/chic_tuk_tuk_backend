@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Ajouter des destinataires à un communiqué envoyé (spec 2026-11-04-communiques-relance-ajout).
+ * Ajouter des destinataires à un communiqué envoyé (2026-11-04).
  * Ils reçoivent l'envoi d'origine ; les personnes ajoutées une à une entrent dans le ciblage.
  * Un destinataire existant, un compte inactif ou l'expéditeur sont ignorés sans erreur.
  */

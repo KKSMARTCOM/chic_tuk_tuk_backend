@@ -11,7 +11,7 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Envoyer un communiqué (spec 2026-10-13, §5.2).
+ * Envoyer un communiqué (2026-10-13).
  *
  * Dans la transaction, communiqué verrouillé : les destinataires sont calculés et figés, le
  * statut passe à `sent`. Deux clics simultanés : le second trouve `sent` et est refusé. La

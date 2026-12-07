@@ -52,7 +52,7 @@ final class CreateVehicleContract
                 'invested_amount' => ContractTerms::investedAmountFor((int) $data['contract_months'], $data['invested_amount'] ?? null),
             ]);
 
-            // En attente : le véhicule se prépare, ses étapes naissent avec lui (spec 2026-10-20, §4.1).
+            // En attente : le véhicule se prépare, ses étapes naissent avec lui (2026-10-20).
             if ($contract->status === 'pending') {
                 PreparationSteps::seedFor($contract);
             }

@@ -44,7 +44,7 @@ class Vehicle extends Model
 
     /**
      * Le contrat qui porte les pauses du véhicule : l'actif, ou le contrat soldé sur lequel
-     * l'agent roule encore jusqu'au bout du sien (spec 2026-10-12, §5).
+     * l'agent roule encore jusqu'au bout du sien (2026-10-12).
      */
     public function pausableVehicleContract(): ?VehicleContract
     {

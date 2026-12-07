@@ -10,7 +10,7 @@ use App\Models\VehicleContract;
 use Illuminate\Support\Collection;
 
 /**
- * Le récapitulatif mensuel que lit le propriétaire, fusionné avec ses fiches (spec §6.1).
+ * Le récapitulatif mensuel que lit le propriétaire, fusionné avec ses fiches.
  *
  * Un mois dont la fiche est validée montre les chiffres FIGÉS de la fiche. Un mois clos
  * sans fiche validée ne montre aucun solde : le propriétaire ne doit pas lire un montant
@@ -29,7 +29,7 @@ final class BuildMonthlyPayoutRecap
     {
         $calculator = ContractMonthCalculator::for($contract);
         $firstMonth = (string) config('remuneration.first_month');
-        // Interrupteur éteint (spec 2026-10-02, §3.2) : aucune fiche, et tout mois clos
+        // Interrupteur éteint (2026-10-02) : aucune fiche, et tout mois clos
         // montre ses recettes validées sans solde, comme avant les fiches. Le mois en cours
         // aussi : son estimation dépend des fiches antérieures, que la reconstitution valide
         // une à une — le solde bougerait devant le propriétaire à chaque relecture.
@@ -39,7 +39,7 @@ final class BuildMonthlyPayoutRecap
                 ->keyBy(fn (RemunerationStatement $s) => $s->monthKey())
             : collect();
 
-        // Les recouvrés des fiches anciennes, en une requête pour tous les mois (spec 2026-10-22, §4.3).
+        // Les recouvrés des fiches anciennes, en une requête pour tous les mois (2026-10-22).
         $recoveredCounts = $statements->isEmpty() ? collect() : Payment::query()
             ->join('remuneration_statements', 'remuneration_statements.id', '=', 'payments.remuneration_statement_id')
             ->whereIn('payments.remuneration_statement_id', $statements->pluck('id'))

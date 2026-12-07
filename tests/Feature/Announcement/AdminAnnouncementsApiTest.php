@@ -16,7 +16,6 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Spec 2026-10-13, §7.1. */
 class AdminAnnouncementsApiTest extends TestCase
 {
     use RefreshDatabase;

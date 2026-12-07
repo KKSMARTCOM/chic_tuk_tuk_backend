@@ -4,14 +4,14 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** Les lieux populaires, tenus par l'administrateur (spec 2026-10-27-recherche-de-lieux, §3.1). */
+/** Les lieux populaires, tenus par l'administrateur (2026-10-27). */
 return new class extends Migration
 {
     public function up(): void
     {
         Schema::create('popular_places', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            // Unique sans casse ni accents : vérifié par le contrôleur (§5.1), la liste est petite.
+            // Unique sans casse ni accents : vérifié par le contrôleur, la liste est petite.
             $table->string('name', 120);
             $table->string('landmark', 120)->nullable();
             $table->json('aliases');

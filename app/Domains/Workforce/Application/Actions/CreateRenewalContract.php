@@ -33,7 +33,7 @@ final class CreateRenewalContract
         }
 
         // Un renouvellement suppose un contrat qui a déjà roulé : jamais un contrat en
-        // attente (spec 2026-10-09, §5.3).
+        // attente (2026-10-09).
         // Verrou du contrat propriétaire AVANT les vérifications : deux reconductions, ou une
         // reconduction et une réouverture, ne prennent pas le même véhicule en même temps.
         $vehicleContract = $vehicle->activeVehicleContract

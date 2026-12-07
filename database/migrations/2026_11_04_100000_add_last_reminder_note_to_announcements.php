@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Le mot de la dernière relance (spec 2026-11-04-communiques-relance-ajout) : gardé sur le
+ * Le mot de la dernière relance (2026-11-04) : gardé sur le
  * communiqué, pour qu'une remise rejouée par la file renvoie le même texte.
  */
 return new class extends Migration

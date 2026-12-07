@@ -7,7 +7,7 @@ use Carbon\Carbon;
 /**
  * La date du jour au Bénin. L'application tourne en UTC, le Bénin est à UTC+1 : entre minuit et
  * 1 h, `today` en UTC est encore la veille, et une date du jour saisie serait refusée comme future
- * (mineur M-1 de la relecture de la préparation, 2026-10-23).
+ * (2026-10-23).
  */
 final class BeninDate
 {

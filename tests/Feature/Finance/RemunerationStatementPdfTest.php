@@ -40,7 +40,7 @@ class RemunerationStatementPdfTest extends TestCase
         $this->assertStringNotContainsString('facture', mb_strtolower($html));
     }
 
-    // La réparation du tricycle (spec 2026-11-09).
+    // La réparation du tricycle (2026-11-09).
     public function test_the_sheet_shows_the_repair_only_when_there_is_one(): void
     {
         $plain = app(RemunerationStatementPdf::class)->html($this->figures(), 'FR-2026-10-001', false, Carbon::parse('2026-11-03'));

@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Storage;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
-/** Spec 2026-10-14, §4 (étape 4) et §5.1 (POST). */
 class PublicEnrollmentSubmitTest extends TestCase
 {
     use RefreshDatabase;
@@ -142,7 +141,7 @@ class PublicEnrollmentSubmitTest extends TestCase
     }
 
     /**
-     * Relecture du 2026-10-14 : le test ci-dessus est séquentiel, il ne prouve pas le verrou.
+     * Correctif du 2026-10-14 : le test ci-dessus est séquentiel, il ne prouve pas le verrou.
      * Celui-ci vérifie que l'envoi relit l'inscription VERROUILLÉE, ce qui empêche deux
      * envois simultanés de passer tous deux.
      */
@@ -159,7 +158,7 @@ class PublicEnrollmentSubmitTest extends TestCase
         $this->assertTrue($locked, 'l\'inscription doit être lue avec lockForUpdate()');
     }
 
-    /** Relecture du 2026-10-14 : les ouvertures de lien passent par le serveur du landing, une seule IP pour tous. */
+    /** Correctif du 2026-10-14 : les ouvertures de lien passent par le serveur du landing, une seule IP pour tous. */
     public function test_reading_the_link_is_limited_far_less_than_sending(): void
     {
         $token = str_repeat('z', 63);

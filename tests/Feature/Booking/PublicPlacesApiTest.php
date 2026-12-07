@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** La recherche publique des lieux (spec 2026-10-27-recherche-de-lieux, §4). */
+/** La recherche publique des lieux (2026-10-27). */
 class PublicPlacesApiTest extends TestCase
 {
     use RefreshDatabase;
@@ -185,7 +185,7 @@ class PublicPlacesApiTest extends TestCase
         $this->getJson('/api/v1/public/places?q=a')->assertStatus(429);
     }
 
-    /** Relecture finale : le cache `database` désérialise ; un objet en cache casse au prochain changement de classe. */
+    /** Le cache `database` désérialise ; un objet en cache casse au prochain changement de classe. */
     public function test_the_caches_hold_plain_arrays_only(): void
     {
         $this->place('Akpakpa Dodomè');
@@ -203,7 +203,7 @@ class PublicPlacesApiTest extends TestCase
         $this->assertSame(['Akpakpa Dodomè', 'Akpakpa'], $this->labels($this->search('akpakpa')));
     }
 
-    /** Relecture finale : une forme inattendue de Photon ne doit pas emporter les lieux populaires. */
+    /** Une forme inattendue de Photon ne doit pas emporter les lieux populaires. */
     public function test_an_unexpected_photon_payload_falls_back(): void
     {
         $this->place('Akpakpa Dodomè');
@@ -215,7 +215,7 @@ class PublicPlacesApiTest extends TestCase
         $this->search('akpakpa')->assertOk()->assertJsonPath('places.0.label', 'Akpakpa Dodomè');
     }
 
-    /** Relecture finale : Nominatim interdit l'autocomplétion au-delà d'une requête par seconde, et tout part de notre IP. */
+    /** Nominatim interdit l'autocomplétion au-delà d'une requête par seconde, et tout part de notre IP. */
     public function test_the_nominatim_fallback_is_limited_to_one_call_per_second(): void
     {
         $this->place('Akpakpa Dodomè');
@@ -231,7 +231,7 @@ class PublicPlacesApiTest extends TestCase
         $this->assertCount(1, Http::recorded(fn ($request) => str_contains($request->url(), 'nominatim')));
     }
 
-    /** Relecture finale : un `q` en tableau (robots) ne doit pas finir en 500. */
+    /** Un `q` en tableau (robots) ne doit pas finir en 500. */
     public function test_a_non_text_query_returns_an_empty_list(): void
     {
         Http::fake();
@@ -240,7 +240,7 @@ class PublicPlacesApiTest extends TestCase
         Http::assertNothingSent();
     }
 
-    /** Relecture finale : Photon qui rend l'autre nom d'un lieu populaire, au même endroit, le répète. */
+    /** Photon qui rend l'autre nom d'un lieu populaire, au même endroit, le répète. */
     public function test_a_photon_duplicate_of_an_alias_is_dropped(): void
     {
         $this->place('CS Les Cracks', ['aliases' => ['Complexe scolaire Les Cracks'], 'lat' => 6.3561, 'lng' => 2.3728]);

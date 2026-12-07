@@ -11,7 +11,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Relancer les non-lus (spec 2026-10-13, §5.3), ou une sélection, lus compris (2026-11-04).
+ * Relancer les non-lus (2026-10-13), ou une sélection, lus compris (2026-11-04).
  * Une heure au moins entre deux relances du même communiqué : contre le double clic, et
  * contre le harcèlement involontaire.
  */

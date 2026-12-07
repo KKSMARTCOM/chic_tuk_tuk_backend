@@ -7,7 +7,7 @@ use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /**
- * Le lien d'inscription est-il utilisable ? (spec 2026-10-14, §4.1)
+ * Le lien d'inscription est-il utilisable ? (2026-10-14)
  *
  * ⚠️ La forme du jeton est vérifiée AVANT toute requête : PostgreSQL n'y est pour rien ici
  * (le jeton est une chaîne), mais une requête par essai de jeton fabriqué n'a pas lieu d'être.

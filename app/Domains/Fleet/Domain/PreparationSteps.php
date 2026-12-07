@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Les règles de la préparation d'un véhicule (spec 2026-10-20, §4).
+ * Les règles de la préparation d'un véhicule (2026-10-20).
  *
  * ⚠️ Appelée par la migration : aucune fabrique ici, des `create()` seulement.
  */
@@ -38,14 +38,14 @@ final class PreparationSteps
         ]);
     }
 
-    /** Le contrat est mis en service : l'arrivée du premier agent est cochée à cette date (§4.3, §4.3 bis). Sans notification. */
+    /** Le contrat est mis en service : l'arrivée du premier agent est cochée à cette date. Sans notification. */
     public static function markAgentArrival(VehicleContract $contract, string $date): void
     {
         VehicleContractPreparationStep::where('vehicle_contract_id', $contract->id)->where('is_agent_arrival', true)
             ->update(['done_on' => $date, 'done_by' => null, 'done_at' => now()]);
     }
 
-    /** Le contrat repasse en attente (§4.3 bis) : l'arrivée se décoche, ou la liste naît s'il n'en a pas. */
+    /** Le contrat repasse en attente : l'arrivée se décoche, ou la liste naît s'il n'en a pas. */
     public static function reopen(VehicleContract $contract): void
     {
         VehicleContractPreparationStep::where('vehicle_contract_id', $contract->id)->where('is_agent_arrival', true)
@@ -53,7 +53,7 @@ final class PreparationSteps
         self::seedFor($contract);
     }
 
-    /** 409 hors attente : les étapes d'un contrat en service sont un historique (§4.2). */
+    /** 409 hors attente : les étapes d'un contrat en service sont un historique. */
     public static function assertEditable(VehicleContract $contract): void
     {
         if (! self::isEditable($contract)) {
@@ -61,7 +61,7 @@ final class PreparationSteps
         }
     }
 
-    /** L'arrivée du premier agent ne se touche pas à la main (§4.2). */
+    /** L'arrivée du premier agent ne se touche pas à la main. */
     public static function assertNotAgentArrival(VehicleContractPreparationStep $step, string $field): void
     {
         if ($step->is_agent_arrival) {
@@ -71,7 +71,7 @@ final class PreparationSteps
 
     /**
      * Retire la preuve d'une étape (sans enregistrer). ⚠️ Le fichier ne part qu'APRÈS la
-     * validation de la transaction (relecture finale) : une écriture annulée garde la preuve
+     * validation de la transaction : une écriture annulée garde la preuve
      * que la base désigne encore — une facture ou une attestation ne se retrouve pas.
      */
     public static function forgetProof(VehicleContractPreparationStep $step): void
@@ -82,7 +82,7 @@ final class PreparationSteps
         $step->fill(['proof_path' => null, 'proof_original_name' => null, 'proof_mime_type' => null, 'proof_size' => null]);
     }
 
-    /** Les étapes ne se modifient que tant que le contrat est en attente (§4.2). */
+    /** Les étapes ne se modifient que tant que le contrat est en attente. */
     public static function isEditable(VehicleContract $contract): bool
     {
         return $contract->status === 'pending';

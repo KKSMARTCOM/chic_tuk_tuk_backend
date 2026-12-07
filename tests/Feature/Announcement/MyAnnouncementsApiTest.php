@@ -13,7 +13,6 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/** Spec 2026-10-13, §5.4 et §7.2. */
 class MyAnnouncementsApiTest extends TestCase
 {
     use RefreshDatabase;

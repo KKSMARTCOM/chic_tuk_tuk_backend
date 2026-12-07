@@ -8,7 +8,7 @@ use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
-/** Un versement sur la fiche admin du contrat propriétaire (§5.1), annulés compris. */
+/** Un versement sur la fiche admin du contrat propriétaire, annulés compris. */
 final class AdminDisbursementData extends BaseData
 {
     public function __construct(

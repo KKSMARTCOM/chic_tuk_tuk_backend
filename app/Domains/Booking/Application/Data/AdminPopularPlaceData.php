@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Application\Data;
 use App\Domains\Booking\Domain\Models\PopularPlace;
 use App\Shared\Data\BaseData;
 
-/** Un lieu populaire, côté Réglages (spec 2026-10-27-recherche-de-lieux, §5). */
+/** Un lieu populaire, côté Réglages (2026-10-27). */
 final class AdminPopularPlaceData extends BaseData
 {
     public function __construct(

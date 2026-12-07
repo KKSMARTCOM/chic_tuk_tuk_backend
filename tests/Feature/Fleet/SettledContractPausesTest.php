@@ -10,7 +10,7 @@ use Kreait\Firebase\Contract\Messaging;
 use Mockery;
 use Tests\TestCase;
 
-/** Relecture finale : les pauses restent possibles sur un contrat soldé tant qu'un agent y roule (spec 2026-10-12, §5). */
+/** Les pauses restent possibles sur un contrat soldé tant qu'un agent y roule (2026-10-12). */
 class SettledContractPausesTest extends TestCase
 {
     use RefreshDatabase;

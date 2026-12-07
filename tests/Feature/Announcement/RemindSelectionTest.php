@@ -19,7 +19,7 @@ use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 /**
- * Relancer qui on veut, avec un mot de rappel (spec 2026-11-04-communiques-relance-ajout) :
+ * Relancer qui on veut, avec un mot de rappel (2026-11-04) :
  * une session de deux jours, cinq lecteurs, trois venus — les deux autres se relancent.
  */
 class RemindSelectionTest extends TestCase
@@ -209,7 +209,8 @@ class RemindSelectionTest extends TestCase
         $this->assertNotNull($rows[$added->id]['added_at']);
     }
 
-    // Relecture du 2026-11-04 : la règle d'une heure ne vaut que pour les AJOUTÉS, pas pour l'envoi d'origine.
+    // Correctif du 2026-11-04 : la règle d'une heure ne vaut que pour les AJOUTÉS, pas pour
+    // l'envoi d'origine.
     public function test_unread_reminder_right_after_sending_still_works(): void
     {
         Mail::fake();
@@ -222,7 +223,7 @@ class RemindSelectionTest extends TestCase
         $this->assertSame(1, Notification::where('user_id', $recipient->user_id)->count());
     }
 
-    // Mineur de la relecture du 2026-11-04 : un job de relance en retard, dépassé par une relance
+    // Correctif du 2026-11-04 : un job de relance en retard, dépassé par une relance
     // plus récente, ne remet rien — ni avec le mot de l'autre.
     public function test_a_late_job_overtaken_by_a_newer_reminder_delivers_nothing(): void
     {

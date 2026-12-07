@@ -18,7 +18,7 @@ final class ToggleDriverStatus
     {
         // Un agent en service (contrat ou affectation interne) se retire par la fin de son
         // contrat, qui ferme aussi son compte : le fermer seul le laisserait sous contrat et
-        // « disponible », sans accès (relecture du 2026-10-21).
+        // « disponible », sans accès (2026-10-21).
         $inService = $driver->activeDriverContract()->exists() || $driver->activeInternalAssignment()->exists();
         if (! $isActive && $inService) {
             throw new ApiException(

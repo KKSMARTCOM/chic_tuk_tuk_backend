@@ -49,7 +49,7 @@ final class DeleteAdminBooking
         }
 
         // La base efface l'inscription en cascade, pas son fichier : la pièce d'identité
-        // resterait sur le disque, hors de portée de la purge (relecture du 2026-10-14).
+        // resterait sur le disque, hors de portée de la purge (2026-10-14).
         if ($enrollment = $booking->enrollment) {
             if ($enrollment->id_document_path) {
                 Storage::disk('local')->delete($enrollment->id_document_path);

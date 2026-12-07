@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Ce que voit le propriétaire de la préparation de son véhicule (spec 2026-10-20, §5.3). */
+/** Ce que voit le propriétaire de la préparation de son véhicule (2026-10-20). */
 class OwnerPreparationTest extends TestCase
 {
     use RefreshDatabase;

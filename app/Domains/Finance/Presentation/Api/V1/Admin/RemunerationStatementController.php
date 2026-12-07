@@ -30,7 +30,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Les fiches de rémunération, vues de l'administration (spec 2026-09-30, §5.2).
+ * Les fiches de rémunération, vues de l'administration (2026-09-30).
  *
  * Relire et ajuster se délègue ; valider, envoyer et annuler restent à l'administrateur —
  * les permissions sont posées sur les routes.
@@ -163,7 +163,7 @@ final class RemunerationStatementController
     }
 
     /**
-     * Le PDF, jamais servi directement depuis le disque (spec §5.6). Un brouillon porte le
+     * Le PDF, jamais servi directement depuis le disque. Un brouillon porte le
      * filigrane « BROUILLON » ; une fiche validée sert le PDF rangé, ou le refait depuis ses
      * chiffres figés tant que la tâche en file ne l'a pas encore produit.
      */
@@ -188,7 +188,7 @@ final class RemunerationStatementController
         ]);
     }
 
-    /** Reproduire le PDF effacé depuis les chiffres figés : même numéro, même date (spec 2026-10-01, §7.2). */
+    /** Reproduire le PDF effacé depuis les chiffres figés : même numéro, même date (2026-10-01). */
     public function regeneratePdf(Request $request, string $id, RemunerationStatementPdf $pdf): JsonResponse
     {
         try {

@@ -7,7 +7,7 @@ use App\Shared\Data\BaseData;
 
 /**
  * GET /admin/owners/{owner}/dossier — tout ce qui concerne un propriétaire, en lecture
- * (spec 2026-11-04-dossier-proprietaire). Chaque bloc financier vaut `null` sans sa
+ * (2026-11-04). Chaque bloc financier vaut `null` sans sa
  * permission ; `totals` et `vehicles` suivent `view-owners`.
  */
 final class AdminOwnerDossierData extends BaseData

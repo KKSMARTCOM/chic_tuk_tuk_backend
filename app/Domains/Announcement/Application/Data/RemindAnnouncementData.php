@@ -5,7 +5,7 @@ namespace App\Domains\Announcement\Application\Data;
 use App\Shared\Data\BaseData;
 
 /**
- * POST /admin/announcements/{id}/remind (spec 2026-11-04-communiques-relance-ajout) : sans
+ * POST /admin/announcements/{id}/remind (2026-11-04) : sans
  * `recipient_ids`, les non-lus ; avec, les lignes cochées, lues ou non. Le mot est facultatif.
  */
 final class RemindAnnouncementData extends BaseData

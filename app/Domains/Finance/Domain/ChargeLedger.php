@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Domain;
 
 /**
- * Le compte de charges d'un contrat (spec 2026-09-30, §4.3) — classe pure.
+ * Le compte de charges d'un contrat (2026-09-30) — classe pure.
  *
  * Remplace le report automatique du déficit (2026-09-29), qui ne laissait aucune latitude :
  * un mois qui ne couvre pas ses charges peut ne rien prélever, prélever en partie, ou
@@ -73,7 +73,7 @@ final class ChargeLedger
     }
 
     /**
-     * Les garde-fous d'une fiche (spec 2026-10-12, §3.3) : le plafond de chaque ligne
+     * Les garde-fous d'une fiche (2026-10-12) : le plafond de chaque ligne
      * (`ceiling`), ce que le mois rapporte, et la part de l'agence jamais négative — au-delà
      * des restes à recouvrer, un prélèvement ne se prend que sur les recettes au-delà du
      * revenu total.
@@ -86,7 +86,7 @@ final class ChargeLedger
         $violations = self::violations(
             $charges->pluck('deducted', 'key')->all(),
             $charges->mapWithKeys(fn ($c) => [$c['key'] => $c['ceiling'] ?? $c['outstanding']])->all(),
-            // Ce que la réparation retient n'est plus disponible pour les charges (spec 2026-11-09).
+            // Ce que la réparation retient n'est plus disponible pour les charges (2026-11-09).
             $figures->totalRevenue - $figures->repairDeducted,
         );
 
@@ -98,7 +98,7 @@ final class ChargeLedger
     }
 
     /**
-     * Les garde-fous de la réparation du tricycle (spec 2026-11-09, §4.5) : la retenue ne
+     * Les garde-fous de la réparation du tricycle (2026-11-09) : la retenue ne
      * dépasse ni le reste à rembourser, ni le total recettes du mois.
      *
      * @return array<string, string> champ => message

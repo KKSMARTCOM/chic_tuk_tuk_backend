@@ -38,7 +38,7 @@ final class GenerateDailyContractPayments
             ->where(fn ($query) => $query->where('status', 'active')
                 ->orWhere(fn ($ended) => $ended->where('status', 'ended')->whereDate('end_date', '>=', $today)))
             // Un contrat soldé aux cumuls continue : l'agent va au bout du sien, au profit de
-            // l'agence (spec 2026-10-12, §5). Un « Soldé » choisi à la main avant cette date,
+            // l'agence (2026-10-12). Un « Soldé » choisi à la main avant cette date,
             // sans cumuls atteints, reste arrêté. En attente et annulé restent exclus.
             ->whereHas('vehicleContract', fn ($q) => $q->where(fn ($status) => $status
                 ->where('status', 'active')
@@ -106,7 +106,7 @@ final class GenerateDailyContractPayments
         $netAmount = $dailyAmount - (float) ($vehicleContract->daily_tax ?? 0);
 
         // Le contrat agent verrouillé, le jour reclassé APRÈS le verrou : comme la
-        // génération sur une période (revue du 2026-10-01), sans quoi les deux pouvaient
+        // génération sur une période (2026-10-01), sans quoi les deux pouvaient
         // créer le paiement du même jour.
         return DB::transaction(function () use ($contract, $vehicleContract, $today, $dailyAmount, $netAmount) {
             $contract = DriverContract::query()->lockForUpdate()->with('vehicleContract')->findOrFail($contract->id);

@@ -7,10 +7,10 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * L'inscription d'un abonnement (spec 2026-10-14, §3) : une ligne par course parente
+ * L'inscription d'un abonnement (2026-10-14) : une ligne par course parente
  * d'abonnement, avec son jeton, et une ligne par enfant ou adulte transporté.
  *
- * Les abonnements en cours au déploiement reçoivent une inscription vide (§3.3), pour que
+ * Les abonnements en cours au déploiement reçoivent une inscription vide, pour que
  * l'admin puisse envoyer le lien aux abonnés actuels.
  */
 return new class extends Migration

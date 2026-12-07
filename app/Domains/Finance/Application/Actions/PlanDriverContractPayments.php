@@ -13,7 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Le classement d'une période pour un contrat agent, données chargées (spec 2026-10-01, §3.2).
+ * Le classement d'une période pour un contrat agent, données chargées (2026-10-01).
  *
  * ⚠️ Le contrat véhicule est celui DU CONTRAT AGENT, jamais le contrat actif du véhicule :
  * c'est ce qui rattache les jours d'un agent parti au contrat sur lequel il les a faits.
@@ -31,7 +31,7 @@ final class PlanDriverContractPayments
 
         $start = $contract->start_date->gt($vehicleContract->start_date) ? $contract->start_date : $vehicleContract->start_date;
         // Seul le contrat de l'agent borne ses paiements : la fin du contrat propriétaire
-        // ne les arrête plus (spec 2026-10-12, §5).
+        // ne les arrête plus (2026-10-12).
         $end = $contract->end_date;
 
         $from = $from->copy()->startOfDay();

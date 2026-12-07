@@ -10,7 +10,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Valider plusieurs paiements à une même date d'encaissement (spec 2026-10-01, §4.5).
+ * Valider plusieurs paiements à une même date d'encaissement (2026-10-01).
  *
  * Tout ou rien, dans une transaction. SILENCIEUSE par défaut : reconstituer un mois ne doit
  * pas envoyer vingt notifications à un agent parti depuis. Les notifications demandées

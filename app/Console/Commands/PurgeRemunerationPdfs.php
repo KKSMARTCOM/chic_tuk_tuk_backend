@@ -7,8 +7,8 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Les PDF des fiches vivent un an sur le serveur, depuis leur génération (spec 2026-10-01,
- * §7.2). La fiche — chiffres figés, numéro — reste en base ; l'admin peut régénérer le PDF.
+ * Les PDF des fiches vivent un an sur le serveur, depuis leur génération (2026-10-01). La fiche —
+ * chiffres figés, numéro — reste en base ; l'admin peut régénérer le PDF.
  */
 class PurgeRemunerationPdfs extends Command
 {

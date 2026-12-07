@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Le contrat propriétaire « en attente » (spec 2026-10-09, §3.1) : sa date de début est vide
+ * Le contrat propriétaire « en attente » (2026-10-09) : sa date de début est vide
  * si et seulement si son statut est `pending`.
  */
 return new class extends Migration

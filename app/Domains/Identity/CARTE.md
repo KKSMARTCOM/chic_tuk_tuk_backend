@@ -3,7 +3,7 @@
 Les comptes et l'accès : qui se connecte, avec quel jeton, depuis quels appareils, et ce
 que chaque compte a le droit de faire. Un seul modèle `User` pour les quatre profils
 (`admin`, `client`, `driver`, `owner`), des rôles et permissions Spatie, des jetons Sanctum.
-Rangé et documenté le 2026-12-XX (spec `docs/specs/2026-12-04-architecture-et-doc-openapi-design.md`).
+Rangé et documenté le 2026-12-XX.
 
 ## Modèles (`Domain/Models`)
 

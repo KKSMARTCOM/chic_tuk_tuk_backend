@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Les fiches de rémunération (spec 2026-09-30, §4).
+ * Les fiches de rémunération (2026-09-30).
  *
  * Un brouillon ne stocke que ses SAISIES (prélèvements, reste d'ouverture, note) : ses
  * chiffres se recalculent à chaque lecture. À la validation, tout est figé dans

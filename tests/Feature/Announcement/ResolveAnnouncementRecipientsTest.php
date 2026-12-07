@@ -8,7 +8,6 @@ use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Spec 2026-10-13, §5.1. */
 class ResolveAnnouncementRecipientsTest extends TestCase
 {
     use RefreshDatabase;

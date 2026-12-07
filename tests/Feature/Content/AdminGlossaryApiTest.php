@@ -12,7 +12,6 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Spec 2026-10-30-glossaire-proprietaire. */
 class AdminGlossaryApiTest extends TestCase
 {
     use RefreshDatabase;

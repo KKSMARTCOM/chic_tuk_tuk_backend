@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Les fiches de rémunération, côté propriétaire (spec 2026-09-30, §5.2).
+ * Les fiches de rémunération, côté propriétaire (2026-09-30).
  *
  * ⚠️ La portée passe par le VÉHICULE du propriétaire : la fiche d'autrui, comme un
  * brouillon ou une fiche annulée, est introuvable — 404, jamais 403, pour ne pas confirmer
@@ -85,7 +85,7 @@ final class StatementController
         }
     }
 
-    /** Interrupteur éteint : 404, comme une fiche qui n'existe pas (spec 2026-10-02, §3.2). */
+    /** Interrupteur éteint : 404, comme une fiche qui n'existe pas (2026-10-02). */
     private function ensureVisible(): void
     {
         if (! RemunerationStatement::visibleToOwners()) {

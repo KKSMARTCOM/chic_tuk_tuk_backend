@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
 
 /**
  * Efface la pièce d'identité d'une inscription 3 mois après la fin de son abonnement
- * (spec 2026-10-14, §6). La ligne et les réponses restent.
+ * (2026-10-14). La ligne et les réponses restent.
  *
  * Terminé = ni le parent ni ses courses ne sont à venir ou en cours, et il ne reste ni jour
  * à générer ni trajet à rattraper. Fin = la plus tardive de la fin prévue, de la dernière
@@ -34,7 +34,7 @@ class PurgeEnrollmentIdDocuments extends Command
         $count = 0;
 
         // Par identifiant et non par page : la boucle vide la colonne qu'elle filtre, et un
-        // découpage par décalage sautait des lignes au-delà de 1000 (relecture du 2026-10-14).
+        // découpage par décalage sautait des lignes au-delà de 1000 (2026-10-14).
         SubscriptionEnrollment::query()
             ->with('booking')
             ->whereNotNull('id_document_path')

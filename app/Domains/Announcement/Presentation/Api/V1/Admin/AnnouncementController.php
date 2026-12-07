@@ -37,7 +37,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-/** Les communiqués, côté administration (spec 2026-10-13, §7.1). */
+/** Les communiqués, côté administration (2026-10-13). */
 final class AnnouncementController
 {
     use GuardsInternalFailures;

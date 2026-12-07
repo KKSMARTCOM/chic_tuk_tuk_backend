@@ -16,8 +16,8 @@ use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 /**
- * Renvoyer un message déjà envoyé comme un communiqué neuf (spec
- * 2026-11-04-communiques-relance-ajout, « Dupliquer ») : un brouillon qui reprend tout.
+ * Renvoyer un message déjà envoyé comme un communiqué neuf (2026-11-04) : un brouillon qui reprend
+ * tout.
  */
 class DuplicateAnnouncementTest extends TestCase
 {
@@ -140,7 +140,8 @@ class DuplicateAnnouncementTest extends TestCase
         $this->assertSame($original->id, $activity->properties['original_id']);
     }
 
-    // Relecture du 2026-11-04 : une copie qui échoue sans lever ne laisse pas une pièce sans fichier.
+    // Correctif du 2026-11-04 : une copie qui échoue sans lever ne laisse pas une pièce sans
+    // fichier.
     public function test_a_failed_copy_counts_as_skipped(): void
     {
         $original = Announcement::factory()->sent()->create();

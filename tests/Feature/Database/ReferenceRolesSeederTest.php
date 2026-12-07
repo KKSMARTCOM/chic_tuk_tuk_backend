@@ -317,7 +317,7 @@ class ReferenceRolesSeederTest extends TestCase
     {
         $this->semer();
 
-        // Spec 2026-10-21, §6 : ouvrir ou fermer le compte d'un agent, annuler la fin d'un
+        // Ouvrir ou fermer le compte d'un agent, annuler la fin d'un
         // contrat agent — l'administrateur seul.
         $admin = Role::query()->where('name', 'admin')->firstOrFail();
         $user = Role::query()->where('name', 'utilisateur')->firstOrFail();

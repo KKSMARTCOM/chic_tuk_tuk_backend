@@ -10,7 +10,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** Spec 2026-10-14, §4 (étapes 1, 2, 5) et §4.2. */
 class EnrollmentCreationTest extends TestCase
 {
     use RefreshDatabase;

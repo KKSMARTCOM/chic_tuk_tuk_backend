@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Les versements faits au propriétaire (spec 2026-10-22-versement-proprietaire, §3.1) : ils
+ * Les versements faits au propriétaire (2026-10-22) : ils
  * réduisent son revenu dû, sans être rattachés à un mois.
  */
 return new class extends Migration
@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('owner_disbursements', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            // Un contrat qui a des versements ne se supprime pas (§4.6) : la clé sert de filet.
+            // Un contrat qui a des versements ne se supprime pas : la clé sert de filet.
             $table->foreignUuid('vehicle_contract_id')->constrained('vehicle_contracts')->restrictOnDelete();
             $table->date('paid_on');
             $table->decimal('amount', 12, 2);

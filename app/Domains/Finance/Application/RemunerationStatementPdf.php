@@ -9,7 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\File;
 
 /**
- * Le PDF d'une fiche de rémunération, fidèle à la fiche manuelle d'origine (spec §5.6).
+ * Le PDF d'une fiche de rémunération, fidèle à la fiche manuelle d'origine.
  *
  * Les images passent en `data:` URI : dompdf n'a aucun fichier à ouvrir hors de son
  * `chroot`. `html()` existe pour les tests : on vérifie le contenu sans décoder un PDF.

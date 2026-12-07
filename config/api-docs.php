@@ -4,7 +4,7 @@
 | La documentation OpenAPI (2026-12) : Scramble la déduit du code, `config/scramble.php`.
 |
 | `domains` : les domaines publiés. La liste s'allonge à chaque livraison du rangement
-| (spec 2026-12-04, §6) : un domaine n'y entre qu'une fois rangé ET documenté.
+| (2026-12-04) : un domaine n'y entre qu'une fois rangé ET documenté.
 |
 | `user` / `password` : l'accès HTTP Basic à `/docs/api`. Sans eux, la doc répond 404.
 */

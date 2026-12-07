@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Vider les fiches annulées (spec 2026-10-01, §7.1) : sans effet sur l'argent, l'annulation
+ * Vider les fiches annulées (2026-10-01) : sans effet sur l'argent, l'annulation
  * a déjà détaché leurs paiements. Les numéros ne seront jamais réattribués : le compteur
  * `remuneration_statement_numbers` ne recule pas.
  */

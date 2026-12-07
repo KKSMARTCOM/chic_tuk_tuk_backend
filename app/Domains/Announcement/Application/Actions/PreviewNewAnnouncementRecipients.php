@@ -7,7 +7,7 @@ use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Support\Collection;
 
 /**
- * « Les nouveaux du ciblage » (spec 2026-11-04-communiques-relance-ajout) : ce que le ciblage
+ * « Les nouveaux du ciblage » (2026-11-04) : ce que le ciblage
  * d'origine donnerait aujourd'hui, moins les destinataires existants. L'expéditeur d'origine en
  * est retiré comme à l'envoi, même quand un autre admin fait l'ajout.
  */

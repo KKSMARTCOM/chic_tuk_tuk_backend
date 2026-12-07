@@ -44,9 +44,9 @@ final class AdminVehicleContractListItemData extends BaseData
         public ?string $notes,
         public bool $isEditable,
         public bool $isDeletable,
-        /** Les deux cumuls atteints, contrat actif : « À solder » (spec 2026-10-12, §4.1). */
+        /** Les deux cumuls atteints, contrat actif : « À solder » (2026-10-12). */
         public bool $readyToSettle,
-        /** Les deux cumuls d'après la dernière fiche validée, en % de leur cible, plafonnés à 100 (spec 2026-10-12, §7.1). */
+        /** Les deux cumuls d'après la dernière fiche validée, en % de leur cible, plafonnés à 100 (2026-10-12). */
         public int $revenuePercent,
         public int $chargesPercent,
         public string $createdAt,

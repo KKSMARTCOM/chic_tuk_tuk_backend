@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * La réparation du tricycle (spec 2026-11-09, §2) : pour le propriétaire, les recettes retenues
+ * La réparation du tricycle (2026-11-09) : pour le propriétaire, les recettes retenues
  * n'ont pas existé — son « payé », sa progression et son reste les ignorent. Relecture finale.
  */
 class OwnerContractRepairTest extends TestCase

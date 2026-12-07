@@ -9,7 +9,7 @@ use App\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Spec 2026-10-22, §5 : une fiche validée se relit dans la présentation de sa formule. */
+/** Une fiche validée se relit dans la présentation de sa formule. */
 class PresentStatementFiguresTest extends TestCase
 {
     use RefreshDatabase;

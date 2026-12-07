@@ -5,7 +5,7 @@ namespace App\Domains\Finance\Application\Data;
 use App\Shared\Data\BaseData;
 
 /**
- * Les trois chiffres du versement (spec 2026-10-22-versement-proprietaire, §2) : ce que les
+ * Les trois chiffres du versement (2026-10-22) : ce que les
  * fiches validées doivent au propriétaire, ce qui lui a été versé, et ce qui reste dû.
  */
 final class DisbursementSummaryData extends BaseData

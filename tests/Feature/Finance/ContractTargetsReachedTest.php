@@ -48,7 +48,7 @@ class ContractTargetsReachedTest extends TestCase
             'unlimited_internet' => 5_000, 'spotify_premium' => 2_500, 'manager_remuneration' => 20_000,
             'daily_amount' => 50_000, 'daily_tax' => 0,
         ]);
-        // Un jour comptabilisé est un jour payé (spec 2026-10-22) : 150 000 en juillet, ce sont
+        // Un jour comptabilisé est un jour payé (2026-10-22) : 150 000 en juillet, ce sont
         // trois jours à 50 000, et 100 000 en août, deux jours ; le reste du mois immobilisé.
         foreach ([['2026-07-01', '2026-07-03', '2026-07-06', '2026-07-31'], ['2026-08-03', '2026-08-04', '2026-08-05', '2026-08-31']] as [$from, $to, $stop, $end]) {
             foreach (Carbon::parse($from)->toPeriod($to) as $day) {
@@ -86,7 +86,7 @@ class ContractTargetsReachedTest extends TestCase
         $this->assertSame('2026-08-01', $contract->revenue_reached_month->toDateString());
         $this->assertSame('2026-08-01', $contract->charges_reached_month->toDateString());
         $this->assertTrue($contract->isReadyToSettle());
-        // Chaque cumul a son message, puis « vous pouvez solder » (relecture finale).
+        // Chaque cumul a son message, puis « vous pouvez solder ».
         $messages = $this->targetMessages();
         $this->assertCount(3, $messages);
         $this->assertStringContainsString('le revenu total du contrat est atteint (fiche de août 2026)', $messages[0]);

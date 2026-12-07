@@ -220,7 +220,7 @@ class AdminVehicleContractsReadApiTest extends TestCase
 
     public function test_the_detail_shows_the_two_targets_from_the_last_validated_sheet(): void
     {
-        // Spec 2026-10-12, §7.1 : les cumuls à la place d'une date de fin.
+        // Les cumuls à la place d'une date de fin.
         $contract = VehicleContract::factory()->create([
             'total_amount' => 3_600_000, 'contract_months' => 24,
             'unlimited_internet' => 5_000, 'spotify_premium' => 2_500, 'manager_remuneration' => 20_000,
@@ -268,7 +268,7 @@ class AdminVehicleContractsReadApiTest extends TestCase
         $this->assertSame(1, $rows->where('ready_to_settle', true)->count());
     }
 
-    /** Relecture du 2026-10-12 (spec §7.1) : les deux cumuls dans la liste, d'après la dernière fiche validée. */
+    /** Correctif du 2026-10-12 : les deux cumuls dans la liste, d'après la dernière fiche validée. */
     public function test_the_list_shows_both_cumulatives_from_the_last_validated_sheet(): void
     {
         $contract = VehicleContract::factory()->create([

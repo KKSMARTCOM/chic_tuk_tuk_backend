@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Une étape de préparation d'un contrat (spec 2026-10-20, §3.2) : copiée de la liste par
+ * Une étape de préparation d'un contrat (2026-10-20) : copiée de la liste par
  * défaut, puis ajustée pour ce véhicule. `done_on` est la date choisie par l'admin.
  */
 class VehicleContractPreparationStep extends Model

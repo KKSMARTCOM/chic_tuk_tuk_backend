@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Annuler une fiche validée (spec §5.5) : elle reste archivée avec son numéro et son PDF,
+ * Annuler une fiche validée : elle reste archivée avec son numéro et son PDF,
  * ses paiements sont détachés, et un brouillon la remplace — qui les recompte, et part des
  * saisies de la fiche annulée.
  */
@@ -41,7 +41,7 @@ final class CancelRemunerationStatement
         if ($laterValidated) {
             throw new ApiException(409, 'STATEMENT_LATER_VALIDATED', 'Une fiche plus récente de ce contrat est validée : annulez-la d\'abord.');
         }
-        // La fin d'un contrat soldé repose sur sa dernière fiche (spec 2026-10-12, §4.3).
+        // La fin d'un contrat soldé repose sur sa dernière fiche (2026-10-12).
         $contract = $statement->contract;
         if ($contract->status === 'completed' && $contract->end_date !== null
             && $statement->month->gte($contract->end_date->copy()->startOfMonth())) {
@@ -59,7 +59,7 @@ final class CancelRemunerationStatement
             ]);
 
             // Un cumul atteint par cette fiche ne l'est plus : le prochain franchissement
-            // préviendra de nouveau (spec 2026-10-12, §4.1).
+            // préviendra de nouveau (2026-10-12).
             foreach (['revenue_reached_month', 'charges_reached_month'] as $column) {
                 if ($contract->{$column} !== null && $contract->{$column}->gte($statement->month)) {
                     $contract->{$column} = null;

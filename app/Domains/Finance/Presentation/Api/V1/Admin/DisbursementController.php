@@ -27,8 +27,8 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Les versements au propriétaire, côté administration (spec 2026-10-22-versement-proprietaire,
- * §5.1). Le contrôleur trace et notifie, d'après ce que rendent les actions.
+ * Les versements au propriétaire, côté administration (2026-10-22). Le contrôleur trace et
+ * notifie, d'après ce que rendent les actions.
  */
 final class DisbursementController
 {
@@ -112,7 +112,7 @@ final class DisbursementController
         }
     }
 
-    /** @return array<string, mixed> les règles d'un versement (§4.2) ; `sometimes` pour une correction */
+    /** @return array<string, mixed> les règles d'un versement ; `sometimes` pour une correction */
     private function rules(VehicleContract $contract, bool $partial = false): array
     {
         $required = $partial ? ['sometimes', 'required'] : ['required'];

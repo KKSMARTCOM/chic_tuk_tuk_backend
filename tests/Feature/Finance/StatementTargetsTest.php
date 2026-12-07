@@ -13,7 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Spec 2026-10-12, §3 : les recettes coupées au revenu total, les charges plafonnées. */
+/** Les recettes coupées au revenu total, les charges plafonnées. */
 class StatementTargetsTest extends TestCase
 {
     use RefreshDatabase;
@@ -55,7 +55,7 @@ class StatementTargetsTest extends TestCase
     /**
      * Un mois travaillé de recettes `$amount` : un seul jour comptabilisé, payé au montant
      * journalier — le reste du mois immobilisé. Un jour comptabilisé est un jour payé
-     * (spec 2026-10-22) : un paiement global ne ferait plus le total du mois.
+     * (2026-10-22) : un paiement global ne ferait plus le total du mois.
      */
     private function earned(VehicleContract $contract, string $date, float $amount): void
     {
@@ -154,7 +154,7 @@ class StatementTargetsTest extends TestCase
 
     public function test_the_default_proposal_never_exceeds_the_total_ceiling(): void
     {
-        // Relecture finale : une ligne déjà prélevée au-delà de son total (répartition libre du
+        // Une ligne déjà prélevée au-delà de son total (répartition libre du
         // 2026-10-08) a un plafond négatif ; la proposition ne doit pas dépasser le plafond total.
         $contract = $this->contract(4, 1_000_000);
         $this->validated($contract, '2026-07', 950_000, [5_000, 2_500, 20_000], [25_000, 0, 2_500]);

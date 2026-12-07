@@ -61,7 +61,7 @@ final class DeleteDriverContract
      * Une reconduction avait fermé la pause `agent_change` de l'agent précédent la VEILLE de
      * son début (`EndVehiclePauseBeforeAgentStart`). Supprimer cette reconduction rouvre cette
      * pause : sans cela, le véhicule repasserait « Actif » sans agent — l'incident même que la
-     * spec du 2026-10-21 fait disparaître (relecture finale).
+     * règle du 2026-10-21 fait disparaître.
      */
     private function reopenPreviousAgentChange(DriverContract $contract): void
     {

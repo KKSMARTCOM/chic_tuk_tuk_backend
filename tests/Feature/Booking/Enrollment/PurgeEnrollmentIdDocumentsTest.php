@@ -8,7 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/** Spec 2026-10-14, §6 : 3 mois après la fin de l'abonnement, ou après sa résiliation (2026-10-15). */
+/** 3 mois après la fin de l'abonnement, ou après sa résiliation (2026-10-15). */
 class PurgeEnrollmentIdDocumentsTest extends TestCase
 {
     use RefreshDatabase;
@@ -76,7 +76,7 @@ class PurgeEnrollmentIdDocumentsTest extends TestCase
         $this->assertNotNull($cancelled->fresh()->id_document_purged_at);
     }
 
-    /** Relecture du 2026-10-14 : un fichier qui n'a pas pu être effacé n'est pas dit effacé. */
+    /** Correctif du 2026-10-14 : un fichier qui n'a pas pu être effacé n'est pas dit effacé. */
     public function test_a_failed_deletion_keeps_the_document_for_the_next_night(): void
     {
         Storage::fake('local');
@@ -92,7 +92,7 @@ class PurgeEnrollmentIdDocumentsTest extends TestCase
         $this->assertNull($enrollment->id_document_purged_at);
     }
 
-    /** Relecture finale du 2026-10-14 : la cascade en base laissait le fichier sur le disque, hors de portée de la purge. */
+    /** Correctif du 2026-10-14 : la cascade en base laissait le fichier sur le disque, hors de portée de la purge. */
     public function test_deleting_a_cancelled_subscription_erases_its_id_document(): void
     {
         Storage::fake('local');

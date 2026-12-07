@@ -52,7 +52,7 @@ final class StatementFiguresData extends BaseData
         /** @var string[] */
         public array $gapCauses,
         public bool $legacyLayout,
-        // La réparation du tricycle (spec 2026-11-09).
+        // La réparation du tricycle (2026-11-09).
         public float $repairOutstanding,
         public float $repairOpened,
         public float $repairProposed,

@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
-/** Le filtre et les gestes de la liste (spec 2026-10-27-liste-des-notifications, §3.1). */
+/** Le filtre et les gestes de la liste (2026-10-27). */
 class NotificationsManageApiTest extends TestCase
 {
     use RefreshDatabase;
@@ -124,7 +124,7 @@ class NotificationsManageApiTest extends TestCase
         $this->as($token)->patchJson('/api/v1/notifications/abc/unread')->assertNotFound();
     }
 
-    /** Relecture finale : le nombre annoncé est celui que l'agent voyait ; les masquées partent aussi. */
+    /** Le nombre annoncé est celui que l'agent voyait ; les masquées partent aussi. */
     public function test_deleting_read_ones_reports_only_the_visible_ones(): void
     {
         [$me, $token] = $this->account();

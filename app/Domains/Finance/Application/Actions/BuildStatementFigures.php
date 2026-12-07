@@ -14,20 +14,20 @@ use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
 /**
- * Les chiffres d'une fiche de rémunération (spec 2026-09-30, §4).
+ * Les chiffres d'une fiche de rémunération (2026-09-30).
  *
  * - recettes : les paiements validés du mois qu'aucune fiche n'a rattachés, encaissés au
  *   plus tard à la date d'établissement (aujourd'hui pour un brouillon sans date) ;
  * - en instance : ceux du mois encore en attente, ou encaissés après cette date ;
  * - recouvré : ceux des mois ANTÉRIEURS dont la fiche est validée, encaissés au plus tard à
  *   la date d'établissement, à partir du premier mois de mise en service seulement.
- *   C'est la DATE qui décide, pas l'ordre des validations (spec 2026-10-01, §4.3) ;
+ *   C'est la DATE qui décide, pas l'ordre des validations (2026-10-01) ;
  * - charges : par ligne, reste à recouvrer = ouverture + (dû − prélevé) des fiches validées
  *   antérieures + dû de ce mois, zéro si le mois n'est pas travaillé ;
  * - cumuls : l'historique d'avant la mise en service, puis les fiches validées, puis celle-ci.
  *   Avant la mise en service, les charges des mois travaillés sont réputées prélevées,
  *   moins le reste d'ouverture saisi sur la première fiche.
- * - revenu total et charges (spec 2026-10-12) : les charges dues sont plafonnées au total de
+ * - revenu total et charges (2026-10-12) : les charges dues sont plafonnées au total de
  *   chaque ligne ; les recettes sont coupées au revenu total, et la part au-delà règle les
  *   charges restantes puis revient à l'agence.
  */
@@ -46,10 +46,10 @@ final class BuildStatementFigures
             ->whereNull('remuneration_statement_id')
             // Comme `ContractMonthCalculator` : un paiement sans mois n'appartient à aucun.
             ->whereNotNull('payment_month')
-            // Après la fin du contrat, un paiement revient à l'agence (spec 2026-10-22, §3.1).
+            // Après la fin du contrat, un paiement revient à l'agence (2026-10-22).
             ->when($contract->end_date, fn ($q) => $q->where('payment_date', '<=', $contract->end_date->toDateString()))
             ->get();
-        // La date d'établissement fait foi (spec 2026-10-01, §4.3) : aujourd'hui pour un
+        // La date d'établissement fait foi (2026-10-01) : aujourd'hui pour un
         // brouillon qui n'en a pas. Un paiement validé sans date d'encaissement — hérité, ou
         // d'avant la reprise — compte comme encaissé.
         $issuedOn = ($statement?->issued_on ?? Carbon::today())->copy()->startOfDay();
@@ -71,25 +71,25 @@ final class BuildStatementFigures
             && in_array($p->payment_month->format('Y-m'), $validatedMonths, true)
             && $collected($p));
         // En instance : en attente, OU validés mais encaissés après la date de la fiche — et
-        // seulement sur un jour du calendrier : un jour d'arrêt n'a pas de jour à retirer (§3.1).
+        // seulement sur un jour du calendrier : un jour d'arrêt n'a pas de jour à retirer.
         $late = $unattached->filter(fn ($p) => $p->payment_month->format('Y-m') === $monthKey && ! $collected($p)
             && in_array($p->payment_date->toDateString(), $month->countedDates, true));
         $revenue = (float) $revenuePayments->sum('net_amount');
         $recovered = (float) $recoveredPayments->sum('net_amount');
 
-        // Un jour comptabilisé est un jour payé (spec 2026-10-22, §3).
+        // Un jour comptabilisé est un jour payé (2026-10-22).
         $dailyAmount = (float) $contract->daily_net_amount;
         $pendingCount = $month->pendingOnCountedDays + $late->count();
         $countedDays = max(0, $month->countedDays - $pendingCount + $recoveredPayments->count());
         if ($ownerEstimate) {
             // L'estimation du propriétaire n'annonce jamais d'argent non reçu : un jour sans
-            // paiement (celui du jour naît à 23:30) ne compte pas encore (§4.3).
+            // paiement (celui du jour naît à 23:30) ne compte pas encore.
             $countedDays = max(0, $countedDays - $month->countedDaysWithoutPayment);
         }
         $totalRevenue = round($countedDays * $dailyAmount, 2);
         $receivedAmount = $revenue + $recovered;
         if ($ownerEstimate) {
-            // Un paiement partiel ne fait pas annoncer plus que l'argent reçu (relecture finale).
+            // Un paiement partiel ne fait pas annoncer plus que l'argent reçu.
             $totalRevenue = min($totalRevenue, $receivedAmount);
         }
         $gap = round($totalRevenue - $receivedAmount, 2);
@@ -109,7 +109,7 @@ final class BuildStatementFigures
         $historyMonths = collect($calculator->monthKeys())
             ->filter(fn ($key) => $key < $firstMonth && $calculator->month($key)->isWorked)->count();
 
-        // La réparation du tricycle (spec 2026-11-09, §4) : ouverte sur une fiche, retenue sur le
+        // La réparation du tricycle (2026-11-09) : ouverte sur une fiche, retenue sur le
         // total recettes AVANT les charges, reportée de fiche validée en fiche validée.
         $priorRepairDeducted = (float) $prior->sum(fn ($s) => (float) ($s->figures['repair_deducted'] ?? 0));
         $repairOutstanding = round(max(0.0, $prior->sum(fn ($s) => (float) ($s->figures['repair_opened'] ?? 0)) - $priorRepairDeducted), 2);
@@ -119,8 +119,8 @@ final class BuildStatementFigures
         $repairDeducted = $statement?->repair_deducted !== null ? round((float) $statement->repair_deducted, 2) : $repairProposed;
         $repairRemaining = round($repairOwed - $repairDeducted, 2);
 
-        // Les recettes du mois, après la réparation, coupées au revenu total (spec 2026-10-12,
-        // §3.2). Ce que la réparation retient n'entre dans aucun cumul (spec 2026-11-09, §4.8).
+        // Les recettes du mois, après la réparation, coupées au revenu total (2026-10-12). Ce que
+        // la réparation retient n'entre dans aucun cumul (2026-11-09).
         $monthRevenue = round($totalRevenue - $repairDeducted, 2);
         $priorRevenue = $historyRevenue - $priorRepairDeducted
             + $prior->sum(fn ($s) => (float) ($s->figures['revenue'] ?? 0) + (float) ($s->figures['recovered'] ?? 0));
@@ -134,18 +134,18 @@ final class BuildStatementFigures
         $ceiling = [];
         foreach (array_keys(ChargeLedger::LINES) as $line) {
             $opening = (float) ($first?->{"opening_{$line}"} ?? 0);
-            // Plafonné au total de la ligne : au-delà de la durée, plus rien n'est dû (§3.1).
+            // Plafonné au total de la ligne : au-delà de la durée, plus rien n'est dû.
             $alreadyDue = $historyMonths * $lineAmounts[$line] + $prior->sum(fn ($s) => $this->line($s, $line, 'due'));
-            // Un mois tout entier parti à la réparation ne doit aucune charge (spec 2026-11-09, §4.7).
+            // Un mois tout entier parti à la réparation ne doit aucune charge (2026-11-09).
             // `month_due` garde la charge du mois sans cette règle : l'écran en a besoin pour
-            // prévisualiser une retenue modifiée avant l'enregistrement (relecture finale).
+            // prévisualiser une retenue modifiée avant l'enregistrement.
             $allToRepair = $repairDeducted > 0 && $monthRevenue <= 0.005;
             $monthDue[$line] = $month->isWorked ? round(max(0.0, min($lineAmounts[$line], $lineTargets[$line] - $alreadyDue)), 2) : 0.0;
             $due[$line] = $allToRepair ? 0.0 : $monthDue[$line];
             $carried = $prior->sum(fn ($s) => $this->line($s, $line, 'due') - $this->line($s, $line, 'deducted'));
             $outstanding[$line] = round($opening + $carried + $due[$line], 2);
             // Revenu total atteint : les recettes au-delà règlent tout ce qui reste jusqu'au
-            // total de la ligne, même pas encore dû (§3.3).
+            // total de la ligne, même pas encore dû.
             $alreadyDeducted = $historyMonths * $lineAmounts[$line] - $opening + $prior->sum(fn ($s) => $this->line($s, $line, 'deducted'));
             $ceiling[$line] = $beyond > 0
                 ? round(max($outstanding[$line], $lineTargets[$line] - $alreadyDeducted), 2)
@@ -159,7 +159,7 @@ final class BuildStatementFigures
         $proposed = ChargeLedger::propose($monthCharge, $within);
         if ($beyond > 0) {
             // Bornée au plafond TOTAL : une ligne déjà prélevée au-delà de son total a un
-            // plafond négatif, que le `max(0, …)` par ligne ne retrancherait plus (relecture finale).
+            // plafond négatif, que le `max(0, …)` par ligne ne retrancherait plus.
             $more = ChargeLedger::propose(
                 collect($ceiling)->map(fn ($c, $line) => max(0.0, $c - $proposed[$line]))->all(),
                 min($beyond, max(0.0, array_sum($ceiling) - array_sum($proposed))),
@@ -184,7 +184,7 @@ final class BuildStatementFigures
         $deductedTotal = (float) collect($charges)->sum('deducted');
 
         // Les charges se prennent d'abord sur la part sous le revenu total, dans la limite des
-        // restes à recouvrer ; le reste vient de la part au-delà (§3.4).
+        // restes à recouvrer ; le reste vient de la part au-delà.
         $fromWithin = min($deductedTotal, $within, max(0.0, array_sum($outstanding)));
         $balanceDue = round($within - $fromWithin, 2);
         $agencyShare = round($beyond - ($deductedTotal - $fromWithin), 2);
@@ -232,7 +232,7 @@ final class BuildStatementFigures
             gap: $gap,
             gapCauses: abs($gap) >= 0.01 ? $this->gapCauses($month, $gap, $revenuePayments->concat($recoveredPayments), $dailyAmount) : [],
             // Un paiement sur un jour d'arrêt n'entre ni dans les jours ni dans l'argent : sans
-            // ce compte, il ne bloquerait pas, puis serait payé comme recouvré (relecture finale).
+            // ce compte, il ne bloquerait pas, puis serait payé comme recouvré.
             stoppedDayPayments: $month->paymentsOnStoppedDays + $recoveredPayments
                 ->filter(fn ($p) => in_array($p->payment_date->toDateString(), $calculator->stoppedDates($p->payment_month->format('Y-m')), true))
                 ->count(),
@@ -271,7 +271,7 @@ final class BuildStatementFigures
     }
 
     /**
-     * Ce qui explique un écart entre les jours et l'argent reçu (spec 2026-10-22, §3.4).
+     * Ce qui explique un écart entre les jours et l'argent reçu (2026-10-22).
      *
      * @param  Collection<int, Payment>  $counted  les paiements comptés (recettes et recouvrés)
      * @return list<string>

@@ -7,7 +7,7 @@ use App\Models\VehicleContract;
 use App\Models\VehicleContractPreparationStep;
 use Illuminate\Support\Facades\DB;
 
-/** Une étape propre au véhicule, rangée juste avant l'arrivée du premier agent (spec 2026-10-20, §4.2). */
+/** Une étape propre au véhicule, rangée juste avant l'arrivée du premier agent (2026-10-20). */
 final class AddPreparationStep
 {
     public function __invoke(VehicleContract $contract, string $label): VehicleContractPreparationStep

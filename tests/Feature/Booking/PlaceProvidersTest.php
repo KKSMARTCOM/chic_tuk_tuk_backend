@@ -8,7 +8,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
-/** Photon et Nominatim (spec 2026-10-27-recherche-de-lieux, §4.3 et §4.4). */
+/** Photon et Nominatim (2026-10-27). */
 class PlaceProvidersTest extends TestCase
 {
     protected function setUp(): void

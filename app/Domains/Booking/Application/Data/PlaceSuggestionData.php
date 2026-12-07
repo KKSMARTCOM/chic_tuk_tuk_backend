@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Application\Data;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
-/** Une proposition de la recherche de lieux (spec 2026-10-27-recherche-de-lieux, §4.1). */
+/** Une proposition de la recherche de lieux (2026-10-27). */
 final class PlaceSuggestionData extends BaseData
 {
     public function __construct(

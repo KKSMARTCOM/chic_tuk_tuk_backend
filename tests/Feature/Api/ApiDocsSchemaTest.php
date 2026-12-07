@@ -181,7 +181,7 @@ class ApiDocsSchemaTest extends TestCase
     }
 
     /**
-     * Le schéma lui-même le dit, partout où `pickup_at` paraît (revue finale) : un développeur
+     * Le schéma lui-même le dit, partout où `pickup_at` paraît : un développeur
      * qui lit `GET /driver/bookings/available` ne voit que le schéma.
      */
     public function test_chaque_schema_qui_porte_pickup_at_le_decrit_sans_decalage(): void

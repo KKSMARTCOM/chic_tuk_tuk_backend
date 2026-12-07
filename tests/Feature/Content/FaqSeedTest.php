@@ -7,7 +7,7 @@ use App\Models\FaqSection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Spec 2026-10-22-faq-proprietaire, §2.3 et annexe A : le glossaire de départ, masqué. */
+/** Le glossaire de départ, masqué. */
 class FaqSeedTest extends TestCase
 {
     use RefreshDatabase;

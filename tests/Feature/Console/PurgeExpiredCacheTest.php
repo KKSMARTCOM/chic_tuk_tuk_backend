@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
- * Relecture finale de la recherche de lieux (2026-10-27) : le cache `database` n'efface
+ * Recherche de lieux (2026-10-27) : le cache `database` n'efface
  * une ligne expirée que si on la relit, et chaque saisie de la recherche en crée une.
  */
 class PurgeExpiredCacheTest extends TestCase

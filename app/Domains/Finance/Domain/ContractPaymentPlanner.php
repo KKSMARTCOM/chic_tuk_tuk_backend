@@ -5,7 +5,7 @@ namespace App\Domains\Finance\Domain;
 use Carbon\Carbon;
 
 /**
- * Le classement des jours d'une période pour UN contrat agent (spec 2026-10-01, §3.2).
+ * Le classement des jours d'une période pour UN contrat agent (2026-10-01).
  *
  * Classe pure : elle reçoit les pauses et les paiements déjà chargés. Ordre : hors contrat,
  * week-end, pause d'agent, immobilisation (la règle de `ContractMonthCalendar`), puis déjà

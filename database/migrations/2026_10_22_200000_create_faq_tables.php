@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-/** La FAQ de l'espace propriétaire (spec 2026-10-22-faq-proprietaire, §2) : rubriques et questions. */
+/** La FAQ de l'espace propriétaire (2026-10-22) : rubriques et questions. */
 return new class extends Migration
 {
     public function up(): void
@@ -20,7 +20,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('faq_section_id')->constrained('faq_sections')->cascadeOnDelete();
             $table->string('question', 255);
-            // Du Markdown, rendu par le backend comme les communiqués (§3).
+            // Du Markdown, rendu par le backend comme les communiqués.
             $table->text('answer');
             $table->unsignedInteger('position');
             $table->boolean('is_visible')->default(false);

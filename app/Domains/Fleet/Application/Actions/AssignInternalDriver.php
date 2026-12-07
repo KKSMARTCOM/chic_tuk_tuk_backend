@@ -13,7 +13,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** Affecter un agent en interne (spec 2026-10-09, §3.2). Aucun paiement n'en découle. */
+/** Affecter un agent en interne (2026-10-09). Aucun paiement n'en découle. */
 final class AssignInternalDriver
 {
     public function __construct(private readonly SyncDriverAvailability $syncAvailability) {}

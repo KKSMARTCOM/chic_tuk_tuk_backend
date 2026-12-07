@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Une fiche de rémunération : un contrat véhicule, un mois (spec 2026-09-30, §4).
+ * Une fiche de rémunération : un contrat véhicule, un mois (2026-09-30).
  *
  * ⚠️ Une fiche validée ne se modifie JAMAIS : elle s'annule, et un brouillon la remplace.
  */
@@ -68,7 +68,7 @@ class RemunerationStatement extends Model
     }
 
     /**
-     * Les fiches sont-elles ouvertes aux propriétaires ? (spec 2026-10-02, §3.2) Éteint, le
+     * Les fiches sont-elles ouvertes aux propriétaires ? (2026-10-02) Éteint, le
      * propriétaire n'en voit aucune et aucune ne lui part ; l'administration, elle, les
      * prépare et les valide sans envoi.
      */

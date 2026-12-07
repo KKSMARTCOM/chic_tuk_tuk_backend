@@ -6,7 +6,7 @@ use App\Domains\Booking\Domain\Rules\EnrollmentAccess;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Shared\Http\ApiException;
 
-/** Repousser le lien de 30 jours ; le jeton ne change pas (spec 2026-10-14, §5.2). */
+/** Repousser le lien de 30 jours ; le jeton ne change pas (2026-10-14). */
 final class RenewEnrollmentLink
 {
     public function __invoke(SubscriptionEnrollment $enrollment): SubscriptionEnrollment

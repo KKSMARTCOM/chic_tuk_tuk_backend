@@ -9,7 +9,7 @@ use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Solder un contrat propriétaire dont les deux cumuls sont atteints (spec 2026-10-12, §4.2).
+ * Solder un contrat propriétaire dont les deux cumuls sont atteints (2026-10-12).
  *
  * La date de fin est le dernier jour du mois de la fiche qui a atteint le second cumul,
  * fixée d'office. Le contrat agent en cours n'est pas touché : l'agent va au bout du sien,

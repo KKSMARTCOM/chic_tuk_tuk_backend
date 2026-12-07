@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Un communiqué de l'administration (spec 2026-10-13).
+ * Un communiqué de l'administration (2026-10-13).
  *
  * ⚠️ `target_profiles` et `target_user_ids` sont le CIBLAGE choisi, pas les destinataires :
  * ceux-ci sont calculés une fois, à l'envoi, dans `announcement_recipients`.

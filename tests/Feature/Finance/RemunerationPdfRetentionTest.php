@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Un an de vie pour les PDF, régénérés par l'admin (spec 2026-10-01, §7.2). */
+/** Un an de vie pour les PDF, régénérés par l'admin (2026-10-01). */
 class RemunerationPdfRetentionTest extends TestCase
 {
     use RefreshDatabase;

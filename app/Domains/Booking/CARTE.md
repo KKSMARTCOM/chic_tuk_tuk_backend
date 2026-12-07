@@ -2,9 +2,7 @@
 
 Les courses : réserver (en ligne ou par l'administration), devis et tarifs, courses simples
 et abonnements, parcours de l'agent (prendre, démarrer, terminer, annuler, rendre une
-journée), inscription d'un abonnement, recherche de lieux. Rangé et documenté le 2026-12-06
-(spec `docs/specs/2026-12-04-architecture-et-doc-openapi-design.md`, plan
-`docs/plans/2026-12-06-booking.md`).
+journée), inscription d'un abonnement, recherche de lieux. Rangé et documenté le 2026-12-06.
 
 ## Modèles (`Domain/Models`)
 
@@ -191,7 +189,7 @@ le Bénin est à UTC+1, donc suffixer un décalage déplacerait l'affichage d'un
 
 ### L'inscription d'un abonnement (2026-10-14)
 
-Spec : `docs/specs/2026-10-14-inscription-abonnement-design.md`. Tout parent d'abonnement
+Tout parent d'abonnement
 naît avec une `SubscriptionEnrollment` (`CreateBooking` → `CreateEnrollment`) et son jeton de
 64 caractères, valable 30 jours ; `POST /public/bookings` rend `enrollment_url`. Le landing lit
 et envoie par `GET|POST /public/enrollments/{token}` (`EnrollmentAccess` : forme vérifiée avant
@@ -213,7 +211,7 @@ voit les réponses (`enrollment` sur la fiche, `view-bookings`), les corrige et 
 
 ### La recherche de lieux (2026-10-27)
 
-Spec : `docs/specs/2026-10-27-recherche-de-lieux-design.md`. Les fronts n'interrogent plus aucun
+Les fronts n'interrogent plus aucun
 moteur : `GET /public/places?q=…` (publique, `throttle:public-places`, 120/min par IP) rend au plus
 8 `PlaceSuggestionData` (`label`, `detail`, `lat`, `lng`, `source` `popular|osm`) et
 l'`attribution` OpenStreetMap. Sous 2 caractères : liste vide sans appel ; plus de 100 : 422.

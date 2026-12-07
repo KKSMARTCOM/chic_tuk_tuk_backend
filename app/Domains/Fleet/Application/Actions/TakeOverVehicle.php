@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Un agent sous contrat prend le véhicule (spec 2026-10-09, §4) : l'affectation interne en
+ * Un agent sous contrat prend le véhicule (2026-10-09) : l'affectation interne en
  * cours se termine la VEILLE, et un contrat propriétaire en attente commence ce jour-là.
  *
  * ⚠️ À appeler dans la transaction qui crée le contrat agent, avant sa création : un refus
@@ -43,7 +43,7 @@ final class TakeOverVehicle
         $activated = false;
         if ($contract->status === 'pending') {
             $contract->update(['status' => 'active', 'start_date' => $start->toDateString()]);
-            // Mise en service : l'arrivée du premier agent se coche à sa date (spec 2026-10-20, §4.3).
+            // Mise en service : l'arrivée du premier agent se coche à sa date (2026-10-20).
             PreparationSteps::markAgentArrival($contract, $start->toDateString());
             $activated = true;
         }

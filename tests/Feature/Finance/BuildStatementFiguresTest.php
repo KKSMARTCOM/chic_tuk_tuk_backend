@@ -95,7 +95,7 @@ class BuildStatementFiguresTest extends TestCase
         $this->assertEquals(21_848, $f->revenue);
         $this->assertEquals(0, $f->deductedTotal);
         // Un jour comptabilisé sans paiement : le total se calcule sur les 5 jours, et l'écart
-        // d'un jour bloquera la validation (spec 2026-10-22, §3).
+        // d'un jour bloquera la validation (2026-10-22).
         $this->assertEquals(27_310, $f->totalRevenue);
         $this->assertEquals(5_462, $f->gap);
         $this->assertEquals(27_310, $f->balanceDue);
@@ -230,7 +230,7 @@ class BuildStatementFiguresTest extends TestCase
     }
 
     /**
-     * La réparation du tricycle (spec 2026-11-09) : un contrat de 5 000 F nets par jour, charges
+     * La réparation du tricycle (2026-11-09) : un contrat de 5 000 F nets par jour, charges
      * 5 000 / 2 500 / 20 000, cinq jours payés en août (du 3 au 7, immobilisé ensuite) et cinq
      * en septembre (du 1er au 7, immobilisé ensuite).
      */
@@ -271,7 +271,7 @@ class BuildStatementFiguresTest extends TestCase
         $this->assertEquals(0, $f->gap);
     }
 
-    // Mineur de la relecture finale : la charge du mois reste lisible quand la réparation la suspend,
+    // La charge du mois reste lisible quand la réparation la suspend,
     // pour que l'écran prévisualise une retenue modifiée avant l'enregistrement.
     public function test_each_charge_keeps_its_month_charge_when_the_repair_takes_everything(): void
     {
@@ -388,7 +388,7 @@ class BuildStatementFiguresTest extends TestCase
         $this->assertEquals($f->toArray(), StatementFigures::fromArray($f->toArray())->toArray());
     }
 
-    /** L'exemple de la spec 2026-10-01, §4 : 20 jours de mars à temps, 2 réglés le 12/05. */
+    /** L'exemple de référence des fiches (2026-10-01) : 20 jours de mars à temps, 2 réglés le 12/05. */
     private function marchScenario(): array
     {
         Carbon::setTestNow('2026-06-05 09:00:00');

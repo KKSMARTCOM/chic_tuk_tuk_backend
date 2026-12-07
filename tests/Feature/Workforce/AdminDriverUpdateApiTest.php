@@ -234,7 +234,7 @@ class AdminDriverUpdateApiTest extends TestCase
         $this->assertTrue($driver->refresh()->is_available);
     }
 
-    // ----- Les gardes du 2026-10-21 (spec état véhicule/agent, §3.5 et §4.4) -------
+    // ----- Les gardes du 2026-10-21 -------
 
     /** Un véhicule dont l'agent est parti : pause `agent_change` en cours. */
     private function vehicleAwaitingRenewal(User $owner): Vehicle
@@ -346,7 +346,7 @@ class AdminDriverUpdateApiTest extends TestCase
 
     public function test_un_nouveau_contrat_rend_disponible_un_ancien_agent_rouvert(): void
     {
-        // Relecture finale : son départ l'avait rendu indisponible, l'admin a rouvert son compte.
+        // Son départ l'avait rendu indisponible, l'admin a rouvert son compte.
         $driver = Driver::factory()->create(['is_available' => false]);
         DriverContract::factory()->create(['driver_id' => $driver->id, 'status' => 'ended', 'end_date' => now()->subMonth()->toDateString()]);
         $owner = $this->owner();

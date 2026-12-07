@@ -10,7 +10,6 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Spec 2026-10-13, §3. */
 class AnnouncementSchemaTest extends TestCase
 {
     use RefreshDatabase;

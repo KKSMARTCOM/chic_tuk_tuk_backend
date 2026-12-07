@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Après la validation : le PDF, la notification, l'e-mail (spec §5.4).
+ * Après la validation : le PDF, la notification, l'e-mail.
  *
  * Relançable : un PDF déjà rangé n'est pas refait, une fiche déjà envoyée ne repart pas.
  * Tant que le PDF n'est pas rangé, le propriétaire voit la fiche « en préparation ». Un
@@ -50,7 +50,7 @@ final class IssueRemunerationStatement implements ShouldQueue
         }
 
         // Une fiche reconstituée ne part pas : le propriétaire a déjà son exemplaire papier
-        // (spec 2026-10-01, §5).
+        // (2026-10-01).
         if ($statement->delivery === 'none') {
             return;
         }

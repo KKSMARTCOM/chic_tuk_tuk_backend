@@ -125,7 +125,7 @@ class GenerateDailyContractPaymentsTest extends TestCase
 
     public function test_the_agent_contract_is_locked_while_its_day_is_planned(): void
     {
-        // Revue du 2026-10-01 : la génération sur une période verrouille le contrat agent ;
+        // Correctif du 2026-10-01 : la génération sur une période verrouille le contrat agent ;
         // sans le même verrou ici, les deux pouvaient créer le paiement du même jour.
         $locked = $vehicleLocked = false;
         DB::listen(function ($query) use (&$locked, &$vehicleLocked) {
@@ -146,7 +146,7 @@ class GenerateDailyContractPaymentsTest extends TestCase
     public function test_the_command_refuses_a_future_date_out_loud(): void
     {
         // Le planificateur ne classe jamais un jour à venir : la commande le dit au lieu de
-        // ne rien générer en silence (revue du 2026-10-01).
+        // ne rien générer en silence (2026-10-01).
         $future = Carbon::tomorrow()->isWeekend() ? Carbon::today()->next(Carbon::MONDAY) : Carbon::tomorrow();
 
         $this->artisan('app:generate-daily', ['--date' => $future->toDateString()])

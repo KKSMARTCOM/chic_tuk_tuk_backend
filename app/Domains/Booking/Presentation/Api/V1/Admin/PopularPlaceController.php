@@ -15,8 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * Les lieux populaires de la recherche de lieux, tenus par l'administrateur seul (spec
- * 2026-10-27-recherche-de-lieux, §5.1). Chaque route rend la liste entière ; chaque
+ * Les lieux populaires de la recherche de lieux, tenus par l'administrateur seul (2026-10-27).
+ * Chaque route rend la liste entière ; chaque
  * écriture vide le cache de la recherche et trace au journal.
  */
 #[Group('Booking — Admin')]

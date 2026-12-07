@@ -337,7 +337,7 @@ class AdminOwnerUpdateApiTest extends TestCase
 
     public function test_a_pending_vehicle_never_gets_a_second_live_contract(): void
     {
-        // Relecture du 2026-10-09 : le formulaire voyait le véhicule en attente « sans contrat ».
+        // Correctif du 2026-10-09 : le formulaire voyait le véhicule en attente « sans contrat ».
         $token = $this->login(['edit-owners']);
         $owner = $this->owner();
         $vehicle = Vehicle::factory()->create(['owner_id' => $owner->id]);

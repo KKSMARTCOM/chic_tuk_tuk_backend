@@ -17,7 +17,7 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** La date d'encaissement (spec 2026-10-01, §4.4 et §4.5). */
+/** La date d'encaissement (2026-10-01). */
 class PaymentCollectionDateTest extends TestCase
 {
     use RefreshDatabase;
@@ -209,7 +209,7 @@ class PaymentCollectionDateTest extends TestCase
 
     public function test_validating_a_payment_locks_its_vehicle_contract(): void
     {
-        // Revue du 2026-10-01 : sans verrou commun, un paiement validé pendant la validation
+        // Correctif du 2026-10-01 : sans verrou commun, un paiement validé pendant la validation
         // d'une fiche du même contrat passait le garde-fou et glissait dans la fiche suivante.
         $a = $this->pending('2026-03-02');
 

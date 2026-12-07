@@ -5,7 +5,7 @@ namespace Tests\Unit\Announcement;
 use App\Domains\Announcement\Domain\AnnouncementBody;
 use Tests\TestCase;
 
-/** Spec 2026-10-13, §3.4 : le seul endroit où le Markdown devient du HTML. */
+/** Le seul endroit où le Markdown devient du HTML. */
 class AnnouncementBodyTest extends TestCase
 {
     public function test_formatting_is_rendered(): void

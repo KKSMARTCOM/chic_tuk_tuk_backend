@@ -13,7 +13,7 @@ use Tests\Concerns\AssertsResponseSnapshots;
 use Tests\TestCase;
 
 /**
- * Le JSON des routes d'Identity ne bouge pas d'un octet (2026-12, spec §7 critère 5).
+ * Le JSON des routes d'Identity ne bouge pas d'un octet (2026-12).
  *
  * Instantanés pris sur le code d'AVANT le passage des contrôleurs aux `Data` :
  * `tests/Fixtures/identity-responses/*.json`, statut compris. Les valeurs qui changent à

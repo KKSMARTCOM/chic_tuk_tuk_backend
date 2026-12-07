@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Tests\TestCase;
 
-/** Spec 2026-10-30-glossaire-proprietaire : les questions de la FAQ deviennent des termes. */
+/** Glossaire du 2026-10-30 : les questions de la FAQ deviennent des termes. */
 class GlossaryConversionTest extends TestCase
 {
     use RefreshDatabase;

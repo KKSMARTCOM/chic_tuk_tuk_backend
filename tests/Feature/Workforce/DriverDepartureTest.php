@@ -15,7 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * Le départ d'un agent (spec 2026-10-21, §4.2) : véhicule immobilisé, agent indisponible,
+ * Le départ d'un agent (2026-10-21) : véhicule immobilisé, agent indisponible,
  * compte désactivé, et aucune pause agent ne survit au contrat qu'elle concerne.
  */
 class DriverDepartureTest extends TestCase
@@ -142,7 +142,7 @@ class DriverDepartureTest extends TestCase
 
     public function test_a_departure_dated_in_the_future_is_refused(): void
     {
-        // Relecture finale : une fin future fermait le compte d'office, et une pause qui
+        // Une fin future fermait le compte d'office, et une pause qui
         // commence entre aujourd'hui et la fin faisait échouer le départ sur un message égarant.
         $contract = $this->activeContract();
         LeaveRequest::factory()->ongoing()->create([

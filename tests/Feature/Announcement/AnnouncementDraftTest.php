@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
-/** Spec 2026-10-13, §4 : le brouillon se modifie, l'envoyé est figé. */
+/** Le brouillon se modifie, l'envoyé est figé. */
 class AnnouncementDraftTest extends TestCase
 {
     use RefreshDatabase;

@@ -19,11 +19,11 @@ final class UpdateVehicleContract
 
     public function __invoke(VehicleContract $contract, UpdateVehicleContractData $data): VehicleContract
     {
-        // « Soldé » ne s'obtient que par l'action dédiée, aux cumuls atteints (spec 2026-10-12, §4.3).
+        // « Soldé » ne s'obtient que par l'action dédiée, aux cumuls atteints (2026-10-12).
         if ($data->status === 'completed' && $contract->status !== 'completed') {
             throw ValidationException::withMessages(['status' => 'Un contrat se solde par « Solder le contrat », une fois ses deux cumuls atteints.']);
         }
-        // Et ne s'en va plus (relecture du 2026-10-12) : repassé « Actif », il gardait sa date
+        // Et ne s'en va plus (2026-10-12) : repassé « Actif », il gardait sa date
         // de fin, qui borne déjà les fiches et le propriétaire, et redevenait « À solder ».
         if ($contract->status === 'completed' && $data->status !== 'completed') {
             throw ValidationException::withMessages(['status' => 'Un contrat soldé ne change plus de statut.']);
@@ -112,7 +112,7 @@ final class UpdateVehicleContract
             $contract->update($updateData);
 
             // Les étapes de préparation suivent le statut d'ARRIVÉE, d'où qu'on vienne, annulé
-            // compris (spec 2026-10-20, §4.3 bis ; relecture finale) : actif = arrivée cochée,
+            // compris (2026-10-20) : actif = arrivée cochée,
             // en attente = arrivée à faire, et la liste existe.
             if ($contract->status === 'active' && $previousStatus !== 'active') {
                 PreparationSteps::markAgentArrival($contract, $contract->start_date->toDateString());

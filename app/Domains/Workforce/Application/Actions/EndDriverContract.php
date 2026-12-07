@@ -93,7 +93,7 @@ final class EndDriverContract
                 'is_active' => false,
             ]);
 
-            // Le départ ferme le compte (spec 2026-10-21, §4.2) : seul un administrateur le
+            // Le départ ferme le compte (2026-10-21) : seul un administrateur le
             // rouvrira. Plus de contrat, donc plus de disponibilité.
             $contract->driver->user?->update(['is_active' => false]);
             ($this->syncAvailability)($contract->driver->refresh());
@@ -120,7 +120,7 @@ final class EndDriverContract
     }
 
     /**
-     * Aucune pause agent ne survit au contrat qu'elle concerne (spec 2026-10-21, §4.2) : celle
+     * Aucune pause agent ne survit au contrat qu'elle concerne (2026-10-21) : celle
      * qui a commencé au plus tard à la date de fin — jamais future — est clôturée à cette date ;
      * celle qui n'a pas commencé est supprimée, ses effets défaits.
      */

@@ -18,7 +18,7 @@ final class VehicleAssignmentRules
 {
     /**
      * Un véhicule quitté par son agent (pause `agent_change` en cours) ne repart que par une
-     * RECONDUCTION, qui reprend la durée restante (spec 2026-10-21, §3.5). Un nouveau contrat
+     * RECONDUCTION, qui reprend la durée restante (2026-10-21). Un nouveau contrat
      * ou un déplacement le remettrait en service sur un contrat repris du début. Les listes
      * l'excluaient déjà ; l'API le refuse depuis le 2026-10-21. Jamais appelée par
      * `CreateRenewalContract`.
@@ -37,7 +37,7 @@ final class VehicleAssignmentRules
     /**
      * Un compte d'agent fermé — par son départ, ou par un administrateur — ne reçoit plus de
      * travail, quel que soit le rôle de qui le lui donne : seul un administrateur le rouvre
-     * (spec 2026-10-21, §4.4).
+     * (2026-10-21).
      */
     public static function assertAccountOpen(Driver $driver): void
     {

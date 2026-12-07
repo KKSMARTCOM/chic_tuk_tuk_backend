@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Application\Data;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Shared\Data\BaseData;
 
-/** GET /public/enrollments/{token} — le rappel de la réservation, rien d'autre (spec §5.1). */
+/** GET /public/enrollments/{token} — le rappel de la réservation, rien d'autre. */
 final class PublicEnrollmentData extends BaseData
 {
     public function __construct(

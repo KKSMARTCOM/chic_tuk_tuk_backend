@@ -16,7 +16,7 @@ use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 /**
- * L'interrupteur des fiches côté propriétaire (spec 2026-10-02, §3.2) : éteint en
+ * L'interrupteur des fiches côté propriétaire (2026-10-02) : éteint en
  * production le temps de la reconstitution, le propriétaire ne voit aucune fiche — ni
  * liste, ni PDF, ni mois figé, ni cumul tiré d'une fiche.
  */
@@ -121,7 +121,7 @@ class OwnerStatementsSwitchTest extends TestCase
     /**
      * Le mois en cours, interrupteur éteint : ses jours et ses recettes validées, mais ni
      * solde ni recouvré ni charges — ils dépendent des fiches antérieures, que la
-     * reconstitution valide une à une (décidé le 2026-10-02 après relecture).
+     * reconstitution valide une à une (décidé le 2026-10-02).
      */
     public function test_switched_off_the_current_month_shows_no_balance(): void
     {

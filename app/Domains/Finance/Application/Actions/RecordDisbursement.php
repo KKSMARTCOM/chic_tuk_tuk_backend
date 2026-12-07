@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Enregistrer un versement au propriétaire (spec 2026-10-22-versement-proprietaire, §4.1) : dans
+ * Enregistrer un versement au propriétaire (2026-10-22) : dans
  * la limite de son dû, calculé et écrit sous verrou du contrat — deux saisies simultanées ne
  * dépassent pas le dû à deux.
  */
@@ -51,7 +51,7 @@ final class RecordDisbursement
         }
     }
 
-    /** Le refus du plafond (§4.1), avec le restant pour que l'écran l'affiche. */
+    /** Le refus du plafond, avec le restant pour que l'écran l'affiche. */
     public static function assertWithinOutstanding(float $outstanding, float $amount): void
     {
         if ($amount - $outstanding >= 0.005) {

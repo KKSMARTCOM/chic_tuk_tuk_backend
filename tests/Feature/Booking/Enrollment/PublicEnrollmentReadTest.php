@@ -8,7 +8,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
-/** Spec 2026-10-14, §4.1 et §5.1 (GET). */
 class PublicEnrollmentReadTest extends TestCase
 {
     use RefreshDatabase;

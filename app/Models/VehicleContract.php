@@ -87,7 +87,7 @@ class VehicleContract extends Model
         return $this->hasMany(OwnerDisbursement::class)->orderByDesc('paid_on')->orderByDesc('created_at');
     }
 
-    /** Les étapes de préparation, dans leur ordre (spec 2026-10-20). */
+    /** Les étapes de préparation, dans leur ordre (2026-10-20). */
     public function preparationSteps()
     {
         return $this->hasMany(VehicleContractPreparationStep::class)->orderBy('position');
@@ -129,7 +129,7 @@ class VehicleContract extends Model
     }
 
     /**
-     * La réparation du tricycle retenue par les fiches validées (spec 2026-11-09). Le propriétaire
+     * La réparation du tricycle retenue par les fiches validées (2026-11-09). Le propriétaire
      * ne voit pas ces recettes : son payé, sa progression et son reste les retranchent.
      */
     public function repairWithheld(): float
@@ -185,7 +185,7 @@ class VehicleContract extends Model
             + (float) ($this->manager_remuneration ?? 0);
     }
 
-    /** Les deux cumuls atteints, contrat encore actif : l'admin peut le solder (spec 2026-10-12, §4.1). */
+    /** Les deux cumuls atteints, contrat encore actif : l'admin peut le solder (2026-10-12). */
     public function isReadyToSettle(): bool
     {
         return $this->status === 'active'

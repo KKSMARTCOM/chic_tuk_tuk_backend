@@ -155,7 +155,7 @@ class AppServiceProvider extends ServiceProvider
 
         // L'inscription d'un abonnement (2026-10-14) : un parent qui remplit pour trois
         // enfants recharge, revient, renvoie — 30 envois/min restent larges. La LECTURE est
-        // relevée à 300/min (relecture du 2026-10-14) : un lien ouvert depuis WhatsApp est
+        // relevée à 300/min (2026-10-14) : un lien ouvert depuis WhatsApp est
         // lu par le serveur du landing, si bien que tous les clients partagent son IP. Le
         // jeton de 64 caractères rend l'essai de jetons vain à ce rythme aussi.
         RateLimiter::for('public-enrollments', fn (Request $request) => $request->isMethod('GET')

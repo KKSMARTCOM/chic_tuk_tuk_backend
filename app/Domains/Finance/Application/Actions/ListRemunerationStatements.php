@@ -13,7 +13,7 @@ use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\QueryBuilder;
 
 /**
- * La liste des fiches de rémunération (spec 2026-09-30, §6.2).
+ * La liste des fiches de rémunération (2026-09-30).
  *
  * Une fiche validée ou annulée donne ses chiffres figés ; un brouillon est recalculé — 25
  * lignes au plus par page, le coût reste borné.

@@ -88,7 +88,7 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
             Route::get('/drivers/{driver}', [DriverController::class, 'show'])->name('drivers.show');
         });
 
-        // Le compte d'un agent : l'administrateur seul (spec 2026-10-21, §4.3). La disponibilité,
+        // Le compte d'un agent : l'administrateur seul (2026-10-21). La disponibilité,
         // elle, ne se règle plus à la main — `SyncDriverAvailability` la décide.
         Route::post('/drivers/{driver}/toggle-status', [DriverController::class, 'toggleStatus'])
             ->middleware('permission:manage-driver-accounts')->name('drivers.toggle-status');
@@ -165,7 +165,7 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
         Route::delete('/vehicles/{vehicle}', [VehicleController::class, 'destroy'])
             ->middleware('permission:delete-vehicles')->name('vehicles.destroy');
 
-        // ⚠️ Plus aucune écriture de l'état d'un véhicule (spec 2026-10-21) : statut et pauses
+        // ⚠️ Plus aucune écriture de l'état d'un véhicule (2026-10-21) : statut et pauses
         // véhicule découlent des pauses agent, du départ et de la reconduction. Les routes
         // `toggle-status`, `pauses`, `vehicle-pauses/{pause}/end` et leur annulation ont disparu.
 
@@ -342,7 +342,7 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
             Route::post('/driver-contracts/{contract}/end', [DriverContractController::class, 'end'])->name('driver-contracts.end');
         });
 
-        // L'administrateur seul défait une fin de contrat saisie par erreur (spec 2026-10-21, §5).
+        // L'administrateur seul défait une fin de contrat saisie par erreur (2026-10-21).
         Route::post('/driver-contracts/{contract}/reopen', [DriverContractController::class, 'reopen'])
             ->middleware('permission:reopen-driver-contracts')->name('driver-contracts.reopen');
 
@@ -402,7 +402,7 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
             ->middleware('permission:delete-payments')->name('payments.destroy');
 
         /*
-         * Générer les paiements d'une période (spec 2026-10-01, §3) — pour un contrat agent
+         * Générer les paiements d'une période (2026-10-01) — pour un contrat agent
          * EN COURS OU TERMINÉ : c'est ce qui permet de reconstituer les jours d'un agent parti.
          */
         Route::middleware('permission:create-payments')->group(function () {
@@ -411,7 +411,7 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
         });
 
         /*
-         * Les fiches de rémunération (spec 2026-09-30). Relire et ajuster se délègue ;
+         * Les fiches de rémunération (2026-09-30). Relire et ajuster se délègue ;
          * valider, envoyer et annuler restent à l'administrateur.
          */
         Route::post('/remuneration-statements/generate', [RemunerationStatementController::class, 'generate'])

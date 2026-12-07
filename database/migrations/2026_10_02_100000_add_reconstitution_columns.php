@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * La reconstitution des fiches (spec 2026-10-01).
+ * La reconstitution des fiches (2026-10-01).
  *
  * - `payments.collected_on` : la date d'ENCAISSEMENT. Reprise : la date de dernière
  *   modification des paiements déjà validés, meilleure approximation disponible.

@@ -19,7 +19,7 @@ use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 /**
- * L'API d'administration des fiches de rémunération (spec 2026-09-30, §5.1 et §5.2).
+ * L'API d'administration des fiches de rémunération (2026-09-30).
  *
  * Trois permissions : consulter, préparer (générer, ajuster), valider — cette dernière
  * réservée à l'administrateur.

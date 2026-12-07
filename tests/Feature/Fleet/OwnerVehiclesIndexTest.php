@@ -96,7 +96,7 @@ class OwnerVehiclesIndexTest extends TestCase
 
     public function test_un_contrat_solde_s_affiche_solde(): void
     {
-        // Spec 2026-10-12, §7.2 : le véhicule affiche « Soldé », avec les chiffres de son contrat.
+        // Le véhicule affiche « Soldé », avec les chiffres de son contrat.
         [$owner, $token] = $this->login(Profil::Owner, ['view-own-vehicles']);
 
         $vehicle = Vehicle::factory()->create(['owner_id' => $owner->id]);

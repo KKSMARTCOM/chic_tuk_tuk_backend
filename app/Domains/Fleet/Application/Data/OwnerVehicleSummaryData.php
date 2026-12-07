@@ -13,13 +13,13 @@ final class OwnerVehicleSummaryData extends BaseData
         public string $id,
         public string $vehicleNumber,
         public ?string $vehicleType,
-        /** Actif, En pause, Immobilisé — en attente d'un nouvel agent (spec §6.1) —, En attente de mise en service (2026-10-09), ou Soldé (2026-10-12). */
+        /** Actif, En pause, Immobilisé — en attente d'un nouvel agent —, En attente de mise en service (2026-10-09), ou Soldé (2026-10-12). */
         #[LiteralTypeScriptType('"active" | "paused" | "immobilized" | "pending" | "completed"')]
         public string $state,
         /** Le motif de la pause en cours, affiché à côté de l'état. */
         public ?string $pauseReasonLabel,
         public ?OwnerContractSummaryData $contract,
-        /** L'avancement de la préparation, tant que le véhicule est en attente (spec 2026-10-20, §6.1). */
+        /** L'avancement de la préparation, tant que le véhicule est en attente (2026-10-20). */
         public ?int $preparationDone = null,
         public ?int $preparationTotal = null,
     ) {}
@@ -46,7 +46,7 @@ final class OwnerVehicleSummaryData extends BaseData
         $settled = $vehicle->liveVehicleContract === null ? $vehicle->settledVehicleContract : null;
         $contract = $vehicle->activeVehicleContract ?? $settled;
         // Soldé : l'agent qui continue roule pour l'agence, ses pauses ne sont pas celles du
-        // propriétaire (spec 2026-10-12, §7.2).
+        // propriétaire (2026-10-12).
         $pause = $settled ? null : $vehicle->activePause;
         $pending = $vehicle->liveVehicleContract?->status === 'pending' ? $vehicle->liveVehicleContract : null;
 

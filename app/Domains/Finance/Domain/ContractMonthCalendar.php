@@ -14,9 +14,9 @@ use Illuminate\Support\Collection;
  * leurs pauses véhicule automatiques, et comptait donc les mêmes jours deux fois.
  *
  * Classe pure : elle reçoit des intervalles déjà chargés. `ContractMonthCalculator` lui
- * passe les pauses véhicule ET les pauses d'agent (spec §3.2), ces dernières sous le motif
+ * passe les pauses véhicule ET les pauses d'agent, ces dernières sous le motif
  * `agent_leave`. Jour ouvré = du lundi au vendredi, au calendrier, sans jours fériés
- * (spec §10).
+ *.
  */
 final class ContractMonthCalendar
 {

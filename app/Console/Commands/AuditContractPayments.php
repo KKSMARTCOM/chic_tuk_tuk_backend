@@ -9,8 +9,8 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Collection;
 
 /**
- * L'état des paiements de contrat avant une reconstitution des fiches (spec 2026-10-01,
- * §9.1). LECTURE SEULE : elle liste, l'admin corrige avec les outils de l'application.
+ * L'état des paiements de contrat avant une reconstitution des fiches (2026-10-01). LECTURE SEULE
+ * : elle liste, l'admin corrige avec les outils de l'application.
  */
 class AuditContractPayments extends Command
 {

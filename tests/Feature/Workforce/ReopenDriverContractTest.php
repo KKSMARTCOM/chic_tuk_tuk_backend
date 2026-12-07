@@ -19,7 +19,7 @@ use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 /**
- * « Annuler la fin du contrat » (spec 2026-10-21, §5) : l'administrateur seul défait une fin
+ * « Annuler la fin du contrat » (2026-10-21) : l'administrateur seul défait une fin
  * de contrat agent saisie par erreur — contrat, pause, véhicule et agent rétablis d'un coup.
  */
 class ReopenDriverContractTest extends TestCase

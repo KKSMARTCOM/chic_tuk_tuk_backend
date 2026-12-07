@@ -257,7 +257,7 @@ class AdminVehiclesReadApiTest extends TestCase
 
     public function test_a_pending_vehicle_shows_its_pending_contract_and_its_internal_driver(): void
     {
-        // Relecture du 2026-10-09 : le contrat en attente passait pour un contrat passé.
+        // Correctif du 2026-10-09 : le contrat en attente passait pour un contrat passé.
         $token = $this->login(['view-vehicles']);
         $vehicle = Vehicle::factory()->create(['owner_id' => $this->owner()->id]);
         $contract = VehicleContract::factory()->forVehicle($vehicle)->create(['status' => 'pending', 'start_date' => null]);

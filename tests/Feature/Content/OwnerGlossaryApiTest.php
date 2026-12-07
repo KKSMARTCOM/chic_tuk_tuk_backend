@@ -11,7 +11,6 @@ use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Spec 2026-10-30-glossaire-proprietaire. */
 class OwnerGlossaryApiTest extends TestCase
 {
     use RefreshDatabase;

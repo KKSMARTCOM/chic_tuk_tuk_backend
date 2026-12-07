@@ -15,7 +15,7 @@ use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 /**
- * Les fiches de rémunération, côté propriétaire (spec 2026-09-30, §5.2) : les siennes
+ * Les fiches de rémunération, côté propriétaire (2026-09-30) : les siennes
  * seulement, validées seulement, et le PDF « en préparation » tant qu'il n'est pas rangé.
  */
 class OwnerStatementsApiTest extends TestCase

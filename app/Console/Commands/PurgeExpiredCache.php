@@ -7,8 +7,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Efface les lignes expirées du cache `database` (relecture finale de la recherche de
- * lieux, 2026-10-27) : le cache ne les supprime que si on les relit, et chaque saisie
+ * Efface les lignes expirées du cache `database` (2026-10-27) : le cache ne les supprime que si on
+ * les relit, et chaque saisie
  * de la recherche de lieux en crée une, gardée 6 heures.
  */
 class PurgeExpiredCache extends Command

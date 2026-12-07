@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * L'affectation interne (spec 2026-10-09, §3.2) : un agent sur un véhicule, sans paiement.
+ * L'affectation interne (2026-10-09) : un agent sur un véhicule, sans paiement.
  * Table à part : aucun code des paiements ne la lit.
  */
 return new class extends Migration

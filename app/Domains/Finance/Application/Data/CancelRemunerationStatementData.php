@@ -4,7 +4,7 @@ namespace App\Domains\Finance\Application\Data;
 
 use App\Shared\Data\BaseData;
 
-/** POST /admin/remuneration-statements/{id}/cancel — le motif est obligatoire (spec §5.5). */
+/** POST /admin/remuneration-statements/{id}/cancel — le motif est obligatoire. */
 final class CancelRemunerationStatementData extends BaseData
 {
     public function __construct(

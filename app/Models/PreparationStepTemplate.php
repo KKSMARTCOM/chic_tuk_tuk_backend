@@ -6,7 +6,7 @@ use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-/** Une étape de la liste par défaut, proposée à tout nouveau contrat en attente (spec 2026-10-20, §3.1). */
+/** Une étape de la liste par défaut, proposée à tout nouveau contrat en attente (2026-10-20). */
 class PreparationStepTemplate extends Model
 {
     use HasFactory, HasUuid;

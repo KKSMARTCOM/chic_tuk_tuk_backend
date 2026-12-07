@@ -12,7 +12,7 @@ use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
 
-/** L'inscription d'un abonnement, par son jeton (spec 2026-10-14, §5.1). */
+/** L'inscription d'un abonnement, par son jeton (2026-10-14). */
 #[Group('Booking — Public')]
 final class EnrollmentController
 {

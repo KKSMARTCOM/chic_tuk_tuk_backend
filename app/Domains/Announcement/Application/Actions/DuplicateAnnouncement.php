@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 /**
- * Dupliquer un communiqué envoyé ou retiré en brouillon neuf (spec
- * 2026-11-04-communiques-relance-ajout) : titre, texte, ciblage et pièces jointes repris. Les
+ * Dupliquer un communiqué envoyé ou retiré en brouillon neuf (2026-11-04) : titre, texte, ciblage
+ * et pièces jointes repris. Les
  * fichiers sont COPIÉS sous le dossier du brouillon : supprimer l'un n'efface pas l'autre.
  */
 final class DuplicateAnnouncement

@@ -17,7 +17,7 @@ final class OwnerVehicleDetailData extends BaseData
         public string $state,
         public ?ActivePauseData $activePause,
         public ?OwnerContractDetailData $contract,
-        /** @var OwnerPreparationStepData[]|null la frise, tant que le véhicule est en attente (spec 2026-10-20, §5.3) */
+        /** @var OwnerPreparationStepData[]|null la frise, tant que le véhicule est en attente (2026-10-20) */
         public ?array $preparationSteps = null,
     ) {}
 
@@ -27,7 +27,7 @@ final class OwnerVehicleDetailData extends BaseData
         $settled = $vehicle->liveVehicleContract === null ? $vehicle->settledVehicleContract : null;
         $contract = $vehicle->activeVehicleContract ?? $settled;
         // Soldé : l'agent qui continue roule pour l'agence, ses pauses ne sont pas celles du
-        // propriétaire (spec 2026-10-12, §7.2).
+        // propriétaire (2026-10-12).
         $pause = $settled ? null : $vehicle->activePause;
 
         return new self(

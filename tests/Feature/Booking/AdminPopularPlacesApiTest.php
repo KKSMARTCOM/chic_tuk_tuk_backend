@@ -13,7 +13,7 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Les lieux populaires dans les Réglages (spec 2026-10-27-recherche-de-lieux, §5.1). */
+/** Les lieux populaires dans les Réglages (2026-10-27). */
 class AdminPopularPlacesApiTest extends TestCase
 {
     use RefreshDatabase;
@@ -107,7 +107,7 @@ class AdminPopularPlacesApiTest extends TestCase
         // Le second des deux est signalé : c'est lui qui répète.
         $admin->postJson(self::URL, $this->payload(['aliases' => ['Les Cracks', 'Les Cracks']]))
             ->assertStatus(422)->assertJsonValidationErrors('aliases.1');
-        // Sans casse ni accents, comme le nom (relecture finale).
+        // Sans casse ni accents, comme le nom.
         $admin->postJson(self::URL, $this->payload(['aliases' => ['Les Cracks', 'les crâcks']]))
             ->assertStatus(422)->assertJsonPath('errors', ['aliases.1' => ['Cet autre nom est répété.']]);
         $admin->postJson(self::URL, $this->payload(['name' => '', 'lat' => null]))

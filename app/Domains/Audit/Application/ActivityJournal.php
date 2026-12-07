@@ -52,7 +52,7 @@ use Illuminate\Support\Facades\Log;
  *
  * La PLOMBERIE (`record()`, `changes()`, `money()`) sert à tous les domaines. Les méthodes
  * d'événement quittent ce fichier pour le `{Domaine}Journal` de leur domaine, au fil du
- * rangement (spec 2026-12-04, §5.4) : celles qui restent ici sont celles des domaines pas
+ * rangement (2026-12-04) : celles qui restent ici sont celles des domaines pas
  * encore rangés.
  *
  * ⚠️ Le journal n'échoue jamais bruyamment : une trace est un effet de bord, elle ne doit
@@ -619,7 +619,7 @@ final class ActivityJournal
     }
 
     /**
-     * Les seules étapes changées (spec 2026-10-20, §4.4 ; mineur M-7) : une ligne `step:{id}` par
+     * Les seules étapes changées (2026-10-20) : une ligne `step:{id}` par
      * étape ajoutée (de null), retirée (vers null) ou renommée, et `order` quand les étapes gardées
      * ont changé de place.
      *

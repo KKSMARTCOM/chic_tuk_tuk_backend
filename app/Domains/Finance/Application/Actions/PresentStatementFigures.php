@@ -7,7 +7,7 @@ use App\Models\Payment;
 use App\Models\RemunerationStatement;
 
 /**
- * Les chiffres d'une fiche VALIDÉE, tels qu'on les montre (spec 2026-10-22, §5).
+ * Les chiffres d'une fiche VALIDÉE, tels qu'on les montre (2026-10-22).
  *
  * Une fiche figée depuis la formule des jours payés se relit telle quelle. Une fiche plus
  * ancienne n'a que les jours du calendrier : on recompose ses jours comptabilisés à partir

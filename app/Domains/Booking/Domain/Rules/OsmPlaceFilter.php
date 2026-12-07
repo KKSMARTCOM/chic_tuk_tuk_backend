@@ -3,8 +3,8 @@
 namespace App\Domains\Booking\Domain\Rules;
 
 /**
- * Les résultats d'OpenStreetMap gardés dans les propositions (spec
- * 2026-10-27-recherche-de-lieux, §4.3) : au Bénin, dans la zone desservie, et sans les
+ * Les résultats d'OpenStreetMap gardés dans les propositions (2026-10-27) : au Bénin, dans la zone
+ * desservie, et sans les
  * commerces ni les services qui encombrent la liste.
  */
 final class OsmPlaceFilter

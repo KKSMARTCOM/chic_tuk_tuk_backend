@@ -34,7 +34,7 @@ class ValidateRemunerationStatementTest extends TestCase
         config(['remuneration.first_month' => '2026-10']);
         Queue::fake();
         // Sans montant journalier, un mois sans paiement n'a pas d'écart : les tests qui ne
-        // portent pas sur l'argent valident sans le payer (spec 2026-10-22, §3.4).
+        // portent pas sur l'argent valident sans le payer (2026-10-22).
         $this->contract = VehicleContract::factory()->create(['start_date' => '2026-10-01', 'daily_amount' => 0, 'daily_tax' => 0]);
     }
 
@@ -134,7 +134,7 @@ class ValidateRemunerationStatementTest extends TestCase
         $this->assertEquals(15_000, $statement->fresh()->deducted_internet);
     }
 
-    // La réparation du tricycle (spec 2026-11-09).
+    // La réparation du tricycle (2026-11-09).
     public function test_a_withholding_above_the_outstanding_is_refused_on_its_field(): void
     {
         $this->oneDayEarning(100_000);
@@ -159,7 +159,7 @@ class ValidateRemunerationStatementTest extends TestCase
         }
     }
 
-    // Mineur de la relecture finale : une retenue au-delà des recettes ne fait pas aussi parler les charges.
+    // Une retenue au-delà des recettes ne fait pas aussi parler les charges.
     public function test_a_withholding_above_the_revenue_reports_only_the_repair(): void
     {
         $this->oneDayEarning(100_000);
@@ -345,7 +345,7 @@ class ValidateRemunerationStatementTest extends TestCase
     }
 
     /**
-     * Interrupteur éteint (spec 2026-10-02, §3.2) : la fiche partirait vers un propriétaire
+     * Interrupteur éteint (2026-10-02) : la fiche partirait vers un propriétaire
      * qui ne peut pas la voir. La validation sans envoi, geste de la reconstitution, passe.
      */
     public function test_switched_off_only_validation_without_sending_passes(): void

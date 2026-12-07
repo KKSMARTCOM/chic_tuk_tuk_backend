@@ -28,7 +28,7 @@ use Spatie\Activitylog\Models\Activity;
 use Illuminate\Support\Collection;
 
 /**
- * Le dossier d'un propriétaire (spec 2026-11-04-dossier-proprietaire) : ses véhicules et
+ * Le dossier d'un propriétaire (2026-11-04) : ses véhicules et
  * leurs contrats, ses chiffres, et — chacun sous sa permission — ses dernières fiches,
  * ses derniers versements, les derniers paiements qui lui reviennent et son historique.
  */
@@ -50,7 +50,7 @@ final class ShowOwnerDossier
         $contracts = VehicleContract::where('owner_id', $owner->id)->get();
 
         // Le payé de chaque contrat montré, en UNE requête : l'accesseur `total_paid` en ferait une
-        // par lecture (relecture du 2026-11-04). Même règle : `forOwner`, validés, en net.
+        // par lecture (2026-11-04). Même règle : `forOwner`, validés, en net.
         $shown = $vehicles->map(fn (Vehicle $v) => $this->shownContract($v)?->id)->filter();
         $paid = Payment::query()->forOwner()->where('status', 'completed')
             ->whereIn('vehicle_contract_id', $contracts->pluck('id')->merge($shown)->unique()->values())

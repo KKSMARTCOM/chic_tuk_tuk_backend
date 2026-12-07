@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Les communiqués (spec 2026-10-13, §3) : le communiqué, ses pièces jointes, et une ligne
+ * Les communiqués (2026-10-13) : le communiqué, ses pièces jointes, et une ligne
  * par destinataire, arrêtée à l'envoi, qui porte la lecture.
  */
 return new class extends Migration

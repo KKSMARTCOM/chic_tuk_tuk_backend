@@ -32,7 +32,7 @@ final class RemunerationStatementDetailData extends BaseData
         public array $blocking,
         public StatementFiguresData $figures,
         public RemunerationStatementOpeningData $opening,
-        /** La saisie brute de la réparation ouverte sur cette fiche (spec 2026-11-09), pour préremplir. */
+        /** La saisie brute de la réparation ouverte sur cette fiche (2026-11-09), pour préremplir. */
         public ?float $repairOpened,
         /** La retenue saisie, null = la valeur proposée : vide, le formulaire suit la proposition. */
         public ?float $repairDeducted,

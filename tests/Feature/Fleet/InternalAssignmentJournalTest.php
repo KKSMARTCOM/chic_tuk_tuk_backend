@@ -13,7 +13,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;
 
-/** Spec 2026-10-09, §6 et §5.2. */
 class InternalAssignmentJournalTest extends TestCase
 {
     use RefreshDatabase;

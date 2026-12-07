@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Le mois où chaque cumul a été atteint (spec 2026-10-12, §4.1), et la reprise de
- * l'existant (§8.3) : le premier mois de fiche validée dont le cumul atteint le total,
+ * Le mois où chaque cumul a été atteint (2026-10-12), et la reprise de
+ * l'existant : le premier mois de fiche validée dont le cumul atteint le total,
  * sans notification.
  */
 return new class extends Migration

@@ -8,8 +8,8 @@ use App\Shared\Data\BaseData;
 /**
  * GET /driver/dashboard.
  *
- * Les dix compteurs que la vue Blade affiche, plus les deux que la spec ajoute
- * (total_trips, rating). Trois compteurs manquaient à la spec — total_earnings,
+ * Les dix compteurs que la vue Blade affiche, plus total_trips et rating.
+ * Trois compteurs avaient d'abord été oubliés — total_earnings,
  * commission_today et total_commission — et sont repris ici : les perdre ne se verrait
  * qu'à la bascule de 3c, trop tard pour s'en apercevoir à peu de frais.
  */

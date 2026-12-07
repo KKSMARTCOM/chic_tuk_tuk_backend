@@ -6,7 +6,7 @@ use App\Models\InternalAssignment;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
-/** Une affectation interne, pour l'espace admin (spec 2026-10-09, §5.1). */
+/** Une affectation interne, pour l'espace admin (2026-10-09). */
 final class AdminInternalAssignmentData extends BaseData
 {
     public function __construct(

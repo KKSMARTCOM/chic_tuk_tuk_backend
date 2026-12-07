@@ -21,7 +21,7 @@ use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
- * Le dossier d'un propriétaire (spec 2026-11-04-dossier-proprietaire) : tout ce qui le
+ * Le dossier d'un propriétaire (2026-11-04) : tout ce qui le
  * concerne en un appel, chaque bloc financier sous sa permission.
  */
 class AdminOwnerDossierApiTest extends TestCase
@@ -106,7 +106,7 @@ class AdminOwnerDossierApiTest extends TestCase
         $this->assertSame($agent->driver_id, $first['driver']['id']);
         $this->assertSame($running->id, $first['contract']['id']);
         $this->assertSame(48, $first['contract']['pauses']['pause_allowance']);
-        // La fin prévue du contrat en cours (relecture du 2026-11-04) : début + durée.
+        // La fin prévue du contrat en cours (2026-11-04) : début + durée.
         $this->assertSame($running->planned_end_date->toDateString(), $first['contract']['planned_end_date']);
         $this->assertEquals(100_000, $first['contract']['total_paid']);
 
@@ -276,7 +276,7 @@ class AdminOwnerDossierApiTest extends TestCase
         $this->dossier($this->owner(), ['view-payments'])->assertForbidden();
     }
 
-    // Mineur de la relecture du 2026-11-04 : le payé de chaque contrat se calcule une fois, en une requête.
+    // Correctif du 2026-11-04 : le payé de chaque contrat se calcule une fois, en une requête.
     public function test_paid_totals_are_summed_once_for_all_contracts(): void
     {
         $owner = $this->owner();

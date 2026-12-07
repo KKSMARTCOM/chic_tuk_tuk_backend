@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Tests\TestCase;
 
 /**
- * Les sept modèles de Booking vivent dans leur domaine (2026-12, spec §5), sans que rien
+ * Les sept modèles de Booking vivent dans leur domaine (2026-12), sans que rien
  * de ce que la base stocke ne change : les alias de la morph map restent les mêmes.
  */
 class BookingModelsPlacementTest extends TestCase

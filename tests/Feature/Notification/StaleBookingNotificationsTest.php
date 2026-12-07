@@ -17,7 +17,7 @@ use Tests\TestCase;
 
 /**
  * La notification « Nouvelle réservation disponible » d'une course qui n'est plus libre
- * disparaît chez les agents (spec 2026-10-27-liste-des-notifications, §2).
+ * disparaît chez les agents (2026-10-27).
  */
 class StaleBookingNotificationsTest extends TestCase
 {

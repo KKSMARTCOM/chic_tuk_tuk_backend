@@ -8,7 +8,7 @@ use App\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** La préparation d'un véhicule (spec 2026-10-20, §3 et §4.1). */
+/** La préparation d'un véhicule (2026-10-20). */
 class PreparationStepsTest extends TestCase
 {
     use RefreshDatabase;

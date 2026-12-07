@@ -9,7 +9,7 @@ use App\Models\VehicleContractPreparationStep;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Cocher, décocher, dater de nouveau ou renommer une étape (spec 2026-10-20, §4.2).
+ * Cocher, décocher, dater de nouveau ou renommer une étape (2026-10-20).
  *
  * Rend ce qui a changé — le contrôleur trace et notifie d'après ce retour. « Faite » n'est
  * déclarée que sur le passage de « à faire » à « faite », lu sous verrou : deux admins qui

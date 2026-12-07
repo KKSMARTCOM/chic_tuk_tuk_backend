@@ -8,7 +8,7 @@ use Dedoc\Scramble\Support\Generator\OpenApi;
 use Dedoc\Scramble\Support\Generator\Types\ObjectType;
 
 /**
- * `pickup_at` est une heure murale (2026-12-06, revue finale de Booking) : il part en ISO 8601
+ * `pickup_at` est une heure murale (2026-12-06) : il part en ISO 8601
  * SANS décalage, heure du Bénin. L'extension laravel-data ne lit pas le PHPDoc des propriétés ;
  * la phrase est donc posée sur chaque schéma qui porte le champ, là où le développeur le lit.
  */

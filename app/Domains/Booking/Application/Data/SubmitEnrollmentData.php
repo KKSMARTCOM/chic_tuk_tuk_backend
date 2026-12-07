@@ -7,7 +7,7 @@ use Spatie\LaravelData\Attributes\DataCollectionOf;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
 /**
- * POST /public/enrollments/{token} — les réponses (spec 2026-10-14, §5.1).
+ * POST /public/enrollments/{token} — les réponses (2026-10-14).
  * La pièce d'identité arrive à part (`id_document`), validée ici mais lue par le contrôleur.
  */
 final class SubmitEnrollmentData extends BaseData

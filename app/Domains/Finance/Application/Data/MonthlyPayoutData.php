@@ -7,7 +7,7 @@ use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
 /**
  * Un mois du récapitulatif que reçoit un propriétaire, fusionné avec ses fiches de
- * rémunération (spec 2026-09-30, §6.1).
+ * rémunération (2026-09-30).
  *
  * | Mois                                  | `status`            | Chiffres                                   |
  * | ------------------------------------- | ------------------- | ------------------------------------------ |
@@ -40,7 +40,7 @@ final class MonthlyPayoutData extends BaseData
         public float $pendingAmount,
         public ?float $revenue,
         public ?float $recovered,
-        /** Jours comptabilisés × montant journalier (spec 2026-10-22) ; null sans fiche ni estimation. */
+        /** Jours comptabilisés × montant journalier (2026-10-22) ; null sans fiche ni estimation. */
         public ?float $totalRevenue,
         public ?int $recoveredCount,
         /** Mois en cours : jours du calendrier encore sans paiement, retranchés de l'estimation. */
@@ -59,7 +59,7 @@ final class MonthlyPayoutData extends BaseData
         public ?int $downloadsLeft = null,
         /** Faux pour une fiche reconstituée, validée sans envoi ; nul sans fiche validée. */
         public ?bool $sentByEmail = null,
-        /** La réparation du tricycle retenue ce mois (spec 2026-11-09) ; nul quand rien n'est retenu. */
+        /** La réparation du tricycle retenue ce mois (2026-11-09) ; nul quand rien n'est retenu. */
         public ?float $repairDeducted = null,
     ) {}
 }

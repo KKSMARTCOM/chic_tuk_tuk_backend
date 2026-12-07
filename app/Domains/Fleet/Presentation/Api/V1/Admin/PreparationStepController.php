@@ -25,7 +25,7 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Les gestes de l'admin sur les étapes de préparation d'un contrat (spec 2026-10-20, §5.2).
+ * Les gestes de l'admin sur les étapes de préparation d'un contrat (2026-10-20).
  * Le contrôleur trace et notifie, d'après ce que rendent les actions.
  */
 final class PreparationStepController

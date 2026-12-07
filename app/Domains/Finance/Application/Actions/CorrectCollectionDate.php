@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Corriger la date d'encaissement d'un paiement validé, tant qu'aucune fiche validée ne le
- * compte (spec 2026-10-01, §4.5). La modification d'un paiement, elle, reste réservée aux
+ * compte (2026-10-01). La modification d'un paiement, elle, reste réservée aux
  * paiements en attente.
  */
 final class CorrectCollectionDate

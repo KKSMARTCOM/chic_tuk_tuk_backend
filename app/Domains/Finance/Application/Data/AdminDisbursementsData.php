@@ -6,7 +6,7 @@ use App\Domains\Finance\Application\Actions\BuildDisbursementSummary;
 use App\Models\VehicleContract;
 use App\Shared\Data\BaseData;
 
-/** Les versements d'un contrat et ses trois chiffres, rendus par chaque route admin (§5.1). */
+/** Les versements d'un contrat et ses trois chiffres, rendus par chaque route admin. */
 final class AdminDisbursementsData extends BaseData
 {
     public function __construct(

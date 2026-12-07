@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
 /**
- * L'inscription d'un abonnement (spec 2026-10-14, §3.1), rattachée à la course PARENTE.
+ * L'inscription d'un abonnement (2026-10-14), rattachée à la course PARENTE.
  *
  * ⚠️ Le jeton est gardé en clair : l'admin recopie le lien depuis la fiche. Il ne donne
  * accès qu'au formulaire de CETTE inscription, tant qu'elle n'est pas envoyée.

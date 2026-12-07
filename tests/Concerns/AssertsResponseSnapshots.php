@@ -5,7 +5,7 @@ namespace Tests\Concerns;
 use Illuminate\Testing\TestResponse;
 
 /**
- * Instantanés du JSON des routes (2026-12, spec §7 critère 5).
+ * Instantanés du JSON des routes (2026-12).
  *
  * `tests/Fixtures/{dossier}/{nom}.json` garde `{status, body}`. Les valeurs qui changent à
  * chaque exécution (identifiants, jetons, dates) sont remplacées par un repère ; tout le

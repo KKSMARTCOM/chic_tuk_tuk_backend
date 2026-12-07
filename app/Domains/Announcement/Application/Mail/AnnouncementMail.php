@@ -13,7 +13,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
 
 /**
- * Un communiqué, à UN destinataire (spec 2026-10-13, §5.2) — jamais de copie : aucune
+ * Un communiqué, à UN destinataire (2026-10-13) — jamais de copie : aucune
  * adresse ne doit fuiter d'un destinataire à l'autre.
  *
  * ⚠️ Au-delà de 10 Mo de pièces jointes, la plupart des serveurs refusent le message : on

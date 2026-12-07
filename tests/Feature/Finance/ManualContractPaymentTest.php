@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Plus aucun paiement de contrat invisible des fiches (spec 2026-10-01, §6). */
+/** Plus aucun paiement de contrat invisible des fiches (2026-10-01). */
 class ManualContractPaymentTest extends TestCase
 {
     use RefreshDatabase;
@@ -128,7 +128,7 @@ class ManualContractPaymentTest extends TestCase
             ->assertJsonValidationErrors(['payment_date' => 'La date précède le début du contrat propriétaire (01/03/2026).']);
         $this->assertSame(0, Payment::count());
 
-        // Après la fin du contrat propriétaire : accepté, il revient à l'agence (spec 2026-10-12, §5).
+        // Après la fin du contrat propriétaire : accepté, il revient à l'agence (2026-10-12).
         $this->api()->postJson('/api/v1/admin/payments', $this->body($ended->driver, ['driver_contract_id' => $ended->id, 'payment_date' => '2026-07-10']))
             ->assertCreated();
     }

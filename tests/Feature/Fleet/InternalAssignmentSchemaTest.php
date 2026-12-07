@@ -9,7 +9,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
-/** Les garanties en base de la spec 2026-10-09, §3. */
+/** Les garanties en base de l'affectation interne (2026-10-09). */
 class InternalAssignmentSchemaTest extends TestCase
 {
     use RefreshDatabase;

@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Domain\Rules;
 use Illuminate\Support\Str;
 
 /**
- * La comparaison des noms de lieux (spec 2026-10-27-recherche-de-lieux, §4.2) : sans
+ * La comparaison des noms de lieux (2026-10-27) : sans
  * casse ni accents, mot par mot — « crac » trouve « Complexe scolaire Les Cracks », et
  * « Fidjrosse » trouve « Fidjrossè ».
  */

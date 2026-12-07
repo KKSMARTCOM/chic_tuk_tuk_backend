@@ -5,7 +5,7 @@ namespace App\Domains\Fleet\Application\Data;
 use App\Models\VehicleContractPreparationStep;
 use App\Shared\Data\BaseData;
 
-/** Une étape de préparation vue par le propriétaire : ni auteur, ni montant (spec 2026-10-20, §5.3). */
+/** Une étape de préparation vue par le propriétaire : ni auteur, ni montant (2026-10-20). */
 final class OwnerPreparationStepData extends BaseData
 {
     public function __construct(

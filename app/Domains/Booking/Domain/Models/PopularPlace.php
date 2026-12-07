@@ -5,7 +5,7 @@ namespace App\Domains\Booking\Domain\Models;
 use App\Shared\Domain\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 
-/** Un lieu populaire de la recherche de lieux (spec 2026-10-27-recherche-de-lieux, §3.1). */
+/** Un lieu populaire de la recherche de lieux (2026-10-27). */
 class PopularPlace extends Model
 {
     use HasUuid;

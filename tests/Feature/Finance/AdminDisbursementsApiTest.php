@@ -24,7 +24,6 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Spec 2026-10-22-versement-proprietaire, §4 et §5.1. */
 class AdminDisbursementsApiTest extends TestCase
 {
     use RefreshDatabase;

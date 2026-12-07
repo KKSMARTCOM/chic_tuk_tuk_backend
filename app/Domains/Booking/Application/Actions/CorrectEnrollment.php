@@ -8,7 +8,7 @@ use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;
 
-/** Corriger une inscription envoyée (spec 2026-10-14, §5.2). Rend les champs changés, pour le journal. */
+/** Corriger une inscription envoyée (2026-10-14). Rend les champs changés, pour le journal. */
 final class CorrectEnrollment
 {
     public function __construct(private readonly SubmitEnrollment $submit) {}

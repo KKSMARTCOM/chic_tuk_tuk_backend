@@ -43,7 +43,7 @@ final class OwnerContractSummaryData extends BaseData
         $progress = $contract->ownerProgress();
         $paid = $progress['paid'];
         $pending = (float) $contract->payments()->forOwner()->where('status', 'pending')->sum('net_amount');
-        // Interrupteur éteint (spec 2026-10-02, §3.2) : null, et le front masque la tuile.
+        // Interrupteur éteint (2026-10-02) : null, et le front masque la tuile.
         $deducted = RemunerationStatement::visibleToOwners()
             ? (float) $contract->remunerationStatements()->where('status', 'validated')->get()
                 ->sum(fn ($s) => (float) ($s->figures['deducted_total'] ?? 0))

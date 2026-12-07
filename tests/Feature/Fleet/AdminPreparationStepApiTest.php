@@ -25,7 +25,7 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Les gestes de l'admin sur les étapes de préparation (spec 2026-10-20, §4.2, §4.4, §5.2). */
+/** Les gestes de l'admin sur les étapes de préparation (2026-10-20). */
 class AdminPreparationStepApiTest extends TestCase
 {
     use RefreshDatabase;
@@ -247,7 +247,7 @@ class AdminPreparationStepApiTest extends TestCase
     }
 
     /**
-     * Relecture finale : le fichier ne part qu'une fois l'écriture validée. Une transaction
+     * Le fichier ne part qu'une fois l'écriture validée. Une transaction
      * annulée garde la preuve, que la base désigne toujours.
      */
     public function test_a_rolled_back_untick_or_removal_keeps_the_proof_file(): void
@@ -285,7 +285,7 @@ class AdminPreparationStepApiTest extends TestCase
 
     public function test_today_is_the_benin_date_between_midnight_and_one(): void
     {
-        // 23:30 UTC = 00:30 le 23 au Bénin : le 23 est aujourd'hui, le 24 est futur (mineur M-1).
+        // 23:30 UTC = 00:30 le 23 au Bénin : le 23 est aujourd'hui, le 24 est futur.
         Carbon::setTestNow('2026-10-22 23:30:00');
         $admin = $this->asAdmin();
 

@@ -7,7 +7,7 @@ use Illuminate\Validation\Rule;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
 /**
- * La liste COMPLÈTE envoyée par les réglages (spec 2026-10-20, §5.1) : une étape absente est
+ * La liste COMPLÈTE envoyée par les réglages (2026-10-20) : une étape absente est
  * supprimée, `id` nul en crée une, l'ordre du tableau fait la position.
  */
 final class UpdatePreparationStepSettingsData extends BaseData

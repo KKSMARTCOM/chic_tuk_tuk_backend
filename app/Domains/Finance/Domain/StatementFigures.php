@@ -32,7 +32,7 @@ final class StatementFigures
         public readonly array $charges,
         public readonly float $deductedTotal,
         public readonly float $balanceDue,
-        /** Les recettes du mois sous le revenu total, puis au-delà (spec 2026-10-12, §3.2). */
+        /** Les recettes du mois sous le revenu total, puis au-delà (2026-10-12). */
         public readonly float $revenueWithinTarget,
         public readonly float $revenueBeyondTarget,
         /** Ce qui revient à l'agence ; zéro pour une fiche validée avant le 2026-10-12. */
@@ -46,7 +46,7 @@ final class StatementFigures
         public readonly bool $isFirstStatement,
         /** @var list<string> */
         public readonly array $anomalies,
-        /** Jours ouvrés − pause − immobilisation : le calendrier seul (spec 2026-10-22, §2). */
+        /** Jours ouvrés − pause − immobilisation : le calendrier seul (2026-10-22). */
         public readonly int $calendarDays = 0,
         public readonly int $recoveredCount = 0,
         /** Jours comptabilisés × montant journalier : ce sur quoi se calcule le solde dû. */
@@ -57,7 +57,7 @@ final class StatementFigures
         public readonly float $gap = 0,
         /** @var list<string> ce qui explique l'écart */
         public readonly array $gapCauses = [],
-        /** Fiche ancienne dont le total ne tombe pas juste : l'ancienne présentation (§5). */
+        /** Fiche ancienne dont le total ne tombe pas juste : l'ancienne présentation. */
         public readonly bool $legacyLayout = false,
         /** Paiements comptés ou en attente sur un jour de pause ou d'immobilisation, recouvrés compris : ils bloquent. */
         public readonly int $stoppedDayPayments = 0,
@@ -65,7 +65,7 @@ final class StatementFigures
         public readonly array $revenuePaymentIds = [],
         /** @var list<string> */
         public readonly array $recoveredPaymentIds = [],
-        // La réparation du tricycle (spec 2026-11-09) : retenue sur le total recettes avant les
+        // La réparation du tricycle (2026-11-09) : retenue sur le total recettes avant les
         // charges, hors de tout cumul. Une fiche d'avant l'évolution les relit à 0.
         /** Reste à rembourser avant ce mois, d'après les fiches validées antérieures. */
         public readonly float $repairOutstanding = 0,

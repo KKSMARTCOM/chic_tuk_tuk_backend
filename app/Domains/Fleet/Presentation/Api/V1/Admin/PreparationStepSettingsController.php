@@ -13,7 +13,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\ValidationException;
 
-/** La liste par défaut des étapes de préparation (spec 2026-10-20, §5.1), sous `manage-business-settings`. */
+/** La liste par défaut des étapes de préparation (2026-10-20), sous `manage-business-settings`. */
 final class PreparationStepSettingsController
 {
     public function show(Request $request, ShowPreparationStepSettings $show): JsonResponse

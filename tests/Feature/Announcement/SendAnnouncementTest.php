@@ -17,7 +17,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
-/** Spec 2026-10-13, §4, §5.2 et §5.3. */
 class SendAnnouncementTest extends TestCase
 {
     use RefreshDatabase;

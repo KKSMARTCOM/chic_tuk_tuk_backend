@@ -43,8 +43,8 @@ class Notification extends Model
     }
 
     /**
-     * Les notifications à montrer : sans celles d'une course qui n'est plus libre (spec
-     * 2026-10-27-liste-des-notifications, §2.2). Une course redevenue libre fait revenir
+     * Les notifications à montrer : sans celles d'une course qui n'est plus libre (2026-10-27).
+     * Une course redevenue libre fait revenir
      * la sienne : la règle se lit à chaque fois, rien n'est écrit.
      */
     public function scopeVisible(Builder $query): Builder

@@ -16,7 +16,6 @@ use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Spec 2026-10-22-versement-proprietaire, §4.5 et §5.2. */
 class OwnerDisbursementsApiTest extends TestCase
 {
     use RefreshDatabase;

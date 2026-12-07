@@ -6,7 +6,7 @@ use App\Models\OwnerDisbursement;
 use App\Shared\Data\BaseData;
 
 /**
- * Un versement vu par le propriétaire (spec 2026-10-22-versement-proprietaire, §4.5) : la date,
+ * Un versement vu par le propriétaire (2026-10-22) : la date,
  * le montant et la preuve, décidé avec l'utilisateur. Ni moyen, ni référence, ni note.
  */
 final class OwnerDisbursementData extends BaseData

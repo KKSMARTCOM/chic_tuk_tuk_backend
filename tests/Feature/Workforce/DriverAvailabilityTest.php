@@ -13,7 +13,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * La disponibilité d'un agent (spec 2026-10-21, §4.1) : une seule règle, recalculée par tous
+ * La disponibilité d'un agent (2026-10-21) : une seule règle, recalculée par tous
  * les flux. Disponible ⇔ (contrat agent actif OU affectation interne en cours) ET aucune
  * pause agent COMMENCÉE.
  */

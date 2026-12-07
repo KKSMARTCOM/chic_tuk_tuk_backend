@@ -7,7 +7,7 @@ use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Un versement fait au propriétaire pour un contrat (spec 2026-10-22-versement-proprietaire).
+ * Un versement fait au propriétaire pour un contrat (2026-10-22).
  * Il ne se supprime pas : il s'annule (`status = cancelled`), et ne compte plus.
  */
 class OwnerDisbursement extends Model

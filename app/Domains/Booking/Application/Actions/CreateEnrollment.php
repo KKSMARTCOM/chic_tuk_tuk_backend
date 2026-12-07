@@ -6,7 +6,7 @@ use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 
 /**
- * L'inscription vide d'un abonnement, avec son jeton (spec 2026-10-14, §4, étape 1).
+ * L'inscription vide d'un abonnement, avec son jeton (2026-10-14).
  * Idempotente : un parent qui en a déjà une la garde.
  */
 final class CreateEnrollment

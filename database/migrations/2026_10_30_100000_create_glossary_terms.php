@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * Le glossaire remplace la FAQ propriétaire (spec 2026-10-30-glossaire-proprietaire) : chaque
+ * Le glossaire remplace la FAQ propriétaire (2026-10-30) : chaque
  * question devient un terme, sa réponse une définition, et la ligne « **Formule :** » rejoint
  * le champ formule. Le statut visible ou masqué est gardé.
  *

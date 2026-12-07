@@ -6,7 +6,7 @@ use App\Domains\Fleet\Domain\VehicleOwnerState;
 use App\Models\VehiclePause;
 use PHPUnit\Framework\TestCase;
 
-/** Les trois états d'un véhicule que le propriétaire lit (maquette, spec §6.1). */
+/** Les trois états d'un véhicule que le propriétaire lit (maquette). */
 class VehicleOwnerStateTest extends TestCase
 {
     public function test_the_three_states(): void

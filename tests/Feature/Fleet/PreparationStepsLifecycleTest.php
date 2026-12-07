@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** La naissance des étapes et les statuts du contrat (spec 2026-10-20, §4.1, §4.3, §4.3 bis, §4.3 ter). */
+/** La naissance des étapes et les statuts du contrat (2026-10-20). */
 class PreparationStepsLifecycleTest extends TestCase
 {
     use RefreshDatabase;
@@ -133,7 +133,7 @@ class PreparationStepsLifecycleTest extends TestCase
         $this->assertSame(1, $contract->preparationSteps()->whereNotNull('done_on')->count());
     }
 
-    /** Relecture finale : les étapes suivent le statut d'arrivée, même en passant par « annulé ». */
+    /** Les étapes suivent le statut d'arrivée, même en passant par « annulé ». */
     public function test_an_active_contract_cancelled_then_pending_gets_its_steps(): void
     {
         $contract = VehicleContract::factory()->create(['status' => 'active', 'start_date' => '2026-10-01', 'contract_months' => 30, 'total_amount' => 3_604_872]);

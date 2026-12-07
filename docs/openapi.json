@@ -1572,7 +1572,7 @@
         "/public/places": {
             "get": {
                 "operationId": "v1.public.places.index",
-                "description": "Sous 2 caract\u00e8res, une liste vide sans rien interroger (spec\n2026-10-27-recherche-de-lieux, \u00a74.1). `SearchPlaces` ne l\u00e8ve pas sur la panne d'un\nmoteur ; la garde ne couvre que l'impr\u00e9vu.\n\nAu plus 8 suggestions, les lieux populaires d'abord. Sous 2 caract\u00e8res : liste vide ;\nplus de 100 : 422. Limit\u00e9e \u00e0 120 par minute.",
+                "description": "Sous 2 caract\u00e8res, une liste vide sans rien interroger (2026-10-27). `SearchPlaces` ne l\u00e8ve\npas sur la panne d'un\nmoteur ; la garde ne couvre que l'impr\u00e9vu.\n\nAu plus 8 suggestions, les lieux populaires d'abord. Sous 2 caract\u00e8res : liste vide ;\nplus de 100 : 422. Limit\u00e9e \u00e0 120 par minute.",
                 "summary": "Chercher un lieu",
                 "tags": [
                     "Booking \u2014 Public"

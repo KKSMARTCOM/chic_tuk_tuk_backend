@@ -6,7 +6,7 @@ use App\Models\Notification;
 use Illuminate\Console\Command;
 
 /**
- * La purge de nuit des notifications (spec 2026-10-27-liste-des-notifications, §4) :
+ * La purge de nuit des notifications (2026-10-27) :
  * les notifications lues de plus de 90 jours, et les « course disponible » d'une course
  * terminée ou supprimée, qui ne reviendront plus. Une notification non lue d'une autre
  * sorte n'est jamais touchée : personne ne perd ce qu'il n'a pas vu.

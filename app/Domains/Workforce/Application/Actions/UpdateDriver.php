@@ -160,7 +160,7 @@ final class UpdateDriver
                     ]);
 
                     // Un ancien agent rouvert, ou un agent interne passé sous contrat : la
-                    // fin de son affectation l'avait rendu indisponible (relecture du 2026-10-21).
+                    // fin de son affectation l'avait rendu indisponible (2026-10-21).
                     ($this->syncAvailability)($user->driver->refresh());
                 }
                 // Le mode « new » du Blade (propriétaire et véhicule créés à la volée) a été

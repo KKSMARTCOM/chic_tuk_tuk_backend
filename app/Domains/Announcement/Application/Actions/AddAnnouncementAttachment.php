@@ -8,7 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Joindre un fichier à un brouillon (spec 2026-10-13, §8).
+ * Joindre un fichier à un brouillon (2026-10-13).
  *
  * ⚠️ Le type et la taille sont validés par le contrôleur (`mimetypes:` lit le CONTENU, pas
  * l'extension). Le nom stocké est aléatoire (`store`) : le nom d'origine n'est qu'affiché.

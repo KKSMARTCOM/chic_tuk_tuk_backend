@@ -98,7 +98,7 @@ final class ListAdminBookings
 
     /**
      * Une seule valeur par filtre : le paquet découpe sur la virgule, et `(string)` d'un
-     * tableau levait une erreur — un 500 au lieu d'un 400 (relecture du 2026-10-14).
+     * tableau levait une erreur — un 500 au lieu d'un 400 (2026-10-14).
      */
     private static function single(mixed $value): string
     {

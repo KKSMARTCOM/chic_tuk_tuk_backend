@@ -19,7 +19,7 @@ class ApiOnlyTest extends TestCase
         $uris = collect(Route::getRoutes()->getRoutes())->map->uri()
             ->reject(fn (string $uri) => str_starts_with($uri, 'api/') || $uri === 'up'
                 || str_starts_with($uri, 'sanctum/') || str_starts_with($uri, 'storage/')
-                // La doc OpenAPI, protégée par ProtectApiDocs (2026-12, spec §3).
+                // La doc OpenAPI, protégée par ProtectApiDocs (2026-12).
                 || in_array($uri, ['docs/api', 'docs/api.json'], true))
             ->values()->all();
 

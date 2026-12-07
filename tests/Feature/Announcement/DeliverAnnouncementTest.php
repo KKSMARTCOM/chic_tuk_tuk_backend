@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/** Spec 2026-10-13, §5.2. */
 class DeliverAnnouncementTest extends TestCase
 {
     use RefreshDatabase;
@@ -143,7 +142,7 @@ class DeliverAnnouncementTest extends TestCase
     }
 
     /**
-     * Relecture finale du 2026-10-13 : un job tué par le délai du worker est rejoué. Le
+     * Correctif du 2026-10-13 : un job tué par le délai du worker est rejoué. Le
      * rejouer ne doit RIEN renvoyer à qui l'a déjà reçu.
      */
     public function test_replaying_a_delivery_sends_nothing_twice(): void

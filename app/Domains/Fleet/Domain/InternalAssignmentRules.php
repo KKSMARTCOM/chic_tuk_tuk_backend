@@ -7,7 +7,7 @@ use App\Models\DriverContract;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 
-/** Les gardes de l'affectation interne (spec 2026-10-09, §3.2). */
+/** Les gardes de l'affectation interne (2026-10-09). */
 final class InternalAssignmentRules
 {
     public static function assertContractOpen(VehicleContract $contract): void

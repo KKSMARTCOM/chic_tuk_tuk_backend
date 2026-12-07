@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Le contrat propriétaire en attente, à la création et à la modification (spec 2026-10-09, §3.1, §5.1, §7). */
+/** Le contrat propriétaire en attente, à la création et à la modification (2026-10-09). */
 class PendingVehicleContractTest extends TestCase
 {
     use RefreshDatabase;
@@ -115,7 +115,7 @@ class PendingVehicleContractTest extends TestCase
 
     public function test_deleting_a_contract_with_internal_assignments_is_refused(): void
     {
-        // Relecture du 2026-10-09 : seul le drapeau était corrigé, pas la suppression.
+        // Correctif du 2026-10-09 : seul le drapeau était corrigé, pas la suppression.
         $contract = VehicleContract::factory()->create(['status' => 'pending', 'start_date' => null]);
         InternalAssignment::factory()->for($contract, 'vehicleContract')->create();
 

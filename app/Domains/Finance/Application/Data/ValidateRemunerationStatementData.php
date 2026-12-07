@@ -7,7 +7,7 @@ use App\Shared\Data\BaseData;
 /**
  * POST /admin/remuneration-statements/{id}/validate — la date d'établissement (aujourd'hui
  * par défaut) et l'envoi : `send: false` pour une fiche reconstituée, que le propriétaire
- * a déjà reçue sur papier (spec 2026-10-01, §5).
+ * a déjà reçue sur papier (2026-10-01).
  */
 final class ValidateRemunerationStatementData extends BaseData
 {

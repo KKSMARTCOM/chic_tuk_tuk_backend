@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Log;
  *
  * Les méthodes d'ÉVÉNEMENT (qui est prévenu de quoi) vivent dans `Notifier` pour les
  * domaines pas encore rangés, puis dans le `{Domaine}Notifications` de chaque domaine
- * (spec 2026-12-04, §5.4). Noms français gardés tels qu'ils étaient dans `Notifier`.
+ * (2026-12-04). Noms français gardés tels qu'ils étaient dans `Notifier`.
  */
 final class NotificationChannel
 {

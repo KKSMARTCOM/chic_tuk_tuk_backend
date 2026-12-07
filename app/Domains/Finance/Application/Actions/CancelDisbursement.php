@@ -8,7 +8,7 @@ use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Annuler un versement (spec 2026-10-22-versement-proprietaire, §4.3) : il ne compte plus et
+ * Annuler un versement (2026-10-22) : il ne compte plus et
  * disparaît chez le propriétaire, mais reste visible chez l'admin avec son motif. La preuve
  * reste sur le disque.
  */

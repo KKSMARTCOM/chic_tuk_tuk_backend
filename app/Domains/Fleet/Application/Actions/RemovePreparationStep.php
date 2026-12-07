@@ -8,7 +8,7 @@ use App\Models\VehicleContractPreparationStep;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** Retirer une étape qui ne concerne pas ce véhicule ; une étape faite se décoche d'abord (spec 2026-10-20, §4.2). */
+/** Retirer une étape qui ne concerne pas ce véhicule ; une étape faite se décoche d'abord (2026-10-20). */
 final class RemovePreparationStep
 {
     public function __invoke(VehicleContract $contract, VehicleContractPreparationStep $step): void

@@ -20,10 +20,9 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Carbon;
 
 /**
- * Remet un communiqué à un paquet de destinataires : cloche + push, puis e-mail (spec
- * 2026-10-13, §5.2 et §5.3).
+ * Remet un communiqué à un paquet de destinataires : cloche + push, puis e-mail (2026-10-13).
  *
- * ⚠️ REJOUABLE sans doublon (relecture finale du 2026-10-13). Le worker tue un job qui
+ * ⚠️ REJOUABLE sans doublon (2026-10-13). Le worker tue un job qui
  * dépasse son délai, et la file le rejoue : chaque étape remise à un destinataire est donc
  * marquée sur sa ligne, et sautée si elle l'est déjà. Les paquets sont petits (5) et le délai
  * du job (80 s) reste sous le `retry_after` de la file (90 s) : un paquet d'e-mails avec un
@@ -55,7 +54,7 @@ final class DeliverAnnouncement implements ShouldQueue
         public readonly bool $includeRead = false,
         /**
          * La relance que ce job remet (ISO 8601). Une relance plus récente l'a dépassé : il ne
-         * remet rien, sans quoi il partirait avec le mot de l'autre (relecture du 2026-11-04).
+         * remet rien, sans quoi il partirait avec le mot de l'autre (2026-11-04).
          */
         public readonly ?string $reminderAt = null,
     ) {}

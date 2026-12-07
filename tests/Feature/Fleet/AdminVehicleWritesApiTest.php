@@ -156,7 +156,7 @@ class AdminVehicleWritesApiTest extends TestCase
             ->assertForbidden();
     }
 
-    // ----- Plus de geste manuel sur l'état (spec 2026-10-21, §3.1) -----------------
+    // ----- Plus de geste manuel sur l'état (2026-10-21) -----------------
 
     public function test_the_manual_state_routes_are_gone(): void
     {

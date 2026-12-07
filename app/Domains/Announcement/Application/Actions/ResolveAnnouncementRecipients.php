@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * Qui reçoit un communiqué (spec 2026-10-13, §5.1).
+ * Qui reçoit un communiqué (2026-10-13).
  *
  * UNE seule règle, pour l'aperçu de l'éditeur ET pour l'envoi : le décompte affiché est
  * celui qui part. Le profil se lit sur `users.profil`, comme le `Notifier` le fait pour les

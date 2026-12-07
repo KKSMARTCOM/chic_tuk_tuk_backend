@@ -11,7 +11,7 @@ use Dedoc\Scramble\Support\OperationExtensions\RulesExtractor\RulesToParameters;
 use Dedoc\Scramble\Support\RouteInfo;
 
 /**
- * Le corps d'une méthode marquée `#[BodyFromRules]` (2026-12-06, revue finale de Booking) :
+ * Le corps d'une méthode marquée `#[BodyFromRules]` (2026-12-06) :
  * les règles de sa classe, converties par le même outil que Scramble emploie pour une
  * validation qu'il voit. La validation elle-même ne change pas.
  */

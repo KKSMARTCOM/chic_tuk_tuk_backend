@@ -9,14 +9,14 @@ use Illuminate\Support\Collection;
 
 /**
  * Les chiffres mensuels d'un contrat véhicule — SEUL endroit où ces règles s'écrivent
- * (spec 2026-09-30, §3).
+ * (2026-09-30).
  *
  * Charge une fois les pauses et les paiements du contrat, puis calcule chaque mois à la
- * demande, en mémoire. Le calendrier fait foi (§3.1) : les jours viennent des pauses, et
+ * demande, en mémoire. Le calendrier fait foi : les jours viennent des pauses, et
  * les paiements lui sont RAPPROCHÉS — un écart devient une anomalie, jamais une
  * correction silencieuse.
  *
- * ⚠️ Deux sources pour les pauses d'agent (§3.2, décision du 2026-09-30) : les pauses
+ * ⚠️ Deux sources pour les pauses d'agent : les pauses
  * véhicule `agent_leave` ET les pauses d'agent elles-mêmes. Une pause saisie après coup
  * (`AddHistoricalLeave`) n'a jamais de pause véhicule ; ne lire que `vehicle_pauses` en
  * ferait des jours comptabilisés. Le classement par jour empêche de compter deux fois une

@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 
-/** Une rubrique de la FAQ des propriétaires (spec 2026-10-22-faq-proprietaire). */
+/** Une rubrique de la FAQ des propriétaires (2026-10-22). */
 class FaqSection extends Model
 {
     use HasUuid;

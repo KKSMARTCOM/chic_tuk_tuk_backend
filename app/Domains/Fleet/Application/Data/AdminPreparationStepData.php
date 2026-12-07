@@ -5,7 +5,7 @@ namespace App\Domains\Fleet\Application\Data;
 use App\Models\VehicleContractPreparationStep;
 use App\Shared\Data\BaseData;
 
-/** Une étape de préparation sur la fiche admin du contrat (spec 2026-10-20, §5.2). */
+/** Une étape de préparation sur la fiche admin du contrat (2026-10-20). */
 final class AdminPreparationStepData extends BaseData
 {
     public function __construct(

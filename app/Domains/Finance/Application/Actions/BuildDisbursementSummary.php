@@ -7,7 +7,7 @@ use App\Models\OwnerDisbursement;
 use App\Models\RemunerationStatement;
 
 /**
- * Le SEUL calcul des trois chiffres du versement (spec 2026-10-22-versement-proprietaire, §2) :
+ * Le SEUL calcul des trois chiffres du versement (2026-10-22) :
  * le plafond, l'admin et l'espace propriétaire le lisent. Cumul revenu net = somme des
  * `balance_due` des fiches validées ; un mois sans fiche ajoute 0.
  */

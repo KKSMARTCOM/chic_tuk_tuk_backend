@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * La réparation du tricycle sur la fiche (spec 2026-11-09) : deux saisies de brouillon.
+ * La réparation du tricycle sur la fiche (2026-11-09) : deux saisies de brouillon.
  * `repair_opened` — montant ouvert sur cette fiche (null = 0) ; `repair_deducted` — retenu ce
  * mois (null = la valeur proposée).
  */

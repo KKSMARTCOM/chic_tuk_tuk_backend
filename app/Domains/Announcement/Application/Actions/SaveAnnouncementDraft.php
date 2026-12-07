@@ -8,7 +8,7 @@ use App\Models\Announcement;
 use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 
-/** Créer ou modifier un brouillon (spec 2026-10-13, §4). Envoyé, un communiqué est figé. */
+/** Créer ou modifier un brouillon (2026-10-13). Envoyé, un communiqué est figé. */
 final class SaveAnnouncementDraft
 {
     public function __invoke(?Announcement $announcement, SaveAnnouncementData $data, User $by): Announcement

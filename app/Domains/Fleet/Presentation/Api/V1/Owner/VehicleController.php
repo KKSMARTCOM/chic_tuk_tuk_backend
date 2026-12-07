@@ -46,7 +46,7 @@ final class VehicleController
     }
 
     /**
-     * La preuve d'une étape, tant que le véhicule est en préparation (spec 2026-10-20, §4.6).
+     * La preuve d'une étape, tant que le véhicule est en préparation (2026-10-20).
      * Après la mise en service, la frise a disparu : 404, comme le véhicule d'autrui.
      */
     public function preparationProof(Request $request, string $id, string $stepId): \Symfony\Component\HttpFoundation\Response

@@ -158,7 +158,7 @@ final class CancelBooking
                 ]);
 
                 // L'inscription suit le parent recréé : sur la course annulée, son lien
-                // mourrait (spec 2026-10-14, §4.2).
+                // mourrait (2026-10-14).
                 SubscriptionEnrollment::query()
                     ->where('booking_id', $booking->id)
                     ->update(['booking_id' => $newParent->id]);

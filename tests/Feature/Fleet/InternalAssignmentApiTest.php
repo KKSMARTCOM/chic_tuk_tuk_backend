@@ -14,7 +14,7 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** L'API admin des affectations internes (spec 2026-10-09, §5.1). */
+/** L'API admin des affectations internes (2026-10-09). */
 class InternalAssignmentApiTest extends TestCase
 {
     use RefreshDatabase;

@@ -9,7 +9,7 @@ use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Les garde-fous de la date d'encaissement (spec 2026-10-01, §4.4).
+ * Les garde-fous de la date d'encaissement (2026-10-01).
  *
  * Une date antérieure ou égale à la date d'établissement d'une fiche VALIDÉE qui aurait
  * dû compter ce paiement — celle de son mois ou d'un mois suivant — est refusée : le

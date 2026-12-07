@@ -17,7 +17,7 @@ use Tests\TestCase;
 
 /**
  * Vider les fiches annulées : une permission que seul l'administrateur porte
- * (`purge-remuneration-statements`, spec 2026-10-01, §7.1, précisé le même jour).
+ * (`purge-remuneration-statements`, 2026-10-01, précisé le même jour).
  */
 class PurgeCancelledStatementsTest extends TestCase
 {

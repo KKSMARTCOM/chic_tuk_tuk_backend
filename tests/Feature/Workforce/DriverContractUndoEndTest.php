@@ -15,7 +15,7 @@ use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 /**
- * Supprimer un contrat agent terminé défait sa fin (spec 2026-10-21, §3.6) : sans cela, sa
+ * Supprimer un contrat agent terminé défait sa fin (2026-10-21) : sans cela, sa
  * pause `agent_change` resterait ouverte et le véhicule ne figurerait plus dans aucune liste.
  */
 class DriverContractUndoEndTest extends TestCase
@@ -44,7 +44,7 @@ class DriverContractUndoEndTest extends TestCase
 
     public function test_deleting_an_ended_renewal_reopens_the_previous_agent_change(): void
     {
-        // Relecture finale : la reconduction avait fermé la veille de son début la pause de
+        // La reconduction avait fermé la veille de son début la pause de
         // l'agent précédent. La supprimer ne doit pas laisser un véhicule « Actif » sans agent.
         $vehicleContract = VehicleContract::factory()->create();
         $vehicle = $vehicleContract->vehicle;

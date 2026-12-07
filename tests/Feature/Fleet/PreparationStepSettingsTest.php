@@ -14,7 +14,7 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** La liste par défaut des étapes de préparation, dans les réglages (spec 2026-10-20, §5.1). */
+/** La liste par défaut des étapes de préparation, dans les réglages (2026-10-20). */
 class PreparationStepSettingsTest extends TestCase
 {
     use RefreshDatabase;

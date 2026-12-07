@@ -8,7 +8,7 @@ use App\Shared\Data\BaseData;
 use Carbon\CarbonInterface;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
-/** L'inscription sur la fiche admin d'une réservation (spec 2026-10-14, §5.2). L'admin seul la voit. */
+/** L'inscription sur la fiche admin d'une réservation (2026-10-14). L'admin seul la voit. */
 final class AdminEnrollmentData extends BaseData
 {
     public function __construct(

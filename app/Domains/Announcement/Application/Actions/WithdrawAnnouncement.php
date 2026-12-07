@@ -8,7 +8,7 @@ use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 
 /**
- * Retirer un communiqué (spec 2026-10-13, §4) : il disparaît chez les destinataires, reste
+ * Retirer un communiqué (2026-10-13) : il disparaît chez les destinataires, reste
  * dans l'historique admin avec son suivi. Définitif.
  */
 final class WithdrawAnnouncement

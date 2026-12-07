@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Les versements, côté propriétaire (spec 2026-10-22-versement-proprietaire, §5.2). La portée
+ * Les versements, côté propriétaire (2026-10-22). La portée
  * passe par le VÉHICULE du propriétaire, puis par SES contrats sur ce véhicule : un véhicule
  * qui a changé de mains ne montre pas l'argent de l'ancien propriétaire. Hors portée : 404.
  */
@@ -38,7 +38,7 @@ final class DisbursementController
             $figures = $summary($contractIds);
 
             return response()->json(new OwnerDisbursementsData(
-                // Un dû négatif (fiche annulée après des versements) se lit 0 chez le propriétaire (§4.1).
+                // Un dû négatif (fiche annulée après des versements) se lit 0 chez le propriétaire.
                 summary: new DisbursementSummaryData($figures->netEarned, $figures->disbursed, max(0.0, $figures->outstanding)),
                 disbursements: OwnerDisbursement::query()
                     ->whereIn('vehicle_contract_id', $contractIds)->where('status', 'recorded')

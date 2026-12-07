@@ -14,7 +14,6 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Spec 2026-10-14, §5.2. */
 class AdminEnrollmentApiTest extends TestCase
 {
     use RefreshDatabase;
@@ -119,7 +118,7 @@ class AdminEnrollmentApiTest extends TestCase
         $this->assertSame(1, Activity::where('event', 'booking.enrollment_link_renewed')->count());
     }
 
-    /** Relecture du 2026-10-14 : un lien dont l'abonnement est fermé ne doit plus se copier ni se renouveler. */
+    /** Correctif du 2026-10-14 : un lien dont l'abonnement est fermé ne doit plus se copier ni se renouveler. */
     public function test_a_closed_booking_shows_its_link_closed_and_refuses_renewal(): void
     {
         $open = SubscriptionEnrollment::factory()->create();
@@ -135,7 +134,7 @@ class AdminEnrollmentApiTest extends TestCase
         $this->assertTrue($cancelled->fresh()->token_expires_at->isPast());
     }
 
-    /** Relecture du 2026-10-14 : une correction qui ne change rien n'écrit rien au journal. */
+    /** Correctif du 2026-10-14 : une correction qui ne change rien n'écrit rien au journal. */
     public function test_an_empty_correction_is_not_journaled(): void
     {
         $enrollment = SubscriptionEnrollment::factory()->submittedSchool()->create();
@@ -177,7 +176,7 @@ class AdminEnrollmentApiTest extends TestCase
         $this->assertSame([$sent->booking_id], $ids('submitted'));
         $this->assertSame([$missing->booking_id], $ids('missing'));
         $this->asBearer($token)->getJson('/api/v1/admin/bookings?filter[enrollment]=autre')->assertStatus(400);
-        // Relecture du 2026-10-14 : une virgule faisait du filtre un tableau, et la liste un 500.
+        // Correctif du 2026-10-14 : une virgule faisait du filtre un tableau, et la liste un 500.
         $this->asBearer($token)->getJson('/api/v1/admin/bookings?filter[enrollment]=submitted,missing')->assertStatus(400);
         $this->asBearer($token)->getJson('/api/v1/admin/bookings?filter[kind]=single,subscription')->assertStatus(400);
     }

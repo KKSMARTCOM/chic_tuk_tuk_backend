@@ -13,7 +13,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
-/** Spec 2026-10-09, §3.2 et §7. */
 class InternalAssignmentActionsTest extends TestCase
 {
     use RefreshDatabase;

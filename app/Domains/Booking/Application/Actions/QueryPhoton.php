@@ -7,8 +7,8 @@ use App\Domains\Booking\Domain\Rules\OsmPlaceFilter;
 use App\Domains\Booking\Domain\Rules\PlaceText;
 
 /**
- * Les propositions de Photon pendant la frappe (spec 2026-10-27-recherche-de-lieux,
- * §4.3), classées près du centre de Cotonou. Lève `RuntimeException` sur tout échec :
+ * Les propositions de Photon pendant la frappe (2026-10-27), classées près du centre de Cotonou.
+ * Lève `RuntimeException` sur tout échec :
  * `SearchPlaces` retombe alors sur Nominatim.
  */
 final class QueryPhoton

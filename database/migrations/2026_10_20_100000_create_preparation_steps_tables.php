@@ -7,9 +7,9 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 /**
- * La préparation d'un véhicule (spec 2026-10-20, §3) : la liste par défaut, réglée par
+ * La préparation d'un véhicule (2026-10-20) : la liste par défaut, réglée par
  * l'admin, et les étapes de chaque contrat, copiées à sa création puis ajustées. Les contrats
- * déjà en attente reçoivent la liste par défaut (§3.3).
+ * déjà en attente reçoivent la liste par défaut.
  */
 return new class extends Migration
 {
@@ -57,8 +57,8 @@ return new class extends Migration
             ]);
         }
 
-        // Les contrats déjà en attente (§3.3). Figé ici plutôt que `PreparationSteps::backfillPending()` :
-        // une migration qui appelle le code casserait le jour où ses modèles évoluent (mineur M-2).
+        // Les contrats déjà en attente. Figé ici plutôt que `PreparationSteps::backfillPending()` :
+        // une migration qui appelle le code casserait le jour où ses modèles évoluent.
         $templates = DB::table('preparation_step_templates')->orderBy('position')->pluck('label')->all();
         $pending = DB::table('vehicle_contracts')->where('status', 'pending')->pluck('id');
         foreach ($pending as $contractId) {

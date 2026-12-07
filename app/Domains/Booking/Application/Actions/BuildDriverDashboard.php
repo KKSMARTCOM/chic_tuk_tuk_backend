@@ -10,7 +10,7 @@ use App\Models\Driver;
  *
  * Transposée de DriverService::getDriverDashboardStats(). Les dix entrées que la vue
  * Blade affiche sont toutes reprises — y compris total_earnings, commission_today et
- * total_commission, que la spec omettait : les laisser tomber ferait disparaître le gain
+ * total_commission, d'abord oubliés : les laisser tomber ferait disparaître le gain
  * cumulé de l'écran au moment de la bascule de 3c, trop tard pour s'en apercevoir à peu
  * de frais.
  *

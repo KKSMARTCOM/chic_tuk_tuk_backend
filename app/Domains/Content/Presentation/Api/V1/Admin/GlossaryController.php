@@ -15,8 +15,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Le glossaire des propriétaires, écrit par l'administrateur seul (spec
- * 2026-10-30-glossaire-proprietaire). Chaque route rend le glossaire entier ; le contrôleur trace.
+ * Le glossaire des propriétaires, écrit par l'administrateur seul (2026-10-30). Chaque route rend
+ * le glossaire entier ; le contrôleur trace.
  */
 final class GlossaryController
 {

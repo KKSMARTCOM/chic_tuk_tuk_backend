@@ -57,7 +57,7 @@ class OwnerSettledContractTest extends TestCase
     }
 
     /**
-     * Relecture du 2026-10-12, réglé le 2026-10-20 : un paiement du dernier mois encaissé après
+     * Réglé le 2026-10-20 : un paiement du dernier mois encaissé après
      * la fiche finale, ou jamais encaissé, n'entre dans aucune fiche — il revient à l'agence.
      */
     public function test_last_month_payments_left_out_of_the_final_statement_are_the_agency_s(): void
@@ -96,7 +96,7 @@ class OwnerSettledContractTest extends TestCase
 
     public function test_the_monthly_recap_stops_at_the_end_without_disappearing(): void
     {
-        // Relecture finale : le récapitulatif « s'arrête à la date de fin » (spec §5), il ne disparaît pas.
+        // Le récapitulatif « s'arrête à la date de fin », il ne disparaît pas.
         $months = collect($this->actingAsOwner()->getJson("/api/v1/owner/vehicles/{$this->vehicle->id}/payments")->assertOk()->json());
 
         $this->assertNotEmpty($months);

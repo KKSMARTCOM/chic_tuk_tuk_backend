@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Envoyer l'inscription (spec 2026-10-14, §4 étape 4 et §5.1).
+ * Envoyer l'inscription (2026-10-14).
  *
  * L'inscription est VERROUILLÉE : deux envois simultanés, le second trouve `submitted_at`
  * et répond 410. Le fichier est rangé avant le commit et effacé si la transaction échoue.

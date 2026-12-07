@@ -4,7 +4,7 @@ namespace App\Domains\Fleet\Application\Data;
 
 use App\Shared\Data\BaseData;
 
-/** Les quatre chiffres en tête du dossier propriétaire (spec 2026-11-04). */
+/** Les quatre chiffres en tête du dossier propriétaire (2026-11-04). */
 final class AdminOwnerDossierTotalsData extends BaseData
 {
     public function __construct(

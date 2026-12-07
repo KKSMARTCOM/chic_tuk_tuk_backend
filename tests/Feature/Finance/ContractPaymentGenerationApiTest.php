@@ -17,7 +17,7 @@ use Spatie\Activitylog\Models\Activity;
 use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
-/** Générer les paiements d'une période pour un agent, en place ou parti (spec 2026-10-01, §3). */
+/** Générer les paiements d'une période pour un agent, en place ou parti (2026-10-01). */
 class ContractPaymentGenerationApiTest extends TestCase
 {
     use RefreshDatabase;

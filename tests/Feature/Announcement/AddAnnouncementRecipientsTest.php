@@ -17,7 +17,7 @@ use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 /**
- * Ajouter des destinataires à un communiqué envoyé (spec 2026-11-04-communiques-relance-ajout) :
+ * Ajouter des destinataires à un communiqué envoyé (2026-11-04) :
  * un propriétaire créé après l'envoi doit recevoir le même communiqué.
  */
 class AddAnnouncementRecipientsTest extends TestCase
@@ -160,7 +160,7 @@ class AddAnnouncementRecipientsTest extends TestCase
             Activity::where('event', 'announcement.recipients_added')->sole()->description);
     }
 
-    // Relecture du 2026-11-04 : la recherche signale un destinataire même hors de la page affichée.
+    // Correctif du 2026-11-04 : la recherche signale un destinataire même hors de la page affichée.
     public function test_the_search_flags_existing_recipients_of_the_announcement(): void
     {
         $existing = User::factory()->profil(Profil::Owner)->create(['name' => 'Awa Destinataire']);

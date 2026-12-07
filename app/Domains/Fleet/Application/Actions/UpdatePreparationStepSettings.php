@@ -8,7 +8,7 @@ use App\Models\PreparationStepTemplate;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Remplace la liste par défaut (spec 2026-10-20, §5.1). Les contrats existants gardent leurs
+ * Remplace la liste par défaut (2026-10-20). Les contrats existants gardent leurs
  * étapes : elles ont été copiées à leur création.
  */
 final class UpdatePreparationStepSettings

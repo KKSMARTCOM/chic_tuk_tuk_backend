@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * La recherche de lieux pendant la frappe (spec 2026-10-27-recherche-de-lieux, §4.2 à
- * §4.4) : les lieux populaires d'abord, puis Photon — ou Nominatim quand Photon ne
+ * La recherche de lieux pendant la frappe (2026-10-27) : les lieux populaires d'abord, puis Photon
+ * — ou Nominatim quand Photon ne
  * répond pas. Elle ne lève jamais : sans moteur, les lieux populaires sortent seuls.
  */
 final class SearchPlaces
@@ -26,7 +26,7 @@ final class SearchPlaces
 
     /**
      * Nominatim interdit l'autocomplétion au-delà d'une requête par seconde, et le repli
-     * part de la seule IP du serveur (relecture finale du 2026-10-27) : au-delà, les lieux
+     * part de la seule IP du serveur (2026-10-27) : au-delà, les lieux
      * populaires sortent seuls.
      */
     private const NOMINATIM_PER_SECOND = 1;
@@ -59,7 +59,7 @@ final class SearchPlaces
 
     /**
      * Les lieux populaires retenus, avec tous leurs noms : un résultat du moteur qui
-     * reprend un AUTRE nom du lieu le répète aussi (relecture finale).
+     * reprend un AUTRE nom du lieu le répète aussi.
      *
      * @return list<array{suggestion: PlaceSuggestionData, names: list<string>}>
      */

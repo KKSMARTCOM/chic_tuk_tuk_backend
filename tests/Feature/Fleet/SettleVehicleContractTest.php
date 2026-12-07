@@ -76,7 +76,7 @@ class SettleVehicleContractTest extends TestCase
         $this->assertSame('active', $contract->refresh()->status);
     }
 
-    /** Relecture du 2026-10-12 : repassé « Actif », le contrat gardait sa fin et redevenait « À solder ». */
+    /** Correctif du 2026-10-12 : repassé « Actif », le contrat gardait sa fin et redevenait « À solder ». */
     public function test_a_settled_contract_does_not_leave_completed_through_the_form(): void
     {
         $contract = VehicleContract::factory()->create([
@@ -96,7 +96,7 @@ class SettleVehicleContractTest extends TestCase
 
     public function test_settling_removes_the_later_draft_sheets(): void
     {
-        // Relecture finale : cumuls atteints en mars, solde en mai ; le brouillon d'avril tombe.
+        // Cumuls atteints en mars, solde en mai ; le brouillon d'avril tombe.
         $contract = VehicleContract::factory()->create(['revenue_reached_month' => '2028-03-01', 'charges_reached_month' => '2028-03-01']);
         $april = RemunerationStatement::factory()->for($contract, 'contract')->create(['month' => '2028-04-01']);
 

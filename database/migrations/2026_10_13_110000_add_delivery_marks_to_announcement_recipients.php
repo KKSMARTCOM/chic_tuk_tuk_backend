@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Ce qui a déjà été remis à chaque destinataire (relecture finale du 2026-10-13).
+ * Ce qui a déjà été remis à chaque destinataire (2026-10-13).
  *
  * ⚠️ Un job de remise tué par le délai du worker est rejoué par la file. Sans ces marques,
  * le rejouer renvoyait cloche, push et e-mail à ceux qui les avaient déjà reçus. Les marques

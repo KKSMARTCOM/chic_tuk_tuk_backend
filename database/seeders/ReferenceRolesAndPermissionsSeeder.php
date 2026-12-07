@@ -96,7 +96,7 @@ final class ReferenceRolesAndPermissionsSeeder extends Seeder
         'edit-contracts' => ['Modifier un contrat', 'Modifier un contrat véhicule ou agent'],
         'view-contracts' => ['Voir les contrats', 'Voir les contrats véhicule et agent'],
         // Ajoutée le 2026-10-21, à l'administrateur seul : défaire une fin de contrat agent
-        // saisie par erreur (spec état véhicule/agent, §5).
+        // saisie par erreur.
         'reopen-driver-contracts' => ['Annuler la fin d\'un contrat agent', 'Rouvrir un contrat agent terminé par erreur'],
         // Ajoutée le 2026-10-06, à l'administrateur seul : le total d'un contrat propriétaire
         // suit le réglage de sa durée, sauf contrat négocié (`CheckContractTotal`).
@@ -131,7 +131,7 @@ final class ReferenceRolesAndPermissionsSeeder extends Seeder
         'delete-drivers' => ['Supprimer un chauffeur', 'Supprimer un chauffeur'],
         'edit-drivers' => ['Modifier un chauffeur', 'Modifier un chauffeur'],
         // Ajoutée le 2026-10-21, à l'administrateur seul : le départ ferme le compte d'un
-        // agent, seul l'administrateur le rouvre (spec état véhicule/agent, §4).
+        // agent, seul l'administrateur le rouvre.
         'manage-driver-accounts' => ['Ouvrir ou fermer le compte d\'un agent', 'Activer ou désactiver le compte d\'un agent'],
         // Ajoutée le 2026-10-28, à l'administrateur seul : activer ou désactiver un propriétaire
         // ne suit plus `edit-owners`, que porte l'utilisateur.

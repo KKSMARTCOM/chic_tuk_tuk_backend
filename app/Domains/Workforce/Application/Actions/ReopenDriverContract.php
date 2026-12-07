@@ -12,7 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * « Annuler la fin du contrat » (spec 2026-10-21, §5) — l'administrateur seul
+ * « Annuler la fin du contrat » (2026-10-21) — l'administrateur seul
  * (`reopen-driver-contracts`) défait une fin de contrat agent saisie par erreur : le contrat
  * redevient actif, la pause `agent_change` est annulée, le véhicule reprend, le compte de
  * l'agent est rouvert et sa disponibilité recalculée.
