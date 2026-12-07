@@ -125,8 +125,9 @@ final class PaymentController
     /**
      * Saisir un paiement.
      *
-     * Il naît en attente. Un paiement de contrat porte le contrat agent (`driver_contract_id`, même
-     * terminé) et prend le mois de sa date. `payment_date` est un jour du Bénin, sans heure.
+     * Il naît VALIDÉ, encaissé à sa date : il ne se modifie ni ne se supprime ensuite, il s'annule.
+     * Aucune notification. Un paiement de contrat porte le contrat agent (`driver_contract_id`,
+     * même terminé) et prend le mois de sa date. `payment_date` est un jour du Bénin, sans heure.
      *
      * `409 PAYMENT_EXCEEDS_BALANCE` : le montant dépasse ce qui reste dû (commission, solde du contrat).
      * `409 PAYMENT_WITHOUT_CONTRACT` : paiement de contrat sans contrat agent.

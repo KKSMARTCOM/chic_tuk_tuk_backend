@@ -448,6 +448,20 @@ class ApiDocsSchemaTest extends TestCase
         ]);
     }
 
+    /**
+     * Un paiement saisi à la main naît validé (instantané `payments-store`) : la doc ne doit pas
+     * l'annoncer en attente, il ne se modifierait ni ne se supprimerait (essai staging du 07/12).
+     */
+    public function test_la_creation_d_un_paiement_est_decrite_avec_le_statut_servi(): void
+    {
+        $served = json_decode((string) file_get_contents(base_path('tests/Fixtures/finance-responses/payments-store.json')), true);
+        $description = $this->openApiDocument()['paths']['/admin/payments']['post']['description'] ?? '';
+
+        $this->assertSame('completed', $served['body']['payment']['status']);
+        $this->assertStringContainsString('naît VALIDÉ', $description);
+        $this->assertStringNotContainsString('en attente', $description);
+    }
+
     /** Un PDF ou une preuve ne se lisent pas en JSON : la doc les annonce comme des fichiers. */
     public function test_les_fichiers_sont_documentes_comme_des_fichiers(): void
     {
