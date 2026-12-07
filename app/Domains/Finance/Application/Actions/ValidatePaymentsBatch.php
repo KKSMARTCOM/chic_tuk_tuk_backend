@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
@@ -20,7 +20,7 @@ final class ValidatePaymentsBatch
 {
     public function __construct(
         private readonly ValidatePayment $validate,
-        private readonly Notifier $notifier,
+        private readonly FinanceNotifications $notifier,
     ) {}
 
     /** @param  list<string>  $paymentIds */

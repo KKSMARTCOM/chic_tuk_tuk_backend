@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
  */
 final class CancelRemunerationStatement
 {
-    public function __construct(private readonly Notifier $notifier) {}
+    public function __construct(private readonly FinanceNotifications $notifier) {}
 
     public function __invoke(RemunerationStatement $statement, User $by, string $reason): RemunerationStatement
     {

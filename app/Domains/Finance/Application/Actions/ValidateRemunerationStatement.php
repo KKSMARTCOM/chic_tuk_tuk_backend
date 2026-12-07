@@ -8,7 +8,7 @@ use App\Domains\Finance\Application\Jobs\IssueRemunerationStatement;
 use App\Domains\Finance\Domain\Rules\ChargeLedger;
 use App\Domains\Finance\Domain\Rules\ContractTargets;
 use App\Domains\Finance\Domain\Rules\StatementFigures;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
@@ -30,7 +30,7 @@ final class ValidateRemunerationStatement
     public function __construct(
         private readonly BuildStatementFigures $figures,
         private readonly ActivityJournal $journal,
-        private readonly Notifier $notifier,
+        private readonly FinanceNotifications $notifier,
     ) {}
 
     public function __invoke(RemunerationStatement $statement, User $by, ?Carbon $issuedOn = null, bool $send = true): RemunerationStatement

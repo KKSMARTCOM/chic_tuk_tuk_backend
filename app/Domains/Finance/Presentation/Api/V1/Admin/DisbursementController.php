@@ -10,7 +10,7 @@ use App\Domains\Finance\Application\Actions\UpdateDisbursement;
 use App\Domains\Finance\Application\Data\AdminDisbursementsData;
 use App\Domains\Finance\Application\Data\DisbursableContractsData;
 use App\Domains\Fleet\Application\Actions\AttachPreparationProof;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
@@ -36,7 +36,7 @@ final class DisbursementController
 
     public function __construct(
         private readonly FinanceJournal $journal,
-        private readonly Notifier $notifier,
+        private readonly FinanceNotifications $notifier,
     ) {}
 
     public function index(Request $request, string $contractId): JsonResponse

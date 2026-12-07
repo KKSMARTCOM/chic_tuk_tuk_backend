@@ -6,7 +6,7 @@ use App\Domains\Finance\Application\Actions\PresentStatementFigures;
 use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Application\Mail\RemunerationStatementMail;
 use App\Domains\Finance\Application\RemunerationStatementPdf;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -34,7 +34,7 @@ final class IssueRemunerationStatement implements ShouldQueue
 
     public function __construct(public readonly string $statementId) {}
 
-    public function handle(RemunerationStatementPdf $pdf, Notifier $notifier, FinanceJournal $journal): void
+    public function handle(RemunerationStatementPdf $pdf, FinanceNotifications $notifier, FinanceJournal $journal): void
     {
         $statement = RemunerationStatement::with('contract.vehicle.owner')->find($this->statementId);
         if (! $statement || $statement->status !== 'validated' || $statement->sent_at !== null) {

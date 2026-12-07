@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Shared\Http\ApiException;
 
@@ -34,7 +34,7 @@ final class CancelPayment
 
         // Un agent qui comptait sur cette somme a le droit de l'apprendre autrement
         // qu'en s'en apercevant.
-        app(Notifier::class)->paymentCancelled($payment->fresh()->load('driver.user'));
+        app(FinanceNotifications::class)->paymentCancelled($payment->fresh()->load('driver.user'));
 
         return $payment->refresh();
     }

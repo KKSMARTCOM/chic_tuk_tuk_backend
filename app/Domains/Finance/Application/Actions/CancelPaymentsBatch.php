@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class CancelPaymentsBatch
 {
-    public function __construct(private readonly Notifier $notifier) {}
+    public function __construct(private readonly FinanceNotifications $notifier) {}
 
     /** @param  list<string>  $paymentIds */
     public function __invoke(array $paymentIds, string $reason, bool $notifyDrivers): int

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Un versement au propriétaire, avec sa preuve en pièce jointe quand le comptable en a joint
  * une (2026-10-26). Le ton est celui du Service Comptabilité. Il part avec la notification,
- * dans les mêmes conditions (`Notifier::disbursementRecorded`).
+ * dans les mêmes conditions (`FinanceNotifications::disbursementRecorded`).
  */
 class DisbursementMail extends Mailable
 {

@@ -4,6 +4,7 @@ namespace Tests\Feature\Notification;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Booking\Application\Notifications\BookingNotifications;
+use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Notification\Application\Notifier;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
@@ -69,6 +70,11 @@ class NotificationRoutingTest extends TestCase
     private function bookingNotifications(): BookingNotifications
     {
         return app(BookingNotifications::class);
+    }
+
+    private function financeNotifications(): FinanceNotifications
+    {
+        return app(FinanceNotifications::class);
     }
 
     /** @return list<string> les noms des destinataires, triés */
@@ -270,7 +276,7 @@ class NotificationRoutingTest extends TestCase
     {
         // ⚠️ Surtout PAS les administrateurs : ce n'est pas une action d'agent, et c'est
         // l'un d'eux qui vient de valider.
-        $this->notifier()->paymentValidated($this->paiementDe($this->agent));
+        $this->financeNotifications()->paymentValidated($this->paiementDe($this->agent));
 
         $this->assertSame(['Awa Dossou'], $this->destinataires());
     }
@@ -281,7 +287,7 @@ class NotificationRoutingTest extends TestCase
         // la date est ce qui permet de savoir DUQUEL on parle.
         $paiement = $this->paiementDe($this->agent, '2026-09-12');
 
-        $this->notifier()->paymentValidated($paiement);
+        $this->financeNotifications()->paymentValidated($paiement);
 
         $this->assertStringContainsString('12/09/2026', Notification::first()->message);
     }
@@ -293,8 +299,8 @@ class NotificationRoutingTest extends TestCase
         $paiement = $this->paiementDe($this->agent);
         $paiement->update(['payment_type' => 'contract', 'amount' => 6_000, 'net_amount' => 5_871]);
 
-        $this->notifier()->paymentValidated($paiement);
-        $this->notifier()->paymentCancelled($paiement);
+        $this->financeNotifications()->paymentValidated($paiement);
+        $this->financeNotifications()->paymentCancelled($paiement);
 
         foreach (Notification::pluck('message') as $message) {
             $this->assertStringContainsString('6 000', $message);
@@ -306,7 +312,7 @@ class NotificationRoutingTest extends TestCase
     {
         // Un agent qui comptait sur cette somme doit l'apprendre autrement qu'en s'en
         // apercevant.
-        $this->notifier()->paymentCancelled($this->paiementDe($this->agent));
+        $this->financeNotifications()->paymentCancelled($this->paiementDe($this->agent));
 
         $this->assertSame(['Awa Dossou'], $this->destinataires());
         $this->assertStringContainsString('annulé', Notification::first()->message);
@@ -323,7 +329,7 @@ class NotificationRoutingTest extends TestCase
         // dit que la contrainte tiendra pour toujours.
         $paiement = Payment::factory()->make(['driver_id' => null]);
 
-        $this->notifier()->paymentValidated($paiement);
+        $this->financeNotifications()->paymentValidated($paiement);
 
         $this->assertSame(0, Notification::count());
     }
@@ -429,7 +435,7 @@ class NotificationRoutingTest extends TestCase
         config(['remuneration.disbursement_notify_from' => '2026-10-22']);
         $versement = $this->versement();
 
-        $this->notifier()->disbursementRecorded($versement);
+        $this->financeNotifications()->disbursementRecorded($versement);
 
         $this->assertSame(['Propriétaire'], $this->destinataires());
         $notification = Notification::first();
@@ -442,7 +448,7 @@ class NotificationRoutingTest extends TestCase
     {
         config(['remuneration.disbursement_notify_from' => '2026-10-22']);
 
-        $this->notifier()->disbursementRecorded($this->versement('2026-10-21'));
+        $this->financeNotifications()->disbursementRecorded($this->versement('2026-10-21'));
 
         $this->assertSame([], $this->destinataires());
     }
@@ -451,7 +457,7 @@ class NotificationRoutingTest extends TestCase
     {
         config(['remuneration.disbursement_notify_from' => null]);
 
-        $this->notifier()->disbursementRecorded($this->versement());
+        $this->financeNotifications()->disbursementRecorded($this->versement());
 
         $this->assertSame([], $this->destinataires());
     }
@@ -460,7 +466,7 @@ class NotificationRoutingTest extends TestCase
     {
         config(['remuneration.disbursement_notify_from' => '2026-10-22', 'remuneration.owner_visible' => false]);
 
-        $this->notifier()->disbursementRecorded($this->versement());
+        $this->financeNotifications()->disbursementRecorded($this->versement());
 
         $this->assertSame([], $this->destinataires());
     }
@@ -470,7 +476,7 @@ class NotificationRoutingTest extends TestCase
         config(['remuneration.disbursement_notify_from' => '2026-10-22']);
         $ancien = User::factory()->profil(Profil::Owner)->create(['name' => 'Ancien']);
 
-        $this->notifier()->disbursementRecorded($this->versement(owner: $ancien));
+        $this->financeNotifications()->disbursementRecorded($this->versement(owner: $ancien));
 
         $this->assertSame([], $this->destinataires());
     }
