@@ -25,8 +25,8 @@ final class CommissionController
     /**
      * La liste des commissions.
      *
-     * Une commission naît de chaque course terminée. Paginée et triée par l'API ; les compteurs
-     * portent sur tout l'ensemble filtré.
+     * Une commission naît de chaque course terminée hors abonnement. Paginée et triée par l'API ;
+     * les compteurs (`stats`) portent sur toute la table, quels que soient les filtres.
      *
      * `400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste.
      */

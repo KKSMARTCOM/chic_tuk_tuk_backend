@@ -59,7 +59,7 @@ final class PaymentController
     /**
      * La liste des paiements.
      *
-     * Paginée et triée par l'API, avec les compteurs de tout l'ensemble filtré (pas de la page).
+     * Paginée et triée par l'API. Les compteurs (`stats`) portent sur toute la table, quels que soient les filtres.
      * Les paiements annulés sont masqués tant que `filter[status]` n'est pas donné.
      * `payment_date` est un jour du Bénin, sans heure.
      *
@@ -170,10 +170,10 @@ final class PaymentController
      * Valider un paiement en attente.
      *
      * L'agent est prévenu. `collected_on`, la date d'encaissement, est un jour du Bénin ; sans elle,
-     * le paiement compte comme encaissé.
+     * le paiement est encaissé aujourd'hui.
      *
      * `409 PAYMENT_NOT_PENDING` : le paiement n'est pas en attente.
-     * `422` sur `collected_on` : une fiche déjà arrêtée aurait dû compter cet encaissement.
+     * `422` sur `collected_on` : date dans le futur, ou une fiche déjà arrêtée aurait dû compter cet encaissement.
      */
     public function validatePayment(Request $request, string $paymentId, ValidatePaymentData $data, ShowPaymentDetail $show, ValidatePayment $validate): AdminPaymentDetailData
     {
@@ -253,7 +253,7 @@ final class PaymentController
      *
      * `409 PAYMENT_NOT_COLLECTED` : le paiement n'est pas validé.
      * `409 PAYMENT_IN_VALIDATED_STATEMENT` : il est compté dans une fiche de rémunération validée.
-     * `422` sur `collected_on` : une fiche déjà arrêtée aurait dû compter cet encaissement.
+     * `422` sur `collected_on` : date dans le futur, ou une fiche déjà arrêtée aurait dû compter cet encaissement.
      */
     public function correctCollectionDate(Request $request, string $paymentId, CorrectCollectionDateData $data, ShowPaymentDetail $show, CorrectCollectionDate $correct): AdminPaymentDetailData
     {

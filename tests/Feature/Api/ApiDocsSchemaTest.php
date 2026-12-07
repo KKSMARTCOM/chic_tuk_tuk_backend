@@ -462,6 +462,31 @@ class ApiDocsSchemaTest extends TestCase
         $this->assertStringNotContainsString('en attente', $description);
     }
 
+    /**
+     * Ce que la doc de Finance affirme suit le code des actions (relecture du 07/12) : compteurs
+     * de toute la table, commission hors abonnement, `remove_proof` en `1`/`0` (règle `boolean`
+     * en multipart), encaissement par défaut au jour même, date future refusée, contrats finis
+     * écartés de la génération, limite de téléchargements réglable.
+     */
+    public function test_les_affirmations_de_la_doc_de_finance_suivent_le_code(): void
+    {
+        $paths = $this->openApiDocument()['paths'];
+        $text = fn (string $path, string $method) => $paths[$path][$method]['description'] ?? '';
+
+        foreach (['/admin/payments', '/admin/commissions'] as $path) {
+            $this->assertStringContainsString('quels que soient les filtres', $text($path, 'get'), $path);
+            $this->assertStringNotContainsString('ensemble filtré', $text($path, 'get'), $path);
+        }
+        $this->assertStringContainsString('hors abonnement', $text('/admin/commissions', 'get'));
+        $this->assertStringContainsString('`remove_proof=1`', $text('/admin/disbursements/{id}', 'patch'));
+        $this->assertStringContainsString('aujourd\'hui', $text('/admin/payments/{paymentId}/validate', 'post'));
+        foreach (['/admin/payments/{paymentId}/validate', '/admin/payments/{paymentId}/collected-on'] as $path) {
+            $this->assertStringContainsString('dans le futur', $text($path, str_ends_with($path, 'validate') ? 'post' : 'patch'), $path);
+        }
+        $this->assertStringContainsString('terminés avant le mois', $text('/admin/remuneration-statements/generate', 'post'));
+        $this->assertStringContainsString('trois par défaut', $text('/owner/statements/{id}/pdf', 'get'));
+    }
+
     /** Un PDF ou une preuve ne se lisent pas en JSON : la doc les annonce comme des fichiers. */
     public function test_les_fichiers_sont_documentes_comme_des_fichiers(): void
     {

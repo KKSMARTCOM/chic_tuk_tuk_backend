@@ -43,13 +43,14 @@ final class StatementController
     /**
      * Le PDF d'une fiche de rémunération.
      *
-     * Trois téléchargements par fiche ; au-delà, la fiche se redemande à l'agence. La portée passe
+     * Un nombre limité de téléchargements par fiche (trois par défaut) ; au-delà, la fiche se
+     * redemande à l'agence. La portée passe
      * par le véhicule du propriétaire.
      *
      * `404` : fiche d'autrui, brouillon, fiche annulée, ou fiches pas encore ouvertes aux propriétaires (jamais `403`).
      * `409 STATEMENT_NOT_READY` : le PDF est encore en préparation ; réessayer un peu plus tard.
      * `410 STATEMENT_PDF_EXPIRED` : le PDF a été effacé au bout d'un an.
-     * `403 STATEMENT_DOWNLOAD_LIMIT` : les trois téléchargements sont faits.
+     * `403 STATEMENT_DOWNLOAD_LIMIT` : la limite de téléchargements est atteinte.
      */
     #[FileResponse('application/pdf')]
     public function pdf(Request $request, string $id, DownloadOwnerStatementPdf $download): Response

@@ -102,7 +102,8 @@ final class RemunerationStatementController
     /**
      * Générer les brouillons d'un mois.
      *
-     * Pour tous les contrats commencés et non annulés, ou le seul `vehicle_contract_id`. Un contrat qui a déjà sa fiche du
+     * Pour les contrats en cours pendant le mois — ni en attente, ni annulés, ni terminés avant le mois —, ou le
+     * seul `vehicle_contract_id`. Un contrat qui a déjà sa fiche du
      * mois est sauté, comme tout mois avant la mise en service des fiches ; `created` compte les brouillons créés.
      */
     public function generate(Request $request, GenerateRemunerationStatementsData $data, GenerateRemunerationStatements $generate): StatementsGeneratedData
@@ -143,7 +144,7 @@ final class RemunerationStatementController
      * Annuler une fiche validée, avec un motif.
      *
      * Elle garde son numéro et son PDF ; ses paiements sont détachés et un brouillon la remplace,
-     * rendu par la réponse. Le propriétaire est prévenu si la fiche lui avait été envoyée.
+     * rendu par la réponse. Le propriétaire est prévenu si la fiche était à lui envoyer par e-mail.
      * Réservé à l'administrateur.
      *
      * `409 STATEMENT_NOT_VALIDATED` : seule une fiche validée s'annule.

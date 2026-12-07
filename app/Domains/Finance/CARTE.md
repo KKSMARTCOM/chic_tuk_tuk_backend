@@ -3,7 +3,7 @@
 L'argent : paiements des agents (saisis, générés chaque soir ou par période, validés, annulés),
 commissions des courses, fiches de rémunération mensuelles des propriétaires et leur PDF,
 versements faits aux propriétaires, et ce que voient de tout cela l'agent et le propriétaire.
-Rangé et documenté le 2026-12-XX.
+Rangé et documenté le 2026-12-07.
 
 ## Modèles (`Domain/Models`)
 

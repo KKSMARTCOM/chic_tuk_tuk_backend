@@ -2002,7 +2002,7 @@
         "/admin/disbursements/{id}": {
             "patch": {
                 "operationId": "v1.admin.disbursements.update",
-                "description": "Corps en `multipart/form-data`, tous les champs facultatifs ; `remove_proof` retire la preuve.\nUn client qui ne sait pas envoyer de multipart en PATCH envoie un POST avec `_method=PATCH`.\nAucune notification.\n\n`409 DISBURSEMENT_CANCELLED` : un versement annul\u00e9 ne se corrige plus.\n`422 DISBURSEMENT_EXCEEDS_OUTSTANDING` : le montant d\u00e9passe le d\u00fb plus l'ancien montant.\n\n**Permission :** `edit-disbursements`",
+                "description": "Corps en `multipart/form-data`, tous les champs facultatifs ; `remove_proof=1` retire la preuve\n(`1` ou `0`, pas `true`).\nUn client qui ne sait pas envoyer de multipart en PATCH envoie un POST avec `_method=PATCH`.\nAucune notification.\n\n`409 DISBURSEMENT_CANCELLED` : un versement annul\u00e9 ne se corrige plus.\n`422 DISBURSEMENT_EXCEEDS_OUTSTANDING` : le montant d\u00e9passe le d\u00fb plus l'ancien montant.\n\n**Permission :** `edit-disbursements`",
                 "summary": "Corriger un versement",
                 "tags": [
                     "Finance \u2014 Admin"
@@ -2141,7 +2141,7 @@
         "/admin/commissions": {
             "get": {
                 "operationId": "v1.admin.commissions.index",
-                "description": "Une commission na\u00eet de chaque course termin\u00e9e. Pagin\u00e9e et tri\u00e9e par l'API ; les compteurs\nportent sur tout l'ensemble filtr\u00e9.\n\n`400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste.\n\n**Permission :** `view-commissions`",
+                "description": "Une commission na\u00eet de chaque course termin\u00e9e hors abonnement. Pagin\u00e9e et tri\u00e9e par l'API ;\nles compteurs (`stats`) portent sur toute la table, quels que soient les filtres.\n\n`400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste.\n\n**Permission :** `view-commissions`",
                 "summary": "La liste des commissions",
                 "tags": [
                     "Finance \u2014 Admin"
@@ -2365,7 +2365,7 @@
         "/admin/payments": {
             "get": {
                 "operationId": "v1.admin.payments.index",
-                "description": "Pagin\u00e9e et tri\u00e9e par l'API, avec les compteurs de tout l'ensemble filtr\u00e9 (pas de la page).\nLes paiements annul\u00e9s sont masqu\u00e9s tant que `filter[status]` n'est pas donn\u00e9.\n`payment_date` est un jour du B\u00e9nin, sans heure.\n\n`400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste.\n\n**Permission :** `view-payments`",
+                "description": "Pagin\u00e9e et tri\u00e9e par l'API. Les compteurs (`stats`) portent sur toute la table, quels que soient les filtres.\nLes paiements annul\u00e9s sont masqu\u00e9s tant que `filter[status]` n'est pas donn\u00e9.\n`payment_date` est un jour du B\u00e9nin, sans heure.\n\n`400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste.\n\n**Permission :** `view-payments`",
                 "summary": "La liste des paiements",
                 "tags": [
                     "Finance \u2014 Admin"
@@ -2690,7 +2690,7 @@
         "/admin/payments/{paymentId}/collected-on": {
             "patch": {
                 "operationId": "v1.admin.payments.collected-on",
-                "description": "`collected_on` est un jour du B\u00e9nin.\n\n`409 PAYMENT_NOT_COLLECTED` : le paiement n'est pas valid\u00e9.\n`409 PAYMENT_IN_VALIDATED_STATEMENT` : il est compt\u00e9 dans une fiche de r\u00e9mun\u00e9ration valid\u00e9e.\n`422` sur `collected_on` : une fiche d\u00e9j\u00e0 arr\u00eat\u00e9e aurait d\u00fb compter cet encaissement.\n\n**Permission :** `edit-payments`",
+                "description": "`collected_on` est un jour du B\u00e9nin.\n\n`409 PAYMENT_NOT_COLLECTED` : le paiement n'est pas valid\u00e9.\n`409 PAYMENT_IN_VALIDATED_STATEMENT` : il est compt\u00e9 dans une fiche de r\u00e9mun\u00e9ration valid\u00e9e.\n`422` sur `collected_on` : date dans le futur, ou une fiche d\u00e9j\u00e0 arr\u00eat\u00e9e aurait d\u00fb compter cet encaissement.\n\n**Permission :** `edit-payments`",
                 "summary": "Corriger la date d'encaissement d'un paiement valid\u00e9",
                 "tags": [
                     "Finance \u2014 Admin"
@@ -2735,7 +2735,7 @@
         "/admin/payments/{paymentId}/validate": {
             "post": {
                 "operationId": "v1.admin.payments.validate",
-                "description": "L'agent est pr\u00e9venu. `collected_on`, la date d'encaissement, est un jour du B\u00e9nin ; sans elle,\nle paiement compte comme encaiss\u00e9.\n\n`409 PAYMENT_NOT_PENDING` : le paiement n'est pas en attente.\n`422` sur `collected_on` : une fiche d\u00e9j\u00e0 arr\u00eat\u00e9e aurait d\u00fb compter cet encaissement.\n\n**Permission :** `edit-payments`",
+                "description": "L'agent est pr\u00e9venu. `collected_on`, la date d'encaissement, est un jour du B\u00e9nin ; sans elle,\nle paiement est encaiss\u00e9 aujourd'hui.\n\n`409 PAYMENT_NOT_PENDING` : le paiement n'est pas en attente.\n`422` sur `collected_on` : date dans le futur, ou une fiche d\u00e9j\u00e0 arr\u00eat\u00e9e aurait d\u00fb compter cet encaissement.\n\n**Permission :** `edit-payments`",
                 "summary": "Valider un paiement en attente",
                 "tags": [
                     "Finance \u2014 Admin"
@@ -2944,7 +2944,7 @@
         "/admin/remuneration-statements/generate": {
             "post": {
                 "operationId": "v1.admin.remuneration-statements.generate",
-                "description": "Pour tous les contrats commenc\u00e9s et non annul\u00e9s, ou le seul `vehicle_contract_id`. Un contrat qui a d\u00e9j\u00e0 sa fiche du\nmois est saut\u00e9, comme tout mois avant la mise en service des fiches ; `created` compte les brouillons cr\u00e9\u00e9s.\n\n**Permission :** `edit-remuneration-statements`",
+                "description": "Pour les contrats en cours pendant le mois \u2014 ni en attente, ni annul\u00e9s, ni termin\u00e9s avant le mois \u2014, ou le\nseul `vehicle_contract_id`. Un contrat qui a d\u00e9j\u00e0 sa fiche du\nmois est saut\u00e9, comme tout mois avant la mise en service des fiches ; `created` compte les brouillons cr\u00e9\u00e9s.\n\n**Permission :** `edit-remuneration-statements`",
                 "summary": "G\u00e9n\u00e9rer les brouillons d'un mois",
                 "tags": [
                     "Finance \u2014 Admin"
@@ -3228,7 +3228,7 @@
         "/admin/remuneration-statements/{id}/cancel": {
             "post": {
                 "operationId": "v1.admin.remuneration-statements.cancel",
-                "description": "Elle garde son num\u00e9ro et son PDF ; ses paiements sont d\u00e9tach\u00e9s et un brouillon la remplace,\nrendu par la r\u00e9ponse. Le propri\u00e9taire est pr\u00e9venu si la fiche lui avait \u00e9t\u00e9 envoy\u00e9e.\nR\u00e9serv\u00e9 \u00e0 l'administrateur.\n\n`409 STATEMENT_NOT_VALIDATED` : seule une fiche valid\u00e9e s'annule.\n`409 STATEMENT_LATER_VALIDATED` : une fiche plus r\u00e9cente du contrat est valid\u00e9e ; l'annuler d'abord.\n`409 STATEMENT_ENDS_CONTRACT` : la fiche a sold\u00e9 le contrat.\n\n**Permission :** `cancel-remuneration-statements`",
+                "description": "Elle garde son num\u00e9ro et son PDF ; ses paiements sont d\u00e9tach\u00e9s et un brouillon la remplace,\nrendu par la r\u00e9ponse. Le propri\u00e9taire est pr\u00e9venu si la fiche \u00e9tait \u00e0 lui envoyer par e-mail.\nR\u00e9serv\u00e9 \u00e0 l'administrateur.\n\n`409 STATEMENT_NOT_VALIDATED` : seule une fiche valid\u00e9e s'annule.\n`409 STATEMENT_LATER_VALIDATED` : une fiche plus r\u00e9cente du contrat est valid\u00e9e ; l'annuler d'abord.\n`409 STATEMENT_ENDS_CONTRACT` : la fiche a sold\u00e9 le contrat.\n\n**Permission :** `cancel-remuneration-statements`",
                 "summary": "Annuler une fiche valid\u00e9e, avec un motif",
                 "tags": [
                     "Finance \u2014 Admin"
@@ -3426,7 +3426,7 @@
         "/owner/statements/{id}/pdf": {
             "get": {
                 "operationId": "v1.owner.statements.pdf",
-                "description": "Trois t\u00e9l\u00e9chargements par fiche ; au-del\u00e0, la fiche se redemande \u00e0 l'agence. La port\u00e9e passe\npar le v\u00e9hicule du propri\u00e9taire.\n\n`404` : fiche d'autrui, brouillon, fiche annul\u00e9e, ou fiches pas encore ouvertes aux propri\u00e9taires (jamais `403`).\n`409 STATEMENT_NOT_READY` : le PDF est encore en pr\u00e9paration ; r\u00e9essayer un peu plus tard.\n`410 STATEMENT_PDF_EXPIRED` : le PDF a \u00e9t\u00e9 effac\u00e9 au bout d'un an.\n`403 STATEMENT_DOWNLOAD_LIMIT` : les trois t\u00e9l\u00e9chargements sont faits.\n\n**Permission :** `view-own-payments`",
+                "description": "Un nombre limit\u00e9 de t\u00e9l\u00e9chargements par fiche (trois par d\u00e9faut) ; au-del\u00e0, la fiche se\nredemande \u00e0 l'agence. La port\u00e9e passe\npar le v\u00e9hicule du propri\u00e9taire.\n\n`404` : fiche d'autrui, brouillon, fiche annul\u00e9e, ou fiches pas encore ouvertes aux propri\u00e9taires (jamais `403`).\n`409 STATEMENT_NOT_READY` : le PDF est encore en pr\u00e9paration ; r\u00e9essayer un peu plus tard.\n`410 STATEMENT_PDF_EXPIRED` : le PDF a \u00e9t\u00e9 effac\u00e9 au bout d'un an.\n`403 STATEMENT_DOWNLOAD_LIMIT` : la limite de t\u00e9l\u00e9chargements est atteinte.\n\n**Permission :** `view-own-payments`",
                 "summary": "Le PDF d'une fiche de r\u00e9mun\u00e9ration",
                 "tags": [
                     "Finance \u2014 Propri\u00e9taire"

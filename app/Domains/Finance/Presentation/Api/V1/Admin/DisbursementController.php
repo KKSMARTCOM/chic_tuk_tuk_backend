@@ -96,7 +96,8 @@ final class DisbursementController
     /**
      * Corriger un versement.
      *
-     * Corps en `multipart/form-data`, tous les champs facultatifs ; `remove_proof` retire la preuve.
+     * Corps en `multipart/form-data`, tous les champs facultatifs ; `remove_proof=1` retire la preuve
+     * (`1` ou `0`, pas `true`).
      * Un client qui ne sait pas envoyer de multipart en PATCH envoie un POST avec `_method=PATCH`.
      * Aucune notification.
      *
