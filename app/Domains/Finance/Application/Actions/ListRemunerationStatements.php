@@ -5,7 +5,7 @@ namespace App\Domains\Finance\Application\Actions;
 use App\Domains\Finance\Application\Data\AdminRemunerationStatementListItemData;
 use App\Domains\Finance\Application\Data\AdminRemunerationStatementPageData;
 use App\Domains\Finance\Domain\Enums\RemunerationStatementStatus;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;
 use Illuminate\Database\Eloquent\Builder;

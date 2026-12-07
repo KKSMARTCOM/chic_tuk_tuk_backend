@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 
 /**
  * Le revenu d'abonnement d'un agent — ex-`CommissionService::getDriverSubscriptionRevenue()`,

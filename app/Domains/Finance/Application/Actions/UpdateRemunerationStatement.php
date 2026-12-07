@@ -4,7 +4,7 @@ namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Application\Data\UpdateRemunerationStatementData;
 use App\Domains\Finance\Domain\ChargeLedger;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;

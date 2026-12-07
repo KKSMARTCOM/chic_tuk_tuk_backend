@@ -5,7 +5,7 @@ namespace App\Domains\Fleet\Application\Data;
 use App\Domains\Finance\Application\Actions\PresentStatementFigures;
 use App\Domains\Finance\Application\Data\StatementFiguresData;
 use App\Domains\Finance\Domain\ContractMonthCalculator;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 use App\Shared\Data\BaseData;
 

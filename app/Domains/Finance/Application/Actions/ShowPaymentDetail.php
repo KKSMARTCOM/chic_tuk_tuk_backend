@@ -4,7 +4,7 @@ namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Application\Data\AdminPaymentData;
 use App\Domains\Finance\Application\Data\AdminPaymentDetailData;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 
 /** La fiche d'un paiement — ex-Admin\PaymentController::show(). */
 final class ShowPaymentDetail

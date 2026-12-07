@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Notification\Application\Notifier;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;

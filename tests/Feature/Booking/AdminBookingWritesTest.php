@@ -9,7 +9,7 @@ use App\Domains\Booking\Application\Actions\RemoveDriverFromBooking;
 use App\Domains\Booking\Application\Actions\ReopenCompletedBooking;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Commission;
+use App\Domains\Finance\Domain\Models\Commission;
 use App\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;

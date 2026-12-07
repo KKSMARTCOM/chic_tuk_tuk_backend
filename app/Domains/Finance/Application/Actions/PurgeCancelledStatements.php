@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 

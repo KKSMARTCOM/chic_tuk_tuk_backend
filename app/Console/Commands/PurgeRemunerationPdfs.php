@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 

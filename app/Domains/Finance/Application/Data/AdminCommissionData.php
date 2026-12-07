@@ -4,7 +4,7 @@ namespace App\Domains\Finance\Application\Data;
 
 use App\Domains\Finance\Domain\Enums\CommissionStatus;
 use App\Domains\Fleet\Application\Data\AdminVehicleContractPartyData;
-use App\Models\Commission;
+use App\Domains\Finance\Domain\Models\Commission;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 

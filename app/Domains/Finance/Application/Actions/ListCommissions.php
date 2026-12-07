@@ -7,7 +7,7 @@ use App\Domains\Finance\Application\Data\AdminCommissionPageData;
 use App\Domains\Finance\Application\Data\AdminCommissionStatsData;
 use App\Domains\Finance\Application\Data\AdminPaymentDriverOptionData;
 use App\Models\Driver;
-use App\Models\Commission;
+use App\Domains\Finance\Domain\Models\Commission;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;
 use Illuminate\Database\Eloquent\Builder;

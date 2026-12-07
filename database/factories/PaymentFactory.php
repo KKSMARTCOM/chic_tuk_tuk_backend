@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Driver;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\Factory;

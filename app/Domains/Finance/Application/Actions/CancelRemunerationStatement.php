@@ -3,8 +3,8 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Notification\Application\Notifier;
-use App\Models\Payment;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;

@@ -3,8 +3,8 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Application\Data\DisbursementSummaryData;
-use App\Models\OwnerDisbursement;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\OwnerDisbursement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 
 /**
  * Le SEUL calcul des trois chiffres du versement (2026-10-22) :

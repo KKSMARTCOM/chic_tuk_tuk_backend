@@ -4,7 +4,7 @@ namespace Tests\Feature\Finance;
 
 use App\Domains\Finance\Application\Actions\BuildStatementFigures;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\VehicleContract;
 use Carbon\Carbon;

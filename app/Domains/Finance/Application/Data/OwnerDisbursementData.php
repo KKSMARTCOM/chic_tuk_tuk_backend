@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Data;
 
-use App\Models\OwnerDisbursement;
+use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Shared\Data\BaseData;
 
 /**

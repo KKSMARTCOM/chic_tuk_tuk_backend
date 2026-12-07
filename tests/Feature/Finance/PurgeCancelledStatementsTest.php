@@ -3,7 +3,7 @@
 namespace Tests\Feature\Finance;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;

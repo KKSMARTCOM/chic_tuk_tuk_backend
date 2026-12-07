@@ -6,8 +6,8 @@ use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\Driver;
 use App\Models\DriverContract;
 use App\Models\LeaveRequest;
-use App\Models\Payment;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;
@@ -275,7 +275,7 @@ class AdminVehicleContractsReadApiTest extends TestCase
             'total_amount' => 1_000_000, 'contract_months' => 10,
             'unlimited_internet' => 5_000, 'spotify_premium' => 0, 'manager_remuneration' => 15_000,
         ]);
-        $sheet = fn (string $month, string $status, float $revenue, float $charges) => \App\Models\RemunerationStatement::factory()
+        $sheet = fn (string $month, string $status, float $revenue, float $charges) => \App\Domains\Finance\Domain\Models\RemunerationStatement::factory()
             ->{$status === 'validated' ? 'validated' : 'cancelled'}()
             ->create(['vehicle_contract_id' => $contract->id, 'month' => $month, 'figures' => ['cumulative_revenue' => $revenue, 'cumulative_charges' => $charges]]);
         $sheet('2028-01-01', 'validated', 300_000, 40_000);

@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Presentation\Api\V1\Owner;
 
 use App\Domains\Finance\Application\Data\OwnerStatementData;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\Vehicle;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;

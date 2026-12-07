@@ -3,8 +3,8 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Shared\Support\BeninDate;
-use App\Models\Payment;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use Carbon\Carbon;
 use Illuminate\Validation\ValidationException;
 

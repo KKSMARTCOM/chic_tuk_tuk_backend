@@ -4,7 +4,7 @@ namespace App\Domains\Fleet\Application\Data;
 
 use App\Domains\Fleet\Domain\Enums\VehicleContractStatus;
 use App\Domains\Finance\Domain\ContractTargets;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;

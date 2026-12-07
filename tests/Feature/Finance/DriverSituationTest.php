@@ -4,10 +4,10 @@ namespace Tests\Feature\Finance;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Commission;
+use App\Domains\Finance\Domain\Models\Commission;
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;

@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Application\Data\AdminCommissionData;
-use App\Models\Commission;
+use App\Domains\Finance\Domain\Models\Commission;
 use App\Shared\Http\ApiException;
 
 /** Annuler une commission — ex-Admin\CommissionController::destroy(), qui la supprimait. */

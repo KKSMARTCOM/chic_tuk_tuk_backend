@@ -18,7 +18,7 @@ use App\Domains\Finance\Application\Data\RemunerationStatementDetailData;
 use App\Domains\Finance\Application\Data\UpdateRemunerationStatementData;
 use App\Domains\Finance\Application\Data\ValidateRemunerationStatementData;
 use App\Domains\Finance\Application\RemunerationStatementPdf;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\ModelNotFoundException;

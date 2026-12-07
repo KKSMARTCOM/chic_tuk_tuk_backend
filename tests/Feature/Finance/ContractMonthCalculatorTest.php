@@ -5,7 +5,7 @@ namespace Tests\Feature\Finance;
 use App\Domains\Finance\Domain\ContractMonthCalculator;
 use App\Models\DriverContract;
 use App\Models\LeaveRequest;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Models\VehicleContract;
 use App\Models\VehiclePause;
 use Carbon\Carbon;

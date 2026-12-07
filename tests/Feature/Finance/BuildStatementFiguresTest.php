@@ -4,8 +4,8 @@ namespace Tests\Feature\Finance;
 
 use App\Domains\Finance\Application\Actions\BuildStatementFigures;
 use App\Domains\Finance\Domain\StatementFigures;
-use App\Models\Payment;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;

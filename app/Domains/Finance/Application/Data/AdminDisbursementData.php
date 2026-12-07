@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Data;
 
 use App\Domains\Finance\Domain\Enums\DisbursementMethod;
-use App\Models\OwnerDisbursement;
+use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;

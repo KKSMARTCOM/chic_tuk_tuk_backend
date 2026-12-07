@@ -6,7 +6,7 @@ use App\Domains\Finance\Application\Actions\GenerateDailyContractPayments;
 use App\Domains\Finance\Application\Actions\PlanDriverContractPayments;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\DriverContract;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\VehicleContract;
 use Carbon\Carbon;
@@ -93,7 +93,7 @@ class SettledContractPaymentsTest extends TestCase
     public function test_payments_left_out_of_the_final_statement_are_tagged_agency(): void
     {
         $agent = $this->settledWithAnAgent();
-        \App\Models\RemunerationStatement::factory()->validated()->create([
+        \App\Domains\Finance\Domain\Models\RemunerationStatement::factory()->validated()->create([
             'vehicle_contract_id' => $agent->vehicle_contract_id, 'month' => '2026-08-01', 'issued_on' => '2026-09-03',
         ]);
         $make = fn (string $day, string $status, array $extra = []) => Payment::factory()->status($status)->create([

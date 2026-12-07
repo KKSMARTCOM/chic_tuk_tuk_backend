@@ -3,7 +3,7 @@
 namespace Tests\Feature\Fleet;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;
@@ -62,7 +62,7 @@ class OwnerSettledContractTest extends TestCase
      */
     public function test_last_month_payments_left_out_of_the_final_statement_are_the_agency_s(): void
     {
-        $final = \App\Models\RemunerationStatement::factory()->validated()->create([
+        $final = \App\Domains\Finance\Domain\Models\RemunerationStatement::factory()->validated()->create([
             'vehicle_contract_id' => $this->contract->id, 'month' => '2026-08-01', 'issued_on' => '2026-09-03',
         ]);
         $make = fn (string $day, string $status, array $extra = []) => Payment::factory()->onDay($day)->status($status)

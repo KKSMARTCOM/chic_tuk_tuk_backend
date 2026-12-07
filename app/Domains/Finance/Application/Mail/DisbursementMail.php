@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Mail;
 
-use App\Models\OwnerDisbursement;
+use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Finance;
 
 use App\Domains\Fleet\Application\Actions\DeleteVehicleContract;
-use App\Models\OwnerDisbursement;
+use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;

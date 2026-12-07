@@ -1,13 +1,19 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Finance\Domain\Models;
 
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Traits\HasUuid;
+use App\Models\Driver;
+use App\Models\VehicleContract;
+use App\Models\DriverContract;
+use App\Shared\Domain\HasUuid;
+use Database\Factories\PaymentFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[UseFactory(PaymentFactory::class)]
 class Payment extends Model
 {
     use HasUuid, HasFactory;

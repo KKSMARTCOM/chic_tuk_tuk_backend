@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Traits\HasUuid;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

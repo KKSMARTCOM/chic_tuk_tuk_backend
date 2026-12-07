@@ -3,7 +3,7 @@
 namespace Tests\Feature\Fleet;
 
 use App\Models\DriverContract;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;
 use App\Models\VehiclePause;

@@ -23,7 +23,7 @@ use App\Domains\Finance\Application\Data\PurgeCancelledPaymentsData;
 use App\Domains\Finance\Application\Data\UpdatePaymentData;
 use App\Domains\Finance\Application\Data\ValidatePaymentData;
 use App\Domains\Finance\Application\Data\ValidatePaymentsBatchData;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\GuardsInternalFailures;
 use Carbon\Carbon;

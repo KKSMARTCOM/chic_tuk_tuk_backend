@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Finance\Domain\Models;
 
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Traits\HasUuid;
+use App\Models\Driver;
+use App\Shared\Domain\HasUuid;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;

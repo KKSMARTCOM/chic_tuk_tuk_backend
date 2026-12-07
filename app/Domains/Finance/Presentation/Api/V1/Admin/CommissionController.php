@@ -6,7 +6,7 @@ use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Finance\Application\Actions\CancelCommission;
 use App\Domains\Finance\Application\Actions\ListCommissions;
 use App\Domains\Finance\Application\Data\AdminCommissionData;
-use App\Models\Commission;
+use App\Domains\Finance\Domain\Models\Commission;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;

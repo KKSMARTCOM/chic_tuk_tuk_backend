@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Finance\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
-use App\Traits\HasUuid;
+use App\Models\VehicleContract;
+use App\Shared\Domain\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 
 /**

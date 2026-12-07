@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

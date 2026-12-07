@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Fleet;
 
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

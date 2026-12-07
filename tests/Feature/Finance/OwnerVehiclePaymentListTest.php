@@ -4,7 +4,7 @@ namespace Tests\Feature\Finance;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\Driver;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;

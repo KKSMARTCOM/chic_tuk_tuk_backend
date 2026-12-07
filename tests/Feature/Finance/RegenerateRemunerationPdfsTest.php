@@ -3,7 +3,7 @@
 namespace Tests\Feature\Finance;
 
 use App\Domains\Finance\Application\Actions\BuildStatementFigures;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;

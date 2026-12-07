@@ -7,7 +7,7 @@ use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Finance\Application\Mail\RemunerationStatementMail;
 use App\Domains\Finance\Application\RemunerationStatementPdf;
 use App\Domains\Notification\Application\Notifier;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;

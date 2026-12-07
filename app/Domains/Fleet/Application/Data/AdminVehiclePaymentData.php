@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Data;
 
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Shared\Data\BaseData;
 
 /**

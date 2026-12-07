@@ -4,8 +4,8 @@ namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Application\Data\MonthlyPayoutData;
 use App\Domains\Finance\Domain\ContractMonthCalculator;
-use App\Models\Payment;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 use Illuminate\Support\Collection;
 

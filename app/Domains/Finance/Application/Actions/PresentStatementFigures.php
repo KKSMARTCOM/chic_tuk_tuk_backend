@@ -3,8 +3,8 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Domain\StatementFigures;
-use App\Models\Payment;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 
 /**
  * Les chiffres d'une fiche VALIDÉE, tels qu'on les montre (2026-10-22).

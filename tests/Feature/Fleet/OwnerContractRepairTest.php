@@ -4,8 +4,8 @@ namespace Tests\Feature\Fleet;
 
 use App\Domains\Fleet\Application\Data\OwnerContractDetailData;
 use App\Domains\Fleet\Application\Data\OwnerContractSummaryData;
-use App\Models\Payment;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;

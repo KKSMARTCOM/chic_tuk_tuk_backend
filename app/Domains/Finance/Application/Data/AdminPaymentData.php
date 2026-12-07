@@ -5,7 +5,7 @@ namespace App\Domains\Finance\Application\Data;
 use App\Domains\Finance\Domain\Enums\PaymentStatus;
 use App\Domains\Finance\Domain\Enums\PaymentType;
 use App\Domains\Fleet\Application\Data\AdminVehicleContractPartyData;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;

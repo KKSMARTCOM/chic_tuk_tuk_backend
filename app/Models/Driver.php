@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Domains\Finance\Domain\Models\Commission;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Workforce\Domain\LeaveBalance;

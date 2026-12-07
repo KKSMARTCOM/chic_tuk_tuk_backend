@@ -11,7 +11,7 @@ use App\Domains\Finance\Application\Data\AdminDisbursementsData;
 use App\Domains\Finance\Application\Data\DisbursableContractsData;
 use App\Domains\Fleet\Application\Actions\AttachPreparationProof;
 use App\Domains\Notification\Application\Notifier;
-use App\Models\OwnerDisbursement;
+use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\GuardsInternalFailures;

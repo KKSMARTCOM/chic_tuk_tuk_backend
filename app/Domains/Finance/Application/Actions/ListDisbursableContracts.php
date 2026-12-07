@@ -4,8 +4,8 @@ namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Application\Data\DisbursableContractData;
 use App\Domains\Finance\Application\Data\DisbursableContractsData;
-use App\Models\OwnerDisbursement;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\OwnerDisbursement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 
 /**

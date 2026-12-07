@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Commission;
+use App\Domains\Finance\Domain\Models\Commission;
 use App\Models\Driver;
 use App\Models\LeaveRequest;
 use App\Domains\Notification\Domain\Models\Notification;

@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Domains\Finance\Domain\Models\OwnerDisbursement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
 use App\Traits\HasUuid;
 use Carbon\Carbon;

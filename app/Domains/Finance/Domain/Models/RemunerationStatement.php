@@ -1,9 +1,12 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Finance\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
-use App\Traits\HasUuid;
+use App\Models\VehicleContract;
+use App\Shared\Domain\HasUuid;
+use Database\Factories\RemunerationStatementFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -12,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
  *
  * ⚠️ Une fiche validée ne se modifie JAMAIS : elle s'annule, et un brouillon la remplace.
  */
+#[UseFactory(RemunerationStatementFactory::class)]
 class RemunerationStatement extends Model
 {
     use HasFactory, HasUuid;

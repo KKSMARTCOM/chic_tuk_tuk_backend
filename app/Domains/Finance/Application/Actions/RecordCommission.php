@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Models\Commission;
+use App\Domains\Finance\Domain\Models\Commission;
 
 /**
  * Enregistre la commission d'une course terminée — ex-`CommissionService::create()`,

@@ -5,7 +5,7 @@ namespace Tests\Feature\Fleet;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\DriverContract;
 use App\Domains\Notification\Domain\Models\Notification;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;

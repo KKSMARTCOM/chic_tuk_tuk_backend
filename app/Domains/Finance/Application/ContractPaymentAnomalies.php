@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application;
 
 use App\Domains\Finance\Domain\ContractMonthCalculator;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\Builder;

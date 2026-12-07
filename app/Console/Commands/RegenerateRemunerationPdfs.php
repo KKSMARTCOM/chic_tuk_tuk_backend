@@ -4,7 +4,7 @@ namespace App\Console\Commands;
 
 use App\Domains\Finance\Application\Actions\PresentStatementFigures;
 use App\Domains\Finance\Application\RemunerationStatementPdf;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Storage;
 

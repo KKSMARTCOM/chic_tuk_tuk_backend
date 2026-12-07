@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Data;
 
 use App\Domains\Fleet\Domain\Enums\VehicleContractStatus;
-use App\Models\Payment;
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Models\VehicleContract;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;

@@ -4,9 +4,9 @@ namespace Tests\Feature\Fleet;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\DriverContract;
-use App\Models\OwnerDisbursement;
-use App\Models\Payment;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\OwnerDisbursement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;

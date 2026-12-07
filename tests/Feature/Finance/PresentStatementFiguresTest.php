@@ -3,8 +3,8 @@
 namespace Tests\Feature\Finance;
 
 use App\Domains\Finance\Application\Actions\PresentStatementFigures;
-use App\Models\Payment;
-use App\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
