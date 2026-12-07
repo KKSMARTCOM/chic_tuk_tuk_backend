@@ -953,6 +953,12 @@ pdf_state: 'ready' | 'preparing' | 'expired';
 downloads_left: number;
 sent_by_email: boolean;
 };
+export type PaymentsCancelledData = {
+cancelled: number;
+};
+export type PaymentsValidatedData = {
+validated: number;
+};
 export type PlannedDayData = {
 date: string;
 class: 'out_of_contract' | 'weekend' | 'agent_pause' | 'immobilized' | 'paid' | 'cancelled' | 'to_generate';
@@ -960,6 +966,9 @@ payment_id: string | null;
 };
 export type PurgeCancelledPaymentsData = {
 payment_ids: Array<string> | null;
+};
+export type PurgedData = {
+deleted: number;
 };
 export type RemunerationStatementDetailData = {
 id: string;
