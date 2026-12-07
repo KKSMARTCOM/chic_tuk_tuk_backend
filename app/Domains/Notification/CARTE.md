@@ -114,7 +114,8 @@ nulle ne cache une notification. Purge `app:purge-notifications` (03:45) : lues 
 ## Ce qu'il trace
 
 Rien : ni la cloche, ni les appareils, ni les préférences ne passent par le journal d'activité.
-Les appareils de la session apparaissent dans Identity (`GET /auth/sessions`).
+Les sessions, auxquelles chaque appareil est rattaché, apparaissent dans Identity
+(`GET /auth/sessions`).
 
 ## Les autres domaines qu'il lit
 
