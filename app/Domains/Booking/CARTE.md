@@ -92,7 +92,7 @@ CLAUDE.md, « API v1 ». Le reste :
 - Colonnes clés : is_recurring, parent_booking_id, subscription_driver_id,
   trip_type (go/return), round_trip, return_time, week_days,
   remaining_days, next_recurring_date, subscription_end_date,
-  is_revoked, revoked_at, expired_at, status (pending/confirmed/in_progress/completed/cancelled/expired)
+  is_revoked, revoked_at, expired_at, status (pending/confirmed/in_progress/completed/cancelled/expired/missed ; `missed` : journée d'abonnement que personne n'a prise, rattrapée en fin d'abonnement)
 - Accessors : is_subscription_parent, is_subscription_child, is_simple_return,
   subscription_label, subscription_index, commission_preview, driver_earning_preview
 - Méthode : isVisibleToDriver(driverId)

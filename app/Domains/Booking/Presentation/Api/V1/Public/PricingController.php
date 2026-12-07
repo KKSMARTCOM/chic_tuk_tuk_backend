@@ -15,9 +15,6 @@ final class PricingController
     /**
      * Le devis d'un trajet.
      *
-     * Endpoint public : la validation est déclenchée par l'injection de
-     * CalculatePriceData, le throttling est posé sur la route.
-     *
      * Paramètres dans la query. Limitée à 60 par minute. `503` si l'itinéraire ne peut pas
      * être calculé.
      */

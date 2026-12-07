@@ -434,7 +434,7 @@
             },
             "post": {
                 "operationId": "v1.admin.bookings.store",
-                "description": "\u26a0\ufe0f Seule route de cr\u00e9ation qui accepte un prix en entr\u00e9e : `CreateAdminBookingData`\nle documente. Aucune anticipation de 24 heures n'est exig\u00e9e, contrairement au\ntunnel public \u2014 un administrateur saisit souvent une course d\u00e9j\u00e0 n\u00e9goci\u00e9e par\nt\u00e9l\u00e9phone.\n\nUn abonnement (`days` > 1) na\u00eet avec son inscription et son lien.\n\n**Permission :** `create-bookings`",
+                "description": "Seule route de cr\u00e9ation qui accepte un prix en entr\u00e9e. Aucune anticipation de\n24 heures n'est exig\u00e9e, contrairement \u00e0 la r\u00e9servation en ligne : une course\nn\u00e9goci\u00e9e par t\u00e9l\u00e9phone peut partir dans l'heure.\n\nUn abonnement (`days` > 1) na\u00eet avec son inscription et son lien.\n\n**Permission :** `create-bookings`",
                 "summary": "Cr\u00e9er une r\u00e9servation depuis l'administration",
                 "tags": [
                     "Booking \u2014 Admin"
@@ -469,7 +469,7 @@
         "/admin/bookings/assignable-drivers": {
             "get": {
                 "operationId": "v1.admin.bookings.assignable-drivers",
-                "description": "Les agents \u00e0 qui la course peut \u00eatre confi\u00e9e.\n\n\u26a0\ufe0f Route DISTINCTE de la liste des agents, et non un filtre de celle-ci : le Blade\nr\u00e9utilise `/admin/drivers` avec un param\u00e8tre `available=1` que le contr\u00f4leur ne lit\npas, si bien que la fen\u00eatre d'affectation propose tout le monde. Une route qui\nr\u00e9pond exactement \u00e0 la question pos\u00e9e ne peut pas se d\u00e9saccorder ainsi.\n\n**Permission :** `view-bookings`",
+                "description": "Agents au compte actif et marqu\u00e9s disponibles, tri\u00e9s par nom. Un agent qui a d\u00e9j\u00e0 des\ncourses n'est pas \u00e9cart\u00e9 : `active_bookings_count` dit combien sont accept\u00e9es ou en\ncours. C'est la liste \u00e0 proposer pour une affectation, et non `/admin/drivers`.\n\n**Permission :** `view-bookings`",
                 "summary": "Les agents \u00e0 qui une course peut \u00eatre confi\u00e9e",
                 "tags": [
                     "Booking \u2014 Admin"
@@ -530,7 +530,7 @@
             },
             "put": {
                 "operationId": "v1.admin.bookings.update",
-                "description": "\u26a0\ufe0f N'accepte AUCUN champ de statut : voir `UpdateAdminBookingData`. Le seul chemin\nde changement de statut reste `changeStatus()`, qui applique la matrice de\ntransitions et notifie.\n\n`409 BOOKING_NOT_EDITABLE` : la r\u00e9servation n'est plus en attente.\n\n**Permission :** `edit-bookings`",
+                "description": "N'accepte aucun champ de statut : le statut se change par\n`POST /admin/bookings/{bookingId}/status`.\n\n`409 BOOKING_NOT_EDITABLE` : la r\u00e9servation n'est plus en attente.\n\n**Permission :** `edit-bookings`",
                 "summary": "Modifier le trajet et le prix d'une r\u00e9servation EN ATTENTE",
                 "tags": [
                     "Booking \u2014 Admin"
@@ -636,7 +636,7 @@
         "/admin/bookings/quote": {
             "post": {
                 "operationId": "v1.admin.bookings.quote",
-                "description": "Devis pour le formulaire de cr\u00e9ation ou d'\u00e9dition.\n\n\u26a0\ufe0f R\u00e9utilise `QuotePrice`, l'action du tunnel PUBLIC, plut\u00f4t que d'en tenir une\nseconde copie : c'est la m\u00eame tarification, base + majoration horaire selon\nl'heure de d\u00e9part et de retour. Route \u00e0 part et non `/public/pricing/quote`,\npour ne pas faire concourir l'usage authentifi\u00e9 de l'administration avec le\nthrottling pos\u00e9 sur l'endpoint anonyme.\n\n**Permission :** `create-bookings` ou `edit-bookings`",
+                "description": "M\u00eame tarification que `GET /public/pricing/quote` (prix de base et majoration selon\nl'heure de d\u00e9part et de retour), sans sa limite de d\u00e9bit.\n\n**Permission :** `create-bookings` ou `edit-bookings`",
                 "summary": "Le devis d'un trajet, pour le formulaire de cr\u00e9ation ou d'\u00e9dition",
                 "tags": [
                     "Booking \u2014 Admin"
@@ -796,7 +796,7 @@
         "/admin/bookings/{bookingId}/reopen": {
             "post": {
                 "operationId": "v1.admin.bookings.reopen",
-                "description": "\u26a0\ufe0f Route \u00e0 part, et non un statut de plus dans `changeStatus` : rouvrir D\u00c9FAIT la\ncommission, le gain de l'agent et son compteur de trajets. Gliss\u00e9e dans un menu\nd\u00e9roulant, l'op\u00e9ration passerait pour un simple changement d'\u00e9tiquette.\n\n`409 BOOKING_NOT_COMPLETED` : seule une course termin\u00e9e se rouvre.\n\n**Permission :** `edit-bookings`",
+                "description": "Rouvrir d\u00e9fait la commission, le gain de l'agent et son compteur de trajets ; c'est\npourquoi ce n'est pas un statut de plus dans `POST /admin/bookings/{bookingId}/status`.\n\n`409 BOOKING_NOT_COMPLETED` : seule une course termin\u00e9e se rouvre.\n\n**Permission :** `edit-bookings`",
                 "summary": "Annuler la cl\u00f4ture d'une course",
                 "tags": [
                     "Booking \u2014 Admin"
@@ -832,7 +832,7 @@
             "post": {
                 "operationId": "v1.admin.bookings.transfer-subscription",
                 "description": "Le nouvel agent est pr\u00e9venu.\n\n`409 SUBSCRIPTION_NOT_PARENT`, `409 SUBSCRIPTION_CLOSED`, `409\nSUBSCRIPTION_WITHOUT_HOLDER`, `409 SUBSCRIPTION_SAME_HOLDER`, `409 DRIVER_UNAVAILABLE`.\n\n**Permission :** `edit-bookings`",
-                "summary": "Transf\u00e9rer un abonnement \u00e0 un autre agent \u2014 livr\u00e9 en production par le Blade le\n2026-09-25, report\u00e9 le 2026-09-27. La r\u00e8gle vit dans `TransferSubscription`",
+                "summary": "Transf\u00e9rer un abonnement \u00e0 un autre agent",
                 "tags": [
                     "Booking \u2014 Admin"
                 ],
@@ -876,8 +876,8 @@
         "/admin/bookings/{bookingId}/terminate-subscription": {
             "post": {
                 "operationId": "v1.admin.bookings.terminate-subscription",
-                "description": "`409 SUBSCRIPTION_NOT_RUNNING` : plus de course \u00e0 venir. Un abonnement encore en attente\nou accept\u00e9 s'annule par le changement de statut.\n\n**Permission :** `edit-bookings`",
-                "summary": "R\u00e9silier un abonnement dont le premier jour est fait ou non trait\u00e9, sans r\u00e9\u00e9crire ce\njour : voir `TerminateSubscription`",
+                "description": "Les journ\u00e9es \u00e0 venir (en attente ou accept\u00e9es) sont annul\u00e9es avec le motif ; ce qui\nest en cours ou fait ne change pas, le premier jour compris.\n\n`409 SUBSCRIPTION_NOT_RUNNING` : plus de course \u00e0 venir. Un abonnement encore en attente\nou accept\u00e9 s'annule par le changement de statut.\n\n**Permission :** `edit-bookings`",
+                "summary": "R\u00e9silier un abonnement dont le premier jour est fait ou non trait\u00e9",
                 "tags": [
                     "Booking \u2014 Admin"
                 ],
@@ -1363,7 +1363,7 @@
         "/driver/bookings/{id}/cancel": {
             "post": {
                 "operationId": "v1.driver.bookings.cancel",
-                "description": "\u26a0\ufe0f `CancelBookingData` est TYPE-HINT\u00c9E dans la signature, comme le fait d\u00e9j\u00e0\nPublic\\BookingController::store : spatie/laravel-data la construit et la valide\ndepuis la requ\u00eate avant m\u00eame d'entrer dans la m\u00e9thode. Une validation rat\u00e9e l\u00e8ve\ndonc une ValidationException AVANT la garde, et le renderer la traduit en\n422 VALIDATION_FAILED \u2014 ce qui est le comportement voulu.\n\nLe motif est OBLIGATOIRE ici, contrairement au chemin Blade qui lui substitue\n\u00ab Annul\u00e9e par le Agent \u00bb quand le champ est vide.\n\nLa course est recr\u00e9\u00e9e pour les autres agents.\n\n`422` sans motif, `404 NOT_FOUND`, `409 BOOKING_NOT_CANCELLABLE`. `409\nDRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.\n\n**Permission :** `edit-bookings`",
+                "description": "Le motif est obligatoire. La course est recr\u00e9\u00e9e pour les autres agents.\n\n`422` sans motif, `404 NOT_FOUND`, `409 BOOKING_NOT_CANCELLABLE`. `409\nDRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.\n\n**Permission :** `edit-bookings`",
                 "summary": "Annuler une course accept\u00e9e",
                 "tags": [
                     "Booking \u2014 Agent"
@@ -1443,7 +1443,7 @@
         "/public/pricing/quote": {
             "get": {
                 "operationId": "v1.public.pricing.quote",
-                "description": "Endpoint public : la validation est d\u00e9clench\u00e9e par l'injection de\nCalculatePriceData, le throttling est pos\u00e9 sur la route.\n\nParam\u00e8tres dans la query. Limit\u00e9e \u00e0 60 par minute. `503` si l'itin\u00e9raire ne peut pas\n\u00eatre calcul\u00e9.",
+                "description": "Param\u00e8tres dans la query. Limit\u00e9e \u00e0 60 par minute. `503` si l'itin\u00e9raire ne peut pas\n\u00eatre calcul\u00e9.",
                 "summary": "Le devis d'un trajet",
                 "tags": [
                     "Booking \u2014 Public"
@@ -1572,7 +1572,7 @@
         "/public/places": {
             "get": {
                 "operationId": "v1.public.places.index",
-                "description": "Sous 2 caract\u00e8res, une liste vide sans rien interroger (2026-10-27). `SearchPlaces` ne l\u00e8ve\npas sur la panne d'un\nmoteur ; la garde ne couvre que l'impr\u00e9vu.\n\nAu plus 8 suggestions, les lieux populaires d'abord. Sous 2 caract\u00e8res : liste vide ;\nplus de 100 : 422. Limit\u00e9e \u00e0 120 par minute.",
+                "description": "Au plus 8 suggestions, les lieux populaires d'abord. Sous 2 caract\u00e8res : liste vide ;\nplus de 100 : 422. Limit\u00e9e \u00e0 120 par minute.",
                 "summary": "Chercher un lieu",
                 "tags": [
                     "Booking \u2014 Public"
@@ -1581,7 +1581,7 @@
                     {
                         "name": "q",
                         "in": "query",
-                        "description": "Un `q[]=\u2026` (robots) se lit comme une saisie vide, sans erreur au journal.",
+                        "description": "Le texte saisi, de 2 \u00e0 100 caract\u00e8res.",
                         "schema": {
                             "type": "string"
                         }
@@ -1624,7 +1624,7 @@
         "/public/bookings": {
             "post": {
                 "operationId": "v1.public.bookings.store",
-                "description": "Endpoint anonyme : throttling pos\u00e9 sur la route, aucun prix accept\u00e9 en entr\u00e9e.\n\n\u26a0\ufe0f Son `try/catch` reste \u00e9crit \u00e0 la main, et c'est voulu : toute panne de l'action\ndevient le m\u00eame 422 sans d\u00e9tail, jamais un 500.\n\nAnonyme, limit\u00e9e \u00e0 10 par heure et par IP, et prot\u00e9g\u00e9e par Cloudflare Turnstile :\nenvoyer `cf_turnstile_token` (un refus ressort en 422 sur ce champ). Aucun prix en\nentr\u00e9e : le tarif est recalcul\u00e9. Un abonnement rend son `enrollment_url`.\n\n`422` sans d\u00e9tail si la r\u00e9servation ne peut pas \u00eatre enregistr\u00e9e (itin\u00e9raire\nintrouvable\u2026).",
+                "description": "Anonyme, limit\u00e9e \u00e0 10 par heure et par IP, et prot\u00e9g\u00e9e par Cloudflare Turnstile :\nenvoyer `cf_turnstile_token` (un refus ressort en 422 sur ce champ). Aucun prix en\nentr\u00e9e : le tarif est recalcul\u00e9. Un abonnement rend son `enrollment_url`.\n\n`422` sans d\u00e9tail si la r\u00e9servation ne peut pas \u00eatre enregistr\u00e9e (itin\u00e9raire\nintrouvable\u2026).",
                 "summary": "R\u00e9server une course en ligne",
                 "tags": [
                     "Booking \u2014 Public"
@@ -2310,7 +2310,7 @@
         "/auth/password/forgot": {
             "post": {
                 "operationId": "v1.auth.password.forgot",
-                "description": "R\u00e9ponse toujours identique, que l'adresse existe ou non : elle ne dit jamais si un\ncompte existe.\n\n\u26a0\ufe0f Seule m\u00e9thode de l'API dont le catch **ne renvoie pas d'erreur** : un \u00e9chec ne peut\nsurvenir que pour une adresse EXISTANTE (les adresses inconnues sortent de l'action sans\nrien tenter). Un 500 sp\u00e9cifique dirait \u00ab ce compte existe \u00bb et rouvrirait l'\u00e9num\u00e9ration\ndes comptes. L'incident part au journal, l'appelant re\u00e7oit le message nominal.",
+                "description": "R\u00e9ponse toujours identique, que l'adresse existe ou non : elle ne dit jamais si un\ncompte existe.\nUne panne d'envoi n'est pas signal\u00e9e non plus.",
                 "summary": "Demander un lien de r\u00e9initialisation",
                 "tags": [
                     "Identity \u2014 Compte"

@@ -141,22 +141,15 @@ final class BookingController
     /**
      * Annuler une course acceptée.
      *
-     * ⚠️ `CancelBookingData` est TYPE-HINTÉE dans la signature, comme le fait déjà
-     * Public\BookingController::store : spatie/laravel-data la construit et la valide
-     * depuis la requête avant même d'entrer dans la méthode. Une validation ratée lève
-     * donc une ValidationException AVANT la garde, et le renderer la traduit en
-     * 422 VALIDATION_FAILED — ce qui est le comportement voulu.
-     *
-     * Le motif est OBLIGATOIRE ici, contrairement au chemin Blade qui lui substitue
-     * « Annulée par le Agent » quand le champ est vide.
-     *
-     * La course est recréée pour les autres agents.
+     * Le motif est obligatoire. La course est recréée pour les autres agents.
      *
      * `422` sans motif, `404 NOT_FOUND`, `409 BOOKING_NOT_CANCELLABLE`. `409
      * DRIVER_PROFILE_MISSING` : le compte n'a pas de fiche agent.
      */
     public function cancel(Request $request, string $id, CancelBookingData $data, CancelBooking $cancel): AssignedBookingData
     {
+        // `CancelBookingData` est validée avant l'entrée dans la méthode : un motif absent
+        // ressort en 422 VALIDATION_FAILED, sans passer par la garde.
         return $this->ecrire($request, 'cancel', function (Driver $driver) use ($data, $id, $cancel) {
             $booking = $cancel($id, $driver->id, $data->cancellationReason);
             $this->journal->bookingCancelled($booking, $data->cancellationReason);

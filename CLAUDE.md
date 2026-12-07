@@ -698,6 +698,8 @@ passée en UUID — le paquet publie des morphs entiers). Lecture par
 
 **Tout passe par `App\Domains\Audit\Application\ActivityJournal`**, une méthode par
 événement, sur le modèle du `Notifier` ; le catalogue des codes est l'enum `ActivityEvent`.
+Un domaine rangé porte ses propres traces dans `Application/Journal/` (Booking :
+`BookingJournal`), qui s'appuient sur `ActivityJournal` pour l'enregistrement.
 La phrase est écrite SANS son auteur, figé dans `properties.actor` au moment de l'action.
 
 ⚠️ **On trace depuis les CONTRÔLEURS, pas depuis les actions**, pour un geste fait par
@@ -1305,7 +1307,9 @@ projet : la table date de janvier. Le front doit le typer en `number`.
 ## Qui est prévenu de quoi
 
 **Tout passe par `App\Domains\Notification\Application\Notifier`**, qui porte la table
-de routage. Ne JAMAIS appeler `FcmNotificationService` directement depuis une action :
+de routage. Un domaine rangé porte ses propres envois dans `Application/Notifications/`
+(Booking : `BookingNotifications`) ; le `Notifier` garde les événements des domaines
+pas encore rangés, et `NotificationChannel` porte l'envoi. Ne JAMAIS appeler `FcmNotificationService` directement depuis une action :
 éparpiller les envois rendrait impossible de répondre à « qui reçoit quoi ? » autrement
 qu'en relisant le dépôt entier.
 

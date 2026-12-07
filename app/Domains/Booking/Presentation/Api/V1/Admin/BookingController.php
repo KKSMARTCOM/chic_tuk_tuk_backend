@@ -96,18 +96,16 @@ final class BookingController
     /**
      * Les agents à qui une course peut être confiée.
      *
-     * Les agents à qui la course peut être confiée.
-     *
-     * ⚠️ Route DISTINCTE de la liste des agents, et non un filtre de celle-ci : le Blade
-     * réutilise `/admin/drivers` avec un paramètre `available=1` que le contrôleur ne lit
-     * pas, si bien que la fenêtre d'affectation propose tout le monde. Une route qui
-     * répond exactement à la question posée ne peut pas se désaccorder ainsi.
-     *
+     * Agents au compte actif et marqués disponibles, triés par nom. Un agent qui a déjà des
+     * courses n'est pas écarté : `active_bookings_count` dit combien sont acceptées ou en
+     * cours. C'est la liste à proposer pour une affectation, et non `/admin/drivers`.
      *
      * @return list<AssignableDriverData>
      */
     public function assignableDrivers(Request $request, ListAssignableDrivers $list): array
     {
+        // Route à part plutôt qu'un filtre de `/admin/drivers` : une route qui répond
+        // exactement à la question posée ne peut pas se désaccorder avec elle.
         return $this->guard($request, 'la liste des agents affectables', 'La liste des agents n\'a pas pu être chargée. Réessayez.', 'ASSIGNABLE_DRIVERS_FAILED',
             fn () => $list()->map(fn (Driver $d) => AssignableDriverData::fromModel($d))->all());
     }
@@ -115,16 +113,13 @@ final class BookingController
     /**
      * Le devis d'un trajet, pour le formulaire de création ou d'édition.
      *
-     * Devis pour le formulaire de création ou d'édition.
-     *
-     * ⚠️ Réutilise `QuotePrice`, l'action du tunnel PUBLIC, plutôt que d'en tenir une
-     * seconde copie : c'est la même tarification, base + majoration horaire selon
-     * l'heure de départ et de retour. Route à part et non `/public/pricing/quote`,
-     * pour ne pas faire concourir l'usage authentifié de l'administration avec le
-     * throttling posé sur l'endpoint anonyme.
+     * Même tarification que `GET /public/pricing/quote` (prix de base et majoration selon
+     * l'heure de départ et de retour), sans sa limite de débit.
      */
     public function quote(Request $request, CalculatePriceData $data, QuotePrice $quote): PriceQuoteData
     {
+        // Même action que le tunnel public, pour ne tenir qu'une tarification ; route à
+        // part pour que l'administration ne partage pas la limite de l'endpoint anonyme.
         return $this->guard($request, 'le calcul d\'un devis', 'Le devis n\'a pas pu être calculé. Vérifiez le trajet et réessayez.', 'ADMIN_BOOKING_QUOTE_FAILED',
             fn () => $quote->execute($data));
     }
@@ -134,10 +129,9 @@ final class BookingController
     /**
      * Créer une réservation depuis l'administration.
      *
-     * ⚠️ Seule route de création qui accepte un prix en entrée : `CreateAdminBookingData`
-     * le documente. Aucune anticipation de 24 heures n'est exigée, contrairement au
-     * tunnel public — un administrateur saisit souvent une course déjà négociée par
-     * téléphone.
+     * Seule route de création qui accepte un prix en entrée. Aucune anticipation de
+     * 24 heures n'est exigée, contrairement à la réservation en ligne : une course
+     * négociée par téléphone peut partir dans l'heure.
      *
      * Un abonnement (`days` > 1) naît avec son inscription et son lien.
      */
@@ -198,9 +192,8 @@ final class BookingController
     /**
      * Modifier le trajet et le prix d'une réservation EN ATTENTE.
      *
-     * ⚠️ N'accepte AUCUN champ de statut : voir `UpdateAdminBookingData`. Le seul chemin
-     * de changement de statut reste `changeStatus()`, qui applique la matrice de
-     * transitions et notifie.
+     * N'accepte aucun champ de statut : le statut se change par
+     * `POST /admin/bookings/{bookingId}/status`.
      *
      * `409 BOOKING_NOT_EDITABLE` : la réservation n'est plus en attente.
      */
@@ -241,8 +234,7 @@ final class BookingController
     }
 
     /**
-     * Transférer un abonnement à un autre agent — livré en production par le Blade le
-     * 2026-09-25, reporté le 2026-09-27. La règle vit dans `TransferSubscription`.
+     * Transférer un abonnement à un autre agent.
      *
      * Le nouvel agent est prévenu.
      *
@@ -263,8 +255,10 @@ final class BookingController
     }
 
     /**
-     * Résilier un abonnement dont le premier jour est fait ou non traité, sans réécrire ce
-     * jour : voir `TerminateSubscription`.
+     * Résilier un abonnement dont le premier jour est fait ou non traité.
+     *
+     * Les journées à venir (en attente ou acceptées) sont annulées avec le motif ; ce qui
+     * est en cours ou fait ne change pas, le premier jour compris.
      *
      * `409 SUBSCRIPTION_NOT_RUNNING` : plus de course à venir. Un abonnement encore en attente
      * ou accepté s'annule par le changement de statut.
@@ -283,9 +277,8 @@ final class BookingController
     /**
      * Annuler la clôture d'une course.
      *
-     * ⚠️ Route à part, et non un statut de plus dans `changeStatus` : rouvrir DÉFAIT la
-     * commission, le gain de l'agent et son compteur de trajets. Glissée dans un menu
-     * déroulant, l'opération passerait pour un simple changement d'étiquette.
+     * Rouvrir défait la commission, le gain de l'agent et son compteur de trajets ; c'est
+     * pourquoi ce n'est pas un statut de plus dans `POST /admin/bookings/{bookingId}/status`.
      *
      * `409 BOOKING_NOT_COMPLETED` : seule une course terminée se rouvre.
      */

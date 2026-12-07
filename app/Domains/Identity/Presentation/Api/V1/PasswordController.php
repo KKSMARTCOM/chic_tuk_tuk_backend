@@ -46,14 +46,13 @@ final class PasswordController
      *
      * Réponse toujours identique, que l'adresse existe ou non : elle ne dit jamais si un
      * compte existe.
-     *
-     * ⚠️ Seule méthode de l'API dont le catch **ne renvoie pas d'erreur** : un échec ne peut
-     * survenir que pour une adresse EXISTANTE (les adresses inconnues sortent de l'action sans
-     * rien tenter). Un 500 spécifique dirait « ce compte existe » et rouvrirait l'énumération
-     * des comptes. L'incident part au journal, l'appelant reçoit le message nominal.
+     * Une panne d'envoi n'est pas signalée non plus.
      */
     public function forgot(ForgotPasswordData $data, SendPasswordResetLinks $send): MessageData
     {
+        // Seule garde de l'API qui ne renvoie pas d'erreur : un échec ne peut survenir que
+        // pour une adresse existante, et un 500 dirait « ce compte existe ». L'incident part
+        // au journal, l'appelant reçoit le message habituel.
         try {
             $send($data);
         } catch (\Throwable $e) {

@@ -21,17 +21,16 @@ final class PlaceController
     /**
      * Chercher un lieu.
      *
-     * Sous 2 caractères, une liste vide sans rien interroger (2026-10-27). `SearchPlaces` ne lève
-     * pas sur la panne d'un
-     * moteur ; la garde ne couvre que l'imprévu.
-     *
      * Au plus 8 suggestions, les lieux populaires d'abord. Sous 2 caractères : liste vide ;
      * plus de 100 : 422. Limitée à 120 par minute.
      */
     public function index(Request $request, SearchPlaces $search): PlaceSearchData
     {
-        // Un `q[]=…` (robots) se lit comme une saisie vide, sans erreur au journal.
+        // Le texte saisi, de 2 à 100 caractères.
         $raw = $request->query('q');
+        // Un `q[]=…` (robots) se lit comme une saisie vide, sans erreur au journal. Sous
+        // 2 caractères, aucun moteur n'est interrogé ; la panne d'un moteur ne lève pas,
+        // la garde ne couvre que l'imprévu.
         $query = is_string($raw) ? trim($raw) : '';
 
         if (mb_strlen($query) > self::MAX_LENGTH) {
