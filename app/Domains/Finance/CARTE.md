@@ -14,7 +14,7 @@ Rangé et documenté le 2026-12-07.
 
 Règles sans effet de bord (`Domain/Rules`) : `ContractMonthCalculator`, `ContractMonthCalendar`,
 `ContractMonthFigures`, `MonthDays`, `ChargeLedger`, `StatementFigures`, `ContractTargets`,
-`ContractPaymentPlanner`, `PaymentPlan`, `PlannedDay`, `RemunerationBranding`. Enums :
+`ContractPaymentPlanner`, `PaymentPlan`, `PlannedDay`, `RemunerationBranding`, `EarningsPeriod`. Enums :
 `PaymentStatus`, `PaymentType`, `CommissionStatus`, `RemunerationStatementStatus`,
 `DisbursementMethod`. Hors des actions : `ContractPaymentAnomalies`, `RemunerationStatementPdf`,
 `StatementPdfFile`, la tâche en file `IssueRemunerationStatement`, les e-mails
@@ -76,6 +76,7 @@ VÉHICULE du propriétaire, et tout ce qui n'est pas à lui répond 404, jamais 
 | GET | `/owner/statements/{id}/pdf` | `view-own-payments` | `DownloadOwnerStatementPdf` (fichier) |
 | GET | `/owner/vehicles/{id}/disbursements` | `view-own-payments` | `ShowOwnerDisbursements` |
 | GET | `/owner/disbursements/{id}/proof` | `view-own-payments` | `FindOwnerDisbursementProof` (fichier) |
+| GET | `/owner/earnings?from=&to=` | `view-own-payments` | `BuildOwnerEarnings` |
 
 Le récapitulatif (`/owner/vehicles/{id}/payments`) et la liste des paiements
 (`/owner/vehicles/{id}/payment-list`) sont servis par le contrôleur des véhicules de Fleet,
@@ -417,6 +418,24 @@ enregistre ce que l'agence a versé au propriétaire, par contrat propriétaire,
   validée, avec propriétaire, immatriculation et dû ; le versement part ensuite par la route du contrat.
 - Avant la régularisation en prod : `docs/runbooks/scripts-2026-10/audit-fiches-avant-versements.php`
   (lecture seule) liste les mois clos sans fiche validée.
+
+### Les gains du propriétaire, tous véhicules (2026-12-08)
+
+`GET /owner/earnings?from=Y-m-d&to=Y-m-d` → `BuildOwnerEarnings`, le tableau de bord du propriétaire.
+- **Ses contrats seulement** (en cours ou soldés) : un véhicule qui a changé de mains ne montre pas
+  l'argent de l'ancien propriétaire. Véhicules triés par immatriculation ; chaque montant est un
+  tableau dans l'ordre de `vehicles`.
+- **Encaissé** : paiements de contrat validés (`forOwner()`), par `payment_date`. **Versé** :
+  versements enregistrés, par `paid_on` — à la date du versement, pas du mois versé. Les deux sont
+  découpés par `EarningsPeriod` : jours jusqu'à 31 jours, tranches de 7 jours jusqu'à 62, mois au-delà.
+- **Net** : par mois touché, lu dans `BuildMonthlyPayoutRecap` (chiffres figés des fiches validées,
+  estimation du mois en cours), jamais recalculé ; `null` pour un véhicule dont le mois est en
+  relecture. Charges et net validé comptent chaque mois touché EN ENTIER.
+- **`outstanding`** = `max(0, BuildDisbursementSummary->outstanding)`, à ce jour, quelle que soit la
+  période. `collected_previous` (même longueur, juste avant) vaut `null` si elle commence avant le
+  premier contrat. Fiches masquées : net, versé, charges et dû à `null`.
+- `422` : jour manquant ou mal écrit, période à l'envers, après aujourd'hui (jour du Bénin), plus de
+  trois ans. Instantané `owner-earnings`.
 
 ### La fin du contrat propriétaire aux cumuls (2026-10-12)
 

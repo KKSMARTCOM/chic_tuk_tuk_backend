@@ -4,16 +4,16 @@ namespace Tests\Feature\Finance;
 
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Finance\Application\Actions\ValidateRemunerationStatement;
-use App\Domains\Identity\Domain\Enums\Profil;
-use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Finance\Domain\Models\Commission;
-use App\Models\Driver;
-use App\Models\DriverContract;
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Identity\Domain\Enums\Profil;
+use App\Domains\Identity\Domain\Models\User;
+use App\Models\Driver;
+use App\Models\DriverContract;
 use Carbon\Carbon;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -271,6 +271,7 @@ class FinanceResponseShapeTest extends TestCase
     {
         $this->snapshot(self::DIR, 'owner-statements', $this->as($this->ownerToken)->getJson("/api/v1/owner/vehicles/{$this->vehicle->id}/statements"));
         $this->snapshot(self::DIR, 'owner-disbursements', $this->as($this->ownerToken)->getJson("/api/v1/owner/vehicles/{$this->vehicle->id}/disbursements"));
+        $this->snapshot(self::DIR, 'owner-earnings', $this->as($this->ownerToken)->getJson('/api/v1/owner/earnings?from=2026-10-01&to=2026-12-07'));
 
         $pdf = $this->as($this->ownerToken)->get("/api/v1/owner/statements/{$this->october->id}/pdf");
         $pdf->assertOk();

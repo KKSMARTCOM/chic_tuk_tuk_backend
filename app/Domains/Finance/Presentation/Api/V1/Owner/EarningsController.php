@@ -3,12 +3,13 @@
 namespace App\Domains\Finance\Presentation\Api\V1\Owner;
 
 use App\Domains\Finance\Application\Actions\BuildOwnerEarnings;
-use App\Shared\Http\ApiException;
+use App\Domains\Finance\Application\Data\OwnerEarningsData;
+use App\Shared\Http\GuardsInternalFailures;
 use App\Shared\Support\BeninDate;
 use Carbon\CarbonImmutable;
-use Illuminate\Http\JsonResponse;
+use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
@@ -16,38 +17,52 @@ use Illuminate\Validation\ValidationException;
  * Les gains du propriétaire sur une période, tous véhicules confondus : le tableau de bord.
  * La portée est le propriétaire connecté ; une période invalide est un 422.
  */
+#[Group('Finance — Propriétaire')]
 final class EarningsController
 {
+    use GuardsInternalFailures;
+
     /** Trois ans, bornes comprises. */
     private const MAX_DAYS = 1096;
 
-    public function show(Request $request, BuildOwnerEarnings $build): JsonResponse
+    /**
+     * Ce que rapportent tous ses tricycles sur une période.
+     *
+     * Seuls comptent les contrats du propriétaire, en cours ou soldés. `collected` (paiements validés)
+     * et `disbursed` (versements, à leur date) sont découpés en jours jusqu'à 31 jours, en tranches de
+     * 7 jours jusqu'à 62, en mois au-delà (`granularity`) ; chaque tranche porte un montant par véhicule,
+     * dans l'ordre de `vehicles`. `net` donne le solde des fiches par mois touché : `null` pour un
+     * véhicule sans fiche validée ce mois-là, estimation pour le mois en cours. `net`, `disbursed` et les
+     * totaux qui en dépendent valent `null` tant que les fiches ne sont pas ouvertes aux propriétaires.
+     * `outstanding` est le reste à verser à ce jour, quelle que soit la période.
+     *
+     * `422` : jour manquant ou mal écrit, période à l'envers, qui finit après aujourd'hui (jour du
+     * Bénin) ou de plus de trois ans.
+     */
+    #[QueryParameter('from', 'Premier jour, `Y-m-d`.', required: true, type: 'string', example: '2026-10-01')]
+    #[QueryParameter('to', 'Dernier jour, `Y-m-d`, au plus aujourd\'hui.', required: true, type: 'string', example: '2026-12-07')]
+    public function show(Request $request, BuildOwnerEarnings $build): OwnerEarningsData
     {
-        try {
-            $data = Validator::make($request->query(), [
-                'from' => ['required', 'date_format:Y-m-d'],
-                'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from', 'before_or_equal:'.BeninDate::today()],
-            ], [
-                'from.required' => 'Choisissez le premier jour.',
-                'from.date_format' => 'Choisissez le premier jour.',
-                'to.required' => 'Choisissez le dernier jour.',
-                'to.date_format' => 'Choisissez le dernier jour.',
-                'to.after_or_equal' => 'Le dernier jour doit suivre le premier.',
-                'to.before_or_equal' => 'La période ne peut pas finir après aujourd\'hui.',
-            ])->validate();
+        return $this->guard($request, 'la lecture des gains', 'Vos gains n\'ont pas pu être chargés. Réessayez.', 'OWNER_EARNINGS_READ_FAILED',
+            function () use ($request, $build) {
+                $data = Validator::make($request->query(), [
+                    'from' => ['required', 'date_format:Y-m-d'],
+                    'to' => ['required', 'date_format:Y-m-d', 'after_or_equal:from', 'before_or_equal:'.BeninDate::today()],
+                ], [
+                    'from.required' => 'Choisissez le premier jour.',
+                    'from.date_format' => 'Choisissez le premier jour.',
+                    'to.required' => 'Choisissez le dernier jour.',
+                    'to.date_format' => 'Choisissez le dernier jour.',
+                    'to.after_or_equal' => 'Le dernier jour doit suivre le premier.',
+                    'to.before_or_equal' => 'La période ne peut pas finir après aujourd\'hui.',
+                ])->validate();
 
-            $days = CarbonImmutable::parse($data['from'])->diffInDays(CarbonImmutable::parse($data['to'])) + 1;
-            if ($days > self::MAX_DAYS) {
-                throw ValidationException::withMessages(['from' => 'Choisissez une période de trois ans au plus.']);
-            }
+                $days = CarbonImmutable::parse($data['from'])->diffInDays(CarbonImmutable::parse($data['to'])) + 1;
+                if ($days > self::MAX_DAYS) {
+                    throw ValidationException::withMessages(['from' => 'Choisissez une période de trois ans au plus.']);
+                }
 
-            return response()->json($build($request->user()->id, $data['from'], $data['to']));
-        } catch (ValidationException|ApiException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la lecture des gains : '.$e->getMessage(), ['exception' => $e, 'user_id' => $request->user()?->id]);
-
-            return response()->json(['message' => 'Vos gains n\'ont pas pu être chargés. Réessayez.', 'code' => 'OWNER_EARNINGS_READ_FAILED'], 500);
-        }
+                return $build($request->user()->id, $data['from'], $data['to']);
+            });
     }
 }

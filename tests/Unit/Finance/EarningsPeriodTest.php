@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Finance;
 
-use App\Domains\Finance\Domain\EarningsPeriod;
+use App\Domains\Finance\Domain\Rules\EarningsPeriod;
 use PHPUnit\Framework\TestCase;
 
 class EarningsPeriodTest extends TestCase

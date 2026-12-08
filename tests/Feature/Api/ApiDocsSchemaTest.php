@@ -34,7 +34,7 @@ class ApiDocsSchemaTest extends TestCase
         '/admin/payments', '/admin/commissions', '/admin/remuneration-statements', '/admin/disbursements',
         '/admin/vehicle-contracts/{contractId}/disbursements', '/admin/driver-contracts/{id}/payments',
         '/driver/finance', '/owner/statements', '/owner/vehicles/{id}/statements', '/owner/vehicles/{id}/disbursements',
-        '/owner/disbursements',
+        '/owner/disbursements', '/owner/earnings',
     ];
 
     /** Les chemins de Fleet ; les routes de Finance qui s'y logent sont écartées par `fleetOperations()`. */
@@ -407,7 +407,7 @@ class ApiDocsSchemaTest extends TestCase
     {
         $operations = $this->operationsUnder($this->openApiDocument(), self::FINANCE_PREFIXES);
 
-        $this->assertCount(39, $operations, implode(', ', array_keys($operations)));
+        $this->assertCount(40, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
             $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
             $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");
@@ -451,6 +451,7 @@ class ApiDocsSchemaTest extends TestCase
             'driver-finance' => ['get', '/driver/finance'],
             'owner-statements' => ['get', '/owner/vehicles/{id}/statements'],
             'owner-disbursements' => ['get', '/owner/vehicles/{id}/disbursements'],
+            'owner-earnings' => ['get', '/owner/earnings'],
         ]);
     }
 

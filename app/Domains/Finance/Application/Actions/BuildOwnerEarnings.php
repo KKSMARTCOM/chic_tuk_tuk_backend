@@ -9,11 +9,11 @@ use App\Domains\Finance\Application\Data\OwnerEarningsData;
 use App\Domains\Finance\Application\Data\OwnerEarningsMonthData;
 use App\Domains\Finance\Application\Data\OwnerEarningsTotalsData;
 use App\Domains\Finance\Application\Data\OwnerEarningsVehicleData;
-use App\Domains\Finance\Domain\EarningsPeriod;
-use App\Models\OwnerDisbursement;
-use App\Models\Payment;
-use App\Models\RemunerationStatement;
-use App\Models\VehicleContract;
+use App\Domains\Finance\Domain\Models\OwnerDisbursement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
+use App\Domains\Finance\Domain\Rules\EarningsPeriod;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 

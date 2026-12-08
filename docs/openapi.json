@@ -3536,6 +3536,53 @@
                 }
             }
         },
+        "/owner/earnings": {
+            "get": {
+                "operationId": "v1.owner.earnings",
+                "description": "Seuls comptent les contrats du propri\u00e9taire, en cours ou sold\u00e9s. `collected` (paiements valid\u00e9s)\net `disbursed` (versements, \u00e0 leur date) sont d\u00e9coup\u00e9s en jours jusqu'\u00e0 31 jours, en tranches de\n7 jours jusqu'\u00e0 62, en mois au-del\u00e0 (`granularity`) ; chaque tranche porte un montant par v\u00e9hicule,\ndans l'ordre de `vehicles`. `net` donne le solde des fiches par mois touch\u00e9 : `null` pour un\nv\u00e9hicule sans fiche valid\u00e9e ce mois-l\u00e0, estimation pour le mois en cours. `net`, `disbursed` et les\ntotaux qui en d\u00e9pendent valent `null` tant que les fiches ne sont pas ouvertes aux propri\u00e9taires.\n`outstanding` est le reste \u00e0 verser \u00e0 ce jour, quelle que soit la p\u00e9riode.\n\n`422` : jour manquant ou mal \u00e9crit, p\u00e9riode \u00e0 l'envers, qui finit apr\u00e8s aujourd'hui (jour du\nB\u00e9nin) ou de plus de trois ans.\n\n**Permission :** `view-own-payments`",
+                "summary": "Ce que rapportent tous ses tricycles sur une p\u00e9riode",
+                "tags": [
+                    "Finance \u2014 Propri\u00e9taire"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": true,
+                        "description": "Premier jour, `Y-m-d`.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-10-01"
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": true,
+                        "description": "Dernier jour, `Y-m-d`, au plus aujourd'hui.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-07"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnerEarningsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerEarningsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/owners/available-vehicles": {
             "get": {
                 "operationId": "v1.admin.owners.available-vehicles",
@@ -11456,6 +11503,29 @@
                 ],
                 "title": "DriverSubscriptionFinanceData"
             },
+            "EarningsBucketData": {
+                "type": "object",
+                "properties": {
+                    "start": {
+                        "type": "string"
+                    },
+                    "end": {
+                        "type": "string"
+                    },
+                    "amounts": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "start",
+                    "end",
+                    "amounts"
+                ],
+                "title": "EarningsBucketData"
+            },
             "EndInternalAssignmentData": {
                 "type": "object",
                 "properties": {
@@ -12077,6 +12147,189 @@
                     }
                 },
                 "title": "OwnerDisbursementsData"
+            },
+            "OwnerEarningsActivityData": {
+                "type": "object",
+                "properties": {
+                    "counted_days": {
+                        "type": "integer"
+                    },
+                    "agent_leave_days": {
+                        "type": "integer"
+                    },
+                    "immobilization_days": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "counted_days",
+                    "agent_leave_days",
+                    "immobilization_days"
+                ],
+                "title": "OwnerEarningsActivityData"
+            },
+            "OwnerEarningsData": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "granularity": {
+                        "type": "string"
+                    },
+                    "statements_visible": {
+                        "type": "boolean"
+                    },
+                    "first_start": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OwnerEarningsVehicleData"
+                        }
+                    },
+                    "collected": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EarningsBucketData"
+                        }
+                    },
+                    "disbursed": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/EarningsBucketData"
+                        }
+                    },
+                    "net": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/OwnerEarningsMonthData"
+                        }
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/OwnerEarningsTotalsData"
+                    },
+                    "activity": {
+                        "$ref": "#/components/schemas/OwnerEarningsActivityData"
+                    }
+                },
+                "required": [
+                    "from",
+                    "to",
+                    "granularity",
+                    "statements_visible",
+                    "vehicles",
+                    "collected",
+                    "totals",
+                    "activity"
+                ],
+                "title": "OwnerEarningsData"
+            },
+            "OwnerEarningsMonthData": {
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "string"
+                    },
+                    "amounts": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "is_estimate": {
+                        "type": "boolean"
+                    },
+                    "in_review": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "month",
+                    "amounts",
+                    "is_estimate",
+                    "in_review"
+                ],
+                "title": "OwnerEarningsMonthData"
+            },
+            "OwnerEarningsTotalsData": {
+                "type": "object",
+                "properties": {
+                    "collected": {
+                        "type": "number"
+                    },
+                    "collected_previous": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "pending_count": {
+                        "type": "integer"
+                    },
+                    "pending_amount": {
+                        "type": "number"
+                    },
+                    "charges_deducted": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "net_validated": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "disbursed": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "outstanding": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "collected",
+                    "pending_count",
+                    "pending_amount"
+                ],
+                "title": "OwnerEarningsTotalsData"
+            },
+            "OwnerEarningsVehicleData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number"
+                ],
+                "title": "OwnerEarningsVehicleData"
             },
             "OwnerPaymentListItemData": {
                 "type": "object",

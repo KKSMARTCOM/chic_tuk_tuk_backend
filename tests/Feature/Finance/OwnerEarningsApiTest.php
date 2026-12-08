@@ -2,13 +2,13 @@
 
 namespace Tests\Feature\Finance;
 
+use App\Domains\Finance\Domain\Models\OwnerDisbursement;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\OwnerDisbursement;
-use App\Models\Payment;
-use App\Models\RemunerationStatement;
-use App\Models\User;
-use App\Models\Vehicle;
-use App\Models\VehicleContract;
+use App\Domains\Identity\Domain\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
