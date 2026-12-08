@@ -1462,11 +1462,6 @@ driver_id: string;
 start_date: string;
 notes: string | null;
 };
-export type AssignableDriverData = {
-id: string;
-name: string | null;
-phone: string | null;
-};
 export type ContractDurationData = {
 months: number;
 total_amount: number;
@@ -1496,6 +1491,11 @@ pending: boolean;
 };
 export type EndInternalAssignmentData = {
 end_date: string;
+};
+export type InternalAssignmentCandidateData = {
+id: string;
+name: string | null;
+phone: string | null;
 };
 export type OwnerContractDetailData = {
 contract_months: number;
