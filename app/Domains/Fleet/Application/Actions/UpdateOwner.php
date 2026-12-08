@@ -3,8 +3,8 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Application\Data\UpdateOwnerData;
-use App\Domains\Fleet\Domain\ContractTerms;
-use App\Domains\Fleet\Domain\VehicleContractRules;
+use App\Domains\Fleet\Domain\Rules\ContractTerms;
+use App\Domains\Fleet\Domain\Rules\VehicleContractRules;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;

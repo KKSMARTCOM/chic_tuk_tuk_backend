@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Fleet;
 
-use App\Domains\Fleet\Domain\VehicleOwnerState;
+use App\Domains\Fleet\Domain\Rules\VehicleOwnerState;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use PHPUnit\Framework\TestCase;
 

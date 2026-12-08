@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Fleet;
 
-use App\Domains\Fleet\Domain\PreparationSteps;
+use App\Domains\Fleet\Domain\Rules\PreparationSteps;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Fleet\Domain\Models\Vehicle;

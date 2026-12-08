@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Fleet\Domain;
+namespace App\Domains\Fleet\Domain\Rules;
 
 use App\Models\Driver;
 use App\Models\DriverContract;

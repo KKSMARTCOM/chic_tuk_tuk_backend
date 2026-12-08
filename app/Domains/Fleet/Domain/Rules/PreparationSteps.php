@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Fleet\Domain;
+namespace App\Domains\Fleet\Domain\Rules;
 
 use App\Domains\Fleet\Domain\Models\PreparationStepTemplate;
 use App\Domains\Fleet\Domain\Models\VehicleContract;

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Actions;
 
-use App\Domains\Fleet\Domain\InternalAssignmentRules;
+use App\Domains\Fleet\Domain\Rules\InternalAssignmentRules;
 use App\Domains\Workforce\Application\Actions\SyncDriverAvailability;
 use App\Domains\Workforce\Domain\VehicleAssignmentRules;
 use App\Models\Driver;

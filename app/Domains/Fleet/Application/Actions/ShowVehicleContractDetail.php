@@ -13,7 +13,7 @@ use App\Domains\Fleet\Application\Data\AdminVehicleContractPartyData;
 use App\Domains\Fleet\Application\Data\VehiclePauseData;
 use App\Models\DriverContract;
 use App\Domains\Fleet\Application\Data\AdminPreparationData;
-use App\Domains\Fleet\Domain\PreparationSteps;
+use App\Domains\Fleet\Domain\Rules\PreparationSteps;
 use App\Domains\Fleet\Domain\Models\InternalAssignment;
 
 /**

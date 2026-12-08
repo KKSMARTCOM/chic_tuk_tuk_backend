@@ -4,7 +4,7 @@ namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Application\Data\UpdateVehicleContractSettingsData;
 use App\Domains\Fleet\Application\Data\VehicleContractSettingsData;
-use App\Domains\Fleet\Domain\ContractTerms;
+use App\Domains\Fleet\Domain\Rules\ContractTerms;
 use App\Domains\Fleet\Domain\Models\VehicleContractTerm;
 use Illuminate\Support\Facades\DB;
 

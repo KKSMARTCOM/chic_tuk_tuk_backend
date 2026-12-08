@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Domains\Fleet\Domain\PreparationSteps;
+use App\Domains\Fleet\Domain\Rules\PreparationSteps;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
 use Illuminate\Database\Eloquent\Factories\Factory;

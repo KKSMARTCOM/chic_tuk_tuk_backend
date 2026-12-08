@@ -5,7 +5,7 @@ namespace Tests\Feature\Fleet;
 use App\Domains\Fleet\Application\Actions\AttachPreparationProof;
 use App\Domains\Fleet\Application\Actions\RemovePreparationStep;
 use App\Domains\Fleet\Application\Actions\UpdatePreparationStep;
-use App\Domains\Fleet\Domain\PreparationSteps;
+use App\Domains\Fleet\Domain\Rules\PreparationSteps;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Identity\Domain\Models\User;

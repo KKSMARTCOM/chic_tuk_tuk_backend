@@ -4,7 +4,7 @@ namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Notification\Application\Notifier;
-use App\Domains\Fleet\Domain\PreparationSteps;
+use App\Domains\Fleet\Domain\Rules\PreparationSteps;
 use App\Models\Driver;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Carbon\Carbon;
