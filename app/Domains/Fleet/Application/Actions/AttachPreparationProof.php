@@ -3,8 +3,8 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Domain\PreparationSteps;
-use App\Models\VehicleContract;
-use App\Models\VehicleContractPreparationStep;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;

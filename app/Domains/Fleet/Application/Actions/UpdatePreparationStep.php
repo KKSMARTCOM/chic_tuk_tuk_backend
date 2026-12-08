@@ -4,8 +4,8 @@ namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Domain\PreparationSteps;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\VehicleContract;
-use App\Models\VehicleContractPreparationStep;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
 use Illuminate\Support\Facades\DB;
 
 /**

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Data;
 
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Data\BaseData;
 
 /** Le contrat en cours d'un véhicule, réduit à sa barre de progression dans la liste. */

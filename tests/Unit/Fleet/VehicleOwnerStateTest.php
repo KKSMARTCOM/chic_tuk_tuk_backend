@@ -3,7 +3,7 @@
 namespace Tests\Unit\Fleet;
 
 use App\Domains\Fleet\Domain\VehicleOwnerState;
-use App\Models\VehiclePause;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 use PHPUnit\Framework\TestCase;
 
 /** Les trois états d'un véhicule que le propriétaire lit (maquette). */

@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\PreparationStepTemplate;
+use App\Domains\Fleet\Domain\Models\PreparationStepTemplate;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<PreparationStepTemplate> */

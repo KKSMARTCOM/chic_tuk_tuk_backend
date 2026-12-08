@@ -4,7 +4,7 @@ namespace App\Domains\Finance\Domain\Models;
 
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Models\DriverContract;
 use App\Shared\Domain\HasUuid;
 use Database\Factories\PaymentFactory;

@@ -8,8 +8,8 @@ use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
 use App\Domains\Workforce\Domain\VehicleAssignmentRules;
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\Vehicle;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 
 /**
  * Renouvelle le contrat d'un agent — ex-`DriverService::createRenewalContract()`, déplacé

@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Traits\HasUuid;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

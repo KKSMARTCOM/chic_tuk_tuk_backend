@@ -14,7 +14,7 @@ use App\Domains\Fleet\Application\Data\VehiclePauseData;
 use App\Models\DriverContract;
 use App\Domains\Fleet\Application\Data\AdminPreparationData;
 use App\Domains\Fleet\Domain\PreparationSteps;
-use App\Models\InternalAssignment;
+use App\Domains\Fleet\Domain\Models\InternalAssignment;
 
 /**
  * La fiche d'un contrat propriétaire-véhicule — ex-Admin\VehicleContractController::show().

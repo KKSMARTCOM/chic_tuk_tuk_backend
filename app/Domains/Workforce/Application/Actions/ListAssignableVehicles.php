@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Fleet\Application\Data\AdminAvailableVehicleData;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 
 /**
  * Les véhicules vers lesquels déplacer un contrat agent : actifs, sous contrat véhicule

@@ -4,7 +4,7 @@ namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Application\Data\PreparationStepSettingsData;
 use App\Domains\Fleet\Application\Data\UpdatePreparationStepSettingsData;
-use App\Models\PreparationStepTemplate;
+use App\Domains\Fleet\Domain\Models\PreparationStepTemplate;
 use Illuminate\Support\Facades\DB;
 
 /**

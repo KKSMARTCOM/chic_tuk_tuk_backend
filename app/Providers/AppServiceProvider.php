@@ -59,9 +59,9 @@ class AppServiceProvider extends ServiceProvider
         'testimonial'      => \App\Models\Testimonial::class,
         'tourist_circuit'  => \App\Models\TouristCircuit::class,
         'user'             => \App\Domains\Identity\Domain\Models\User::class,
-        'vehicle'          => \App\Models\Vehicle::class,
-        'vehicle_contract' => \App\Models\VehicleContract::class,
-        'vehicle_pause'    => \App\Models\VehiclePause::class,
+        'vehicle'          => \App\Domains\Fleet\Domain\Models\Vehicle::class,
+        'vehicle_contract' => \App\Domains\Fleet\Domain\Models\VehicleContract::class,
+        'vehicle_pause'    => \App\Domains\Fleet\Domain\Models\VehiclePause::class,
         'zone'             => \App\Domains\Booking\Domain\Models\Zone::class,
     ];
 

@@ -4,7 +4,7 @@ namespace App\Domains\Workforce\Domain;
 
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Http\ApiException;
 
 /**

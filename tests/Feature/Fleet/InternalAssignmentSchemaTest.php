@@ -3,8 +3,8 @@
 namespace Tests\Feature\Fleet;
 
 use App\Models\Driver;
-use App\Models\InternalAssignment;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\InternalAssignment;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

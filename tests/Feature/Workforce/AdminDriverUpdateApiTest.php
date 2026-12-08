@@ -6,9 +6,9 @@ use App\Domains\Identity\Domain\Enums\Profil;
 use App\Models\Driver;
 use App\Models\DriverContract;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\Vehicle;
-use App\Models\VehicleContract;
-use App\Models\VehiclePause;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -374,7 +374,7 @@ class AdminDriverUpdateApiTest extends TestCase
         $owner = $this->owner();
         $vehicle = Vehicle::factory()->create(['owner_id' => $owner->id]);
         $vehicleContract = VehicleContract::factory()->forVehicle($vehicle)->create();
-        \App\Models\InternalAssignment::factory()->create([
+        \App\Domains\Fleet\Domain\Models\InternalAssignment::factory()->create([
             'vehicle_contract_id' => $vehicleContract->id,
             'driver_id' => $driver->id,
             'start_date' => now()->subDays(10)->toDateString(),

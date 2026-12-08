@@ -4,8 +4,8 @@ namespace Tests\Feature\Fleet;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\VehicleContractChargeDefaults;
-use App\Models\VehicleContractTerm;
+use App\Domains\Fleet\Domain\Models\VehicleContractChargeDefaults;
+use App\Domains\Fleet\Domain\Models\VehicleContractTerm;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;

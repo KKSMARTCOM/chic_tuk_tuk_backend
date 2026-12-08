@@ -4,7 +4,7 @@ namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Carbon\Carbon;
 
 /**

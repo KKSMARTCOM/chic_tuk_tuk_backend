@@ -4,7 +4,7 @@ namespace Database\Factories;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

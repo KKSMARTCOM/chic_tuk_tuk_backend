@@ -9,7 +9,7 @@ use App\Domains\Finance\Domain\Rules\ContractMonthFigures;
 use App\Domains\Finance\Domain\Rules\StatementFigures;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 

@@ -9,7 +9,7 @@ use App\Domains\Fleet\Application\Actions\ListVehicles;
 use App\Domains\Fleet\Application\Actions\ShowVehicleDetail;
 use App\Domains\Fleet\Application\Actions\UpdateVehicle;
 use App\Domains\Fleet\Application\Data\SaveVehicleData;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;

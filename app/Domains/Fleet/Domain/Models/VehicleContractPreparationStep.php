@@ -1,9 +1,11 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Fleet\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
+use Database\Factories\VehicleContractPreparationStepFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -11,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
  * Une étape de préparation d'un contrat (2026-10-20) : copiée de la liste par
  * défaut, puis ajustée pour ce véhicule. `done_on` est la date choisie par l'admin.
  */
+#[UseFactory(VehicleContractPreparationStepFactory::class)]
 class VehicleContractPreparationStep extends Model
 {
     use HasFactory, HasUuid;

@@ -4,7 +4,7 @@ namespace App\Domains\Fleet\Domain;
 
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 
 /** Les gardes de l'affectation interne (2026-10-09). */

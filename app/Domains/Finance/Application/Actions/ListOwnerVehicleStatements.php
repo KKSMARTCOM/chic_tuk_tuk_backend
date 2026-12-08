@@ -4,7 +4,7 @@ namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Application\Data\OwnerStatementData;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 /** Les fiches validées d'un véhicule du propriétaire, la plus récente d'abord (2026-09-30). */

@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Notification\Application\Notifier;
-use App\Models\VehiclePause;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 use Illuminate\Support\Facades\DB;
 
 /**

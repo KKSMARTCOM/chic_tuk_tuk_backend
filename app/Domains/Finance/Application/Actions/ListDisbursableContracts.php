@@ -6,7 +6,7 @@ use App\Domains\Finance\Application\Data\DisbursableContractData;
 use App\Domains\Finance\Application\Data\DisbursableContractsData;
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 
 /**
  * Les contrats propriétaires à qui verser, pour l'ajout d'un paiement (essai staging du

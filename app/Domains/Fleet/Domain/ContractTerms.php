@@ -2,8 +2,8 @@
 
 namespace App\Domains\Fleet\Domain;
 
-use App\Models\VehicleContractChargeDefaults;
-use App\Models\VehicleContractTerm;
+use App\Domains\Fleet\Domain\Models\VehicleContractChargeDefaults;
+use App\Domains\Fleet\Domain\Models\VehicleContractTerm;
 use Illuminate\Validation\ValidationException;
 
 /**

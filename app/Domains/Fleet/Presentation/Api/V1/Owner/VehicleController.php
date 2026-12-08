@@ -7,7 +7,7 @@ use App\Domains\Finance\Application\Actions\ListOwnerVehiclePayments;
 use App\Domains\Fleet\Application\Actions\ListOwnerVehicles;
 use App\Domains\Fleet\Application\Data\OwnerVehicleDetailData;
 use App\Domains\Fleet\Application\Data\OwnerVehiclePausesData;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;
@@ -58,7 +58,7 @@ final class VehicleController
                 ? $contract->preparationSteps()->whereKey($stepId)->whereNotNull('proof_path')->first()
                 : null;
             if (! $step || ! \Illuminate\Support\Facades\Storage::disk('local')->exists($step->proof_path)) {
-                throw (new ModelNotFoundException)->setModel(\App\Models\VehicleContractPreparationStep::class);
+                throw (new ModelNotFoundException)->setModel(\App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep::class);
             }
 
             return \Illuminate\Support\Facades\Storage::disk('local')->download($step->proof_path, $step->proof_original_name ?? 'preuve');

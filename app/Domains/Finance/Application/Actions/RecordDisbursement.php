@@ -4,7 +4,7 @@ namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;

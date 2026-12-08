@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Domains\Identity\Domain\Models\User;
 use App\Traits\HasUuid;
 use Carbon\Carbon;

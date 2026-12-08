@@ -3,10 +3,10 @@
 namespace Tests\Feature\Fleet;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\InternalAssignment;
+use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\Vehicle;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Spatie\Permission\Models\Permission;

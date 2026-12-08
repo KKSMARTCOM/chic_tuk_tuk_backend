@@ -4,7 +4,7 @@ namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Fleet\Application\Actions\CancelPause;
 use App\Models\DriverContract;
-use App\Models\VehiclePause;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 
 /**
  * Défait ce que la fin d'un contrat agent a fait au véhicule et à l'agent (2026-10-21) : la pause

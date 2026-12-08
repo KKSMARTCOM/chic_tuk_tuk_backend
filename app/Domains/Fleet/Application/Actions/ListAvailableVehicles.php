@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Application\Data\AdminAvailableVehicleData;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 
 /**
  * Les véhicules qu'on peut rattacher à un propriétaire — ex-`$availableVehicles` de

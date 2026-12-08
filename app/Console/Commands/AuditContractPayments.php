@@ -3,7 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Domains\Finance\Application\ContractPaymentAnomalies;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Collection;

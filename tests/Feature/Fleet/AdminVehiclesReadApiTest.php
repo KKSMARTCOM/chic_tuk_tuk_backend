@@ -8,9 +8,9 @@ use App\Models\DriverContract;
 use App\Models\LeaveRequest;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\Vehicle;
-use App\Models\VehicleContract;
-use App\Models\VehiclePause;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -261,7 +261,7 @@ class AdminVehiclesReadApiTest extends TestCase
         $token = $this->login(['view-vehicles']);
         $vehicle = Vehicle::factory()->create(['owner_id' => $this->owner()->id]);
         $contract = VehicleContract::factory()->forVehicle($vehicle)->create(['status' => 'pending', 'start_date' => null]);
-        $assignment = \App\Models\InternalAssignment::factory()->for($contract, 'vehicleContract')->create(['start_date' => '2026-10-05']);
+        $assignment = \App\Domains\Fleet\Domain\Models\InternalAssignment::factory()->for($contract, 'vehicleContract')->create(['start_date' => '2026-10-05']);
 
         $this->asBearer($token)->getJson("/api/v1/admin/vehicles/{$vehicle->id}")
             ->assertOk()

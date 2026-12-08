@@ -14,7 +14,7 @@ use App\Domains\Fleet\Application\Actions\UpdateVehicleContract;
 use App\Domains\Fleet\Application\Data\CreateVehicleContractData;
 use App\Domains\Fleet\Application\Data\UpdateInvestedAmountData;
 use App\Domains\Fleet\Application\Data\UpdateVehicleContractData;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;

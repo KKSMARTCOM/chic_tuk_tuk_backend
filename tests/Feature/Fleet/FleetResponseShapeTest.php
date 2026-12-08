@@ -2,15 +2,15 @@
 
 namespace Tests\Feature\Fleet;
 
+use App\Domains\Fleet\Domain\Models\InternalAssignment;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\InternalAssignment;
-use App\Models\Vehicle;
-use App\Models\VehicleContract;
-use App\Models\VehicleContractPreparationStep;
-use App\Models\VehiclePause;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Testing\TestResponse;
 use Kreait\Firebase\Contract\Messaging;
 use Mockery;
 use Tests\Concerns\AssertsResponseSnapshots;
@@ -164,9 +165,9 @@ class FleetResponseShapeTest extends TestCase
 
     public function test_proprietaires(): void
     {
-        $this->snapshot(self::DIR, 'owners-index', $this->admin()->getJson('/api/v1/admin/owners'));
-        $this->snapshot(self::DIR, 'owners-index-active', $this->admin()->getJson('/api/v1/admin/owners?filter[is_active]=1&sort=name'));
-        $this->snapshot(self::DIR, 'owners-index-page-2', $this->admin()->getJson('/api/v1/admin/owners?page=2&per_page=1'));
+        $this->snapshot(self::DIR, 'owners-index', $this->ownerVehiclesSorted($this->admin()->getJson('/api/v1/admin/owners')));
+        $this->snapshot(self::DIR, 'owners-index-active', $this->ownerVehiclesSorted($this->admin()->getJson('/api/v1/admin/owners?filter[is_active]=1&sort=name')));
+        $this->snapshot(self::DIR, 'owners-index-page-2', $this->ownerVehiclesSorted($this->admin()->getJson('/api/v1/admin/owners?page=2&per_page=1')));
         $this->snapshot(self::DIR, 'owners-available-vehicles', $this->admin()->getJson('/api/v1/admin/owners/available-vehicles'));
         $this->snapshot(self::DIR, 'owners-available-vehicles-for-paul', $this->admin()->getJson("/api/v1/admin/owners/available-vehicles?owner_id={$this->paul->id}"));
         $this->snapshot(self::DIR, 'owners-show', $this->admin()->getJson("/api/v1/admin/owners/{$this->paul->id}"));
@@ -371,6 +372,21 @@ class FleetResponseShapeTest extends TestCase
     private function contract(Vehicle $vehicle, array $overrides): VehicleContract
     {
         return VehicleContract::factory()->forVehicle($vehicle)->create($overrides);
+    }
+
+    /**
+     * Les véhicules d'un propriétaire dans la liste n'ont pas d'ordre (relation sans `orderBy`,
+     * avant comme après le rangement) : PostgreSQL les rend dans l'ordre physique des lignes,
+     * qui dépend des tests passés avant. Triés ici par immatriculation, pour ces seuls instantanés.
+     */
+    private function ownerVehiclesSorted(TestResponse $response): TestResponse
+    {
+        $body = $response->json();
+        foreach ($body['owners'] as &$owner) {
+            usort($owner['vehicles'], fn (array $a, array $b) => strcmp($a['vehicle_number'], $b['vehicle_number']));
+        }
+
+        return TestResponse::fromBaseResponse(response()->json($body, $response->status()));
     }
 
     /** Voir NotificationsApiTest : le garde mémorise l'utilisateur entre deux requêtes. */

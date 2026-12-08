@@ -3,10 +3,10 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Models\DriverContract;
-use App\Models\InternalAssignment;
+use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Models\LeaveRequest;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;

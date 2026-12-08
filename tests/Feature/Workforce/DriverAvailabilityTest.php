@@ -7,7 +7,7 @@ use App\Domains\Workforce\Application\Actions\EndLeave;
 use App\Domains\Workforce\Application\Actions\SyncDriverAvailability;
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\InternalAssignment;
+use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Models\LeaveRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

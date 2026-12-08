@@ -12,7 +12,7 @@ use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Domains\Fleet\Application\Actions\AttachPreparationProof;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiDocs\BodyFromRules;
 use App\Shared\Http\ApiDocs\FileResponse;
 use App\Shared\Http\GuardsInternalFailures;

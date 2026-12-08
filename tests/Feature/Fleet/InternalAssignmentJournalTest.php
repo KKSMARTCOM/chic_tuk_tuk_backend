@@ -4,11 +4,11 @@ namespace Tests\Feature\Fleet;
 
 use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
 use App\Models\Driver;
-use App\Models\InternalAssignment;
+use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\Vehicle;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;

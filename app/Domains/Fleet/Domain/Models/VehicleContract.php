@@ -1,16 +1,21 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Fleet\Domain\Models;
 
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;
-use App\Traits\HasUuid;
+use App\Models\DriverContract;
+use App\Models\LeaveRequest;
+use App\Shared\Domain\HasUuid;
 use Carbon\Carbon;
+use Database\Factories\VehicleContractFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[UseFactory(VehicleContractFactory::class)]
 class VehicleContract extends Model
 {
     use HasUuid, HasFactory;

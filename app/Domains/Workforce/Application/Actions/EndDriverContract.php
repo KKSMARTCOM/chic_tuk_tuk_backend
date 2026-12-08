@@ -7,7 +7,7 @@ use App\Domains\Notification\Application\Notifier;
 use App\Domains\Workforce\Application\Data\EndDriverContractData;
 use App\Models\DriverContract;
 use App\Models\LeaveRequest;
-use App\Models\VehiclePause;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;

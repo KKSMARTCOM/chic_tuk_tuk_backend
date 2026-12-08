@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Domain\Rules;
 
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 
 /**
  * Les deux totaux qui terminent un contrat propriétaire (2026-10-12) : le revenu

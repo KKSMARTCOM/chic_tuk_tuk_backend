@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Data;
 
-use App\Models\PreparationStepTemplate;
+use App\Domains\Fleet\Domain\Models\PreparationStepTemplate;
 use App\Shared\Data\BaseData;
 
 /** Une étape de la liste par défaut (2026-10-20). */

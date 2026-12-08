@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Domain;
 
-use App\Models\VehiclePause;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 
 /**
  * L'état d'un véhicule pour son propriétaire : Actif, En pause, ou Immobilisé — en attente

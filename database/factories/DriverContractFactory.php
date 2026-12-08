@@ -4,8 +4,8 @@ namespace Database\Factories;
 
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\Vehicle;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

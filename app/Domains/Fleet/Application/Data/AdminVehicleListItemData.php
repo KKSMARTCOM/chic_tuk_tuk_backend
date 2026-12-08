@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Data;
 
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 

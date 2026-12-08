@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Data;
 
 use App\Models\DriverContract;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Data\BaseData;
 
 /** Le cadre « Contrat véhicule actif » du dossier agent — null si l'agent n'a aucun contrat actif. */

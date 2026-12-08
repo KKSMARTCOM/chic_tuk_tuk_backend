@@ -4,7 +4,7 @@ namespace Tests\Feature\Fleet;
 
 use App\Domains\Fleet\Application\Actions\CreateAgentLeavePause;
 use App\Models\DriverContract;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Kreait\Firebase\Contract\Messaging;
 use Mockery;

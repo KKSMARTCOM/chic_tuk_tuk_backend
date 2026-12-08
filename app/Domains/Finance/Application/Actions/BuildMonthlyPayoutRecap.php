@@ -6,7 +6,7 @@ use App\Domains\Finance\Application\Data\MonthlyPayoutData;
 use App\Domains\Finance\Domain\Rules\ContractMonthCalculator;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Support\Collection;
 
 /**

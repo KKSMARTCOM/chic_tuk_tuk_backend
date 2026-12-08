@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Data;
 
 use App\Domains\Fleet\Domain\PreparationSteps;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Data\BaseData;
 
 /** La réponse des écritures sur les étapes : la liste à jour et ce qu'on peut encore en faire. */

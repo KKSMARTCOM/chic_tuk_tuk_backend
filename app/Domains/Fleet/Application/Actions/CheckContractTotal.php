@@ -2,8 +2,8 @@
 
 namespace App\Domains\Fleet\Application\Actions;
 
-use App\Models\VehicleContract;
-use App\Models\VehicleContractTerm;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContractTerm;
 use App\Shared\Http\ApiException;
 
 /**

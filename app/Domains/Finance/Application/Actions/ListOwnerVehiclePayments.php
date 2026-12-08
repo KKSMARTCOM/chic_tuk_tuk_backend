@@ -6,7 +6,7 @@ use App\Domains\Finance\Application\Data\OwnerPaymentListItemData;
 use App\Domains\Finance\Application\Data\OwnerPaymentListPageData;
 use App\Domains\Finance\Application\Data\OwnerPaymentTotalsData;
 use App\Domains\Finance\Domain\Models\Payment;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;
 use Illuminate\Database\Eloquent\Builder;

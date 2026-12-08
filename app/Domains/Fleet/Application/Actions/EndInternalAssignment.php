@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Workforce\Application\Actions\SyncDriverAvailability;
-use App\Models\InternalAssignment;
+use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;

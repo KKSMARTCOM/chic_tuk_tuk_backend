@@ -1,12 +1,16 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Fleet\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
-use App\Traits\HasUuid;
+use App\Models\DriverContract;
+use App\Shared\Domain\HasUuid;
+use Database\Factories\VehicleFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[UseFactory(VehicleFactory::class)]
 class Vehicle extends Model
 {
     use HasUuid, HasFactory;

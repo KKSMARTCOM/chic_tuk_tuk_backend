@@ -6,7 +6,7 @@ use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Notification\Application\Notifier;
 use App\Domains\Fleet\Domain\PreparationSteps;
 use App\Models\Driver;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

@@ -4,9 +4,9 @@ namespace Tests\Feature\Fleet;
 
 use App\Domains\Fleet\Domain\PreparationSteps;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\PreparationStepTemplate;
+use App\Domains\Fleet\Domain\Models\PreparationStepTemplate;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;

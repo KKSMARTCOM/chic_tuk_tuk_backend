@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Data;
 
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Data\BaseData;
 
 /** Le contrat propriétaire-véhicule ACTIF d'un véhicule, sur la fiche du propriétaire. */

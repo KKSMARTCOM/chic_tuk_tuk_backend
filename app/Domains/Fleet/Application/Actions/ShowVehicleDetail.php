@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Application\Data\AdminVehicleDetailData;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 
 /** La fiche d'un véhicule — ex-Admin\VehicleController::show(). */
 final class ShowVehicleDetail

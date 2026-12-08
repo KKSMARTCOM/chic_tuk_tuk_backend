@@ -3,8 +3,8 @@
 namespace Tests\Feature\Fleet;
 
 use App\Domains\Fleet\Domain\PreparationSteps;
-use App\Models\PreparationStepTemplate;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\PreparationStepTemplate;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

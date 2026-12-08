@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Data;
 
-use App\Models\VehicleContractPreparationStep;
+use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
 use App\Shared\Data\BaseData;
 
 /** Une étape de préparation vue par le propriétaire : ni auteur, ni montant (2026-10-20). */

@@ -3,7 +3,7 @@
 namespace Tests\Unit\Finance;
 
 use App\Domains\Finance\Domain\Rules\ContractTargets;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use PHPUnit\Framework\TestCase;
 
 class ContractTargetsTest extends TestCase

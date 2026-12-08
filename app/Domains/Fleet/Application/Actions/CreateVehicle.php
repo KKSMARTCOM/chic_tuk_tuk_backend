@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Application\Data\SaveVehicleData;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 use Illuminate\Support\Facades\DB;
 
 /** Créer un véhicule — ex-Admin\VehicleController::store(). */

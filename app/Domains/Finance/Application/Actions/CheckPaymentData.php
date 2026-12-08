@@ -6,7 +6,7 @@ use App\Domains\Finance\Domain\Models\Commission;
 use App\Models\Driver;
 use App\Models\DriverContract;
 use App\Domains\Finance\Domain\Models\Payment;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 
 /**

@@ -6,7 +6,7 @@ use App\Domains\Fleet\Application\Data\OwnerContractDetailData;
 use App\Domains\Fleet\Application\Data\OwnerContractSummaryData;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

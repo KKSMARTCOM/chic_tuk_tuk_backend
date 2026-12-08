@@ -3,8 +3,8 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Domain\PreparationSteps;
-use App\Models\VehicleContract;
-use App\Models\VehicleContractPreparationStep;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
 use Illuminate\Support\Facades\DB;
 
 /** Une étape propre au véhicule, rangée juste avant l'arrivée du premier agent (2026-10-20). */

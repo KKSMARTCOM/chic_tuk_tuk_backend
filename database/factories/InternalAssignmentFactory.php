@@ -3,8 +3,8 @@
 namespace Database\Factories;
 
 use App\Models\Driver;
-use App\Models\InternalAssignment;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\InternalAssignment;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /** @extends Factory<InternalAssignment> */

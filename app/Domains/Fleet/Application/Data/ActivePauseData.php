@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Data;
 
-use App\Models\VehiclePause;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Shared\Data\BaseData;
 use App\Domains\Fleet\Domain\Enums\VehiclePauseReason;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;

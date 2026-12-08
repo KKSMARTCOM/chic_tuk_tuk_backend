@@ -7,7 +7,7 @@ use App\Domains\Finance\Application\Data\OwnerDisbursementData;
 use App\Domains\Finance\Application\Data\OwnerDisbursementsData;
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 
 /**
  * Les versements d'un véhicule, côté propriétaire (2026-10-22). La portée passe par le

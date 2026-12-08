@@ -5,9 +5,9 @@ namespace App\Domains\Fleet\Application\Actions;
 use App\Domains\Fleet\Application\Data\CreateVehicleContractData;
 use App\Domains\Fleet\Domain\ContractTerms;
 use App\Domains\Fleet\Domain\VehicleContractRules;
-use App\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\PreparationSteps;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Support\Facades\DB;
 
 /** Créer le contrat d'un véhicule — ex-Admin\VehicleContractController::store(). */

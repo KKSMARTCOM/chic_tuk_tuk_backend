@@ -6,7 +6,7 @@ use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Application\Data\ContractPaymentGenerationData;
 use App\Models\DriverContract;
 use App\Domains\Finance\Domain\Models\Payment;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;

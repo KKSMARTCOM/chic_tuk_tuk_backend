@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Data;
 
-use App\Models\VehicleContractTerm;
+use App\Domains\Fleet\Domain\Models\VehicleContractTerm;
 use App\Shared\Data\BaseData;
 
 /** Une durée de contrat véhicule et ses montants, telle que l'écran de réglages l'affiche. */

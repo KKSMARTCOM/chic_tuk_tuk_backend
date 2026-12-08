@@ -5,10 +5,10 @@ namespace App\Domains\Notification\Application;
 use App\Models\Announcement;
 use App\Models\LeaveRequest;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\VehicleContract;
-use App\Models\Vehicle;
-use App\Models\VehicleContractPreparationStep;
-use App\Models\VehiclePause;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 
 /**
  * Qui est prévenu de quoi — la table de routage des notifications.

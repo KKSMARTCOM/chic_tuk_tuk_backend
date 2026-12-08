@@ -3,8 +3,8 @@
 namespace App\Domains\Fleet\Application\Data;
 
 use App\Models\LeaveRequest;
-use App\Models\Vehicle;
-use App\Models\VehiclePause;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Shared\Data\BaseData;
 use App\Domains\Fleet\Domain\Enums\VehiclePauseReason;
 use Carbon\Carbon;

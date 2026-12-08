@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Domain\Rules;
 
 use App\Models\LeaveRequest;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 

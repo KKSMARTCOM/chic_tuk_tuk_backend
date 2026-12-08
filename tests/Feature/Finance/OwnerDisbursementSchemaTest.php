@@ -4,7 +4,7 @@ namespace Tests\Feature\Finance;
 
 use App\Domains\Fleet\Application\Actions\DeleteVehicleContract;
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;
 use Illuminate\Database\QueryException;

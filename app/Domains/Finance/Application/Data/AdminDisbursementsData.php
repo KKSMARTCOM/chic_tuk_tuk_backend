@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Data;
 
 use App\Domains\Finance\Application\Actions\BuildDisbursementSummary;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Data\BaseData;
 
 /** Les versements d'un contrat et ses trois chiffres, rendus par chaque route admin. */

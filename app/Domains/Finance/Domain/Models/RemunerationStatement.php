@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Domain\HasUuid;
 use Database\Factories\RemunerationStatementFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
