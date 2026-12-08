@@ -151,30 +151,15 @@ Voir `app/Domains/Booking/CARTE.md` (colonnes, accesseurs, `isVisibleToDriver`).
 - Relations : driverContracts(), activeDriverContract(), currentVehicle()
 - Colonnes : failed_login_attempts, locked_until, last_failed_login (sur User)
 
-### Vehicle
+### Vehicle, VehicleContract, VehiclePause
 
-- Relations : owner(), vehicleContracts(), activeVehicleContract(),
-  driverContracts(), activeDriverContract(), pauses(), activePause()
-- Méthode : isOnPause(), total_pause_days (accessor)
-
-### VehicleContract
-
-- Colonnes : total_amount, monthly_payment, contract_months,
-  unlimited_internet, spotify_premium, manager_remuneration,
-  daily_amount, daily_tax (figés à la création, voir « Les réglages »),
-  status (active/completed/cancelled)
-- Accessors : total_paid, remaining_amount, surplus, progress_percentage, daily_net_amount
+Voir `app/Domains/Fleet/CARTE.md`.
 
 ### DriverContract
 
 - Relations : driver(), vehicle(), vehicleContract(), leaveRequests(), payments(), vehiclePauses()
 - Accessors : months_elapsed, accrued_leave_days, used_leave_days, available_leave_days, total_paid
 - Méthode : isActive()
-
-### VehiclePause
-
-- reason_type : agent_leave | agent_change | technical | accident | legal | other
-- is_auto : true si créée automatiquement par pause agent
 
 ### Payment
 
@@ -293,8 +278,7 @@ Routes existantes : `GET /api/v1/health`, `GET /api/v1/public/pricing/quote`,
 `POST /api/v1/auth/logout`, `GET /api/v1/auth/me`, `POST /api/v1/auth/password`,
 `POST /api/v1/auth/password/forgot`, `POST /api/v1/auth/password/reset`.
 
-**Espace propriétaire** (`routes/api/v1/owner.php`) : des lectures seulement, sous
-`['token.fresh', 'auth:sanctum', 'abilities:owner']` + `permission:view-own-*`.
+**Espace propriétaire** (`routes/api/v1/owner.php`) : voir `app/Domains/Fleet/CARTE.md`.
 
 **Espace administration** (`routes/api/v1/admin.php`), sous
 `['token.fresh', 'auth:sanctum', 'abilities:admin']` + une permission par route :
@@ -302,88 +286,8 @@ Routes existantes : `GET /api/v1/health`, `GET /api/v1/public/pricing/quote`,
 `GET /admin/leaves/{driver}` (`view-leaves`), `GET /admin/leave-requests`
 (`view-leave-requests`).
 
-**Les propriétaires** (`/admin/owners*`, domaine `Fleet`) — liste, fiche, véhicules
-disponibles, création, édition, statut, mot de passe, suppression. ⚠️ Le Blade
-`/admin/owners` n'exigeait AUCUNE permission : **`view-owners`, `create-owners`,
-`edit-owners` et `delete-owners` ont été ajoutées au catalogue le 2026-09-25** —
-`admin` les reçoit par calcul, `utilisateur` reçoit toutes sauf `delete-owners`. **Rejouer le
-seeder après déploiement.** Les écritures passent par `OwnerService` et `UserService`,
-partagés avec le Blade. Trois règles décidées le même jour :
-
-- ⚠️ **Rattacher un véhicule qui a déjà un propriétaire est un TRANSFERT à confirmer**
-  (`confirm_transfer`), à la création comme à l'édition. Sans confirmation :
-  `409 VEHICLE_TRANSFER_UNCONFIRMED`, avec `current_owner_name`. Un véhicule sous contrat
-  propriétaire-véhicule en cours ne se transfère jamais (`VEHICLE_UNDER_CONTRACT`). Le
-  Blade transférait en silence à la création ; n'envoyant jamais la confirmation, il
-  refuse désormais dans les deux écrans.
-- ⚠️ **Un propriétaire qui a un véhicule ou un contrat véhicule, même terminé, ne se
-  supprime pas** (`OWNER_NOT_DELETABLE`, dans `UserService::delete()`). Les clés
-  étrangères sont en cascade : la suppression effaçait ses véhicules et tout leur
-  historique.
-- Un véhicule conduit par un agent (contrat agent actif) est en lecture seule sur la
-  fiche : `OwnerService::update()` ignore ce qu'on lui envoie pour lui.
-
-**Le dossier d'un propriétaire** (2026-11-04, spec `docs/specs/2026-11-04-dossier-proprietaire-design.md`) :
-`GET /admin/owners/{owner}/dossier` (`view-owners`, `ShowOwnerDossier`) rend en un appel ses chiffres
-(`BuildDisbursementSummary` sur tous ses contrats, `null` sans `view-disbursements` ; reste à percevoir des contrats en attente et en cours),
-ses véhicules avec l'état de l'espace propriétaire (`OwnerVehicleSummaryData::ownerState`, plus
-`no_contract` et `inactive`) et leurs contrats, puis — `null` sans leur permission — ses 5 dernières fiches,
-10 derniers versements, 10 derniers paiements qui lui reviennent (`forOwner`) et 5 dernières lignes du
-journal. `GET /admin/owners/{owner}` reste celui du formulaire. La liste des paiements accepte
-`filter[owner_id]` (même règle que `total_paid`) ; les lignes de fiches portent `owner_id`, `vehicle_id`,
-`vehicle_contract_id`, le détail `owner_id`, et la liste des véhicules l'`id` du contrat.
-
-**Les véhicules et leurs pauses** (`/admin/vehicles*`, domaine `Fleet`) — liste, fiche,
-création, modification, suppression. ⚠️ Statut et pauses véhicule ne s'écrivent plus à la main
-depuis le 2026-10-21 (voir « L'état d'un véhicule et de son agent ») : les règles ci-dessous sur
-les pauses manuelles ne valent plus que pour l'historique. Décidé le 2026-09-25 :
-
-- ⚠️ **Un véhicule qui a un contrat, véhicule ou agent, même terminé, ne se supprime pas**
-  (`VEHICLE_NOT_DELETABLE`, `VehicleService::delete()`) : la cascade effaçait tout son
-  historique. Seul un agent actif l'empêchait.
-- ⚠️ **Seule une pause MANUELLE s'annule** (`cancelManualPause()`,
-  `VEHICLE_PAUSE_AUTOMATIC` sinon) ; une pause automatique suit la pause de l'agent.
-- Une pause ne désactive le véhicule que si elle couvre aujourd'hui, comme les pauses
-  automatiques. Avant, une pause posée avec une date de fin passée le laissait inactif
-  pour de bon — `activePause` ne voit que les pauses sans date de fin.
-- Les routes Blade de la ressource `vehicles` ont chacune leur permission ; elles
-  n'exigeaient que `view-vehicles`, écritures comprises.
-
-`GET /admin/vehicle-contracts/defaults` sert les durées proposées, leur montant total et
-les trois charges par défaut, tirés des réglages (`vehicle_contract_terms`,
-`vehicle_contract_charge_defaults`). Le front ne les recopie plus.
-
-**Les contrats propriétaire-véhicule** — affichés « **Contrats propriétaires** » dans
-l'administration depuis le 2026-10-05 (menu, écrans, messages de l'API, libellés du journal ;
-les noms techniques `vehicle-contracts`, `VehicleContract` ne changent pas, et les lignes déjà
-écrites du journal gardent leur phrase) — (`/admin/vehicle-contracts*`, domaine `Fleet`, F3)
-— liste, fiche, création (depuis la fiche d'un véhicule), modification, suppression, par
-`VehicleContractService`, partagé avec le Blade. Décidé le 2026-09-26 :
-
-- ⚠️ **`manage-contracts` est découpée en `view-contracts`, `create-contracts`,
-  `edit-contracts` et `delete-contracts`**, pour l'API comme pour les routes Blade des
-  contrats véhicule. `admin` les reçoit par calcul, `utilisateur` toutes sauf
-  `delete-contracts`. `manage-contracts` a quitté le catalogue avec F4, les contrats
-  agents étant passés aux mêmes quatre permissions. **Rejouer le seeder après
-  déploiement.**
-- ⚠️ **Un contrat actif, ou qui a un contrat agent, un paiement ou une pause véhicule,
-  même terminé, ne se supprime pas** (`VEHICLE_CONTRACT_ACTIVE`,
-  `VEHICLE_CONTRACT_NOT_DELETABLE`) : la cascade effaçait contrats agents et pauses, et
-  détachait les paiements.
-- ⚠️ **Supprimer un contrat ne touche plus au véhicule** : le Blade remettait
-  `vehicles.owner_id` à null, même quand le véhicule avait changé de propriétaire depuis.
-- **Un véhicule n'a jamais deux contrats actifs** (`VEHICLE_HAS_ACTIVE_CONTRACT`), à la
-  création, à la réactivation comme au changement de véhicule ; et pas de contrat sur un
-  véhicule sans propriétaire (`VEHICLE_HAS_NO_OWNER` — c'était une erreur 500).
-- Un contrat dont le véhicule a un agent actif ne se modifie pas
-  (`VEHICLE_CONTRACT_HAS_ACTIVE_DRIVER`, règle d'origine) ; la liste l'annonce par
-  `is_editable`, et `is_deletable` fait de même pour la suppression.
-
-Corrigés au passage : la modification effaçait la date de fin (le contrôleur lisait un
-`end_date` jamais validé) ; la modale de création de la fiche véhicule ne demandait pas la
-durée, et le contrat naissait sans montant journalier ; les paiements par mois de la fiche
-additionnaient le brut de TOUS les paiements, annulés compris, là où le « Total payé »
-ne compte que les paiements validés, en net.
+**Les propriétaires, leur dossier, les véhicules et les contrats propriétaires** (`/admin/owners*`,
+`/admin/vehicles*`, `/admin/vehicle-contracts*`, domaine `Fleet`) : voir `app/Domains/Fleet/CARTE.md`.
 
 **Les contrats agents** (`/admin/driver-contracts*`, domaine `Workforce`, F4) — liste,
 fiche, modification, clôture, suppression, et les véhicules vers lesquels déplacer un
@@ -565,25 +469,7 @@ seule permission `manage-business-settings`, portée par l'administrateur seul �
 ex-`App\Consts\Price` et `VehicleContractConsts`, supprimées.
 
 - **Le prix des courses** (`pricing_settings`) : voir `app/Domains/Booking/CARTE.md`.
-- **Les contrats véhicule** (`vehicle_contract_terms`, une ligne par durée ;
-  `vehicle_contract_charge_defaults`, une ligne). Le PUT reçoit la liste COMPLÈTE des
-  durées : une durée absente est supprimée.
-
-⚠️ **Un contrat véhicule FIGE `daily_amount` et `daily_tax` à sa création**
-(`ContractTerms::dailyAmountsFor`), et ne les relit jamais : `GenerateDailyContractPayments`
-et `CheckPaymentData` lisent le CONTRAT. Avant, ils relisaient les constantes à chaque
-passage — rendre les montants réglables sans les figer aurait changé les versements de
-tous les contrats en cours. Un contrat ne reprend les montants des réglages que si sa
-durée change. Supprimer une durée ne touche donc aucun contrat.
-
-⚠️ **Une durée doit exister dans les réglages** (422 sur `contract_months` sinon). La durée
-« autre », libre, n'avait aucun versement journalier : la génération créait chaque soir un
-paiement de 0 FCFA. Les contrats existants de cette sorte ont `daily_amount` à null, et la
-génération les écarte en le journalisant (« Contrat véhicule sans versement journalier »)
-— c'est au contrat d'être corrigé, en lui donnant une durée proposée.
-
-⚠️ Plus d'accesseur `daily_tax` ni `daily_payment` sur `VehicleContract` : un accesseur
-du même nom qu'une colonne la masque.
+- **Les contrats véhicule** (`vehicle_contract_terms`, `vehicle_contract_charge_defaults`) : voir `app/Domains/Fleet/CARTE.md`.
 
 ## Laravel 12 (montée du 2026-09-29)
 
@@ -669,7 +555,7 @@ passée en UUID — le paquet publie des morphs entiers). Lecture par
 **Tout passe par `App\Domains\Audit\Application\ActivityJournal`**, une méthode par
 événement, sur le modèle du `Notifier` ; le catalogue des codes est l'enum `ActivityEvent`.
 Un domaine rangé porte ses propres traces dans `Application/Journal/` (Booking :
-`BookingJournal`, Finance : `FinanceJournal`), qui s'appuient sur `ActivityJournal` pour l'enregistrement.
+`BookingJournal`, Finance : `FinanceJournal`, Fleet : `FleetJournal`), qui s'appuient sur `ActivityJournal` pour l'enregistrement.
 La phrase est écrite SANS son auteur, figé dans `properties.actor` au moment de l'action.
 
 ⚠️ **On trace depuis les CONTRÔLEURS, pas depuis les actions**, pour un geste fait par
@@ -760,75 +646,11 @@ Voir `app/Domains/Finance/CARTE.md`.
 
 ## La préparation d'un véhicule (2026-10-20)
 
-Spec : `docs/specs/2026-10-20-preparation-vehicule-design.md`. Entre la création du contrat
-« en attente » et l'arrivée du premier agent, le propriétaire suit une frise d'étapes.
-
-- `preparation_step_templates` : la liste par défaut, réglée par
-  `GET|PUT /admin/settings/preparation-steps` (`manage-business-settings`, liste complète).
-- `vehicle_contract_preparation_steps` : les étapes d'un contrat, COPIÉES à sa création en
-  attente (`PreparationSteps::seedFor`), puis ajustées ; changer la liste par défaut ne les
-  touche pas. La dernière, `is_agent_arrival`, ne se touche pas à la main (422).
-- **Les étapes suivent le statut** (`PreparationSteps`) : `TakeOverVehicle` et l'activation à
-  la main cochent l'arrivée à la date de début ; un retour en attente la décoche (ou crée la
-  liste) ; hors attente, toute écriture répond `409 PREPARATION_LOCKED`. Une affectation
-  interne ne coche rien : pour le propriétaire, rien ne se passe avant le premier agent.
-- Gestes de l'admin sous `/admin/vehicle-contracts/{id}/preparation-steps` (`edit-contracts`) :
-  cocher avec une date jamais future, décocher (la preuve part avec), dater de nouveau,
-  renommer, ajouter, retirer (décocher d'abord), preuve PDF/JPG/PNG/WEBP de 10 Mo sur le disque
-  privé `preparation/{contract_id}/`. Le contrôleur trace (`vehicle.preparation_*`) et notifie
-  le propriétaire au seul passage « à faire » → « faite », lu sous verrou.
-- Le propriétaire lit `preparation_steps` sur `GET /owner/vehicles/{id}` et
-  `preparation_done|total` sur la liste, tant que le contrat est en attente (null ensuite), et
-  télécharge la preuve sous la même portée. Aucune permission nouvelle : pas de seeder.
+Voir `app/Domains/Fleet/CARTE.md`.
 
 ## L'état d'un véhicule et de son agent (2026-10-21)
 
-Spec : `docs/specs/2026-10-21-etat-vehicule-agent-design.md`. **L'état d'un véhicule et celui de
-son agent ne découlent que des événements de l'agent** : aucune route ne les écrit plus à la
-main. Un Utilisateur avait terminé la pause « changement d'agent » d'un véhicule après une
-démission : le propriétaire lisait « Actif » sans agent.
-
-- **Deux arrêts seulement** : la pause agent (panne, accident, motif légal compris — décomptée
-  du solde de l'agent) et le changement d'agent (départ). Les motifs `technical`, `accident`,
-  `legal`, `other` ne nomment plus que des pauses anciennes.
-- ⚠️ **Retirées** : `vehicles/{id}/toggle-status`, `vehicles/{id}/pauses`,
-  `vehicle-pauses/{id}/end`, `DELETE vehicle-pauses/{id}`, `drivers/{id}/toggle-availability`,
-  et les champs `is_active`/`is_available` de `PUT /admin/drivers/{id}`. Permission
-  `manage-vehicle-pauses` retirée du catalogue.
-- **Disponibilité** : `SyncDriverAvailability`, le SEUL endroit où elle se décide — un travail
-  (contrat agent actif ou affectation interne en cours) ET aucune pause agent COMMENCÉE. Tout flux
-  qui touche aux pauses ou au travail d'un agent l'appelle ; ne jamais écrire `is_available`
-  ailleurs.
-- **Départ** (`EndDriverContract`) : pauses agent commencées clôturées à la date de fin (au plus
-  tard aujourd'hui), pauses futures supprimées, véhicule immobilisé, agent indisponible, compte
-  FERMÉ. La clôture ne notifie pas « Reprise du véhicule » (`notifyOwner: false`).
-- **Gardes** (`VehicleAssignmentRules`) : `assertNotAwaitingRenewal` — un véhicule en
-  `agent_change` ne repart que par reconduction (`VEHICLE_AWAITS_RENEWAL`, jamais appelée par
-  `CreateRenewalContract`) ; `assertAccountOpen` — un compte fermé ne reçoit ni contrat ni
-  affectation interne (`DRIVER_ACCOUNT_DISABLED`). Les formulaires d'agent les enveloppent en
-  422 `DRIVER_CREATE_FAILED|DRIVER_UPDATE_FAILED`, message intact.
-- **L'administrateur seul** : `manage-driver-accounts` (`drivers/{id}/toggle-status`) et
-  `reopen-driver-contracts` (`POST driver-contracts/{id}/reopen`, `ReopenDriverContract` —
-  défait la fin : contrat actif, pause annulée, véhicule repris, compte rouvert ; refus
-  `DRIVER_CONTRACT_NOT_ENDED|VEHICLE_TAKEN|STATEMENT_VALIDATED`, `DRIVER_HAS_ACTIVE_CONTRACT`).
-  Le détail du contrat porte `is_reopenable` et `days_to_generate` ; rien n'est généré d'office.
-  **Rejouer le seeder après déploiement.**
-- **Le compte d'un propriétaire, à l'administrateur seul aussi** (2026-10-28) : `manage-owner-accounts`
-  garde `owners/{id}/toggle-status` (en plus d'`edit-owners`). À la création comme à la modification,
-  `is_active` n'est lu qu'avec cette permission : sans elle, le compte naît actif ou garde son statut
-  (`OwnerController`), sans refus. **Rejouer le seeder après déploiement.**
-- Supprimer un contrat agent terminé défait aussi sa fin (`UndoDriverContractEnd`), relu sous
-  verrou ; une reconduction supprimée rouvre la pause `agent_change` qu'elle avait fermée la veille.
-- Relecture du 2026-10-21 : un départ ne se date pas dans le futur (`DRIVER_CONTRACT_END_IN_FUTURE`)
-  et refuse les demandes de pause en attente (« Départ de l'agent. ») ; le compte d'un agent en
-  service ne se ferme pas à la main (`DRIVER_ACCOUNT_IN_SERVICE`) ; la réouverture refuse un
-  contrat propriétaire qui n'est plus en cours (`DRIVER_CONTRACT_VEHICLE_CONTRACT_CLOSED`) ; la
-  reconduction verrouille le contrat propriétaire avant ses vérifications.
-- Recensement en lecture seule avant la prod : `docs/runbooks/scripts-2026-10/audit-etat-vehicule-agent.php`.
-- ⚠️ **Le départ n'est pas une pause** (2026-11-03) : la pause véhicule `agent_change` se nomme
-  IMMOBILISATION partout. `EndDriverContract` prévient le propriétaire (`Notifier::vehicleImmobilized`,
-  après la transaction) ; la liste admin porte `is_immobilized` (et `is_on_pause` faux) et le compteur
-  `immobilized`, retiré de `paused`.
+Voir `app/Domains/Fleet/CARTE.md`.
 
 ## Commandes artisan
 
@@ -982,7 +804,7 @@ Voir `app/Domains/Notification/CARTE.md` (les trois défauts corrigés, préfér
 
 **Tout passe par `App\Domains\Notification\Application\Notifier`**, qui porte la table
 de routage. Un domaine rangé porte ses propres envois dans `Application/Notifications/`
-(Booking : `BookingNotifications`, Finance : `FinanceNotifications`) ; le `Notifier` garde les événements des domaines
+(Booking : `BookingNotifications`, Finance : `FinanceNotifications`, Fleet : `FleetNotifications`) ; le `Notifier` garde les événements des domaines
 pas encore rangés, et `NotificationChannel` porte l'envoi. Ne JAMAIS appeler `PushSender` directement depuis une action :
 éparpiller les envois rendrait impossible de répondre à « qui reçoit quoi ? » autrement
 qu'en relisant le dépôt entier.
@@ -992,8 +814,7 @@ qu'en relisant le dépôt entier.
 | Réservations : nouvelle, acceptée, démarrée, terminée, annulée, révoquée, rouverte, abonnement transféré, inscription reçue | voir `BookingNotifications` (`app/Domains/Booking/CARTE.md`) |
 | Demande de pause déposée | les administrateurs |
 | Pause validée / refusée | l'agent concerné |
-| Véhicule mis en pause / reprise | le propriétaire du véhicule |
-| Véhicule immobilisé (départ de l'agent, 2026-11-03) | le propriétaire du véhicule — « Véhicule immobilisé », date du premier jour sans agent, jamais le mot « pause » ni le motif du départ |
+| Véhicule mis en pause / reprise, immobilisé, étape de préparation faite, en service, contrat soldé | voir `FleetNotifications` (`app/Domains/Fleet/CARTE.md`) |
 | Paiement validé ou annulé, versement enregistré, fiche émise ou annulée, cumuls du contrat | voir `FinanceNotifications` (`app/Domains/Finance/CARTE.md`) |
 
 **La liste des notifications** (2026-10-27) : voir `app/Domains/Notification/CARTE.md` (`visible()`, purge).

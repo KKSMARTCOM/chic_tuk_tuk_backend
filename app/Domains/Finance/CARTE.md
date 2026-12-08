@@ -434,8 +434,8 @@ plus de statut par le formulaire.
   passage, au nom du « Système ») et par période ; commissions annulées ; versements
   enregistrés, corrigés, annulés ; fiches générées, validées, envoyées ou renvoyées, annulées,
   vidées. Codes `payment.*` (versements compris : `payment.disbursement_*`) et
-  `remuneration_statement.*` de l'enum `ActivityEvent`. Une trace de Fleet reste à
-  `ActivityJournal` : le cumul d'un contrat atteint à la validation d'une fiche.
+  `remuneration_statement.*` de l'enum `ActivityEvent`. Le cumul d'un contrat atteint à la
+  validation d'une fiche est tracé par `FleetJournal`.
 - `Application/Notifications/FinanceNotifications` (sur `NotificationChannel`), mêmes règles
   que le `Notifier` — après la transaction, sans jamais échouer bruyamment :
 
