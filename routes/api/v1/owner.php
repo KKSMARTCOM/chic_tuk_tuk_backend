@@ -2,6 +2,7 @@
 
 use App\Domains\Content\Presentation\Api\V1\Owner\GlossaryController;
 use App\Domains\Finance\Presentation\Api\V1\Owner\DisbursementController;
+use App\Domains\Finance\Presentation\Api\V1\Owner\EarningsController;
 use App\Domains\Finance\Presentation\Api\V1\Owner\StatementController;
 use App\Domains\Fleet\Presentation\Api\V1\Owner\VehicleController;
 use Illuminate\Support\Facades\Route;
@@ -75,6 +76,11 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:owner'])
         Route::get('/disbursements/{id}/proof', [DisbursementController::class, 'proof'])
             ->middleware('permission:view-own-payments')
             ->name('disbursements.proof');
+
+        // Le tableau de bord : les gains de tous ses véhicules sur une période (2026-12-08).
+        Route::get('/earnings', [EarningsController::class, 'show'])
+            ->middleware('permission:view-own-payments')
+            ->name('earnings');
 
         // Le glossaire (2026-10-30) : les termes visibles, écrits par l'administrateur.
         Route::get('/glossary', [GlossaryController::class, 'index'])

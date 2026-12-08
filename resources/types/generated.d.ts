@@ -864,6 +864,11 @@ amount: number;
 paid: number;
 balance_due: number;
 };
+export type EarningsBucketData = {
+start: string;
+end: string;
+amounts: Array<number>;
+};
 export type GenerateContractPaymentsData = {
 from: string;
 to: string;
@@ -911,6 +916,44 @@ has_proof: boolean;
 export type OwnerDisbursementsData = {
 summary: App.Domains.Finance.Application.Data.DisbursementSummaryData | null;
 disbursements: Array<App.Domains.Finance.Application.Data.OwnerDisbursementData> | null;
+};
+export type OwnerEarningsActivityData = {
+counted_days: number;
+agent_leave_days: number;
+immobilization_days: number;
+};
+export type OwnerEarningsData = {
+from: string;
+to: string;
+granularity: 'day' | 'week' | 'month';
+statements_visible: boolean;
+first_start: string | null;
+vehicles: Array<App.Domains.Finance.Application.Data.OwnerEarningsVehicleData>;
+collected: Array<App.Domains.Finance.Application.Data.EarningsBucketData>;
+disbursed: Array<App.Domains.Finance.Application.Data.EarningsBucketData> | null;
+net: Array<App.Domains.Finance.Application.Data.OwnerEarningsMonthData> | null;
+totals: App.Domains.Finance.Application.Data.OwnerEarningsTotalsData;
+activity: App.Domains.Finance.Application.Data.OwnerEarningsActivityData;
+};
+export type OwnerEarningsMonthData = {
+month: string;
+amounts: Array<number | null>;
+is_estimate: boolean;
+in_review: boolean;
+};
+export type OwnerEarningsTotalsData = {
+collected: number;
+collected_previous: number | null;
+pending_count: number;
+pending_amount: number;
+charges_deducted: number | null;
+net_validated: number | null;
+disbursed: number | null;
+outstanding: number | null;
+};
+export type OwnerEarningsVehicleData = {
+id: string;
+vehicle_number: string;
 };
 export type OwnerPaymentListItemData = {
 id: string;

@@ -1,0 +1,219 @@
+<?php
+
+namespace Tests\Feature\Finance;
+
+use App\Domains\Identity\Domain\Enums\Profil;
+use App\Models\OwnerDisbursement;
+use App\Models\Payment;
+use App\Models\RemunerationStatement;
+use App\Models\User;
+use App\Models\Vehicle;
+use App\Models\VehicleContract;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Spatie\Permission\Models\Permission;
+use Tests\TestCase;
+
+/** Les gains du propriétaire sur une période, tous véhicules : le tableau de bord. */
+class OwnerEarningsApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $owner;
+
+    private string $token;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow('2026-12-08 10:00:00');
+        config(['remuneration.first_month' => '2026-09', 'remuneration.owner_visible' => true]);
+        $this->owner = User::factory()->profil(Profil::Owner)->create(['password' => Hash::make('bon-mot-de-passe')]);
+        Permission::findOrCreate('view-own-payments', 'web');
+        $this->owner->givePermissionTo('view-own-payments');
+        $this->token = $this->postJson('/api/v1/auth/login', ['email' => $this->owner->email, 'password' => 'bon-mot-de-passe'])->json('token');
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    private function earnings(string $query)
+    {
+        return $this->withHeader('Authorization', "Bearer {$this->token}")->getJson("/api/v1/owner/earnings?{$query}");
+    }
+
+    private function contract(string $number, string $start = '2026-01-05', ?User $owner = null, string $status = 'active', ?Vehicle $vehicle = null): VehicleContract
+    {
+        $owner ??= $this->owner;
+        $vehicle ??= Vehicle::factory()->create(['owner_id' => $owner->id, 'vehicle_number' => $number]);
+
+        return VehicleContract::factory()->forVehicle($vehicle)->create(['owner_id' => $owner->id, 'start_date' => $start, 'status' => $status]);
+    }
+
+    private function pay(VehicleContract $contract, string $day, float $net = 4000, string $status = 'completed', string $type = 'contract'): Payment
+    {
+        return Payment::factory()->for($contract, 'vehicleContract')->onDay($day)->status($status)
+            ->create(['net_amount' => $net, 'amount' => $net, 'payment_type' => $type]);
+    }
+
+    public function test_l_encaisse_compte_les_paiements_payes_de_mes_contrats_par_vehicule(): void
+    {
+        $second = $this->contract('T-0002', '2026-02-02');
+        $first = $this->contract('T-0001');
+        $this->pay($first, '2026-12-01');
+        $this->pay($first, '2026-12-02');
+        $this->pay($second, '2026-12-01');
+        $this->pay($first, '2026-12-03', 4000, 'pending');
+        $this->pay($first, '2026-12-04', 4000, 'cancelled');
+        $this->pay($first, '2026-12-04', 2500, 'completed', 'subscription_revenue');
+        $this->pay($first, '2026-11-30');
+        $this->pay($this->contract('T-0009', '2026-01-05', User::factory()->profil(Profil::Owner)->create()), '2026-12-01');
+
+        $this->earnings('from=2026-12-01&to=2026-12-08')
+            ->assertOk()
+            ->assertJsonPath('vehicles.*.vehicle_number', ['T-0001', 'T-0002'])
+            ->assertJsonPath('granularity', 'day')
+            ->assertJsonCount(8, 'collected')
+            ->assertJsonPath('collected.0.amounts', [4000, 4000])
+            ->assertJsonPath('collected.1.amounts', [4000, 0])
+            ->assertJsonPath('totals.collected', 12000)
+            ->assertJsonPath('totals.pending_count', 1)
+            ->assertJsonPath('totals.pending_amount', 4000)
+            ->assertJsonPath('first_start', '2026-01-05');
+    }
+
+    public function test_le_contrat_de_l_ancien_proprietaire_ne_compte_pas(): void
+    {
+        $previousOwner = User::factory()->profil(Profil::Owner)->create();
+        $vehicle = Vehicle::factory()->create(['owner_id' => $this->owner->id, 'vehicle_number' => 'T-0001']);
+        $old = $this->contract('T-0001', '2026-01-05', $previousOwner, 'completed', $vehicle);
+        $old->update(['end_date' => '2026-12-31']);
+        $this->pay($old, '2026-10-06');
+        RemunerationStatement::factory()->for($old, 'contract')->validated()->create([
+            'month' => '2026-10-01', 'balance_due' => 50_000, 'figures' => ['revenue' => 59_000, 'recovered' => 0, 'deducted_total' => 9_000, 'balance_due' => 50_000],
+        ]);
+        OwnerDisbursement::create(['vehicle_contract_id' => $old->id, 'paid_on' => '2026-11-05', 'amount' => 50_000, 'method' => 'mobile_money', 'status' => 'recorded']);
+        $this->contract('T-0001', '2026-11-02', vehicle: $vehicle);
+
+        $this->earnings('from=2026-10-01&to=2026-12-08')
+            ->assertOk()
+            ->assertJsonPath('totals.collected', 0)
+            ->assertJsonPath('totals.net_validated', 0)
+            ->assertJsonPath('totals.disbursed', 0)
+            ->assertJsonPath('totals.outstanding', 0)
+            ->assertJsonPath('net.0.amounts', [null]);
+    }
+
+    public function test_pas_de_periode_precedente_avant_le_premier_contrat(): void
+    {
+        $recent = $this->contract('T-0001', '2026-11-25');
+        $this->pay($recent, '2026-12-01');
+        $this->earnings('from=2026-12-01&to=2026-12-08')->assertJsonPath('totals.collected_previous', null);
+
+        $older = $this->contract('T-0002', '2026-10-01');
+        $this->pay($older, '2026-11-24', 3000);
+        $this->earnings('from=2026-12-01&to=2026-12-08')->assertJsonPath('totals.collected_previous', 3000);
+    }
+
+    public function test_le_net_vient_des_fiches_et_novembre_est_en_relecture(): void
+    {
+        $contract = $this->contract('T-0001', '2026-09-01');
+        RemunerationStatement::factory()->for($contract, 'contract')->validated()->create([
+            'month' => '2026-10-01', 'balance_due' => 31_210,
+            'figures' => ['revenue' => 40_210, 'recovered' => 0, 'deducted_total' => 9_000, 'balance_due' => 31_210],
+        ]);
+
+        $response = $this->earnings('from=2026-10-01&to=2026-12-08')->assertOk()
+            ->assertJsonPath('granularity', 'month')
+            ->assertJsonCount(3, 'net')
+            ->assertJsonPath('net.0.month', '2026-10')
+            ->assertJsonPath('net.0.amounts.0', 31210)
+            ->assertJsonPath('net.1.amounts.0', null)
+            ->assertJsonPath('net.1.in_review', true)
+            ->assertJsonPath('net.2.is_estimate', true)
+            ->assertJsonPath('totals.net_validated', 31210)
+            ->assertJsonPath('totals.charges_deducted', 9000);
+
+        $this->assertGreaterThan(0, $response->json('activity.counted_days'));
+    }
+
+    public function test_le_verse_se_lit_a_la_date_du_versement(): void
+    {
+        $contract = $this->contract('T-0001', '2026-09-01');
+        RemunerationStatement::factory()->for($contract, 'contract')->validated()->create([
+            'month' => '2026-09-01', 'balance_due' => 100_000, 'figures' => ['revenue' => 109_000, 'recovered' => 0, 'deducted_total' => 9_000, 'balance_due' => 100_000],
+        ]);
+        OwnerDisbursement::create(['vehicle_contract_id' => $contract->id, 'paid_on' => '2026-10-06', 'amount' => 80_000, 'method' => 'mobile_money', 'status' => 'recorded']);
+        OwnerDisbursement::create(['vehicle_contract_id' => $contract->id, 'paid_on' => '2026-10-07', 'amount' => 30_000, 'method' => 'mobile_money', 'status' => 'cancelled']);
+
+        $this->earnings('from=2026-10-01&to=2026-10-31')->assertOk()
+            ->assertJsonPath('totals.disbursed', 80000)
+            ->assertJsonPath('disbursed.5.amounts', [80000])
+            ->assertJsonPath('totals.outstanding', 20000);
+    }
+
+    public function test_fiches_fermees_ni_net_ni_verse(): void
+    {
+        config(['remuneration.owner_visible' => false]);
+        $this->pay($this->contract('T-0001'), '2026-12-01');
+
+        $this->earnings('from=2026-12-01&to=2026-12-08')->assertOk()
+            ->assertJsonPath('statements_visible', false)
+            ->assertJsonPath('net', null)
+            ->assertJsonPath('disbursed', null)
+            ->assertJsonPath('totals.net_validated', null)
+            ->assertJsonPath('totals.charges_deducted', null)
+            ->assertJsonPath('totals.disbursed', null)
+            ->assertJsonPath('totals.outstanding', null)
+            ->assertJsonPath('totals.collected', 4000);
+    }
+
+    public function test_sans_vehicule_en_service_la_reponse_est_vide_et_valide(): void
+    {
+        $vehicle = Vehicle::factory()->create(['owner_id' => $this->owner->id, 'vehicle_number' => 'T-0001']);
+        VehicleContract::factory()->forVehicle($vehicle)->create(['owner_id' => $this->owner->id, 'start_date' => null, 'status' => 'pending']);
+
+        $this->earnings('from=2026-10-01&to=2026-12-08')->assertOk()
+            ->assertJsonPath('vehicles', [])
+            ->assertJsonPath('first_start', null)
+            ->assertJsonPath('totals.collected', 0)
+            ->assertJsonPath('totals.collected_previous', null);
+    }
+
+    public static function invalidRanges(): array
+    {
+        return [
+            'sans premier jour' => ['to=2026-12-08', 'from', 'Choisissez le premier jour.'],
+            'à l\'envers' => ['from=2026-12-08&to=2026-12-01', 'to', 'Le dernier jour doit suivre le premier.'],
+            'dans le futur' => ['from=2026-12-01&to=2026-12-09', 'to', 'La période ne peut pas finir après aujourd\'hui.'],
+            'plus de trois ans' => ['from=2023-01-01&to=2026-12-08', 'from', 'Choisissez une période de trois ans au plus.'],
+            'mal écrite' => ['from=01/12/2026&to=2026-12-08', 'from', 'Choisissez le premier jour.'],
+        ];
+    }
+
+    #[DataProvider('invalidRanges')]
+    public function test_une_periode_invalide_repond_422(string $query, string $field, string $message): void
+    {
+        $this->earnings($query)->assertStatus(422)
+            ->assertJsonPath('code', 'VALIDATION_FAILED')
+            ->assertJsonPath("errors.{$field}.0", $message);
+    }
+
+    public function test_un_jeton_admin_est_refuse(): void
+    {
+        $admin = User::factory()->profil(Profil::Admin)->create(['password' => Hash::make('bon-mot-de-passe')]);
+        $admin->givePermissionTo('view-own-payments');
+        Auth::forgetGuards();
+        $token = $this->postJson('/api/v1/auth/login', ['email' => $admin->email, 'password' => 'bon-mot-de-passe'])->json('token');
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->getJson('/api/v1/owner/earnings?from=2026-12-01&to=2026-12-08')
+            ->assertForbidden();
+    }
+}
