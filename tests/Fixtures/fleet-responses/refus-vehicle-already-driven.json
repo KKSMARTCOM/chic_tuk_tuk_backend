@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Le véhicule T-0001 a déjà un agent.",
+        "code": "VEHICLE_ALREADY_DRIVEN"
+    }
+}

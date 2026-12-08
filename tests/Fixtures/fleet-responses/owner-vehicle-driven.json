@@ -1,0 +1,41 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "vehicle_number": "T-0001",
+        "vehicle_type": "tricycle",
+        "state": "paused",
+        "active_pause": {
+            "start_date": "2026-12-07",
+            "reason_type": "accident",
+            "reason_label": "Accident",
+            "reason_notes": "Choc léger",
+            "is_auto": false
+        },
+        "contract": {
+            "contract_months": 24,
+            "start_date": "2026-10-01",
+            "total_amount": 3100000,
+            "total_paid": 0,
+            "remaining_amount": 3100000,
+            "daily_net_amount": 5871,
+            "progress_percentage": 0,
+            "months_elapsed": 3,
+            "total_charges": 27500,
+            "unlimited_internet": 5000,
+            "spotify_premium": 2500,
+            "manager_remuneration": 20000,
+            "total_days": 528,
+            "invested_amount": 1799500,
+            "pauses": {
+                "pause_allowance": 48,
+                "pause_days_taken": 0,
+                "pause_days_available": 6,
+                "pause_days_remaining": 48,
+                "pause_overrun": 0
+            },
+            "latest_statement": null
+        },
+        "preparation_steps": null
+    }
+}

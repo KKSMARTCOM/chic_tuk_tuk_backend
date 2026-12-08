@@ -1,0 +1,18 @@
+{
+    "status": 201,
+    "body": {
+        "id": "<uuid>",
+        "vehicle_number": "T-0010",
+        "vehicle_type": "tricycle",
+        "notes": "Neuf",
+        "is_active": true,
+        "active_pause": null,
+        "contract": null,
+        "past_contracts": [],
+        "driver_history": [],
+        "owner": null,
+        "current_driver": null,
+        "pauses": [],
+        "current_internal_assignment": null
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Le véhicule T-0001 a déjà un contrat actif.",
+        "code": "VEHICLE_HAS_ACTIVE_CONTRACT"
+    }
+}

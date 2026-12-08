@@ -1,0 +1,13 @@
+{
+    "status": 201,
+    "body": {
+        "id": "<uuid>",
+        "name": "Nouveau Proprio",
+        "email": "nouveau@chictuktuk.com",
+        "phone": "+22990000007",
+        "adresse": "Porto-Novo",
+        "is_active": true,
+        "vehicles": [],
+        "created_at": "<date>"
+    }
+}

@@ -1,0 +1,34 @@
+{
+    "status": 200,
+    "body": {
+        "summary": {
+            "pause_allowance": 48,
+            "pause_days_taken": 0,
+            "pause_days_available": 6,
+            "pause_days_remaining": 48,
+            "pause_overrun": 0
+        },
+        "items": [
+            {
+                "id": "<uuid>",
+                "start_date": "2026-12-07",
+                "end_date": null,
+                "reason_type": "accident",
+                "reason_label": "Accident",
+                "reason_notes": "Choc léger",
+                "is_auto": false,
+                "days_count": null
+            },
+            {
+                "id": "<uuid>",
+                "start_date": "2026-11-02",
+                "end_date": "2026-11-06",
+                "reason_type": "technical",
+                "reason_label": "Problème technique",
+                "reason_notes": "Pneu",
+                "is_auto": false,
+                "days_count": 5
+            }
+        ]
+    }
+}

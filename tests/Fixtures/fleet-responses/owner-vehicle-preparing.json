@@ -1,0 +1,27 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "vehicle_number": "T-0002",
+        "vehicle_type": "tricycle",
+        "state": "pending",
+        "active_pause": null,
+        "contract": null,
+        "preparation_steps": [
+            {
+                "id": "<uuid>",
+                "label": "Installation du Pocket Wifi",
+                "done_on": "2026-12-01",
+                "has_proof": true,
+                "is_agent_arrival": false
+            },
+            {
+                "id": "<uuid>",
+                "label": "Arrivée du premier agent",
+                "done_on": null,
+                "has_proof": false,
+                "is_agent_arrival": true
+            }
+        ]
+    }
+}

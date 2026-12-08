@@ -1,0 +1,24 @@
+{
+    "status": 200,
+    "body": {
+        "terms": [
+            {
+                "months": 24,
+                "total_amount": 3100000,
+                "daily_amount": 6112,
+                "daily_tax": 241,
+                "invested_amount": 1799500
+            },
+            {
+                "months": 30,
+                "total_amount": 3604872,
+                "daily_amount": 5691,
+                "daily_tax": 229,
+                "invested_amount": 1799500
+            }
+        ],
+        "unlimited_internet": 5000,
+        "spotify_premium": 3000,
+        "manager_remuneration": 20000
+    }
+}

@@ -1,0 +1,25 @@
+{
+    "status": 200,
+    "body": {
+        "durations": [
+            {
+                "months": 24,
+                "total_amount": 3100000,
+                "invested_amount": 1799500
+            },
+            {
+                "months": 30,
+                "total_amount": 3604872,
+                "invested_amount": 1799500
+            },
+            {
+                "months": 36,
+                "total_amount": 4049100,
+                "invested_amount": 1799500
+            }
+        ],
+        "unlimited_internet": 5000,
+        "spotify_premium": 2500,
+        "manager_remuneration": 20000
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "status": 200,
+    "body": {
+        "steps": [
+            {
+                "id": "<uuid>",
+                "label": "Pose GPS"
+            },
+            {
+                "id": "<uuid>",
+                "label": "Assurance"
+            }
+        ]
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Impossible de supprimer ce propriétaire : il a des véhicules ou des contrats propriétaires. Désactivez son compte à la place.",
+        "code": "OWNER_NOT_DELETABLE"
+    }
+}

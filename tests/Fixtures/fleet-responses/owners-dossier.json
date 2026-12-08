@@ -1,0 +1,123 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "name": "Paul Proprio",
+        "email": "paul@chictuktuk.com",
+        "phone": "+22990000002",
+        "adresse": "Cotonou",
+        "is_active": true,
+        "created_at": "<date>",
+        "last_login_at": "<date>",
+        "totals": {
+            "disbursed": 0,
+            "remaining": 6200000,
+            "outstanding": 0,
+            "vehicles_in_service": 0,
+            "vehicles_total": 3
+        },
+        "vehicles": [
+            {
+                "id": "<uuid>",
+                "vehicle_number": "T-0001",
+                "vehicle_type": "tricycle",
+                "state": "paused",
+                "pause_since": "2026-12-07",
+                "pause_reason_label": "Accident",
+                "driver": {
+                    "id": "<uuid>",
+                    "name": "Koffi Agent",
+                    "phone": "+22990000004"
+                },
+                "contract": {
+                    "id": "<uuid>",
+                    "status": "active",
+                    "contract_months": 24,
+                    "start_date": "2026-10-01",
+                    "end_date": null,
+                    "planned_end_date": "2028-09-30",
+                    "total_amount": 3100000,
+                    "total_paid": 0,
+                    "progress_percent": 0,
+                    "pauses": {
+                        "pause_allowance": 48,
+                        "pause_days_taken": 0,
+                        "pause_days_available": 6,
+                        "pause_days_remaining": 48,
+                        "pause_overrun": 0
+                    }
+                },
+                "past_contracts": []
+            },
+            {
+                "id": "<uuid>",
+                "vehicle_number": "T-0002",
+                "vehicle_type": "tricycle",
+                "state": "pending",
+                "pause_since": null,
+                "pause_reason_label": null,
+                "driver": null,
+                "contract": {
+                    "id": "<uuid>",
+                    "status": "pending",
+                    "contract_months": 24,
+                    "start_date": null,
+                    "end_date": null,
+                    "planned_end_date": null,
+                    "total_amount": 3100000,
+                    "total_paid": 0,
+                    "progress_percent": 0,
+                    "pauses": null
+                },
+                "past_contracts": []
+            },
+            {
+                "id": "<uuid>",
+                "vehicle_number": "T-0003",
+                "vehicle_type": "tricycle",
+                "state": "completed",
+                "pause_since": null,
+                "pause_reason_label": null,
+                "driver": null,
+                "contract": {
+                    "id": "<uuid>",
+                    "status": "completed",
+                    "contract_months": 24,
+                    "start_date": "2026-06-01",
+                    "end_date": "2026-11-30",
+                    "planned_end_date": "2028-05-31",
+                    "total_amount": 3100000,
+                    "total_paid": 0,
+                    "progress_percent": 0,
+                    "pauses": {
+                        "pause_allowance": 48,
+                        "pause_days_taken": 0,
+                        "pause_days_available": 12,
+                        "pause_days_remaining": 48,
+                        "pause_overrun": 0
+                    }
+                },
+                "past_contracts": []
+            }
+        ],
+        "statements": [],
+        "disbursements": [],
+        "payments": [],
+        "activity": [
+            {
+                "id": "<id>",
+                "event": "auth.login",
+                "event_label": "Connexion",
+                "actor": "Paul Proprio",
+                "causer_id": "<uuid>",
+                "description": "a ouvert une session",
+                "subject_type": "user",
+                "subject_id": "<uuid>",
+                "subject_profil": null,
+                "ip": "127.0.0.1",
+                "changes": null,
+                "created_at": "<date>"
+            }
+        ]
+    }
+}

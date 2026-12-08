@@ -1,0 +1,10 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "name": "Ali Libre",
+            "phone": "+22990000006"
+        }
+    ]
+}

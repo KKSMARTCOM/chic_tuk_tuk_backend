@@ -1,0 +1,26 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "vehicle_number": "T-0003",
+            "vehicle_type": "tricycle",
+            "owner_id": "<uuid>",
+            "owner_name": "Paul Proprio"
+        },
+        {
+            "id": "<uuid>",
+            "vehicle_number": "T-0004",
+            "vehicle_type": "tricycle",
+            "owner_id": "<uuid>",
+            "owner_name": "Rita Proprio"
+        },
+        {
+            "id": "<uuid>",
+            "vehicle_number": "T-0005",
+            "vehicle_type": "tricycle",
+            "owner_id": null,
+            "owner_name": null
+        }
+    ]
+}

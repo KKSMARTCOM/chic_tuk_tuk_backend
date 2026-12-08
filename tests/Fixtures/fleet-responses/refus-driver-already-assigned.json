@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "zoé Interne a déjà une affectation en cours.",
+        "code": "DRIVER_ALREADY_ASSIGNED"
+    }
+}

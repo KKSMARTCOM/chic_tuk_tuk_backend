@@ -1,0 +1,56 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "name": "Paul Proprio",
+        "email": "paul@chictuktuk.com",
+        "phone": "+22990000002",
+        "adresse": "Cotonou",
+        "is_active": true,
+        "vehicles": [
+            {
+                "id": "<uuid>",
+                "vehicle_number": "T-0001",
+                "vehicle_type": "tricycle",
+                "notes": null,
+                "is_active": true,
+                "has_driver": true,
+                "driver_name": "Koffi Agent",
+                "contract": {
+                    "id": "<uuid>",
+                    "contract_months": 24,
+                    "total_amount": 3100000,
+                    "total_paid": 0,
+                    "start_date": "2026-10-01",
+                    "end_date": null,
+                    "unlimited_internet": 5000,
+                    "spotify_premium": 2500,
+                    "manager_remuneration": 20000,
+                    "invested_amount": 1799500,
+                    "notes": null
+                }
+            },
+            {
+                "id": "<uuid>",
+                "vehicle_number": "T-0002",
+                "vehicle_type": "tricycle",
+                "notes": null,
+                "is_active": true,
+                "has_driver": false,
+                "driver_name": null,
+                "contract": null
+            },
+            {
+                "id": "<uuid>",
+                "vehicle_number": "T-0003",
+                "vehicle_type": "tricycle",
+                "notes": null,
+                "is_active": true,
+                "has_driver": false,
+                "driver_name": null,
+                "contract": null
+            }
+        ],
+        "created_at": "<date>"
+    }
+}

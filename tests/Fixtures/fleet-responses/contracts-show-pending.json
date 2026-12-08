@@ -1,0 +1,88 @@
+{
+    "status": 200,
+    "body": {
+        "contract": {
+            "id": "<uuid>",
+            "status": "pending",
+            "owner": {
+                "id": "<uuid>",
+                "name": "Paul Proprio",
+                "phone": "+22990000002",
+                "email": "paul@chictuktuk.com"
+            },
+            "vehicle": {
+                "id": "<uuid>",
+                "vehicle_number": "T-0002",
+                "vehicle_type": "tricycle",
+                "is_active": true,
+                "notes": null
+            },
+            "contract_months": 24,
+            "start_date": null,
+            "end_date": null,
+            "total_amount": 3100000,
+            "total_paid": 0,
+            "remaining": 3100000,
+            "surplus": 0,
+            "progress_percent": 0,
+            "unlimited_internet": 5000,
+            "spotify_premium": 2500,
+            "manager_remuneration": 20000,
+            "invested_amount": 1799500,
+            "notes": null,
+            "is_editable": true,
+            "is_deletable": true,
+            "ready_to_settle": false,
+            "revenue_percent": 0,
+            "charges_percent": 0,
+            "created_at": "<date>"
+        },
+        "progress": {
+            "revenue_cumulative": 0,
+            "revenue_target": 3100000,
+            "charges_cumulative": 0,
+            "charges_target": 660000,
+            "worked_months": 0,
+            "contract_months": 24,
+            "last_statement_month": null,
+            "revenue_reached_month": null,
+            "charges_reached_month": null
+        },
+        "payments_count": 0,
+        "payments_by_month": [],
+        "driver_contracts": [],
+        "pauses": [],
+        "current_driver": null,
+        "current_driver_since": null,
+        "current_internal_assignment": null,
+        "internal_assignments": [],
+        "preparation_steps": [
+            {
+                "id": "<uuid>",
+                "label": "Installation du Pocket Wifi",
+                "position": 1,
+                "is_agent_arrival": false,
+                "done_on": "2026-12-01",
+                "done_by_name": null,
+                "has_proof": true,
+                "proof_original_name": "wifi.pdf"
+            },
+            {
+                "id": "<uuid>",
+                "label": "Arrivée du premier agent",
+                "position": 99,
+                "is_agent_arrival": true,
+                "done_on": null,
+                "done_by_name": null,
+                "has_proof": false,
+                "proof_original_name": null
+            }
+        ],
+        "preparation_editable": true,
+        "disbursement_summary": {
+            "net_earned": 0,
+            "disbursed": 0,
+            "outstanding": 0
+        }
+    }
+}

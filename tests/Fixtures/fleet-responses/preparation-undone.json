@@ -1,0 +1,38 @@
+{
+    "status": 200,
+    "body": {
+        "preparation_steps": [
+            {
+                "id": "<uuid>",
+                "label": "Installation du Pocket Wifi",
+                "position": 1,
+                "is_agent_arrival": false,
+                "done_on": "2026-12-01",
+                "done_by_name": null,
+                "has_proof": true,
+                "proof_original_name": "wifi.pdf"
+            },
+            {
+                "id": "<uuid>",
+                "label": "Pose du traceur",
+                "position": 99,
+                "is_agent_arrival": false,
+                "done_on": null,
+                "done_by_name": null,
+                "has_proof": false,
+                "proof_original_name": null
+            },
+            {
+                "id": "<uuid>",
+                "label": "Arrivée du premier agent",
+                "position": 100,
+                "is_agent_arrival": true,
+                "done_on": null,
+                "done_by_name": null,
+                "has_proof": false,
+                "proof_original_name": null
+            }
+        ],
+        "preparation_editable": true
+    }
+}

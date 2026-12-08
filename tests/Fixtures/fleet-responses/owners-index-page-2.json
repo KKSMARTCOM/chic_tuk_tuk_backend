@@ -1,0 +1,41 @@
+{
+    "status": 200,
+    "body": {
+        "owners": [
+            {
+                "id": "<uuid>",
+                "name": "Paul Proprio",
+                "email": "paul@chictuktuk.com",
+                "phone": "+22990000002",
+                "adresse": "Cotonou",
+                "is_active": true,
+                "vehicles": [
+                    {
+                        "id": "<uuid>",
+                        "vehicle_number": "T-0001"
+                    },
+                    {
+                        "id": "<uuid>",
+                        "vehicle_number": "T-0002"
+                    },
+                    {
+                        "id": "<uuid>",
+                        "vehicle_number": "T-0003"
+                    }
+                ],
+                "created_at": "<date>"
+            }
+        ],
+        "pagination": {
+            "current_page": 2,
+            "last_page": 2,
+            "per_page": 1,
+            "total": 2
+        },
+        "stats": {
+            "total": 2,
+            "active": 2,
+            "inactive": 0
+        }
+    }
+}

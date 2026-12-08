@@ -1,0 +1,67 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "vehicle_number": "T-0003",
+            "vehicle_type": "tricycle",
+            "state": "completed",
+            "pause_reason_label": null,
+            "contract": {
+                "contract_months": 24,
+                "months_elapsed": 6,
+                "progress_percentage": 0,
+                "remaining_amount": 3100000,
+                "paid_amount": 0,
+                "pending_amount": 0,
+                "charges_deducted": 0,
+                "revenue_progress": 0,
+                "pauses": {
+                    "pause_allowance": 48,
+                    "pause_days_taken": 0,
+                    "pause_days_available": 12,
+                    "pause_days_remaining": 48,
+                    "pause_overrun": 0
+                }
+            },
+            "preparation_done": null,
+            "preparation_total": null
+        },
+        {
+            "id": "<uuid>",
+            "vehicle_number": "T-0002",
+            "vehicle_type": "tricycle",
+            "state": "pending",
+            "pause_reason_label": null,
+            "contract": null,
+            "preparation_done": 1,
+            "preparation_total": 2
+        },
+        {
+            "id": "<uuid>",
+            "vehicle_number": "T-0001",
+            "vehicle_type": "tricycle",
+            "state": "paused",
+            "pause_reason_label": "Accident",
+            "contract": {
+                "contract_months": 24,
+                "months_elapsed": 3,
+                "progress_percentage": 0,
+                "remaining_amount": 3100000,
+                "paid_amount": 0,
+                "pending_amount": 0,
+                "charges_deducted": 0,
+                "revenue_progress": 0,
+                "pauses": {
+                    "pause_allowance": 48,
+                    "pause_days_taken": 0,
+                    "pause_days_available": 6,
+                    "pause_days_remaining": 48,
+                    "pause_overrun": 0
+                }
+            },
+            "preparation_done": null,
+            "preparation_total": null
+        }
+    ]
+}

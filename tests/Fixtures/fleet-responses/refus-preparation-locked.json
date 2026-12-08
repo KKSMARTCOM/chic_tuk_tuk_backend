@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Le véhicule est en service : sa préparation ne se modifie plus.",
+        "code": "PREPARATION_LOCKED"
+    }
+}

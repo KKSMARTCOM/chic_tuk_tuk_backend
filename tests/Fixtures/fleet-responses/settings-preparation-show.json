@@ -1,0 +1,43 @@
+{
+    "status": 200,
+    "body": {
+        "steps": [
+            {
+                "id": "<uuid>",
+                "label": "Acquisition du tricycle neuf"
+            },
+            {
+                "id": "<uuid>",
+                "label": "Pose de la bâche de protection pluie"
+            },
+            {
+                "id": "<uuid>",
+                "label": "Installation du Pocket Wifi"
+            },
+            {
+                "id": "<uuid>",
+                "label": "Installation de la sonorisation Bluetooth"
+            },
+            {
+                "id": "<uuid>",
+                "label": "Conception et pose des autocollants QR code Wifi"
+            },
+            {
+                "id": "<uuid>",
+                "label": "Installation de la tablette Android et de son support"
+            },
+            {
+                "id": "<uuid>",
+                "label": "Souscription de l'assurance (1 an)"
+            },
+            {
+                "id": "<uuid>",
+                "label": "Installation du tracking GPS"
+            },
+            {
+                "id": "<uuid>",
+                "label": "Formalités administratives"
+            }
+        ]
+    }
+}

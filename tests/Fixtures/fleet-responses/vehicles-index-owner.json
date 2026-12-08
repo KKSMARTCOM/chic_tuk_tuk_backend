@@ -1,0 +1,95 @@
+{
+    "status": 200,
+    "body": {
+        "vehicles": [
+            {
+                "id": "<uuid>",
+                "vehicle_number": "T-0003",
+                "vehicle_type": "tricycle",
+                "notes": null,
+                "is_active": true,
+                "is_on_pause": false,
+                "is_immobilized": false,
+                "active_pause_id": null,
+                "owner": {
+                    "id": "<uuid>",
+                    "name": "Paul Proprio",
+                    "phone": "+22990000002"
+                },
+                "driver": null,
+                "contract": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<uuid>",
+                "vehicle_number": "T-0002",
+                "vehicle_type": "tricycle",
+                "notes": null,
+                "is_active": true,
+                "is_on_pause": false,
+                "is_immobilized": false,
+                "active_pause_id": null,
+                "owner": {
+                    "id": "<uuid>",
+                    "name": "Paul Proprio",
+                    "phone": "+22990000002"
+                },
+                "driver": null,
+                "contract": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<uuid>",
+                "vehicle_number": "T-0001",
+                "vehicle_type": "tricycle",
+                "notes": null,
+                "is_active": true,
+                "is_on_pause": true,
+                "is_immobilized": false,
+                "active_pause_id": "<uuid>",
+                "owner": {
+                    "id": "<uuid>",
+                    "name": "Paul Proprio",
+                    "phone": "+22990000002"
+                },
+                "driver": {
+                    "id": "<uuid>",
+                    "name": "Koffi Agent",
+                    "phone": "+22990000004"
+                },
+                "contract": {
+                    "id": "<uuid>",
+                    "total_paid": 0,
+                    "total_amount": 3100000,
+                    "progress_percentage": 0
+                },
+                "created_at": "<date>"
+            }
+        ],
+        "pagination": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 25,
+            "total": 3
+        },
+        "stats": {
+            "total": 3,
+            "active": 3,
+            "paused": 1,
+            "immobilized": 0,
+            "without_contract": 1
+        },
+        "owners": [
+            {
+                "id": "<uuid>",
+                "name": "Paul Proprio",
+                "phone": "+22990000002"
+            },
+            {
+                "id": "<uuid>",
+                "name": "Rita Proprio",
+                "phone": "+22990000003"
+            }
+        ]
+    }
+}
