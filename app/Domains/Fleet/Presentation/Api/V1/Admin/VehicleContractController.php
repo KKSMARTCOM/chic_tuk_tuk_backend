@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Fleet\Application\Journal\FleetJournal;
 use App\Domains\Fleet\Application\Actions\CreateVehicleContract;
 use App\Domains\Fleet\Application\Actions\DeleteVehicleContract;
 use App\Domains\Fleet\Application\Actions\ListVehicleContracts;
@@ -31,8 +31,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class VehicleContractController
 {
-    /** Chaque écriture est tracée APRÈS sa réussite : voir `ActivityJournal`. */
-    public function __construct(private readonly ActivityJournal $journal) {}
+    /** Chaque écriture est tracée APRÈS sa réussite : voir `FleetJournal`. */
+    public function __construct(private readonly FleetJournal $journal) {}
 
     public function index(Request $request, ListVehicleContracts $list): JsonResponse
     {

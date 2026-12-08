@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Fleet\Application\Journal\FleetJournal;
 use App\Domains\Fleet\Application\Actions\ShowPreparationStepSettings;
 use App\Domains\Fleet\Application\Actions\UpdatePreparationStepSettings;
 use App\Domains\Fleet\Application\Data\UpdatePreparationStepSettingsData;
@@ -33,7 +33,7 @@ final class PreparationStepSettingsController
         UpdatePreparationStepSettingsData $data,
         UpdatePreparationStepSettings $update,
         ShowPreparationStepSettings $show,
-        ActivityJournal $journal,
+        FleetJournal $journal,
     ): JsonResponse {
         try {
             $steps = fn ($settings) => collect($settings->steps)->map(fn ($s) => ['id' => $s->id, 'label' => $s->label])->all();

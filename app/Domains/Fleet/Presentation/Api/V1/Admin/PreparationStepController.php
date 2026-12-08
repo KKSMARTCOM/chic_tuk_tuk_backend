@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Fleet\Application\Journal\FleetJournal;
 use App\Domains\Fleet\Application\Actions\AddPreparationStep;
 use App\Domains\Fleet\Application\Actions\AttachPreparationProof;
 use App\Domains\Fleet\Application\Actions\RemovePreparationProof;
@@ -33,7 +33,7 @@ final class PreparationStepController
     use GuardsInternalFailures;
 
     public function __construct(
-        private readonly ActivityJournal $journal,
+        private readonly FleetJournal $journal,
         private readonly Notifier $notifier,
     ) {}
 

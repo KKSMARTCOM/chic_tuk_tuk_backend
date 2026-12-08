@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Actions;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Fleet\Application\Journal\FleetJournal;
 use App\Domains\Notification\Application\Notifier;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;
@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
 final class SettleVehicleContract
 {
     public function __construct(
-        private readonly ActivityJournal $journal,
+        private readonly FleetJournal $journal,
         private readonly Notifier $notifier,
     ) {}
 

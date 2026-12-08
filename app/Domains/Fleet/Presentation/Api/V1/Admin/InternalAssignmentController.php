@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Fleet\Application\Journal\FleetJournal;
 use App\Domains\Fleet\Application\Actions\AssignInternalDriver;
 use App\Domains\Fleet\Application\Actions\EndInternalAssignment;
 use App\Domains\Fleet\Application\Actions\ShowVehicleContractDetail;
@@ -25,7 +25,7 @@ final class InternalAssignmentController
 {
     use GuardsInternalFailures;
 
-    public function __construct(private readonly ActivityJournal $journal) {}
+    public function __construct(private readonly FleetJournal $journal) {}
 
     public function store(Request $request, string $contractId, AssignInternalDriverData $data, AssignInternalDriver $assign, ShowVehicleContractDetail $show): JsonResponse
     {

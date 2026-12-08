@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Fleet\Application\Journal\FleetJournal;
 use App\Domains\Fleet\Application\Actions\ShowVehicleContractSettings;
 use App\Domains\Fleet\Application\Actions\UpdateVehicleContractSettings;
 use App\Domains\Fleet\Application\Data\UpdateVehicleContractSettingsData;
@@ -36,7 +36,7 @@ final class VehicleContractSettingsController
         UpdateVehicleContractSettingsData $data,
         UpdateVehicleContractSettings $update,
         ShowVehicleContractSettings $show,
-        ActivityJournal $journal,
+        FleetJournal $journal,
     ): JsonResponse {
         try {
             $before = $show()->toArray();

@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Shared\Support\BeninDate;
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Fleet\Application\Journal\FleetJournal;
 use App\Domains\Finance\Application\Jobs\IssueRemunerationStatement;
 use App\Domains\Finance\Domain\Rules\ChargeLedger;
 use App\Domains\Finance\Domain\Rules\ContractTargets;
@@ -29,7 +29,7 @@ final class ValidateRemunerationStatement
 {
     public function __construct(
         private readonly BuildStatementFigures $figures,
-        private readonly ActivityJournal $journal,
+        private readonly FleetJournal $journal,
         private readonly FinanceNotifications $notifier,
     ) {}
 

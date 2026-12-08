@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Actions;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Fleet\Application\Journal\FleetJournal;
 use App\Domains\Notification\Application\Notifier;
 use App\Domains\Fleet\Domain\Rules\PreparationSteps;
 use App\Models\Driver;
@@ -22,7 +22,7 @@ final class TakeOverVehicle
 {
     public function __construct(
         private readonly EndInternalAssignment $endAssignment,
-        private readonly ActivityJournal $journal,
+        private readonly FleetJournal $journal,
         private readonly Notifier $notifier,
     ) {}
 
