@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Application\Journal\FleetJournal;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;
@@ -19,7 +19,7 @@ final class SettleVehicleContract
 {
     public function __construct(
         private readonly FleetJournal $journal,
-        private readonly Notifier $notifier,
+        private readonly FleetNotifications $notifier,
     ) {}
 
     public function __invoke(VehicleContract $contract): VehicleContract

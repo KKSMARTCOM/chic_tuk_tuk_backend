@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Shared\Support\BeninDate;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Workforce\Application\Data\EndDriverContractData;
 use App\Models\DriverContract;
 use App\Models\LeaveRequest;
@@ -114,7 +114,7 @@ final class EndDriverContract
         });
 
         // Après la transaction, comme toute notification (2026-11-03).
-        app(Notifier::class)->vehicleImmobilized($ended[1]);
+        app(FleetNotifications::class)->vehicleImmobilized($ended[1]);
 
         return $ended[0];
     }

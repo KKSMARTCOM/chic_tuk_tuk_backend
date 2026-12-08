@@ -9,7 +9,7 @@ use App\Domains\Fleet\Application\Actions\RemovePreparationProof;
 use App\Domains\Fleet\Application\Actions\RemovePreparationStep;
 use App\Domains\Fleet\Application\Actions\UpdatePreparationStep;
 use App\Domains\Fleet\Application\Data\AdminPreparationData;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
 use App\Shared\Http\ApiException;
@@ -34,7 +34,7 @@ final class PreparationStepController
 
     public function __construct(
         private readonly FleetJournal $journal,
-        private readonly Notifier $notifier,
+        private readonly FleetNotifications $notifier,
     ) {}
 
     public function store(Request $request, string $contractId, AddPreparationStep $add): JsonResponse

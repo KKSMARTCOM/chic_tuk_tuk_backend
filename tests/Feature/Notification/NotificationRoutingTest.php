@@ -5,6 +5,7 @@ namespace Tests\Feature\Notification;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Booking\Application\Notifications\BookingNotifications;
 use App\Domains\Finance\Application\Notifications\FinanceNotifications;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Notification\Application\Notifier;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Models\Driver;
@@ -75,6 +76,11 @@ class NotificationRoutingTest extends TestCase
     private function financeNotifications(): FinanceNotifications
     {
         return app(FinanceNotifications::class);
+    }
+
+    private function fleetNotifications(): FleetNotifications
+    {
+        return app(FleetNotifications::class);
     }
 
     /** @return list<string> les noms des destinataires, triés */
@@ -220,7 +226,7 @@ class NotificationRoutingTest extends TestCase
     {
         // Le motif est le cœur du message : un propriétaire qui voit son véhicule à
         // l'arrêt sans savoir pourquoi appelle l'administration.
-        $this->notifier()->vehiclePaused($this->pauseVehicule('technical', 'Boîte de vitesses'));
+        $this->fleetNotifications()->vehiclePaused($this->pauseVehicule('technical', 'Boîte de vitesses'));
 
         $this->assertSame(['Propriétaire'], $this->destinataires());
 
@@ -232,7 +238,7 @@ class NotificationRoutingTest extends TestCase
     public function test_un_vehicule_immobilise_previent_le_proprietaire_sans_parler_de_pause(): void
     {
         // Le départ d'un agent n'est pas une pause : le véhicule attend un nouvel agent (2026-11-03).
-        $this->notifier()->vehicleImmobilized($this->pauseVehicule('agent_change'));
+        $this->fleetNotifications()->vehicleImmobilized($this->pauseVehicule('agent_change'));
 
         $this->assertSame(['Propriétaire'], $this->destinataires());
         $notification = Notification::first();
@@ -243,7 +249,7 @@ class NotificationRoutingTest extends TestCase
 
     public function test_une_pause_vehicule_ne_previent_ni_les_admins_ni_les_agents(): void
     {
-        $this->notifier()->vehiclePaused($this->pauseVehicule('accident'));
+        $this->fleetNotifications()->vehiclePaused($this->pauseVehicule('accident'));
 
         $this->assertSame(1, Notification::count());
         $this->assertSame($this->proprietaire->id, Notification::first()->user_id);
@@ -255,7 +261,7 @@ class NotificationRoutingTest extends TestCase
         // d'un autre.
         $autre = User::factory()->profil(Profil::Owner)->create(['name' => 'Autre propriétaire']);
 
-        $this->notifier()->vehiclePaused($this->pauseVehicule('legal'));
+        $this->fleetNotifications()->vehiclePaused($this->pauseVehicule('legal'));
 
         $this->assertDatabaseMissing('notifications', ['user_id' => $autre->id]);
     }
@@ -265,7 +271,7 @@ class NotificationRoutingTest extends TestCase
         $pause = $this->pauseVehicule('technical');
         $pause->update(['end_date' => now()->toDateString()]);
 
-        $this->notifier()->vehiclePauseEnded($pause->refresh());
+        $this->fleetNotifications()->vehiclePauseEnded($pause->refresh());
 
         $this->assertSame(['Propriétaire'], $this->destinataires());
     }
@@ -362,7 +368,7 @@ class NotificationRoutingTest extends TestCase
         Notification::query()->delete();
 
         $pause = $this->pauseVehicule('technical');
-        $this->notifier()->vehiclePaused($pause);
+        $this->fleetNotifications()->vehiclePaused($pause);
         $this->assertStringContainsString(
             "/owner/vehicles/{$pause->vehicle_id}/pauses",
             Notification::latest('id')->first()->data['url'],

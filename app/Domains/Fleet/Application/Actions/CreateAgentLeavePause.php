@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use Carbon\Carbon;
@@ -63,7 +63,7 @@ final class CreateAgentLeavePause
         // ⚠️ Le propriétaire est prévenu ICI AUSSI, et pas seulement sur une pause
         // manuelle : une pause née de l'absence d'un agent immobilise son véhicule tout autant,
         // et c'est le cas le plus fréquent. Le motif dit « Pause agent ».
-        app(Notifier::class)->vehiclePaused($pause);
+        app(FleetNotifications::class)->vehiclePaused($pause);
 
         return $pause;
     }

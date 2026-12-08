@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Presentation\Api\V1\Admin;
 
 use App\Domains\Audit\Application\ActivityJournal;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Workforce\Application\Actions\DeleteDriverContract;
 use App\Domains\Workforce\Application\Actions\EndDriverContract;
 use App\Domains\Workforce\Application\Actions\ListAssignableVehicles;
@@ -116,7 +116,7 @@ final class DriverContractController
         string $contractId,
         ReopenDriverContract $reopen,
         ShowDriverContractDetail $show,
-        Notifier $notifier,
+        FleetNotifications $notifier,
     ): JsonResponse {
         try {
             $contract = $reopen(DriverContract::findOrFail($contractId));

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use Illuminate\Support\Facades\DB;
 
@@ -33,7 +33,7 @@ final class ClosePause
 
         // Le propriétaire apprend la reprise sans avoir à ouvrir l'application.
         if ($notifyOwner) {
-            app(Notifier::class)->vehiclePauseEnded($termine);
+            app(FleetNotifications::class)->vehiclePauseEnded($termine);
         }
 
         return $termine;

@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Application\Journal\FleetJournal;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Fleet\Domain\Rules\PreparationSteps;
 use App\Models\Driver;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
@@ -23,7 +23,7 @@ final class TakeOverVehicle
     public function __construct(
         private readonly EndInternalAssignment $endAssignment,
         private readonly FleetJournal $journal,
-        private readonly Notifier $notifier,
+        private readonly FleetNotifications $notifier,
     ) {}
 
     public function __invoke(VehicleContract $contract, string $driverStartDate, Driver $driver): TakeOverResult
