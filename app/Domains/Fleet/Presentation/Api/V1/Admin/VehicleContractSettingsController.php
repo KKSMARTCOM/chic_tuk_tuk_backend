@@ -17,6 +17,10 @@ final class VehicleContractSettingsController
 {
     use GuardsInternalFailures;
 
+    /**
+     * Les réglages des contrats propriétaires : les durées proposées et leur montant, et les
+     * charges par défaut.
+     */
     public function show(Request $request, ShowVehicleContractSettings $show): VehicleContractSettingsData
     {
         return $this->guard($request, 'la lecture des réglages des contrats propriétaires',
@@ -24,6 +28,13 @@ final class VehicleContractSettingsController
             fn () => $show());
     }
 
+    /**
+     * Enregistre les réglages des contrats propriétaires.
+     *
+     * Le corps porte la liste COMPLÈTE des durées : une durée absente est supprimée. Les
+     * contrats existants gardent les montants figés à leur création ; seul un changement de leur
+     * durée leur fait reprendre ceux des réglages.
+     */
     public function update(
         Request $request,
         UpdateVehicleContractSettingsData $data,

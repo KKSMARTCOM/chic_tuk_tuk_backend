@@ -23,6 +23,9 @@
             "name": "Identity \u2014 Compte"
         },
         {
+            "name": "Fleet \u2014 Propri\u00e9taire"
+        },
+        {
             "name": "Finance \u2014 Propri\u00e9taire"
         },
         {
@@ -33,6 +36,9 @@
         },
         {
             "name": "Booking \u2014 Admin"
+        },
+        {
+            "name": "Fleet \u2014 Admin"
         },
         {
             "name": "Finance \u2014 Admin"
@@ -3530,6 +3536,1700 @@
                 }
             }
         },
+        "/admin/owners/available-vehicles": {
+            "get": {
+                "operationId": "v1.admin.owners.available-vehicles",
+                "description": "Actifs et sans contrat propri\u00e9taire en attente ou en cours. Le propri\u00e9taire actuel est\nnomm\u00e9 : rattacher un v\u00e9hicule qui en a d\u00e9j\u00e0 un est un transfert, \u00e0 confirmer.\n\n**Permission :** `create-owners` ou `edit-owners`",
+                "summary": "Les v\u00e9hicules qu'on peut rattacher \u00e0 un propri\u00e9taire",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "owner_id",
+                        "in": "query",
+                        "description": "Le propri\u00e9taire en cours de modification : ses propres v\u00e9hicules sont \u00e9cart\u00e9s.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AdminAvailableVehicleData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/owners": {
+            "get": {
+                "operationId": "v1.admin.owners.index",
+                "description": "Un propri\u00e9taire est un compte de profil `owner` portant le r\u00f4le `proprietaire`. Chaque ligne\nporte ses v\u00e9hicules ; `stats` compte tous les propri\u00e9taires, pas la seule page.\n\n**Permission :** `view-owners`",
+                "summary": "La liste des propri\u00e9taires, pagin\u00e9e",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[search]",
+                        "in": "query",
+                        "description": "Contenu dans le nom, l'e-mail ou le t\u00e9l\u00e9phone.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[is_active]",
+                        "in": "query",
+                        "description": "Comptes actifs (`1`) ou d\u00e9sactiv\u00e9s (`0`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Un de `created_at`, `name`, `email`, `is_active` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-created_at`.",
+                        "schema": {
+                            "type": "string",
+                            "default": "-created_at"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Propri\u00e9taires par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminOwnerPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminOwnerPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.owners.store",
+                "description": "Le statut du compte (`is_active`) n'est lu qu'avec la permission `manage-owner-accounts` :\nsans elle, le compte na\u00eet actif, sans refus.\n\nRefus :\n- `409 VEHICLE_TRANSFER_UNCONFIRMED` : le v\u00e9hicule a d\u00e9j\u00e0 un propri\u00e9taire, et `confirm_transfer`\n  n'est pas envoy\u00e9 (`vehicle_number`, `current_owner_name` dans la r\u00e9ponse) ;\n- `409 VEHICLE_UNDER_CONTRACT` : le v\u00e9hicule est sous contrat avec son propri\u00e9taire actuel, il\n  ne se transf\u00e8re pas ;\n- `409 VEHICLE_HAS_ACTIVE_CONTRACT` : un v\u00e9hicule n'a jamais deux contrats actifs ;\n- `403 CONTRACT_AMOUNT_LOCKED` : le montant total ne suit pas la dur\u00e9e choisie, et seul un\n  administrateur peut le changer.\n\n**Permission :** `create-owners`",
+                "summary": "Cr\u00e9e un propri\u00e9taire, avec ses v\u00e9hicules et, s'il y a lieu, leurs contrats",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateOwnerData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`AdminOwnerDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminOwnerDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/owners/{ownerId}": {
+            "get": {
+                "operationId": "v1.admin.owners.show",
+                "description": "Un v\u00e9hicule conduit par un agent y est en lecture seule : la modification ignore ce qu'on\nenvoie pour lui.\n\n**Permission :** `view-owners`",
+                "summary": "La fiche d'un propri\u00e9taire, celle du formulaire de modification",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "ownerId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminOwnerDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminOwnerDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.admin.owners.update",
+                "description": "Sans `manage-owner-accounts`, le statut envoy\u00e9 est ignor\u00e9 : le compte garde le sien. Un\nv\u00e9hicule conduit par un agent ne change pas. M\u00eames refus que la cr\u00e9ation :\n`409 VEHICLE_TRANSFER_UNCONFIRMED`, `409 VEHICLE_UNDER_CONTRACT`,\n`409 VEHICLE_HAS_ACTIVE_CONTRACT`, `403 CONTRACT_AMOUNT_LOCKED`.\n\n**Permission :** `edit-owners`",
+                "summary": "Modifie un propri\u00e9taire, ses v\u00e9hicules et leurs contrats",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "ownerId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateOwnerData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminOwnerDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminOwnerDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.owners.destroy",
+                "description": "Refus : `409 OWNER_NOT_DELETABLE` quand il a un v\u00e9hicule ou un contrat propri\u00e9taire, m\u00eame\ntermin\u00e9 ; d\u00e9sactiver son compte \u00e0 la place.\n\n**Permission :** `delete-owners`",
+                "summary": "Supprime un propri\u00e9taire",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "ownerId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/owners/{ownerId}/dossier": {
+            "get": {
+                "operationId": "v1.admin.owners.dossier",
+                "description": "Ses chiffres, ses v\u00e9hicules avec leur \u00e9tat et leurs contrats, puis ses derni\u00e8res fiches,\nderniers versements, derniers paiements et derni\u00e8res lignes du journal. Chaque bloc vaut\n`null` quand le compte qui lit n'a pas la permission de le voir.\n\n**Permission :** `view-owners`",
+                "summary": "Le dossier d'un propri\u00e9taire en un appel",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "ownerId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminOwnerDossierData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminOwnerDossierData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/owners/{ownerId}/toggle-status": {
+            "post": {
+                "operationId": "v1.admin.owners.toggle-status",
+                "description": "R\u00e9serv\u00e9 \u00e0 la permission `manage-owner-accounts`, en plus d'`edit-owners`.\n\n**Permission :** `edit-owners` ou `manage-owner-accounts`",
+                "summary": "Active ou d\u00e9sactive le compte d'un propri\u00e9taire",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "ownerId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SetOwnerStatusData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MessageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/owners/{ownerId}/password": {
+            "post": {
+                "operationId": "v1.admin.owners.update-password",
+                "description": "Le statut \u00e9ventuellement envoy\u00e9 n'est lu qu'avec `manage-owner-accounts`.\n\n**Permission :** `edit-owners`",
+                "summary": "Change le mot de passe d'un propri\u00e9taire",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "ownerId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateOwnerPasswordData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MessageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/vehicles": {
+            "get": {
+                "operationId": "v1.admin.vehicles.index",
+                "description": "Les compteurs (`stats`) portent sur tout le parc filtr\u00e9, pas sur la seule page. Un v\u00e9hicule\nimmobilis\u00e9 apr\u00e8s le d\u00e9part de son agent porte `is_immobilized`, pas `is_on_pause`.\n\n**Permission :** `view-vehicles`",
+                "summary": "La liste des v\u00e9hicules, pagin\u00e9e",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[search]",
+                        "in": "query",
+                        "description": "Contenu dans le num\u00e9ro du v\u00e9hicule.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[is_active]",
+                        "in": "query",
+                        "description": "V\u00e9hicules actifs (`1`) ou inactifs (`0`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[owner_id]",
+                        "in": "query",
+                        "description": "Les v\u00e9hicules de ce propri\u00e9taire.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Un de `vehicle_number`, `is_active`, `created_at` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `vehicle_number`.",
+                        "schema": {
+                            "type": "string",
+                            "default": "vehicle_number"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "V\u00e9hicules par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminVehiclePageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehiclePageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.vehicles.store",
+                "description": "Le statut et les pauses d'un v\u00e9hicule ne s'\u00e9crivent pas \u00e0 la main : ils suivent les\n\u00e9v\u00e9nements de son agent.\n\n**Permission :** `create-vehicles`",
+                "summary": "Cr\u00e9e un v\u00e9hicule. Renvoie sa fiche",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveVehicleData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`AdminVehicleDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehicleDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/vehicles/{vehicleId}": {
+            "get": {
+                "operationId": "v1.admin.vehicles.show",
+                "description": "**Permission :** `view-vehicles`",
+                "summary": "La fiche d'un v\u00e9hicule : propri\u00e9taire, contrats, agent, pauses et pr\u00e9paration",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "vehicleId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminVehicleDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehicleDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.admin.vehicles.update",
+                "description": "**Permission :** `edit-vehicles`",
+                "summary": "Modifie un v\u00e9hicule. Renvoie sa fiche \u00e0 jour",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "vehicleId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveVehicleData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminVehicleDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehicleDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.vehicles.destroy",
+                "description": "Refus : `409 VEHICLE_NOT_DELETABLE` quand il a un contrat, propri\u00e9taire ou agent, m\u00eame\ntermin\u00e9.\n\n**Permission :** `delete-vehicles`",
+                "summary": "Supprime un v\u00e9hicule",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "vehicleId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/vehicle-contracts/defaults": {
+            "get": {
+                "operationId": "v1.admin.vehicle-contracts.defaults",
+                "description": "Les dur\u00e9es et leur montant total, puis les trois charges par d\u00e9faut, tir\u00e9s des r\u00e9glages.\n\n**Permission :** `create-owners` ou `edit-owners` ou `create-contracts` ou `edit-contracts`",
+                "summary": "Les valeurs propos\u00e9es d'un nouveau contrat",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`VehicleContractDefaultsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VehicleContractDefaultsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/vehicle-contracts": {
+            "get": {
+                "operationId": "v1.admin.vehicle-contracts.index",
+                "description": "Chaque ligne annonce si le contrat se modifie (`is_editable`) et se supprime\n(`is_deletable`).\n\n**Permission :** `view-contracts`",
+                "summary": "La liste des contrats propri\u00e9taires, pagin\u00e9e",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Un de `created_at`, `start_date`, `total_amount` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-created_at`.",
+                        "schema": {
+                            "type": "string",
+                            "default": "-created_at"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Contrats par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminVehicleContractPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehicleContractPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.vehicle-contracts.store",
+                "description": "Avec `pending`, le contrat na\u00eet en attente (`pending`), sans date de d\u00e9but : le v\u00e9hicule se\npr\u00e9pare, ses \u00e9tapes sont copi\u00e9es de la liste par d\u00e9faut, et il commencera avec son premier\nagent. Sinon il na\u00eet actif \u00e0 `start_date` (un jour du B\u00e9nin). Le versement et la taxe\njournaliers de la dur\u00e9e choisie sont fig\u00e9s \u00e0 la cr\u00e9ation ; les charges laiss\u00e9es vides\nprennent les valeurs par d\u00e9faut.\n\nRefus :\n- `409 VEHICLE_HAS_ACTIVE_CONTRACT` : un v\u00e9hicule n'a jamais deux contrats actifs (un contrat\n  en attente compte comme actif) ;\n- `409 VEHICLE_HAS_NO_OWNER` : pas de contrat sur un v\u00e9hicule sans propri\u00e9taire ;\n- `403 CONTRACT_AMOUNT_LOCKED` : le montant total ne suit pas la dur\u00e9e choisie, et seul un\n  administrateur peut le changer ;\n- `422` sur `contract_months` : la dur\u00e9e n'existe pas dans les r\u00e9glages.\n\n**Permission :** `create-contracts`",
+                "summary": "Cr\u00e9e le contrat d'un v\u00e9hicule, au nom de son propri\u00e9taire",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateVehicleContractData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`AdminVehicleContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehicleContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/vehicle-contracts/{contractId}": {
+            "get": {
+                "operationId": "v1.admin.vehicle-contracts.show",
+                "description": "**Permission :** `view-contracts`",
+                "summary": "La fiche d'un contrat propri\u00e9taire : montants, cumuls, paiements par mois, agents et, tant\nqu'il est en attente, ses \u00e9tapes de pr\u00e9paration",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminVehicleContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehicleContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.admin.vehicle-contracts.update",
+                "description": "Un contrat ne passe pas \u00e0 \u00ab Sold\u00e9 \u00bb par ici (`422` sur `status`) : il se solde par la route\nd\u00e9di\u00e9e, et un contrat sold\u00e9 ne change plus de statut. Un changement de dur\u00e9e reprend les\nmontants journaliers des r\u00e9glages ; sinon le contrat garde les siens.\n\nRefus :\n- `409 VEHICLE_CONTRACT_HAS_ACTIVE_DRIVER` : le v\u00e9hicule, ou celui vers lequel on d\u00e9place le\n  contrat, a un agent actif ;\n- `409 VEHICLE_CONTRACT_ALREADY_STARTED` : un contrat qui a eu un agent, un paiement ou une\n  fiche ne repasse pas en attente ;\n- `409 VEHICLE_HAS_ACTIVE_CONTRACT`, `409 VEHICLE_HAS_NO_OWNER` : sur le v\u00e9hicule vis\u00e9 ;\n- `403 CONTRACT_AMOUNT_LOCKED` : le montant total ne suit pas la dur\u00e9e.\n\n**Permission :** `edit-contracts`",
+                "summary": "Modifie un contrat propri\u00e9taire",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateVehicleContractData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminVehicleContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehicleContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.vehicle-contracts.destroy",
+                "description": "Refus :\n- `409 VEHICLE_CONTRACT_ACTIVE` : un contrat actif ne se supprime pas ;\n- `409 VEHICLE_CONTRACT_NOT_DELETABLE` : il a eu des agents, internes ou sous contrat, des\n  paiements, des versements ou des pauses v\u00e9hicule.\n\n**Permission :** `delete-contracts`",
+                "summary": "Supprime un contrat propri\u00e9taire. Le v\u00e9hicule n'est pas touch\u00e9",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/vehicle-contracts/{contractId}/invested-amount": {
+            "patch": {
+                "operationId": "v1.admin.vehicle-contracts.invested-amount",
+                "description": "Refus : `409 VEHICLE_CONTRACT_CANCELLED` sur un contrat annul\u00e9.\n\n**Permission :** `edit-contracts`",
+                "summary": "Corrige le montant investi d'un contrat",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateInvestedAmountData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminVehicleContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehicleContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/vehicle-contracts/{contractId}/preparation-steps/{stepId}/proof": {
+            "get": {
+                "operationId": "v1.admin.vehicle-contracts.preparation-steps.proof",
+                "description": "`404` quand l'\u00e9tape n'a pas de preuve, ou n'appartient pas \u00e0 ce contrat.\n\n**Permission :** `view-contracts`",
+                "summary": "T\u00e9l\u00e9charge la preuve d'une \u00e9tape, sous son nom d'origine",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "stepId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Le fichier.",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.vehicle-contracts.preparation-steps.proof.store",
+                "description": "Le corps part en `multipart/form-data`, champ `file`. Une nouvelle preuve remplace\nl'ancienne. Renvoie la pr\u00e9paration enti\u00e8re.\n\nRefus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la pr\u00e9paration.\n\n**Permission :** `edit-contracts`",
+                "summary": "Joint la preuve d'une \u00e9tape : un PDF ou une image (JPG, PNG, WEBP) de 10 Mo au plus",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "stepId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "contentMediaType": "application/octet-stream",
+                                        "description": "Maximum file size: 10240 kilobytes."
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminPreparationData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPreparationData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.vehicle-contracts.preparation-steps.proof.destroy",
+                "description": "Refus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la pr\u00e9paration.\n\n**Permission :** `edit-contracts`",
+                "summary": "Retire la preuve d'une \u00e9tape. Renvoie la pr\u00e9paration enti\u00e8re",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "stepId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminPreparationData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPreparationData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/vehicle-contracts/{contractId}/preparation-steps": {
+            "post": {
+                "operationId": "v1.admin.vehicle-contracts.preparation-steps.store",
+                "description": "Refus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la pr\u00e9paration.\n\n**Permission :** `edit-contracts`",
+                "summary": "Ajoute une \u00e9tape \u00e0 la pr\u00e9paration d'un contrat en attente. Renvoie la pr\u00e9paration enti\u00e8re",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    }
+                                },
+                                "required": [
+                                    "label"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminPreparationData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPreparationData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/vehicle-contracts/{contractId}/preparation-steps/{stepId}": {
+            "patch": {
+                "operationId": "v1.admin.vehicle-contracts.preparation-steps.update",
+                "description": "`done_on` est un jour du B\u00e9nin, jamais futur ; `null` d\u00e9coche l'\u00e9tape, et sa preuve part\navec. Le propri\u00e9taire est pr\u00e9venu au seul passage de \u00ab \u00e0 faire \u00bb \u00e0 \u00ab faite \u00bb. L'arriv\u00e9e du\npremier agent se coche d'elle-m\u00eame au d\u00e9marrage de son contrat : la toucher est un `422`.\n\nRefus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la pr\u00e9paration.\n\n**Permission :** `edit-contracts`",
+                "summary": "Coche, d\u00e9coche, date de nouveau ou renomme une \u00e9tape. Renvoie la pr\u00e9paration enti\u00e8re",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "stepId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "label": {
+                                        "type": "string",
+                                        "maxLength": 120
+                                    },
+                                    "done_on": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "format": "date"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminPreparationData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPreparationData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.vehicle-contracts.preparation-steps.destroy",
+                "description": "Une \u00e9tape faite se d\u00e9coche d'abord (`422` sur `step`) ; l'arriv\u00e9e du premier agent ne se\nretire pas.\n\nRefus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la pr\u00e9paration.\n\n**Permission :** `edit-contracts`",
+                "summary": "Retire une \u00e9tape. Renvoie la pr\u00e9paration enti\u00e8re",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "stepId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminPreparationData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminPreparationData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/vehicle-contracts/{contractId}/internal-assignments": {
+            "post": {
+                "operationId": "v1.admin.vehicle-contracts.internal-assignments.store",
+                "description": "L'agent conduit le tricycle sans payer de versement journalier. L'affectation ne coche\naucune \u00e9tape de pr\u00e9paration : pour le propri\u00e9taire, rien ne se passe avant le premier agent\nsous contrat. `start_date` est un jour du B\u00e9nin, jamais avant le d\u00e9but du contrat (`422`).\n\nRefus :\n- `409 VEHICLE_CONTRACT_CLOSED` : le contrat est sold\u00e9 ou annul\u00e9 ;\n- `409 VEHICLE_ALREADY_DRIVEN` : le v\u00e9hicule a d\u00e9j\u00e0 un agent, sous contrat ou interne ;\n- `409 DRIVER_ALREADY_ASSIGNED` : l'agent conduit d\u00e9j\u00e0 un tricycle ;\n- `409 DRIVER_ACCOUNT_DISABLED` : le compte de l'agent est ferm\u00e9.\n\n**Permission :** `edit-contracts`",
+                "summary": "Affecte un agent de l'agence au v\u00e9hicule d'un contrat, sans contrat agent. Renvoie la fiche\ndu contrat",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AssignInternalDriverData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`AdminVehicleContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehicleContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/internal-assignments/available-drivers": {
+            "get": {
+                "operationId": "v1.admin.internal-assignments.available-drivers",
+                "description": "Compte actif, sans contrat agent actif ni affectation interne en cours, tri\u00e9s par nom.\n\n**Permission :** `edit-contracts`",
+                "summary": "Les agents qu'on peut affecter en interne",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/InternalAssignmentCandidateData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/internal-assignments/{assignmentId}/end": {
+            "post": {
+                "operationId": "v1.admin.internal-assignments.end",
+                "description": "`end_date` est un jour du B\u00e9nin, jamais avant le d\u00e9but de l'affectation (`422`).\n\nRefus : `409 INTERNAL_ASSIGNMENT_ENDED` quand elle est d\u00e9j\u00e0 termin\u00e9e.\n\n**Permission :** `edit-contracts`",
+                "summary": "Termine une affectation interne. Renvoie la fiche du contrat",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "assignmentId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EndInternalAssignmentData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminVehicleContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehicleContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/vehicle-contracts/{contractId}/settle": {
+            "post": {
+                "operationId": "v1.admin.vehicle-contracts.settle",
+                "description": "On ne solde qu'un contrat pr\u00eat : sa date de fin devient le dernier jour du mois o\u00f9 le\ndernier cumul a \u00e9t\u00e9 atteint, et les fiches en brouillon d'apr\u00e8s ce mois sont retir\u00e9es. Le\npropri\u00e9taire est pr\u00e9venu.\n\nRefus :\n- `409 VEHICLE_CONTRACT_NOT_READY` : les deux cumuls ne sont pas atteints ;\n- `409 VEHICLE_CONTRACT_LATER_STATEMENT` : une fiche valid\u00e9e est post\u00e9rieure au mois de fin,\n  \u00e0 annuler d'abord.\n\n**Permission :** `edit-contracts`",
+                "summary": "Solde un contrat dont les deux cumuls sont atteints",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminVehicleContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminVehicleContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/settings/vehicle-contracts": {
+            "get": {
+                "operationId": "v1.admin.settings.vehicle-contracts.show",
+                "description": "**Permission :** `manage-business-settings`",
+                "summary": "Les r\u00e9glages des contrats propri\u00e9taires : les dur\u00e9es propos\u00e9es et leur montant, et les\ncharges par d\u00e9faut",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`VehicleContractSettingsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VehicleContractSettingsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.admin.settings.vehicle-contracts.update",
+                "description": "Le corps porte la liste COMPL\u00c8TE des dur\u00e9es : une dur\u00e9e absente est supprim\u00e9e. Les\ncontrats existants gardent les montants fig\u00e9s \u00e0 leur cr\u00e9ation ; seul un changement de leur\ndur\u00e9e leur fait reprendre ceux des r\u00e9glages.\n\n**Permission :** `manage-business-settings`",
+                "summary": "Enregistre les r\u00e9glages des contrats propri\u00e9taires",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateVehicleContractSettingsData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`VehicleContractSettingsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/VehicleContractSettingsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/settings/preparation-steps": {
+            "get": {
+                "operationId": "v1.admin.settings.preparation-steps.show",
+                "description": "**Permission :** `manage-business-settings`",
+                "summary": "La liste par d\u00e9faut des \u00e9tapes de pr\u00e9paration, copi\u00e9e sur chaque nouveau contrat en\nattente",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`PreparationStepSettingsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PreparationStepSettingsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.admin.settings.preparation-steps.update",
+                "description": "Le corps porte la liste COMPL\u00c8TE, de 1 \u00e0 30 \u00e9tapes, dans l'ordre : une \u00e9tape absente est\nretir\u00e9e. Les contrats existants gardent leurs \u00e9tapes.\n\n**Permission :** `manage-business-settings`",
+                "summary": "Enregistre la liste par d\u00e9faut des \u00e9tapes de pr\u00e9paration",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdatePreparationStepSettingsData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`PreparationStepSettingsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/PreparationStepSettingsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/owner/vehicles": {
+            "get": {
+                "operationId": "v1.owner.vehicles.index",
+                "description": "Tant que le contrat est en attente, chaque v\u00e9hicule porte l'avancement de sa pr\u00e9paration\n(`preparation_done`, `preparation_total`) ; ces champs valent `null` ensuite.\n\n**Permission :** `view-own-vehicles`",
+                "summary": "Les v\u00e9hicules du propri\u00e9taire connect\u00e9",
+                "tags": [
+                    "Fleet \u2014 Propri\u00e9taire"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/OwnerVehicleSummaryData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/owner/vehicles/{id}": {
+            "get": {
+                "operationId": "v1.owner.vehicles.show",
+                "description": "Tant que le contrat est en attente, elle porte les \u00e9tapes de pr\u00e9paration\n(`preparation_steps`), `null` ensuite. Le v\u00e9hicule d'un autre propri\u00e9taire r\u00e9pond `404`, jamais `403`.\n\n**Permission :** `view-own-contracts`",
+                "summary": "La fiche d'un v\u00e9hicule du propri\u00e9taire",
+                "tags": [
+                    "Fleet \u2014 Propri\u00e9taire"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnerVehicleDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerVehicleDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/owner/vehicles/{id}/preparation-steps/{stepId}/proof": {
+            "get": {
+                "operationId": "v1.owner.vehicles.preparation-proof",
+                "description": "La preuve se lit tant que le v\u00e9hicule est en pr\u00e9paration (contrat en attente). Apr\u00e8s la\nmise en service, ou sans preuve, la r\u00e9ponse est `404`. Le v\u00e9hicule d'un autre propri\u00e9taire r\u00e9pond `404`, jamais `403`.\n\n**Permission :** `view-own-contracts`",
+                "summary": "T\u00e9l\u00e9charge la preuve d'une \u00e9tape de pr\u00e9paration",
+                "tags": [
+                    "Fleet \u2014 Propri\u00e9taire"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "stepId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Le fichier.",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/owner/vehicles/{id}/pauses": {
+            "get": {
+                "operationId": "v1.owner.vehicles.pauses",
+                "description": "Le v\u00e9hicule d'un autre propri\u00e9taire r\u00e9pond `404`, jamais `403`.\n\n**Permission :** `view-own-leaves`",
+                "summary": "Les pauses et immobilisations d'un v\u00e9hicule du propri\u00e9taire",
+                "tags": [
+                    "Fleet \u2014 Propri\u00e9taire"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnerVehiclePausesData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerVehiclePausesData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/owner/vehicles/{id}/payments": {
+            "get": {
+                "operationId": "v1.owner.vehicles.payments",
+                "description": "Il suit le contrat en cours, ou le contrat sold\u00e9 jusqu'\u00e0 sa date de fin. Sans contrat, la\nr\u00e9ponse est une liste vide `[]`, pas un `404`. Le v\u00e9hicule d'un autre propri\u00e9taire r\u00e9pond `404`, jamais `403`.\n\n**Permission :** `view-own-payments`",
+                "summary": "Le r\u00e9capitulatif mensuel d'un v\u00e9hicule : ce qui revient au propri\u00e9taire, mois par mois",
+                "tags": [
+                    "Fleet \u2014 Propri\u00e9taire"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MonthlyPayoutData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/owner/vehicles/{id}/payment-list": {
+            "get": {
+                "operationId": "v1.owner.vehicles.payment-list",
+                "description": "Pay\u00e9s et en attente seulement, ceux du propri\u00e9taire connect\u00e9, jusqu'\u00e0 la date de fin de\nson contrat. `totals` porte sur tout le filtre, pas sur la seule page. Le v\u00e9hicule d'un autre propri\u00e9taire r\u00e9pond `404`, jamais `403`.\n\n**Permission :** `view-own-payments`",
+                "summary": "Les paiements d'un v\u00e9hicule un par un, filtr\u00e9s et pagin\u00e9s",
+                "tags": [
+                    "Fleet \u2014 Propri\u00e9taire"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "description": "Un statut : `completed` (pay\u00e9) ou `pending` (en attente).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[month]",
+                        "in": "query",
+                        "description": "Les paiements d'un mois (`AAAA-MM`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[from]",
+                        "in": "query",
+                        "description": "Paiements dat\u00e9s de ce jour ou apr\u00e8s (`AAAA-MM-JJ`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[to]",
+                        "in": "query",
+                        "description": "Paiements dat\u00e9s de ce jour ou avant (`AAAA-MM-JJ`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "`payment_date`, ou `-payment_date` pour l'ordre d\u00e9croissant (par d\u00e9faut).",
+                        "schema": {
+                            "type": "string",
+                            "default": "-payment_date"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Paiements par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`OwnerPaymentListPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/OwnerPaymentListPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/users": {
             "get": {
                 "operationId": "v1.admin.users.index",
@@ -4607,6 +6307,143 @@
             }
         },
         "schemas": {
+            "ActivePauseData": {
+                "type": "object",
+                "properties": {
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "reason_type": {
+                        "type": "string"
+                    },
+                    "reason_label": {
+                        "type": "string"
+                    },
+                    "reason_notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_auto": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "start_date",
+                    "reason_type",
+                    "reason_label",
+                    "is_auto"
+                ],
+                "title": "ActivePauseData"
+            },
+            "ActivityEntryData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "integer"
+                    },
+                    "event": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "event_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "actor": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "causer_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "description": {
+                        "type": "string"
+                    },
+                    "subject_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "subject_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "subject_profil": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "ip": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "changes": {
+                        "type": [
+                            "object",
+                            "null"
+                        ],
+                        "additionalProperties": {}
+                    },
+                    "created_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "description",
+                    "created_at"
+                ],
+                "title": "ActivityEntryData"
+            },
+            "AdminAvailableVehicleData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": "string"
+                    },
+                    "owner_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "owner_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number",
+                    "vehicle_type"
+                ],
+                "title": "AdminAvailableVehicleData"
+            },
             "AdminBookingDetailData": {
                 "type": "object",
                 "properties": {
@@ -5646,6 +7483,693 @@
                 ],
                 "title": "AdminEnrollmentData"
             },
+            "AdminInternalAssignmentData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "driver_id": {
+                        "type": "string"
+                    },
+                    "driver_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "ended_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "driver_id",
+                    "start_date"
+                ],
+                "title": "AdminInternalAssignmentData"
+            },
+            "AdminOwnerDetailData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "adresse": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "vehicles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminOwnerVehicleData"
+                        }
+                    },
+                    "created_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "phone",
+                    "is_active",
+                    "vehicles",
+                    "created_at"
+                ],
+                "title": "AdminOwnerDetailData"
+            },
+            "AdminOwnerDossierContractData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "planned_end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "total_paid": {
+                        "type": "number"
+                    },
+                    "progress_percent": {
+                        "type": "integer"
+                    },
+                    "pauses": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/OwnerContractPauseSummaryData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "contract_months",
+                    "total_amount",
+                    "total_paid",
+                    "progress_percent"
+                ],
+                "title": "AdminOwnerDossierContractData"
+            },
+            "AdminOwnerDossierData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "adresse": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "last_login_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/AdminOwnerDossierTotalsData"
+                    },
+                    "vehicles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminOwnerDossierVehicleData"
+                        }
+                    },
+                    "statements": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/AdminOwnerDossierStatementData"
+                        }
+                    },
+                    "disbursements": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/AdminOwnerDossierDisbursementData"
+                        }
+                    },
+                    "payments": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/AdminOwnerDossierPaymentData"
+                        }
+                    },
+                    "activity": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/ActivityEntryData"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "phone",
+                    "is_active",
+                    "created_at",
+                    "totals",
+                    "vehicles"
+                ],
+                "title": "AdminOwnerDossierData"
+            },
+            "AdminOwnerDossierDisbursementData": {
+                "type": "object",
+                "properties": {
+                    "disbursement": {
+                        "$ref": "#/components/schemas/AdminDisbursementData"
+                    },
+                    "vehicle_contract_id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "disbursement",
+                    "vehicle_contract_id"
+                ],
+                "title": "AdminOwnerDossierDisbursementData"
+            },
+            "AdminOwnerDossierPastContractData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "status"
+                ],
+                "title": "AdminOwnerDossierPastContractData"
+            },
+            "AdminOwnerDossierPaymentData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "payment_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleContractPartyData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "amount",
+                    "status"
+                ],
+                "title": "AdminOwnerDossierPaymentData"
+            },
+            "AdminOwnerDossierStatementData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "month": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "balance_due": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "status_label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "month",
+                    "vehicle_number",
+                    "status",
+                    "status_label"
+                ],
+                "title": "AdminOwnerDossierStatementData"
+            },
+            "AdminOwnerDossierTotalsData": {
+                "type": "object",
+                "properties": {
+                    "disbursed": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "remaining": {
+                        "type": "number"
+                    },
+                    "outstanding": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "vehicles_in_service": {
+                        "type": "integer"
+                    },
+                    "vehicles_total": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "remaining",
+                    "vehicles_in_service",
+                    "vehicles_total"
+                ],
+                "title": "AdminOwnerDossierTotalsData"
+            },
+            "AdminOwnerDossierVehicleData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "pause_since": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pause_reason_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehiclePersonData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "contract": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminOwnerDossierContractData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "past_contracts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminOwnerDossierPastContractData"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number",
+                    "vehicle_type",
+                    "state",
+                    "past_contracts"
+                ],
+                "title": "AdminOwnerDossierVehicleData"
+            },
+            "AdminOwnerListItemData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "adresse": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "vehicles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminOwnerVehicleBadgeData"
+                        }
+                    },
+                    "created_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "phone",
+                    "is_active",
+                    "vehicles",
+                    "created_at"
+                ],
+                "title": "AdminOwnerListItemData"
+            },
+            "AdminOwnerPageData": {
+                "type": "object",
+                "properties": {
+                    "owners": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminOwnerListItemData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    },
+                    "stats": {
+                        "$ref": "#/components/schemas/AdminOwnerStatsData"
+                    }
+                },
+                "required": [
+                    "owners",
+                    "pagination",
+                    "stats"
+                ],
+                "title": "AdminOwnerPageData"
+            },
+            "AdminOwnerStatsData": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "active": {
+                        "type": "integer"
+                    },
+                    "inactive": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "total",
+                    "active",
+                    "inactive"
+                ],
+                "title": "AdminOwnerStatsData"
+            },
+            "AdminOwnerVehicleBadgeData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number"
+                ],
+                "title": "AdminOwnerVehicleBadgeData"
+            },
+            "AdminOwnerVehicleContractData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "total_paid": {
+                        "type": "number"
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "unlimited_internet": {
+                        "type": "number"
+                    },
+                    "spotify_premium": {
+                        "type": "number"
+                    },
+                    "manager_remuneration": {
+                        "type": "number"
+                    },
+                    "invested_amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "contract_months",
+                    "total_amount",
+                    "total_paid",
+                    "unlimited_internet",
+                    "spotify_premium",
+                    "manager_remuneration"
+                ],
+                "title": "AdminOwnerVehicleContractData"
+            },
+            "AdminOwnerVehicleData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "has_driver": {
+                        "type": "boolean"
+                    },
+                    "driver_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminOwnerVehicleContractData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number",
+                    "vehicle_type",
+                    "is_active",
+                    "has_driver"
+                ],
+                "title": "AdminOwnerVehicleData"
+            },
             "AdminPaymentData": {
                 "type": "object",
                 "properties": {
@@ -6097,6 +8621,71 @@
                 ],
                 "title": "AdminPopularPlacesData"
             },
+            "AdminPreparationData": {
+                "type": "object",
+                "properties": {
+                    "preparation_steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminPreparationStepData"
+                        }
+                    },
+                    "preparation_editable": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "preparation_steps",
+                    "preparation_editable"
+                ],
+                "title": "AdminPreparationData"
+            },
+            "AdminPreparationStepData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "position": {
+                        "type": "integer"
+                    },
+                    "is_agent_arrival": {
+                        "type": "boolean"
+                    },
+                    "done_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "done_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "has_proof": {
+                        "type": "boolean"
+                    },
+                    "proof_original_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "label",
+                    "position",
+                    "is_agent_arrival",
+                    "has_proof"
+                ],
+                "title": "AdminPreparationStepData"
+            },
             "AdminRecentBookingData": {
                 "type": "object",
                 "properties": {
@@ -6535,6 +9124,382 @@
                 ],
                 "title": "AdminUserStatsData"
             },
+            "AdminVehicleActiveContractData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "monthly_payment": {
+                        "type": "number"
+                    },
+                    "total_paid": {
+                        "type": "number"
+                    },
+                    "remaining_amount": {
+                        "type": "number"
+                    },
+                    "surplus": {
+                        "type": "number"
+                    },
+                    "progress_percentage": {
+                        "type": "integer"
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "recent_payments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminVehiclePaymentData"
+                        }
+                    },
+                    "payments_count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "total_amount",
+                    "monthly_payment",
+                    "total_paid",
+                    "remaining_amount",
+                    "surplus",
+                    "progress_percentage",
+                    "recent_payments",
+                    "payments_count"
+                ],
+                "title": "AdminVehicleActiveContractData"
+            },
+            "AdminVehicleContractDetailData": {
+                "type": "object",
+                "properties": {
+                    "contract": {
+                        "$ref": "#/components/schemas/AdminVehicleContractListItemData"
+                    },
+                    "progress": {
+                        "$ref": "#/components/schemas/AdminVehicleContractTargetsData"
+                    },
+                    "payments_count": {
+                        "type": "integer"
+                    },
+                    "payments_by_month": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminVehicleContractMonthData"
+                        }
+                    },
+                    "driver_contracts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminVehicleContractDriverData"
+                        }
+                    },
+                    "pauses": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VehiclePauseData"
+                        }
+                    },
+                    "current_driver": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleContractPartyData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "current_driver_since": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "current_internal_assignment": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminInternalAssignmentData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "internal_assignments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminInternalAssignmentData"
+                        }
+                    },
+                    "preparation_steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminPreparationStepData"
+                        }
+                    },
+                    "preparation_editable": {
+                        "type": "boolean"
+                    },
+                    "disbursement_summary": {
+                        "$ref": "#/components/schemas/DisbursementSummaryData"
+                    }
+                },
+                "required": [
+                    "contract",
+                    "progress",
+                    "payments_count",
+                    "payments_by_month",
+                    "driver_contracts",
+                    "pauses",
+                    "internal_assignments",
+                    "preparation_steps",
+                    "preparation_editable",
+                    "disbursement_summary"
+                ],
+                "title": "AdminVehicleContractDetailData"
+            },
+            "AdminVehicleContractDriverData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "driver_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "payments_count": {
+                        "type": "integer"
+                    },
+                    "end_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "contract_months",
+                    "status",
+                    "payments_count"
+                ],
+                "title": "AdminVehicleContractDriverData"
+            },
+            "AdminVehicleContractListItemData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "owner": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleContractPartyData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "vehicle": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleContractVehicleData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "contract_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "total_paid": {
+                        "type": "number"
+                    },
+                    "remaining": {
+                        "type": "number"
+                    },
+                    "surplus": {
+                        "type": "number"
+                    },
+                    "progress_percent": {
+                        "type": "integer"
+                    },
+                    "unlimited_internet": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "spotify_premium": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "manager_remuneration": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "invested_amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_editable": {
+                        "type": "boolean"
+                    },
+                    "is_deletable": {
+                        "type": "boolean"
+                    },
+                    "ready_to_settle": {
+                        "type": "boolean"
+                    },
+                    "revenue_percent": {
+                        "type": "integer"
+                    },
+                    "charges_percent": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "total_amount",
+                    "total_paid",
+                    "remaining",
+                    "surplus",
+                    "progress_percent",
+                    "is_editable",
+                    "is_deletable",
+                    "ready_to_settle",
+                    "revenue_percent",
+                    "charges_percent",
+                    "created_at"
+                ],
+                "title": "AdminVehicleContractListItemData"
+            },
+            "AdminVehicleContractMonthData": {
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "string"
+                    },
+                    "total": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "month",
+                    "total"
+                ],
+                "title": "AdminVehicleContractMonthData"
+            },
+            "AdminVehicleContractPageData": {
+                "type": "object",
+                "properties": {
+                    "contracts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminVehicleContractListItemData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    },
+                    "available_vehicles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminAvailableVehicleData"
+                        }
+                    }
+                },
+                "required": [
+                    "contracts",
+                    "pagination",
+                    "available_vehicles"
+                ],
+                "title": "AdminVehicleContractPageData"
+            },
             "AdminVehicleContractPartyData": {
                 "type": "object",
                 "properties": {
@@ -6565,6 +9530,561 @@
                 ],
                 "title": "AdminVehicleContractPartyData"
             },
+            "AdminVehicleContractProgressData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "total_paid": {
+                        "type": "number"
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "progress_percentage": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "total_paid",
+                    "total_amount",
+                    "progress_percentage"
+                ],
+                "title": "AdminVehicleContractProgressData"
+            },
+            "AdminVehicleContractTargetsData": {
+                "type": "object",
+                "properties": {
+                    "revenue_cumulative": {
+                        "type": "number"
+                    },
+                    "revenue_target": {
+                        "type": "number"
+                    },
+                    "charges_cumulative": {
+                        "type": "number"
+                    },
+                    "charges_target": {
+                        "type": "number"
+                    },
+                    "worked_months": {
+                        "type": "integer"
+                    },
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "last_statement_month": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "revenue_reached_month": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "charges_reached_month": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "revenue_cumulative",
+                    "revenue_target",
+                    "charges_cumulative",
+                    "charges_target",
+                    "worked_months",
+                    "contract_months"
+                ],
+                "title": "AdminVehicleContractTargetsData"
+            },
+            "AdminVehicleContractVehicleData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": "string"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number",
+                    "vehicle_type",
+                    "is_active"
+                ],
+                "title": "AdminVehicleContractVehicleData"
+            },
+            "AdminVehicleCurrentDriverData": {
+                "type": "object",
+                "properties": {
+                    "driver_id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "accrued_leave_days": {
+                        "type": "integer"
+                    },
+                    "used_leave_days": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "driver_id",
+                    "contract_months",
+                    "accrued_leave_days",
+                    "used_leave_days"
+                ],
+                "title": "AdminVehicleCurrentDriverData"
+            },
+            "AdminVehicleDetailData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "active_pause": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/VehiclePauseData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "contract": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleActiveContractData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "past_contracts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminVehiclePastContractData"
+                        }
+                    },
+                    "driver_history": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminVehicleDriverContractData"
+                        }
+                    },
+                    "owner": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleOwnerData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "current_driver": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleCurrentDriverData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "pauses": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VehiclePauseData"
+                        }
+                    },
+                    "current_internal_assignment": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminInternalAssignmentData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number",
+                    "vehicle_type",
+                    "is_active",
+                    "past_contracts",
+                    "driver_history",
+                    "pauses"
+                ],
+                "title": "AdminVehicleDetailData"
+            },
+            "AdminVehicleDriverContractData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "driver_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "end_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "contract_months",
+                    "is_active"
+                ],
+                "title": "AdminVehicleDriverContractData"
+            },
+            "AdminVehicleListItemData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "is_on_pause": {
+                        "type": "boolean"
+                    },
+                    "is_immobilized": {
+                        "type": "boolean"
+                    },
+                    "active_pause_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "owner": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehiclePersonData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "driver": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehiclePersonData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "contract": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleContractProgressData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number",
+                    "vehicle_type",
+                    "is_active",
+                    "is_on_pause",
+                    "is_immobilized",
+                    "created_at"
+                ],
+                "title": "AdminVehicleListItemData"
+            },
+            "AdminVehicleOwnerData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name"
+                ],
+                "title": "AdminVehicleOwnerData"
+            },
+            "AdminVehiclePageData": {
+                "type": "object",
+                "properties": {
+                    "vehicles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminVehicleListItemData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    },
+                    "stats": {
+                        "$ref": "#/components/schemas/AdminVehicleStatsData"
+                    },
+                    "owners": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminVehiclePersonData"
+                        }
+                    }
+                },
+                "required": [
+                    "vehicles",
+                    "pagination",
+                    "stats",
+                    "owners"
+                ],
+                "title": "AdminVehiclePageData"
+            },
+            "AdminVehiclePastContractData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "total_paid": {
+                        "type": "number"
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "total_amount",
+                    "total_paid",
+                    "status"
+                ],
+                "title": "AdminVehiclePastContractData"
+            },
+            "AdminVehiclePaymentData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "payment_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "payment_method": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reference_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "amount"
+                ],
+                "title": "AdminVehiclePaymentData"
+            },
+            "AdminVehiclePersonData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "title": "AdminVehiclePersonData"
+            },
+            "AdminVehicleStatsData": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "active": {
+                        "type": "integer"
+                    },
+                    "paused": {
+                        "type": "integer"
+                    },
+                    "immobilized": {
+                        "type": "integer"
+                    },
+                    "without_contract": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "total",
+                    "active",
+                    "paused",
+                    "immobilized",
+                    "without_contract"
+                ],
+                "title": "AdminVehicleStatsData"
+            },
             "AssignDriverData": {
                 "type": "object",
                 "properties": {
@@ -6576,6 +10096,28 @@
                     "driver_id"
                 ],
                 "title": "AssignDriverData"
+            },
+            "AssignInternalDriverData": {
+                "type": "object",
+                "properties": {
+                    "driver_id": {
+                        "type": "string"
+                    },
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "driver_id",
+                    "start_date"
+                ],
+                "title": "AssignInternalDriverData"
             },
             "AssignableDriverData": {
                 "type": "object",
@@ -7098,6 +10640,28 @@
                 ],
                 "title": "ChangePasswordData"
             },
+            "ContractDurationData": {
+                "type": "object",
+                "properties": {
+                    "months": {
+                        "type": "integer"
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "invested_amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "months",
+                    "total_amount"
+                ],
+                "title": "ContractDurationData"
+            },
             "ContractPaymentGenerationData": {
                 "type": "object",
                 "properties": {
@@ -7279,6 +10843,54 @@
                 ],
                 "title": "CreateAdminBookingData"
             },
+            "CreateOwnerData": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string"
+                    },
+                    "adresse": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "vehicle": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/OwnerVehicleAttachmentData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "confirm_transfer": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name",
+                    "phone",
+                    "password"
+                ],
+                "title": "CreateOwnerData"
+            },
             "CreatePaymentData": {
                 "type": "object",
                 "properties": {
@@ -7413,6 +11025,65 @@
                     "phone"
                 ],
                 "title": "CreatePublicBookingData"
+            },
+            "CreateVehicleContractData": {
+                "type": "object",
+                "properties": {
+                    "vehicle_id": {
+                        "type": "string"
+                    },
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "unlimited_internet": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "spotify_premium": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "manager_remuneration": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "invested_amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "pending": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "vehicle_id",
+                    "contract_months",
+                    "total_amount"
+                ],
+                "title": "CreateVehicleContractData"
             },
             "DeletedNotificationsData": {
                 "type": "object",
@@ -7785,6 +11456,18 @@
                 ],
                 "title": "DriverSubscriptionFinanceData"
             },
+            "EndInternalAssignmentData": {
+                "type": "object",
+                "properties": {
+                    "end_date": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "end_date"
+                ],
+                "title": "EndInternalAssignmentData"
+            },
             "EnrollmentPersonData": {
                 "type": "object",
                 "properties": {
@@ -7883,6 +11566,30 @@
                 ],
                 "title": "GenerateRemunerationStatementsData"
             },
+            "InternalAssignmentCandidateData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id"
+                ],
+                "title": "InternalAssignmentCandidateData"
+            },
             "LoginData": {
                 "type": "object",
                 "properties": {
@@ -7939,6 +11646,144 @@
                     "message"
                 ],
                 "title": "MessageData"
+            },
+            "MonthlyPayoutData": {
+                "type": "object",
+                "properties": {
+                    "month": {
+                        "type": "string"
+                    },
+                    "is_current": {
+                        "type": "boolean"
+                    },
+                    "is_worked": {
+                        "type": "boolean"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "business_days": {
+                        "type": "integer"
+                    },
+                    "counted_days": {
+                        "type": "integer"
+                    },
+                    "agent_leave_days": {
+                        "type": "integer"
+                    },
+                    "immobilization_days": {
+                        "type": "integer"
+                    },
+                    "pending_count": {
+                        "type": "integer"
+                    },
+                    "pending_amount": {
+                        "type": "number"
+                    },
+                    "revenue": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "recovered": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "total_revenue": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "recovered_count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "unpaid_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "charges_deducted": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "balance_due": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "is_estimate": {
+                        "type": "boolean"
+                    },
+                    "statement_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "statement_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "has_pdf": {
+                        "type": "boolean"
+                    },
+                    "worked_months_to_date": {
+                        "type": "integer"
+                    },
+                    "pdf_state": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "downloads_left": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "sent_by_email": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "repair_deducted": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "month",
+                    "is_current",
+                    "is_worked",
+                    "status",
+                    "business_days",
+                    "counted_days",
+                    "agent_leave_days",
+                    "immobilization_days",
+                    "pending_count",
+                    "pending_amount",
+                    "is_estimate",
+                    "has_pdf",
+                    "worked_months_to_date"
+                ],
+                "title": "MonthlyPayoutData"
             },
             "NotificationData": {
                 "type": "object",
@@ -8030,6 +11875,160 @@
                 ],
                 "title": "NotificationPreferencesData"
             },
+            "OwnerContractDetailData": {
+                "type": "object",
+                "properties": {
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "total_paid": {
+                        "type": "number"
+                    },
+                    "remaining_amount": {
+                        "type": "number"
+                    },
+                    "daily_net_amount": {
+                        "type": "number"
+                    },
+                    "progress_percentage": {
+                        "type": "integer"
+                    },
+                    "months_elapsed": {
+                        "type": "integer"
+                    },
+                    "total_charges": {
+                        "type": "number"
+                    },
+                    "unlimited_internet": {
+                        "type": "number"
+                    },
+                    "spotify_premium": {
+                        "type": "number"
+                    },
+                    "manager_remuneration": {
+                        "type": "number"
+                    },
+                    "total_days": {
+                        "type": "integer"
+                    },
+                    "invested_amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "pauses": {
+                        "$ref": "#/components/schemas/OwnerContractPauseSummaryData"
+                    },
+                    "latest_statement": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/StatementFiguresData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "contract_months",
+                    "start_date",
+                    "total_amount",
+                    "total_paid",
+                    "remaining_amount",
+                    "daily_net_amount",
+                    "progress_percentage",
+                    "months_elapsed",
+                    "total_charges",
+                    "unlimited_internet",
+                    "spotify_premium",
+                    "manager_remuneration",
+                    "total_days",
+                    "pauses"
+                ],
+                "title": "OwnerContractDetailData"
+            },
+            "OwnerContractPauseSummaryData": {
+                "type": "object",
+                "properties": {
+                    "pause_allowance": {
+                        "type": "integer"
+                    },
+                    "pause_days_taken": {
+                        "type": "integer"
+                    },
+                    "pause_days_available": {
+                        "type": "integer"
+                    },
+                    "pause_days_remaining": {
+                        "type": "integer"
+                    },
+                    "pause_overrun": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "pause_allowance",
+                    "pause_days_taken",
+                    "pause_days_available",
+                    "pause_days_remaining",
+                    "pause_overrun"
+                ],
+                "title": "OwnerContractPauseSummaryData"
+            },
+            "OwnerContractSummaryData": {
+                "type": "object",
+                "properties": {
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "months_elapsed": {
+                        "type": "integer"
+                    },
+                    "progress_percentage": {
+                        "type": "integer"
+                    },
+                    "remaining_amount": {
+                        "type": "number"
+                    },
+                    "paid_amount": {
+                        "type": "number"
+                    },
+                    "pending_amount": {
+                        "type": "number"
+                    },
+                    "charges_deducted": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "revenue_progress": {
+                        "type": "integer"
+                    },
+                    "pauses": {
+                        "$ref": "#/components/schemas/OwnerContractPauseSummaryData"
+                    }
+                },
+                "required": [
+                    "contract_months",
+                    "months_elapsed",
+                    "progress_percentage",
+                    "remaining_amount",
+                    "paid_amount",
+                    "pending_amount",
+                    "revenue_progress",
+                    "pauses"
+                ],
+                "title": "OwnerContractSummaryData"
+            },
             "OwnerDisbursementData": {
                 "type": "object",
                 "properties": {
@@ -8079,6 +12078,99 @@
                 },
                 "title": "OwnerDisbursementsData"
             },
+            "OwnerPaymentListItemData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "payment_date": {
+                        "type": "string"
+                    },
+                    "net_amount": {
+                        "type": "number"
+                    },
+                    "status": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "payment_date",
+                    "net_amount",
+                    "status"
+                ],
+                "title": "OwnerPaymentListItemData"
+            },
+            "OwnerPaymentListPageData": {
+                "type": "object",
+                "properties": {
+                    "payments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OwnerPaymentListItemData"
+                        }
+                    },
+                    "totals": {
+                        "$ref": "#/components/schemas/OwnerPaymentTotalsData"
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    }
+                },
+                "required": [
+                    "payments",
+                    "totals",
+                    "pagination"
+                ],
+                "title": "OwnerPaymentListPageData"
+            },
+            "OwnerPaymentTotalsData": {
+                "type": "object",
+                "properties": {
+                    "paid": {
+                        "type": "number"
+                    },
+                    "pending": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "paid",
+                    "pending"
+                ],
+                "title": "OwnerPaymentTotalsData"
+            },
+            "OwnerPreparationStepData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "done_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "has_proof": {
+                        "type": "boolean"
+                    },
+                    "is_agent_arrival": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "label",
+                    "has_proof",
+                    "is_agent_arrival"
+                ],
+                "title": "OwnerPreparationStepData"
+            },
             "OwnerStatementData": {
                 "type": "object",
                 "properties": {
@@ -8115,6 +12207,140 @@
                     "has_pdf"
                 ],
                 "title": "OwnerStatementData"
+            },
+            "OwnerVehicleDetailData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "active_pause": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/ActivePauseData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "contract": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/OwnerContractDetailData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "preparation_steps": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/OwnerPreparationStepData"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number",
+                    "state"
+                ],
+                "title": "OwnerVehicleDetailData"
+            },
+            "OwnerVehiclePausesData": {
+                "type": "object",
+                "properties": {
+                    "summary": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/OwnerContractPauseSummaryData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "items": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VehiclePauseData"
+                        }
+                    }
+                },
+                "required": [
+                    "items"
+                ],
+                "title": "OwnerVehiclePausesData"
+            },
+            "OwnerVehicleSummaryData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "pause_reason_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/OwnerContractSummaryData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "preparation_done": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "preparation_total": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number",
+                    "state"
+                ],
+                "title": "OwnerVehicleSummaryData"
             },
             "PaginationData": {
                 "type": "object",
@@ -8233,6 +12459,37 @@
                     "class"
                 ],
                 "title": "PlannedDayData"
+            },
+            "PreparationStepSettingsData": {
+                "type": "object",
+                "properties": {
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/PreparationStepTemplateData"
+                        }
+                    }
+                },
+                "required": [
+                    "steps"
+                ],
+                "title": "PreparationStepSettingsData"
+            },
+            "PreparationStepTemplateData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "label"
+                ],
+                "title": "PreparationStepTemplateData"
             },
             "PriceQuoteData": {
                 "type": "object",
@@ -8690,6 +12947,28 @@
                 ],
                 "title": "ResetPasswordData"
             },
+            "SaveVehicleData": {
+                "type": "object",
+                "properties": {
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": "string"
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "vehicle_number",
+                    "vehicle_type"
+                ],
+                "title": "SaveVehicleData"
+            },
             "SetAdminUserStatusData": {
                 "type": "object",
                 "properties": {
@@ -8701,6 +12980,18 @@
                     "is_active"
                 ],
                 "title": "SetAdminUserStatusData"
+            },
+            "SetOwnerStatusData": {
+                "type": "object",
+                "properties": {
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "is_active"
+                ],
+                "title": "SetOwnerStatusData"
             },
             "StatementFiguresData": {
                 "type": "object",
@@ -9111,6 +13402,88 @@
                 ],
                 "title": "UpdateAdminUserPasswordData"
             },
+            "UpdateInvestedAmountData": {
+                "type": "object",
+                "properties": {
+                    "invested_amount": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "invested_amount"
+                ],
+                "title": "UpdateInvestedAmountData"
+            },
+            "UpdateOwnerData": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "adresse": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ]
+                    },
+                    "vehicles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/OwnerVehicleEditData"
+                        }
+                    },
+                    "add_vehicle": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/OwnerVehicleAttachmentData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "confirm_transfer": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "name",
+                    "phone"
+                ],
+                "title": "UpdateOwnerData"
+            },
+            "UpdateOwnerPasswordData": {
+                "type": "object",
+                "properties": {
+                    "password": {
+                        "type": "string"
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "description": "Recopie de `password`, \u00e0 l'identique."
+                    }
+                },
+                "required": [
+                    "password",
+                    "password_confirmation"
+                ],
+                "title": "UpdateOwnerPasswordData"
+            },
             "UpdatePaymentData": {
                 "type": "object",
                 "properties": {
@@ -9154,6 +13527,21 @@
                     }
                 },
                 "title": "UpdatePreferencesData"
+            },
+            "UpdatePreparationStepSettingsData": {
+                "type": "object",
+                "properties": {
+                    "steps": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "steps"
+                ],
+                "title": "UpdatePreparationStepSettingsData"
             },
             "UpdateProfileData": {
                 "type": "object",
@@ -9242,6 +13630,95 @@
                     }
                 },
                 "title": "UpdateRemunerationStatementData"
+            },
+            "UpdateVehicleContractData": {
+                "type": "object",
+                "properties": {
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "unlimited_internet": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "spotify_premium": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "manager_remuneration": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "invested_amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "contract_months",
+                    "total_amount",
+                    "status"
+                ],
+                "title": "UpdateVehicleContractData"
+            },
+            "UpdateVehicleContractSettingsData": {
+                "type": "object",
+                "properties": {
+                    "terms": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "unlimited_internet": {
+                        "type": "number"
+                    },
+                    "spotify_premium": {
+                        "type": "number"
+                    },
+                    "manager_remuneration": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "terms",
+                    "unlimited_internet",
+                    "spotify_premium",
+                    "manager_remuneration"
+                ],
+                "title": "UpdateVehicleContractSettingsData"
             },
             "UserData": {
                 "type": "object",
@@ -9349,6 +13826,136 @@
                     }
                 },
                 "title": "ValidateRemunerationStatementData"
+            },
+            "VehicleContractDefaultsData": {
+                "type": "object",
+                "properties": {
+                    "durations": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ContractDurationData"
+                        }
+                    },
+                    "unlimited_internet": {
+                        "type": "number"
+                    },
+                    "spotify_premium": {
+                        "type": "number"
+                    },
+                    "manager_remuneration": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "durations",
+                    "unlimited_internet",
+                    "spotify_premium",
+                    "manager_remuneration"
+                ],
+                "title": "VehicleContractDefaultsData"
+            },
+            "VehicleContractSettingsData": {
+                "type": "object",
+                "properties": {
+                    "terms": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VehicleContractTermData"
+                        }
+                    },
+                    "unlimited_internet": {
+                        "type": "number"
+                    },
+                    "spotify_premium": {
+                        "type": "number"
+                    },
+                    "manager_remuneration": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "terms",
+                    "unlimited_internet",
+                    "spotify_premium",
+                    "manager_remuneration"
+                ],
+                "title": "VehicleContractSettingsData"
+            },
+            "VehicleContractTermData": {
+                "type": "object",
+                "properties": {
+                    "months": {
+                        "type": "integer"
+                    },
+                    "total_amount": {
+                        "type": "number"
+                    },
+                    "daily_amount": {
+                        "type": "number"
+                    },
+                    "daily_tax": {
+                        "type": "number"
+                    },
+                    "invested_amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "months",
+                    "total_amount",
+                    "daily_amount",
+                    "daily_tax"
+                ],
+                "title": "VehicleContractTermData"
+            },
+            "VehiclePauseData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "reason_type": {
+                        "type": "string"
+                    },
+                    "reason_label": {
+                        "type": "string"
+                    },
+                    "reason_notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_auto": {
+                        "type": "boolean"
+                    },
+                    "days_count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "start_date",
+                    "reason_type",
+                    "reason_label",
+                    "is_auto"
+                ],
+                "title": "VehiclePauseData"
             }
         },
         "responses": {

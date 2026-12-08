@@ -17,6 +17,10 @@ final class PreparationStepSettingsController
 {
     use GuardsInternalFailures;
 
+    /**
+     * La liste par défaut des étapes de préparation, copiée sur chaque nouveau contrat en
+     * attente.
+     */
     public function show(Request $request, ShowPreparationStepSettings $show): PreparationStepSettingsData
     {
         return $this->guard($request, 'la lecture des étapes de préparation',
@@ -24,6 +28,12 @@ final class PreparationStepSettingsController
             fn () => $show());
     }
 
+    /**
+     * Enregistre la liste par défaut des étapes de préparation.
+     *
+     * Le corps porte la liste COMPLÈTE, de 1 à 30 étapes, dans l'ordre : une étape absente est
+     * retirée. Les contrats existants gardent leurs étapes.
+     */
     public function update(
         Request $request,
         UpdatePreparationStepSettingsData $data,

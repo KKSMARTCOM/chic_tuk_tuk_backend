@@ -51,6 +51,11 @@ final class PreparationStepController
         private readonly FleetNotifications $notifications,
     ) {}
 
+    /**
+     * Ajoute une étape à la préparation d'un contrat en attente. Renvoie la préparation entière.
+     *
+     * Refus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la préparation.
+     */
     #[BodyFromRules(rulesMethod: 'storeRules')]
     public function store(Request $request, string $contractId, AddPreparationStep $add): AdminPreparationData
     {
@@ -64,6 +69,15 @@ final class PreparationStepController
         });
     }
 
+    /**
+     * Coche, décoche, date de nouveau ou renomme une étape. Renvoie la préparation entière.
+     *
+     * `done_on` est un jour du Bénin, jamais futur ; `null` décoche l'étape, et sa preuve part
+     * avec. Le propriétaire est prévenu au seul passage de « à faire » à « faite ». L'arrivée du
+     * premier agent se coche d'elle-même au démarrage de son contrat : la toucher est un `422`.
+     *
+     * Refus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la préparation.
+     */
     #[BodyFromRules(rulesMethod: 'updateRules')]
     public function update(Request $request, string $contractId, string $stepId, UpdatePreparationStep $update): AdminPreparationData
     {
@@ -91,6 +105,14 @@ final class PreparationStepController
         });
     }
 
+    /**
+     * Retire une étape. Renvoie la préparation entière.
+     *
+     * Une étape faite se décoche d'abord (`422` sur `step`) ; l'arrivée du premier agent ne se
+     * retire pas.
+     *
+     * Refus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la préparation.
+     */
     public function destroy(Request $request, string $contractId, string $stepId, RemovePreparationStep $remove): AdminPreparationData
     {
         return $this->guard($request, 'le retrait d\'une étape de préparation', self::MESSAGE, self::CODE, function () use ($contractId, $stepId, $remove) {
@@ -102,6 +124,14 @@ final class PreparationStepController
         });
     }
 
+    /**
+     * Joint la preuve d'une étape : un PDF ou une image (JPG, PNG, WEBP) de 10 Mo au plus.
+     *
+     * Le corps part en `multipart/form-data`, champ `file`. Une nouvelle preuve remplace
+     * l'ancienne. Renvoie la préparation entière.
+     *
+     * Refus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la préparation.
+     */
     #[BodyFromRules(rulesMethod: 'proofRules', mediaType: 'multipart/form-data')]
     public function attachProof(Request $request, string $contractId, string $stepId, AttachPreparationProof $attach): AdminPreparationData
     {
@@ -115,6 +145,11 @@ final class PreparationStepController
         });
     }
 
+    /**
+     * Retire la preuve d'une étape. Renvoie la préparation entière.
+     *
+     * Refus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la préparation.
+     */
     public function removeProof(Request $request, string $contractId, string $stepId, RemovePreparationProof $remove): AdminPreparationData
     {
         return $this->guard($request, 'le retrait de la preuve d\'une étape', self::MESSAGE, self::CODE, function () use ($contractId, $stepId, $remove) {
@@ -127,6 +162,11 @@ final class PreparationStepController
         });
     }
 
+    /**
+     * Télécharge la preuve d'une étape, sous son nom d'origine.
+     *
+     * `404` quand l'étape n'a pas de preuve, ou n'appartient pas à ce contrat.
+     */
     #[FileResponse]
     public function proof(Request $request, string $contractId, string $stepId, FindPreparationProof $find): Response
     {

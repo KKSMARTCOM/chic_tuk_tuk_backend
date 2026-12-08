@@ -33,6 +33,20 @@ final class InternalAssignmentController
 
     public function __construct(private readonly FleetJournal $journal) {}
 
+    /**
+     * Affecte un agent de l'agence au véhicule d'un contrat, sans contrat agent. Renvoie la fiche
+     * du contrat.
+     *
+     * L'agent conduit le tricycle sans payer de versement journalier. L'affectation ne coche
+     * aucune étape de préparation : pour le propriétaire, rien ne se passe avant le premier agent
+     * sous contrat. `start_date` est un jour du Bénin, jamais avant le début du contrat (`422`).
+     *
+     * Refus :
+     * - `409 VEHICLE_CONTRACT_CLOSED` : le contrat est soldé ou annulé ;
+     * - `409 VEHICLE_ALREADY_DRIVEN` : le véhicule a déjà un agent, sous contrat ou interne ;
+     * - `409 DRIVER_ALREADY_ASSIGNED` : l'agent conduit déjà un tricycle ;
+     * - `409 DRIVER_ACCOUNT_DISABLED` : le compte de l'agent est fermé.
+     */
     #[Created]
     public function store(Request $request, string $contractId, AssignInternalDriverData $data, AssignInternalDriver $assign, ShowVehicleContractDetail $show): AdminVehicleContractDetailData
     {
@@ -44,6 +58,13 @@ final class InternalAssignmentController
         });
     }
 
+    /**
+     * Termine une affectation interne. Renvoie la fiche du contrat.
+     *
+     * `end_date` est un jour du Bénin, jamais avant le début de l'affectation (`422`).
+     *
+     * Refus : `409 INTERNAL_ASSIGNMENT_ENDED` quand elle est déjà terminée.
+     */
     public function end(Request $request, string $assignmentId, EndInternalAssignmentData $data, EndInternalAssignment $end, ShowVehicleContractDetail $show): AdminVehicleContractDetailData
     {
         return $this->guard($request, self::WHAT, self::MESSAGE, self::CODE, function () use ($request, $assignmentId, $data, $end, $show) {
@@ -54,7 +75,13 @@ final class InternalAssignmentController
         });
     }
 
-    /** @return list<InternalAssignmentCandidateData> */
+    /**
+     * Les agents qu'on peut affecter en interne.
+     *
+     * Compte actif, sans contrat agent actif ni affectation interne en cours, triés par nom.
+     *
+     * @return list<InternalAssignmentCandidateData>
+     */
     public function availableDrivers(Request $request, ListInternalAssignmentCandidates $list): array
     {
         return $this->guard($request, self::WHAT, self::MESSAGE, self::CODE, fn () => $list());

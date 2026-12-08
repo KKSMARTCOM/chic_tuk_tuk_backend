@@ -16,6 +16,7 @@ use App\Shared\Http\ApiDocs\Created;
 use App\Shared\Http\ApiDocs\NoContent;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -33,6 +34,18 @@ final class VehicleController
     /** Chaque écriture est tracée APRÈS sa réussite : voir `FleetJournal`. */
     public function __construct(private readonly FleetJournal $journal) {}
 
+    /**
+     * La liste des véhicules, paginée.
+     *
+     * Les compteurs (`stats`) portent sur tout le parc filtré, pas sur la seule page. Un véhicule
+     * immobilisé après le départ de son agent porte `is_immobilized`, pas `is_on_pause`.
+     */
+    #[QueryParameter('filter[search]', 'Contenu dans le numéro du véhicule.', type: 'string')]
+    #[QueryParameter('filter[is_active]', 'Véhicules actifs (`1`) ou inactifs (`0`).', type: 'string')]
+    #[QueryParameter('filter[owner_id]', 'Les véhicules de ce propriétaire.', type: 'string')]
+    #[QueryParameter('sort', 'Un de `vehicle_number`, `is_active`, `created_at` ; `-` devant pour l\'ordre décroissant. Par défaut `vehicle_number`.', type: 'string', default: 'vehicle_number')]
+    #[QueryParameter('page', 'Numéro de page.', type: 'int', default: 1)]
+    #[QueryParameter('per_page', 'Véhicules par page, au plus 100.', type: 'int', default: 25)]
     public function index(Request $request, ListVehicles $list): AdminVehiclePageData
     {
         return $this->guard($request, 'la liste des véhicules',
@@ -40,6 +53,9 @@ final class VehicleController
             fn () => $list($request->query()));
     }
 
+    /**
+     * La fiche d'un véhicule : propriétaire, contrats, agent, pauses et préparation.
+     */
     public function show(Request $request, string $vehicleId, ShowVehicleDetail $show): AdminVehicleDetailData
     {
         return $this->guard($request, 'la fiche du véhicule',
@@ -47,6 +63,12 @@ final class VehicleController
             fn () => $show($vehicleId));
     }
 
+    /**
+     * Crée un véhicule. Renvoie sa fiche.
+     *
+     * Le statut et les pauses d'un véhicule ne s'écrivent pas à la main : ils suivent les
+     * événements de son agent.
+     */
     #[Created]
     public function store(Request $request, SaveVehicleData $data, CreateVehicle $create, ShowVehicleDetail $show): AdminVehicleDetailData
     {
@@ -59,6 +81,9 @@ final class VehicleController
             });
     }
 
+    /**
+     * Modifie un véhicule. Renvoie sa fiche à jour.
+     */
     public function update(
         Request $request,
         string $vehicleId,
@@ -76,6 +101,12 @@ final class VehicleController
             });
     }
 
+    /**
+     * Supprime un véhicule.
+     *
+     * Refus : `409 VEHICLE_NOT_DELETABLE` quand il a un contrat, propriétaire ou agent, même
+     * terminé.
+     */
     #[NoContent]
     public function destroy(Request $request, string $vehicleId, DeleteVehicle $delete): Response
     {

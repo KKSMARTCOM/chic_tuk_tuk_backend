@@ -17,6 +17,7 @@ use App\Domains\Fleet\Application\Data\OwnerVehicleSummaryData;
 use App\Shared\Http\ApiDocs\FileResponse;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
@@ -32,7 +33,14 @@ final class VehicleController
 {
     use GuardsInternalFailures;
 
-    /** @return list<OwnerVehicleSummaryData> */
+    /**
+     * Les véhicules du propriétaire connecté.
+     *
+     * Tant que le contrat est en attente, chaque véhicule porte l'avancement de sa préparation
+     * (`preparation_done`, `preparation_total`) ; ces champs valent `null` ensuite.
+     *
+     * @return list<OwnerVehicleSummaryData>
+     */
     public function index(Request $request, ListOwnerVehicles $list): array
     {
         return $this->guard($request, 'la lecture des véhicules du propriétaire',
@@ -41,8 +49,10 @@ final class VehicleController
     }
 
     /**
-     * La preuve d'une étape, tant que le véhicule est en préparation (2026-10-20).
-     * Après la mise en service, la frise a disparu : 404, comme le véhicule d'autrui.
+     * Télécharge la preuve d'une étape de préparation.
+     *
+     * La preuve se lit tant que le véhicule est en préparation (contrat en attente). Après la
+     * mise en service, ou sans preuve, la réponse est `404`. Le véhicule d'un autre propriétaire répond `404`, jamais `403`.
      */
     #[FileResponse]
     public function preparationProof(Request $request, string $id, string $stepId, FindOwnerPreparationProof $find): Response
@@ -56,6 +66,12 @@ final class VehicleController
             }, $this->context($request, $id));
     }
 
+    /**
+     * La fiche d'un véhicule du propriétaire.
+     *
+     * Tant que le contrat est en attente, elle porte les étapes de préparation
+     * (`preparation_steps`), `null` ensuite. Le véhicule d'un autre propriétaire répond `404`, jamais `403`.
+     */
     public function show(Request $request, string $id, ShowOwnerVehicle $show): OwnerVehicleDetailData
     {
         return $this->guard($request, 'la lecture d\'un véhicule du propriétaire',
@@ -63,6 +79,11 @@ final class VehicleController
             fn () => $show($request->user()->id, $id), $this->context($request, $id));
     }
 
+    /**
+     * Les pauses et immobilisations d'un véhicule du propriétaire.
+     *
+     * Le véhicule d'un autre propriétaire répond `404`, jamais `403`.
+     */
     public function pauses(Request $request, string $id, ShowOwnerVehiclePauses $show): OwnerVehiclePausesData
     {
         return $this->guard($request, 'la lecture des pauses d\'un véhicule',
@@ -70,7 +91,14 @@ final class VehicleController
             fn () => $show($request->user()->id, $id), $this->context($request, $id));
     }
 
-    /** @return list<MonthlyPayoutData> */
+    /**
+     * Le récapitulatif mensuel d'un véhicule : ce qui revient au propriétaire, mois par mois.
+     *
+     * Il suit le contrat en cours, ou le contrat soldé jusqu'à sa date de fin. Sans contrat, la
+     * réponse est une liste vide `[]`, pas un `404`. Le véhicule d'un autre propriétaire répond `404`, jamais `403`.
+     *
+     * @return list<MonthlyPayoutData>
+     */
     public function payments(Request $request, string $id, FindOwnedVehicle $owned, BuildMonthlyPayoutRecap $recap): array
     {
         return $this->guard($request, 'le calcul du récapitulatif mensuel',
@@ -87,7 +115,19 @@ final class VehicleController
             }, $this->context($request, $id));
     }
 
-    /** Les paiements du véhicule un par un, filtrés et paginés (2026-10-07). */
+    /**
+     * Les paiements d'un véhicule un par un, filtrés et paginés.
+     *
+     * Payés et en attente seulement, ceux du propriétaire connecté, jusqu'à la date de fin de
+     * son contrat. `totals` porte sur tout le filtre, pas sur la seule page. Le véhicule d'un autre propriétaire répond `404`, jamais `403`.
+     */
+    #[QueryParameter('filter[status]', 'Un statut : `completed` (payé) ou `pending` (en attente).', type: 'string')]
+    #[QueryParameter('filter[month]', 'Les paiements d\'un mois (`AAAA-MM`).', type: 'string')]
+    #[QueryParameter('filter[from]', 'Paiements datés de ce jour ou après (`AAAA-MM-JJ`).', type: 'string')]
+    #[QueryParameter('filter[to]', 'Paiements datés de ce jour ou avant (`AAAA-MM-JJ`).', type: 'string')]
+    #[QueryParameter('sort', '`payment_date`, ou `-payment_date` pour l\'ordre décroissant (par défaut).', type: 'string', default: '-payment_date')]
+    #[QueryParameter('page', 'Numéro de page.', type: 'int', default: 1)]
+    #[QueryParameter('per_page', 'Paiements par page, au plus 100.', type: 'int', default: 25)]
     public function paymentList(Request $request, string $id, FindOwnedVehicle $owned, ListOwnerVehiclePayments $list): OwnerPaymentListPageData
     {
         return $this->guard($request, 'la lecture des paiements d\'un véhicule',

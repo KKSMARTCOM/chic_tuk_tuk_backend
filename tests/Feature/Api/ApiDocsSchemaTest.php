@@ -37,6 +37,12 @@ class ApiDocsSchemaTest extends TestCase
         '/owner/disbursements',
     ];
 
+    /** Les chemins de Fleet ; les routes de Finance qui s'y logent sont écartées par `fleetOperations()`. */
+    private const FLEET_PREFIXES = [
+        '/admin/owners', '/admin/vehicles', '/admin/vehicle-contracts', '/admin/internal-assignments',
+        '/admin/settings/vehicle-contracts', '/admin/settings/preparation-steps', '/owner/vehicles',
+    ];
+
     /** Les six routes de Notification qui répondent 204. */
     private const NOTIFICATION_NO_CONTENT = [
         ['patch', '/notifications/{id}/read'], ['patch', '/notifications/{id}/unread'], ['delete', '/notifications/{id}'],
@@ -559,6 +565,130 @@ class ApiDocsSchemaTest extends TestCase
         $this->assertSame('query', $parameters['page']['in'] ?? null);
     }
 
+    public function test_chaque_route_de_fleet_est_documentee(): void
+    {
+        $operations = $this->fleetOperations($this->openApiDocument());
+
+        $this->assertCount(41, $operations, implode(', ', array_keys($operations)));
+        foreach ($operations as $name => $operation) {
+            $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
+            $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");
+        }
+    }
+
+    /**
+     * Chaque réponse JSON documentée de Fleet porte les clés de la réponse réelle, figée dans
+     * les instantanés de `FleetResponseShapeTest` (les fichiers sont vérifiés à part).
+     */
+    public function test_le_schema_documente_de_chaque_reponse_de_fleet_a_les_cles_servies(): void
+    {
+        $contract = '/admin/vehicle-contracts/{contractId}';
+        $step = "{$contract}/preparation-steps/{stepId}";
+
+        $this->assertDocumentedKeysMatchSnapshots('fleet-responses', [
+            'owners-index' => ['get', '/admin/owners'], 'owners-store' => ['post', '/admin/owners'],
+            'owners-available-vehicles' => ['get', '/admin/owners/available-vehicles'],
+            'owners-show' => ['get', '/admin/owners/{ownerId}'], 'owners-update' => ['put', '/admin/owners/{ownerId}'],
+            'owners-dossier' => ['get', '/admin/owners/{ownerId}/dossier'],
+            'owners-password' => ['post', '/admin/owners/{ownerId}/password'],
+            'owners-toggle-status' => ['post', '/admin/owners/{ownerId}/toggle-status'],
+            'vehicles-index' => ['get', '/admin/vehicles'], 'vehicles-store' => ['post', '/admin/vehicles'],
+            'vehicles-show-driven' => ['get', '/admin/vehicles/{vehicleId}'], 'vehicles-update' => ['put', '/admin/vehicles/{vehicleId}'],
+            'contracts-index' => ['get', '/admin/vehicle-contracts'], 'contracts-store' => ['post', '/admin/vehicle-contracts'],
+            'contracts-defaults' => ['get', '/admin/vehicle-contracts/defaults'],
+            'contracts-show-active' => ['get', $contract], 'contracts-update' => ['put', $contract],
+            'contracts-invested-amount' => ['patch', "{$contract}/invested-amount"],
+            'contracts-settle' => ['post', "{$contract}/settle"],
+            'preparation-store' => ['post', "{$contract}/preparation-steps"],
+            'preparation-done' => ['patch', $step], 'preparation-destroy' => ['delete', $step],
+            'preparation-proof-attach' => ['post', "{$step}/proof"], 'preparation-proof-remove' => ['delete', "{$step}/proof"],
+            'internal-available-drivers' => ['get', '/admin/internal-assignments/available-drivers'],
+            'internal-end' => ['post', '/admin/internal-assignments/{assignmentId}/end'],
+            'internal-store' => ['post', "{$contract}/internal-assignments"],
+            'settings-contracts-show' => ['get', '/admin/settings/vehicle-contracts'],
+            'settings-contracts-update' => ['put', '/admin/settings/vehicle-contracts'],
+            'settings-preparation-show' => ['get', '/admin/settings/preparation-steps'],
+            'settings-preparation-update' => ['put', '/admin/settings/preparation-steps'],
+            'owner-vehicles' => ['get', '/owner/vehicles'], 'owner-vehicle-driven' => ['get', '/owner/vehicles/{id}'],
+            'owner-vehicle-pauses' => ['get', '/owner/vehicles/{id}/pauses'],
+            'owner-vehicle-payments' => ['get', '/owner/vehicles/{id}/payments'],
+            'owner-vehicle-payment-list' => ['get', '/owner/vehicles/{id}/payment-list'],
+        ]);
+    }
+
+    /** Deux agents « affectables », deux schémas : celui d'une course et celui d'une affectation interne. */
+    public function test_les_deux_agents_affectables_ont_chacun_leur_schema(): void
+    {
+        $doc = $this->openApiDocument();
+
+        $this->assertArrayHasKey('active_bookings_count', $doc['components']['schemas']['AssignableDriverData']['properties'] ?? []);
+        $this->assertArrayNotHasKey('active_bookings_count', $doc['components']['schemas']['InternalAssignmentCandidateData']['properties'] ?? []);
+
+        $schema = $doc['paths']['/admin/internal-assignments/available-drivers']['get']['responses']['200']['content']['application/json']['schema'];
+        $this->assertSame('#/components/schemas/InternalAssignmentCandidateData', $schema['items']['$ref'] ?? null);
+    }
+
+    public function test_les_preuves_de_preparation_sont_des_fichiers(): void
+    {
+        $doc = $this->openApiDocument();
+        $admin = '/admin/vehicle-contracts/{contractId}/preparation-steps/{stepId}/proof';
+
+        foreach ([$admin, '/owner/vehicles/{id}/preparation-steps/{stepId}/proof'] as $path) {
+            $content = $doc['paths'][$path]['get']['responses']['200']['content'] ?? null;
+            $this->assertNotNull($content, $path);
+            $this->assertArrayNotHasKey('application/json', $content, $path);
+            $this->assertSame(['type' => 'string', 'format' => 'binary'], $content['application/octet-stream']['schema'] ?? null, $path);
+        }
+
+        $schema = $doc['paths'][$admin]['post']['requestBody']['content']['multipart/form-data']['schema'] ?? null;
+        $this->assertNotNull($schema);
+        $this->assertSame('binary', $this->resolve($doc, $schema)['properties']['file']['format'] ?? null);
+    }
+
+    /** Les codes sont lus dans le code : un refus ajouté sans doc fait échouer le test. */
+    public function test_les_refus_de_fleet_sont_documentes(): void
+    {
+        $codes = [];
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path('Domains/Fleet')));
+        foreach ($files as $file) {
+            if ($file->getExtension() === 'php') {
+                preg_match_all("/ApiException\\(\\s*\\d{3},\\s*'([A-Z_]+)'/", (string) file_get_contents($file->getPathname()), $matches);
+                $codes = [...$codes, ...$matches[1]];
+            }
+        }
+        $this->assertNotEmpty($codes);
+
+        $descriptions = implode("\n", array_map(fn (array $operation) => $operation['description'] ?? '', $this->fleetOperations($this->openApiDocument())));
+        foreach (array_unique($codes) as $code) {
+            $this->assertStringContainsString($code, $descriptions, "{$code} absent de la doc de Fleet");
+        }
+    }
+
+    /** Les filtres sont lus dans l'action de chaque liste, pour qu'un filtre ajouté sans doc fasse échouer le test. */
+    public function test_les_listes_de_fleet_documentent_leurs_parametres(): void
+    {
+        $doc = $this->openApiDocument();
+        $lists = [
+            '/admin/owners' => 'Fleet/Application/Actions/ListOwners', '/admin/vehicles' => 'Fleet/Application/Actions/ListVehicles',
+            '/admin/vehicle-contracts' => 'Fleet/Application/Actions/ListVehicleContracts',
+            '/owner/vehicles/{id}/payment-list' => 'Finance/Application/Actions/ListOwnerVehiclePayments',
+        ];
+
+        foreach ($lists as $path => $action) {
+            $source = (string) file_get_contents(app_path("Domains/{$action}.php"));
+            preg_match_all("/(?:exact|boolean|callback)\\('([a-z_]+)'/", $source, $matches);
+            $filters = array_map(fn (string $name) => "filter[{$name}]", $matches[1]);
+            if (str_contains($source, 'ListQuery::search(')) {
+                $filters[] = 'filter[search]';
+            }
+
+            $parameters = array_column($doc['paths'][$path]['get']['parameters'] ?? [], null, 'name');
+            foreach ([...$filters, 'page', 'per_page', 'sort'] as $name) {
+                $this->assertSame('query', $parameters[$name]['in'] ?? null, "{$path} : {$name}");
+            }
+        }
+    }
+
     /**
      * La doc s'adresse à un développeur externe : aucune description publiée ne parle de la
      * mise en oeuvre. Les descriptions de réponse, que Scramble remplit du nom de la `Data`,
@@ -645,6 +775,22 @@ class ApiDocsSchemaTest extends TestCase
         }
 
         return $operations;
+    }
+
+    /**
+     * Les opérations de Fleet : ses préfixes, moins les routes de Finance qui s'y logent
+     * (versements d'un contrat, fiches et versements d'un véhicule du propriétaire).
+     *
+     * @param  array<string, mixed>  $doc
+     * @return array<string, array<string, mixed>>
+     */
+    private function fleetOperations(array $doc): array
+    {
+        return array_filter(
+            $this->operationsUnder($doc, self::FLEET_PREFIXES),
+            fn (string $name) => ! preg_match('#/(disbursements|statements)(/|$)#', $name),
+            ARRAY_FILTER_USE_KEY,
+        );
     }
 
     /** @return array<string, mixed> */
