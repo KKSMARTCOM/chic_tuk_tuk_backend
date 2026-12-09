@@ -1826,6 +1826,7 @@ contract_months: number;
 start_date: string;
 months_elapsed: number;
 editable: boolean;
+is_provisional: boolean;
 };
 export type AdminDriverBookingStatsData = {
 total: number;

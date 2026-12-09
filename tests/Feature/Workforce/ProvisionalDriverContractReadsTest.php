@@ -9,6 +9,7 @@ use App\Domains\Fleet\Domain\PreparationSteps;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Workforce\Application\Actions\ListDriverLeaves;
 use App\Domains\Workforce\Application\Actions\ShowDriverContractDetail;
+use App\Domains\Workforce\Application\Data\AdminDriverActiveContractData;
 use App\Domains\Workforce\Application\Data\DriverLeavesData;
 use App\Models\Driver;
 use App\Models\DriverContract;
@@ -79,5 +80,13 @@ class ProvisionalDriverContractReadsTest extends TestCase
         $this->assertFalse($data->contractStarted);
         $this->assertSame('2026-12-10', $data->contractStartDate);
         $this->assertFalse($data->canRequest);
+    }
+
+    public function test_driver_file_active_contract_exposes_is_provisional(): void
+    {
+        $this->assertTrue(AdminDriverActiveContractData::fromModel($this->contract, $this->vehicle)->isProvisional);
+
+        $this->contract->update(['start_confirmed_at' => now()]);
+        $this->assertFalse(AdminDriverActiveContractData::fromModel($this->contract->fresh(), $this->vehicle)->isProvisional);
     }
 }
