@@ -51,6 +51,7 @@ php artisan app:generate-remuneration-statements --month=2026-10
 php artisan app:regenerate-remuneration-pdfs  # --dry-run : refait les PDF des fiches validées
 php artisan app:purge-remuneration-pdfs      # chaque nuit à 3 h : PDF de plus d'un an
 php artisan app:audit-contract-payments      # lecture seule, avant une reconstitution
+php artisan app:remind-overdue-provisional-starts  # 08:00 au Bénin : débuts d'agent à confirmer
 ```
 
 Les tests tournent sur une base PostgreSQL **dédiée** (`chic_tuktuk_db_test`, réglée dans
@@ -1109,6 +1110,14 @@ démission : le propriétaire lisait « Actif » sans agent.
   après la transaction) ; la liste admin porte `is_immobilized` (et `is_on_pause` faux) et le compteur
   `immobilized`, retiré de `paused`.
 
+## La date de début provisoire (2026-12-09)
+
+Spec : `docs/specs/2026-12-09-date-de-debut-provisoire-design.md`. Un contrat agent naît PROVISOIRE (`start_confirmed_at` null, statut `active`) : aucun paiement, ni fin, ni pause, ni paiement manuel (`409 DRIVER_CONTRACT_NOT_STARTED`, `LEAVE_CONTRACT_NOT_STARTED`) ; seuls les véhicules aux étapes faites sont proposés, et l'arrivée paraît cochée « Démarrage prévu le … » sans l'être.
+- `POST /admin/driver-contracts/{id}/confirm-start` (`ConfirmDriverContractStart`) fait ce que faisait l'arrivée d'un agent (fin de pause, reprise du véhicule, disponibilité) et génère les jours passés depuis la date réelle — jamais future, jamais avant l'ajout de l'agent.
+- `POST …/postpone-start` reporte et prévient le propriétaire ; supprimer un contrat provisoire lui annonce l'arrivée annulée. Le propriétaire ne voit jamais le nom de l'agent.
+- Les contrats d'avant la migration sont effectifs (`start_confirmed_at` = `created_at`) ; `DriverContract::scopeEffective()` filtre la génération du soir.
+- Rappel aux administrateurs chaque matin tant que la date prévue est passée (`app:remind-overdue-provisional-starts`).
+
 ## Commandes artisan
 
 - `app:expire-bookings` → `ExpireStaleBookings` : les courses pending dépassées de 24 h
@@ -1121,6 +1130,7 @@ démission : le propriétaire lisait « Actif » sans agent.
 - `app:purge-remuneration-pdfs` : efface les PDF de fiches générés depuis plus de `remuneration.pdf_retention_days` jours ; la fiche reste
 - `app:purge-notifications` : chaque nuit à 03:45, les notifications lues de plus de 90 jours et celles des courses terminées ou supprimées (2026-10-27)
 - `app:purge-expired-cache` : chaque nuit à 04:00, efface les lignes expirées de la table `cache` (recherche de lieux, 2026-10-27)
+- `app:remind-overdue-provisional-starts` → `RemindOverdueProvisionalStarts` : un rappel aux administrateurs par contrat agent provisoire dont le début prévu est passé (date du Bénin)
 - `app:audit-contract-payments` : LECTURE SEULE — plus ancien contrat, paiements sans mois, sans contrat, sur un jour d'arrêt, en double sur un même contrat véhicule (deux agents compris), en attente d'un mois passé
 
 ## Scheduler (bootstrap/app.php → withSchedule)
@@ -1133,6 +1143,7 @@ Laravel 11+ sans Kernel.php : le scheduler est déclaré directement dans `boots
 | `app:process-recurring-bookings` | tous les jours à 01:00        |
 | `app:generate-daily`             | lun-ven à 23:30 **heure du Bénin** (`weekdays()`, `timezone('Africa/Porto-Novo')`) |
 | `app:activate-leave-pauses`      | toutes les 2 heures           |
+| `app:remind-overdue-provisional-starts` | tous les jours à 08:00 **heure du Bénin** |
 | `app:generate-remuneration-statements` | le 1er du mois à 02:00 |
 | `app:purge-remuneration-pdfs`   | tous les jours à 03:00        |
 | `app:purge-enrollment-id-documents` | tous les jours à 03:30 |

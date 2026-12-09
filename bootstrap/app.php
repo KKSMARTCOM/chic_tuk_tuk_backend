@@ -68,6 +68,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // 23:30 heure du Bénin, le jour même : l'application tourne en UTC. Les tâches de
         // 01:00 restent en UTC — `next_recurring_date` est enregistrée à 01:00 UTC.
         $schedule->command('app:generate-daily')->weekdays()->dailyAt('23:30')->timezone('Africa/Porto-Novo')->appendOutputTo(storage_path('logs/commands.log'));
+        // Les débuts d'agent prévus et passés sans confirmation, chaque matin à 08:00 au Bénin (2026-12-09).
+        $schedule->command('app:remind-overdue-provisional-starts')->dailyAt('08:00')->timezone('Africa/Porto-Novo')->appendOutputTo(storage_path('logs/commands.log'));
         $schedule->command('app:activate-leave-pauses')->everyTwoHours()->appendOutputTo(storage_path('logs/commands.log'));
         // Les brouillons des fiches de rémunération du mois écoulé (spec 2026-09-30).
         $schedule->command('app:generate-remuneration-statements')->monthlyOn(1, '02:00')->appendOutputTo(storage_path('logs/commands.log'));
