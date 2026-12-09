@@ -70,6 +70,12 @@ class VehicleContract extends Model
         return $this->hasMany(InternalAssignment::class)->orderByDesc('start_date');
     }
 
+    /** Le contrat agent rattaché dont le début n'est pas encore confirmé (2026-12-09). */
+    public function provisionalDriverContract()
+    {
+        return $this->hasOne(DriverContract::class)->where('status', 'active')->whereNull('start_confirmed_at');
+    }
+
     public function activeInternalAssignment()
     {
         return $this->hasOne(InternalAssignment::class)->whereNull('end_date');
