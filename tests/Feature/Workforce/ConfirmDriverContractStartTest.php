@@ -10,6 +10,7 @@ use App\Models\DriverContract;
 use App\Models\InternalAssignment;
 use App\Models\Notification;
 use App\Models\Payment;
+use App\Models\RemunerationStatement;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;
@@ -130,6 +131,31 @@ class ConfirmDriverContractStartTest extends TestCase
         return $this->vehicleContract();
     }
 
+    /** Une confirmation lancée juste avant 23:30 ne doit pas perdre le jour si la génération la double. */
+    public function test_confirm_shortly_before_the_evening_generation_also_generates_today(): void
+    {
+        // 23:10 au Bénin.
+        Carbon::setTestNow('2026-12-10 22:10:00');
+
+        $this->assertSame(1, app(ConfirmDriverContractStart::class)($this->provisional($this->vehicleContract(), '2026-12-10'), '2026-12-10')->generatedPayments);
+    }
+
+    /** Une fiche validée a figé les jours de son mois : la date réelle ne peut pas y tomber. */
+    public function test_confirm_refuses_a_date_in_a_month_with_a_validated_statement(): void
+    {
+        Carbon::setTestNow('2026-12-03 10:00:00');
+        $vehicleContract = $this->vehicleContract('active');
+        $contract = DriverContract::factory()->forVehicleContract($vehicleContract)->provisional()->create(['start_date' => '2026-11-28']);
+        DB::table('driver_contracts')->where('id', $contract->id)->update(['created_at' => '2026-11-27 09:00:00']);
+        RemunerationStatement::factory()->for($vehicleContract, 'contract')->validated()->create(['month' => '2026-11-01']);
+
+        $this->expectValidation(fn () => $this->confirm($contract->refresh(), '2026-11-30'));
+        $this->assertTrue($contract->fresh()->isProvisional());
+        $this->assertSame(0, Payment::count());
+
+        $this->assertFalse($this->confirm($contract->refresh(), '2026-12-01')->isProvisional());
+    }
+
     public function test_confirm_today_generates_nothing_before_the_evening(): void
     {
         $contract = $this->provisional($this->vehicleContract(), '2026-12-10');
@@ -198,6 +224,14 @@ class ConfirmDriverContractStartTest extends TestCase
         $notification = Notification::where('user_id', $this->owner->id)->sole();
         $this->assertSame('Arrivée de votre agent reportée', $notification->title);
         $this->assertStringContainsString('14/12/2026', $notification->message);
+    }
+
+    public function test_postpone_to_the_same_date_is_refused_without_notifying(): void
+    {
+        $contract = $this->provisional($this->vehicleContract(), '2026-12-14');
+
+        $this->expectValidation(fn () => app(PostponeDriverContractStart::class)($contract, '2026-12-14'));
+        $this->assertSame(0, Notification::where('user_id', $this->owner->id)->count());
     }
 
     public function test_postpone_refuses_a_confirmed_contract_and_a_past_date(): void

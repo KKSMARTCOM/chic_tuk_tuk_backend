@@ -36,6 +36,11 @@ final class ListDriverContracts
     {
         return DriverContract::query()
             ->with(['driver.user', 'vehicle'])
-            ->withCount(['leaveRequests', 'payments']);
+            ->withCount([
+                'leaveRequests',
+                'payments',
+                // Seuls les paiements de CONTRAT verrouillent un contrat provisoire (2026-12-09).
+                'payments as contract_payments_count' => fn ($q) => $q->where('payment_type', 'contract'),
+            ]);
     }
 }

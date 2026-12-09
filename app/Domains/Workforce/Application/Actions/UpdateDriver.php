@@ -8,6 +8,7 @@ use App\Models\Driver;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Shared\Http\ApiException;
+use App\Shared\Support\BeninDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -48,14 +49,15 @@ final class UpdateDriver
                     'renewal_owner_id' => ['required', 'exists:users,id'],
                     'renewal_vehicle_id' => ['required', 'exists:vehicles,id'],
                     'renewal_contract_months' => ['required', 'integer', 'min:1'],
-                    'renewal_start_date' => ['required', 'date'],
+                    'renewal_start_date' => ['required', 'date', 'after_or_equal:'.BeninDate::today()],
                     'renewal_agent_id' => ['nullable', 'string', 'max:255', Rule::unique('drivers', 'agent_id')->ignore($driver->id)],
                 ]
                 : [
                     'owner_id' => ['required', 'exists:users,id'],
                     'vehicle_id' => ['required', 'exists:vehicles,id'],
                     'existing_contract_months' => ['required', 'integer', 'in:24,30,36'],
-                    'existing_start_date' => ['required', 'date'],
+                    // Date de début PROVISOIRE (2026-12-09) : aujourd'hui au plus tôt, au Bénin.
+                    'existing_start_date' => ['required', 'date', 'after_or_equal:'.BeninDate::today()],
                     // Absente du Blade, qui ne la vérifiait qu'en renewal : sans elle, deux
                     // agents pouvaient partager un ID, la colonne n'ayant pas d'index unique.
                     'agent_id' => ['nullable', 'string', 'max:255', Rule::unique('drivers', 'agent_id')->ignore($driver->id)],
@@ -70,6 +72,8 @@ final class UpdateDriver
             'vehicle_id.required' => 'Le véhicule est requis.',
             'existing_contract_months.required' => 'La durée du contrat est requise.',
             'existing_start_date.required' => 'La date de début est requise.',
+            'existing_start_date.after_or_equal' => 'La date de début prévue ne peut pas être passée.',
+            'renewal_start_date.after_or_equal' => 'La date de début prévue ne peut pas être passée.',
             'renewal_owner_id.required' => 'Le propriétaire est requis.',
             'renewal_vehicle_id.required' => 'Le véhicule est requis.',
             'renewal_contract_months.required' => 'La durée du contrat est requise.',

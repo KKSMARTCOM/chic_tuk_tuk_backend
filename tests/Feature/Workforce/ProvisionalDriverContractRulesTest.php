@@ -10,6 +10,7 @@ use App\Models\VehicleContractPreparationStep;
 use App\Shared\Http\ApiException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Tests\TestCase;
 
@@ -28,6 +29,19 @@ class ProvisionalDriverContractRulesTest extends TestCase
         $migration->up();
 
         $this->assertSame('2026-11-23 14:21:58', (string) DB::table('driver_contracts')->where('id', $contract->id)->value('start_confirmed_at'));
+    }
+
+    /** L'image précédente tourne encore après la migration : ses contrats doivent naître effectifs. */
+    public function test_a_contract_inserted_without_the_column_is_effective(): void
+    {
+        $row = DriverContract::factory()->make()->getAttributes();
+        unset($row['start_confirmed_at']);
+        $row['id'] = (string) Str::uuid();
+        $row['created_at'] = $row['updated_at'] = now();
+
+        DB::table('driver_contracts')->insert($row);
+
+        $this->assertNotNull(DB::table('driver_contracts')->where('id', $row['id'])->value('start_confirmed_at'));
     }
 
     public function test_is_provisional_follows_the_column(): void

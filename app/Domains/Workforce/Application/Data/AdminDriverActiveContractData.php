@@ -2,6 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Data;
 
+use App\Domains\Workforce\Domain\DriverContractRules;
 use App\Models\DriverContract;
 use App\Models\Vehicle;
 use App\Shared\Data\BaseData;
@@ -42,7 +43,7 @@ final class AdminDriverActiveContractData extends BaseData
             contractMonths: (int) $contract->contract_months,
             startDate: $contract->start_date->format('Y-m-d'),
             monthsElapsed: (int) $contract->months_elapsed,
-            editable: $contract->leaveRequests()->count() === 0 && $contract->payments()->count() === 0,
+            editable: ! DriverContractRules::hasHistory($contract),
             isProvisional: $contract->isProvisional(),
         );
     }

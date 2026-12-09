@@ -12,6 +12,9 @@ use App\Domains\Workforce\Domain\VehicleAssignmentRules;
 use App\Models\DriverContract;
 use App\Models\Vehicle;
 use App\Shared\Http\ApiException;
+use App\Shared\Support\BeninDate;
+use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
 
 /** Modifier un contrat agent — ex-Admin\DriverContractController::update(). */
@@ -48,6 +51,14 @@ final class UpdateDriverContract
 
         $contract = DB::transaction(function () use ($contract, $data, $vehicle) {
             $contract = DriverContract::query()->lockForUpdate()->findOrFail($contract->id);
+            // Confirmé entre la lecture et le verrou : ce n'est plus une modification sans effet.
+            if (! $contract->isProvisional()) {
+                throw new ApiException(409, 'DRIVER_CONTRACT_ALREADY_STARTED', 'Le début effectif de ce contrat vient d\'être confirmé : rechargez la fiche.');
+            }
+            $newDate = Carbon::parse($data->startDate)->startOfDay();
+            if (! $newDate->isSameDay($contract->start_date) && $newDate->lt(BeninDate::startOfToday())) {
+                throw ValidationException::withMessages(['start_date' => 'La date de début prévue ne peut pas être passée.']);
+            }
             $update = ['start_date' => $data->startDate, 'contract_months' => $data->contractMonths];
 
             if ($vehicle->id !== $contract->vehicle_id) {

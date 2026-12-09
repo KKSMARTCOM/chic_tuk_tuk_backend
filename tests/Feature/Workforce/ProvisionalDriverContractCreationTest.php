@@ -15,6 +15,7 @@ use App\Models\Vehicle;
 use App\Models\VehicleContract;
 use App\Models\VehicleContractPreparationStep;
 use App\Models\VehiclePause;
+use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -225,5 +226,57 @@ class ProvisionalDriverContractCreationTest extends TestCase
         $this->assertSame('pending', $newContract->fresh()->status);
         $this->assertSame(['Arrivée de votre agent annulée'], $this->ownerTitles($oldOwner));
         $this->assertSame(['Arrivée de votre agent'], $this->ownerTitles($newOwner));
+    }
+
+    /** Une date prévue passée n'aurait ni sens pour le propriétaire, ni de confirmation possible. */
+    public function test_a_past_planned_date_is_refused_on_create_edit_renewal_and_contract_edit(): void
+    {
+        [$owner, $vehicle] = $this->pendingVehicle();
+        $this->as(['create-drivers'])->postJson('/api/v1/admin/drivers', $this->payload([
+            'owner_id' => $owner->id, 'vehicle_id' => $vehicle->id, 'contract_months' => 30, 'start_date' => '2026-12-08',
+        ]))->assertUnprocessable()->assertJsonValidationErrors('start_date');
+
+        $driver = Driver::factory()->create();
+        $this->as(['edit-drivers'])->putJson("/api/v1/admin/drivers/{$driver->id}", [
+            'name' => 'Agent Édité', 'email' => null, 'phone' => '97000002', 'adresse' => null, 'license_number' => 'B',
+            'agent_code' => null, 'agent_id' => null, 'owner_mode' => 'existing', 'owner_id' => $owner->id, 'vehicle_id' => $vehicle->id,
+            'existing_contract_months' => 30, 'existing_start_date' => '2026-12-08',
+        ])->assertUnprocessable()->assertJsonValidationErrors('existing_start_date');
+
+        [$renewalOwner, $renewalVehicle] = $this->vehicleLeftByAnAgent();
+        $this->as(['create-drivers'])->postJson('/api/v1/admin/drivers', $this->payload([
+            'contract_mode' => 'renewal', 'renewal_owner_id' => $renewalOwner->id, 'renewal_vehicle_id' => $renewalVehicle->id,
+            'renewal_contract_months' => 24, 'renewal_start_date' => '2026-12-01',
+        ]))->assertUnprocessable()->assertJsonValidationErrors('renewal_start_date');
+        $this->assertSame(0, DriverContract::where('status', 'active')->count());
+
+        // Aujourd'hui reste permis ; une date déjà passée mais inchangée ne bloque pas une autre modification.
+        $contract = DriverContract::factory()->forVehicleContract($vehicle->liveVehicleContract)->provisional()->create(['start_date' => '2026-12-07', 'contract_months' => 30]);
+        try {
+            app(UpdateDriverContract::class)($contract, new UpdateDriverContractData('2026-12-08', 30, $vehicle->id));
+            $this->fail('Une nouvelle date passée devait être refusée.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('start_date', $e->errors());
+        }
+        app(UpdateDriverContract::class)($contract->fresh(), new UpdateDriverContractData('2026-12-07', 36, $vehicle->id));
+        $this->assertSame(36, (int) $contract->fresh()->contract_months);
+        app(UpdateDriverContract::class)($contract->fresh(), new UpdateDriverContractData('2026-12-09', 36, $vehicle->id));
+        $this->assertSame('2026-12-09', $contract->fresh()->start_date->toDateString());
+    }
+
+    /** Une confirmation passée entre la lecture et le verrou : la modification ne traite plus le contrat en provisoire. */
+    public function test_a_contract_confirmed_meanwhile_is_not_edited_as_provisional(): void
+    {
+        [, $vehicle, $vehicleContract] = $this->pendingVehicle();
+        $stale = DriverContract::factory()->forVehicleContract($vehicleContract)->provisional()->create(['start_date' => '2026-12-10', 'contract_months' => 30]);
+        DriverContract::whereKey($stale->id)->update(['start_confirmed_at' => now()]);
+
+        try {
+            app(UpdateDriverContract::class)($stale, new UpdateDriverContractData('2026-12-15', 30, $vehicle->id));
+            $this->fail('La modification devait être refusée.');
+        } catch (ApiException $e) {
+            $this->assertSame('DRIVER_CONTRACT_ALREADY_STARTED', $e->errorCode);
+        }
+        $this->assertSame('2026-12-10', $stale->fresh()->start_date->toDateString());
     }
 }

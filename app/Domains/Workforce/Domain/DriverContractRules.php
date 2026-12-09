@@ -12,10 +12,19 @@ use App\Shared\Http\ApiException;
  */
 final class DriverContractRules
 {
-    /** Des pauses agent ou des paiements : le contrat a servi. */
+    /**
+     * Des pauses agent ou des paiements : le contrat a servi. Un contrat provisoire n'a servi que
+     * s'il porte une pause ou un paiement de CONTRAT : l'agent prend des courses dès son ajout, et
+     * ses commissions s'y rattachent (2026-12-09). Supprimé, il les laisse à l'agent, détachées.
+     */
     public static function hasHistory(DriverContract $contract): bool
     {
-        return $contract->leaveRequests()->exists() || $contract->payments()->exists();
+        $payments = $contract->payments();
+        if ($contract->isProvisional()) {
+            $payments->where('payment_type', 'contract');
+        }
+
+        return $contract->leaveRequests()->exists() || $payments->exists();
     }
 
     /** Un contrat au début provisoire ne produit ni paiement ni fin (2026-12-09). */

@@ -4,9 +4,14 @@ namespace Tests\Feature\Workforce;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Workforce\Application\Actions\DeleteDriverContract;
+use App\Domains\Workforce\Application\Actions\ShowDriverContractDetail;
+use App\Domains\Workforce\Application\Actions\UpdateDriverContract;
+use App\Domains\Workforce\Application\Data\AdminDriverActiveContractData;
+use App\Domains\Workforce\Application\Data\UpdateDriverContractData;
 use App\Models\Driver;
 use App\Models\DriverContract;
 use App\Models\Notification;
+use App\Models\Payment;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;
@@ -83,5 +88,30 @@ class DeleteProvisionalDriverContractTest extends TestCase
         } catch (ApiException $e) {
             $this->assertSame('DRIVER_CONTRACT_ACTIVE', $e->errorCode);
         }
+    }
+
+    /** L'agent provisoire prend des courses : ses commissions ne doivent rien verrouiller. */
+    public function test_a_commission_does_not_lock_a_provisional_contract(): void
+    {
+        $vehicleContract = VehicleContract::factory()->forVehicle($this->vehicle)->create(['status' => 'pending', 'start_date' => null]);
+        $driver = Driver::factory()->create();
+        $contract = DriverContract::factory()->forVehicleContract($vehicleContract)->provisional()->create(['driver_id' => $driver->id, 'start_date' => '2026-12-10']);
+        $commission = Payment::factory()->create([
+            'driver_id' => $driver->id, 'driver_contract_id' => $contract->id, 'vehicle_contract_id' => $vehicleContract->id,
+            'payment_type' => 'commission', 'amount' => 500, 'net_amount' => 500,
+        ]);
+
+        $detail = app(ShowDriverContractDetail::class)($contract->id);
+        $this->assertTrue($detail->contract->isEditable);
+        $this->assertTrue($detail->contract->isDeletable);
+        $this->assertTrue(AdminDriverActiveContractData::fromModel($contract, $this->vehicle)->editable);
+
+        $moved = app(UpdateDriverContract::class)($contract, new UpdateDriverContractData('2026-12-11', (int) $contract->contract_months, $this->vehicle->id));
+        $this->assertSame('2026-12-11', $moved->start_date->toDateString());
+
+        app(DeleteDriverContract::class)($contract->fresh());
+
+        $this->assertDatabaseMissing('driver_contracts', ['id' => $contract->id]);
+        $this->assertNull($commission->fresh()->driver_contract_id, 'la commission reste à l’agent, détachée du contrat');
     }
 }

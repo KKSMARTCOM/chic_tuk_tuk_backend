@@ -25,6 +25,9 @@ final class PostponeDriverContractStart
             if (Carbon::parse($startDate)->startOfDay()->lt(BeninDate::startOfToday())) {
                 throw ValidationException::withMessages(['start_date' => 'La nouvelle date prévue ne peut pas être passée.']);
             }
+            if ($contract->start_date?->toDateString() === Carbon::parse($startDate)->toDateString()) {
+                throw ValidationException::withMessages(['start_date' => 'Le début est déjà prévu à cette date.']);
+            }
 
             $contract->update(['start_date' => Carbon::parse($startDate)->toDateString()]);
 

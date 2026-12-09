@@ -6,6 +6,7 @@ use App\Domains\Finance\Application\Actions\GenerateDriverContractPayments;
 use App\Domains\Fleet\Application\Actions\EndVehiclePauseBeforeAgentStart;
 use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
 use App\Models\DriverContract;
+use App\Models\RemunerationStatement;
 use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use App\Shared\Support\BeninDate;
@@ -20,13 +21,17 @@ use Illuminate\Validation\ValidationException;
  * Ce que faisait autrefois la création du contrat se fait ici, à la date réelle : la pause du
  * véhicule se ferme la veille, une affectation interne se termine la veille, un contrat
  * propriétaire en attente passe en service (`TakeOverVehicle`). Les jours ouvrés passés depuis la
- * date réelle sont générés aussitôt ; le jour même reste à la génération du soir, sauf si elle est
- * déjà passée.
+ * date réelle sont générés aussitôt ; le jour même reste à la génération du soir, sauf à partir de
+ * 23:00. Une date dans un mois à fiche validée est refusée.
  */
 final class ConfirmDriverContractStart
 {
-    /** L'heure de la génération du soir, au Bénin (`app:generate-daily`). */
-    private const EVENING_GENERATION = '23:30';
+    /**
+     * À partir de cette heure (Bénin), la confirmation génère aussi le jour même. La génération du
+     * soir part à 23:30 ; la marge couvre une confirmation encore en cours quand elle choisit ses
+     * contrats. Si les deux passent, le jour n'est payé qu'une fois : il est déjà « payé ».
+     */
+    private const TODAY_INCLUDED_FROM = '23:00';
 
     public function __construct(
         private readonly EndVehiclePauseBeforeAgentStart $endVehiclePause,
@@ -53,6 +58,16 @@ final class ConfirmDriverContractStart
                 throw ValidationException::withMessages(['start_date' => 'La date de début effectif ne peut pas être antérieure à l\'ajout de l\'agent ('.$added->format('d/m/Y').').']);
             }
 
+            // Une fiche validée a figé les jours de son mois (même règle que la réouverture).
+            $statementValidated = RemunerationStatement::query()
+                ->where('vehicle_contract_id', $contract->vehicle_contract_id)
+                ->where('status', 'validated')
+                ->whereDate('month', '>=', $start->copy()->startOfMonth())
+                ->exists();
+            if ($statementValidated) {
+                throw ValidationException::withMessages(['start_date' => 'Une fiche de rémunération validée couvre déjà ce mois : choisissez une date dans un mois sans fiche validée.']);
+            }
+
             $vehicleContract = VehicleContract::findOrFail($contract->vehicle_contract_id);
             if ($contract->vehicle) {
                 // La pause « changement d'agent » se ferme la veille, le véhicule repart.
@@ -76,6 +91,6 @@ final class ConfirmDriverContractStart
 
     private function eveningPassed(): bool
     {
-        return now(BeninDate::TIMEZONE)->format('H:i') >= self::EVENING_GENERATION;
+        return now(BeninDate::TIMEZONE)->format('H:i') >= self::TODAY_INCLUDED_FROM;
     }
 }
