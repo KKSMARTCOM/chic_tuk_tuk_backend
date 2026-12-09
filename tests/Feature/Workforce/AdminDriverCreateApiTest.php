@@ -4,6 +4,7 @@ namespace Tests\Feature\Workforce;
 
 use App\Domains\Finance\Application\Actions\PlanDriverContractPayments;
 use App\Domains\Identity\Domain\Enums\Profil;
+use App\Domains\Workforce\Application\Actions\ConfirmDriverContractStart;
 use App\Models\Driver;
 use App\Models\DriverContract;
 use App\Models\User;
@@ -255,6 +256,7 @@ class AdminDriverCreateApiTest extends TestCase
                 'start_date' => '2026-10-07',
             ]))
             ->assertCreated();
+        $this->confirmStart($vehicle, '2026-10-07');
 
         $this->assertSame('2026-10-06', $pause->fresh()->end_date->toDateString());
         $this->firstDayIsToGenerate($vehicle, '2026-10-07');
@@ -276,6 +278,7 @@ class AdminDriverCreateApiTest extends TestCase
                 'renewal_start_date' => '2026-10-07',
             ]))
             ->assertCreated();
+        $this->confirmStart($vehicle, '2026-10-07');
 
         $this->assertSame('2026-10-06', $pause->fresh()->end_date->toDateString());
         $this->firstDayIsToGenerate($vehicle, '2026-10-07');
@@ -297,6 +300,7 @@ class AdminDriverCreateApiTest extends TestCase
                 'start_date' => '2026-10-05',
             ]))
             ->assertCreated();
+        $this->confirmStart($vehicle, '2026-10-05');
 
         $this->assertModelMissing($pause);
         $this->assertTrue($vehicle->fresh()->is_active);
@@ -333,5 +337,13 @@ class AdminDriverCreateApiTest extends TestCase
             ->postJson('/api/v1/admin/drivers', $this->payload(['contract_mode' => 'renewal']))
             ->assertUnprocessable()
             ->assertJsonValidationErrors(['renewal_owner_id', 'renewal_vehicle_id', 'renewal_contract_months', 'renewal_start_date']);
+    }
+
+    /** Le début effectif de l'agent arrivé sur ce véhicule, à cette date (2026-12-09). */
+    private function confirmStart(Vehicle $vehicle, string $day): void
+    {
+        $contract = DriverContract::where('vehicle_id', $vehicle->id)->where('status', 'active')->firstOrFail();
+        $this->assertTrue($contract->isProvisional(), 'le contrat naît provisoire');
+        app(ConfirmDriverContractStart::class)($contract, $day);
     }
 }

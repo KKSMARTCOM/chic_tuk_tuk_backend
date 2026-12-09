@@ -14,12 +14,17 @@ final class ListOwnersForNewContract
     /** @return array<int, AdminOwnerOptionData> */
     public function __invoke(): array
     {
+        // Un véhicule en attente n'est proposé qu'une fois toutes ses étapes faites, l'arrivée
+        // exceptée (2026-12-09).
+        $offered = fn ($q) => $q->where('is_active', true)
+            ->whereDoesntHave('activeDriverContract')
+            ->whereDoesntHave('liveVehicleContract', fn ($live) => $live->where('status', 'pending')
+                ->whereHas('preparationSteps', fn ($step) => $step->where('is_agent_arrival', false)->whereNull('done_on')));
+
         $owners = User::whereHas('roles', fn ($q) => $q->where('name', 'proprietaire'))
             ->where('is_active', true)
-            ->whereHas('vehicles', fn ($q) => $q->where('is_active', true)->whereDoesntHave('activeDriverContract'))
-            ->with(['vehicles' => fn ($q) => $q->where('is_active', true)
-                ->whereDoesntHave('activeDriverContract')
-                ->with('activeVehicleContract')])
+            ->whereHas('vehicles', $offered)
+            ->with(['vehicles' => fn ($q) => $offered($q)->with('activeVehicleContract')])
             ->orderBy('name')
             ->get(['id', 'name', 'phone']);
 

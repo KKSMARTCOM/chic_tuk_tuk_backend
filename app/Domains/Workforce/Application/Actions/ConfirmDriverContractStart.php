@@ -55,7 +55,9 @@ final class ConfirmDriverContractStart
 
             $vehicleContract = VehicleContract::findOrFail($contract->vehicle_contract_id);
             if ($contract->vehicle) {
+                // La pause « changement d'agent » se ferme la veille, le véhicule repart.
                 ($this->endVehiclePause)($contract->vehicle, $start->toDateString());
+                $contract->vehicle->update(['is_active' => true]);
             }
             ($this->takeOver)($vehicleContract, $start->toDateString(), $contract->driver);
 

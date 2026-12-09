@@ -141,11 +141,13 @@ class ConfirmDriverContractStartTest extends TestCase
     public function test_confirm_ends_the_agent_change_pause_the_day_before(): void
     {
         $vehicleContract = $this->vehicleContract('active');
+        $this->vehicle->update(['is_active' => false]);
         $pause = VehiclePause::factory()->forContract($vehicleContract)->create(['start_date' => '2026-11-20', 'end_date' => null, 'reason_type' => 'agent_change']);
 
         $this->confirm($this->provisional($vehicleContract), '2026-12-08');
 
         $this->assertSame('2026-12-07', $pause->refresh()->end_date->toDateString());
+        $this->assertTrue((bool) $this->vehicle->refresh()->is_active);
     }
 
     public function test_confirm_ends_an_internal_assignment_the_day_before(): void

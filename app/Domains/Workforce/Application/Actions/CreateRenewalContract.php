@@ -3,11 +3,8 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Finance\Domain\ContractTargets;
-use App\Domains\Fleet\Application\Actions\EndVehiclePauseBeforeAgentStart;
-use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
 use App\Domains\Workforce\Domain\VehicleAssignmentRules;
 use App\Models\Driver;
-use App\Models\DriverContract;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;
 
@@ -18,8 +15,7 @@ use App\Models\VehicleContract;
 final class CreateRenewalContract
 {
     public function __construct(
-        private readonly EndVehiclePauseBeforeAgentStart $endVehiclePause,
-        private readonly TakeOverVehicle $takeOver,
+        private readonly CreateProvisionalDriverContract $createProvisional,
         private readonly SyncDriverAvailability $syncAvailability,
     ) {}
 
@@ -61,29 +57,9 @@ final class CreateRenewalContract
         VehicleAssignmentRules::assertAssignable($vehicle);
         VehicleAssignmentRules::assertAccountOpen($driver);
 
-        // Clôturer la pause active du véhicule si existante, la veille de l'arrivée
-        ($this->endVehiclePause)($vehicle, $data['renewal_start_date']);
-
-        // Mettre le status du véhicule à actif
-        $vehicle->update(['is_active' => true]);
-
-        $elsewhere = $driver->activeInternalAssignment;
-        if ($elsewhere && $elsewhere->vehicle_contract_id !== $vehicleContract->id) {
-            throw new \Exception('Cet agent est affecté en interne à un autre véhicule : terminez d\'abord cette affectation.');
-        }
-
-        // L'affectation interne se termine la veille, un contrat en attente commence (2026-10-09).
-        ($this->takeOver)($vehicleContract, $data['renewal_start_date'], $driver);
-
-        DriverContract::create([
-            'driver_id' => $driver->id,
-            'vehicle_id' => $vehicle->id,
-            'vehicle_contract_id' => $vehicleContract->id,
-            'start_date' => $data['renewal_start_date'],
-            'contract_months' => $requestedMonths,
-            'status' => 'active',
-                'start_confirmed_at' => now(), // provisoire en attendant la création provisoire
-        ]);
+        // Date de début PROVISOIRE (2026-12-09) : la pause « changement d'agent » reste ouverte, et
+        // le véhicule hors service, jusqu'au début effectif.
+        ($this->createProvisional)($driver, $vehicle, $vehicleContract, $data['renewal_start_date'], $requestedMonths);
 
         ($this->syncAvailability)($driver);
     }

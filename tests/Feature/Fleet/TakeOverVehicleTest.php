@@ -4,11 +4,14 @@ namespace Tests\Feature\Fleet;
 
 use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
 use App\Domains\Identity\Domain\Enums\Profil;
+use App\Domains\Workforce\Application\Actions\ConfirmDriverContractStart;
 use App\Models\Driver;
+use App\Models\DriverContract;
 use App\Models\InternalAssignment;
 use App\Models\User;
 use App\Models\Vehicle;
 use App\Models\VehicleContract;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -113,6 +116,7 @@ class TakeOverVehicleTest extends TestCase
 
     public function test_creating_an_agent_through_the_api_takes_over_a_pending_vehicle(): void
     {
+        Carbon::setTestNow('2026-10-12 09:00:00');
         [, $token] = $this->connecter(Profil::Admin, ['create-drivers']);
         $owner = $this->owner();
         $vehicle = Vehicle::factory()->create(['owner_id' => $owner->id]);
@@ -122,6 +126,10 @@ class TakeOverVehicleTest extends TestCase
         $this->entete($token)->postJson('/api/v1/admin/drivers', $this->payload([
             'vehicle_id' => $vehicle->id, 'owner_id' => $owner->id, 'start_date' => '2026-10-12', 'contract_months' => 24,
         ]))->assertCreated();
+        // Le contrat agent naît provisoire : la reprise du véhicule attend son début effectif.
+        $this->assertSame('pending', $contract->fresh()->status);
+        $this->confirmStart($vehicle, '2026-10-12');
+        Carbon::setTestNow();
 
         $this->assertSame('active', $contract->fresh()->status);
         $this->assertSame('2026-10-12', $contract->fresh()->start_date->toDateString());
@@ -203,5 +211,13 @@ class TakeOverVehicleTest extends TestCase
             'renewal_contract_months' => null,
             'renewal_start_date' => null,
         ], $overrides);
+    }
+
+    /** Le début effectif de l'agent arrivé sur ce véhicule, à cette date (2026-12-09). */
+    private function confirmStart(Vehicle $vehicle, string $day): void
+    {
+        $contract = DriverContract::where('vehicle_id', $vehicle->id)->where('status', 'active')->firstOrFail();
+        $this->assertTrue($contract->isProvisional(), 'le contrat naît provisoire');
+        app(ConfirmDriverContractStart::class)($contract, $day);
     }
 }
