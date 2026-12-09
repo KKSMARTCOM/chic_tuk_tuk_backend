@@ -390,6 +390,27 @@ final class ActivityJournal
         );
     }
 
+    public function driverContractStartConfirmed(DriverContract $contract, int $generated): void
+    {
+        $this->record(
+            ActivityEvent::DriverContractStartConfirmed,
+            $contract,
+            "a confirmé le début du contrat de {$this->driverName($contract->driver)} au {$contract->start_date->format('d/m/Y')}"
+                .($generated > 0 ? " ({$generated} paiement(s) des jours passés générés)" : ''),
+            ['start_date' => $contract->start_date->toDateString(), 'generated_payments' => $generated],
+        );
+    }
+
+    public function driverContractStartPostponed(DriverContract $contract, string $previousDate): void
+    {
+        $this->record(
+            ActivityEvent::DriverContractStartPostponed,
+            $contract,
+            "a reporté le début prévu du contrat de {$this->driverName($contract->driver)} au {$contract->start_date->format('d/m/Y')}",
+            ['previous_start_date' => $previousDate, 'start_date' => $contract->start_date->toDateString()],
+        );
+    }
+
     public function driverContractDeleted(string $contractId, ?Driver $driver): void
     {
         $this->record(

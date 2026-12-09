@@ -57,6 +57,8 @@ enum ActivityEvent: string
     case DriverContractEnded = 'driver.contract_ended';
     case DriverContractDeleted = 'driver.contract_deleted';
     case DriverContractReopened = 'driver.contract_reopened';
+    case DriverContractStartConfirmed = 'driver.contract_start_confirmed';
+    case DriverContractStartPostponed = 'driver.contract_start_postponed';
 
     // Pauses des agents
     case LeaveRequested = 'leave.requested';
@@ -192,6 +194,8 @@ enum ActivityEvent: string
             self::DriverContractEnded => 'Contrat agent terminé',
             self::DriverContractDeleted => 'Contrat agent supprimé',
             self::DriverContractReopened => 'Fin de contrat agent annulée',
+            self::DriverContractStartConfirmed => 'Début effectif d\'un contrat agent',
+            self::DriverContractStartPostponed => 'Début prévu d\'un contrat agent reporté',
             self::LeaveRequested => 'Pause demandée',
             self::LeaveApproved => 'Pause validée',
             self::LeaveRejected => 'Pause refusée',

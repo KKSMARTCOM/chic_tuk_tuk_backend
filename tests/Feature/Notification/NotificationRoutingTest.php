@@ -468,4 +468,39 @@ class NotificationRoutingTest extends TestCase
 
         $this->assertSame([], $this->destinataires());
     }
+
+    // ----- Date de début provisoire d'un agent (2026-12-09) -----------------
+
+    private function provisionalContract(): \App\Models\DriverContract
+    {
+        $vehicle = \App\Models\Vehicle::factory()->create(['owner_id' => $this->proprietaire->id, 'vehicle_number' => '014']);
+        $driver = \App\Models\Driver::factory()->create(['user_id' => $this->agent->id]);
+        $vehicleContract = \App\Models\VehicleContract::factory()->create(['vehicle_id' => $vehicle->id, 'status' => 'pending', 'start_date' => null]);
+
+        return \App\Models\DriverContract::factory()->forVehicleContract($vehicleContract)->provisional()
+            ->create(['driver_id' => $driver->id, 'start_date' => '2026-12-10']);
+    }
+
+    public function test_les_trois_avis_d_arrivee_vont_au_seul_proprietaire_sans_le_nom_de_l_agent(): void
+    {
+        $contract = $this->provisionalContract();
+
+        $this->notifier()->agentArrivalPlanned($contract);
+        $this->notifier()->agentArrivalPostponed($contract);
+        $this->notifier()->agentArrivalCancelled($contract->vehicle, $contract->start_date);
+
+        $this->assertSame(['Propriétaire', 'Propriétaire', 'Propriétaire'], $this->destinataires());
+        foreach (Notification::all() as $notification) {
+            $this->assertStringNotContainsString('Awa', $notification->message);
+            $this->assertStringContainsString('10/12/2026', $notification->message);
+        }
+    }
+
+    public function test_le_rappel_d_un_debut_a_confirmer_va_aux_seuls_administrateurs(): void
+    {
+        $this->notifier()->provisionalStartOverdue($this->provisionalContract());
+
+        $this->assertSame(['Admin Deux', 'Admin Un'], $this->destinataires());
+        $this->assertStringContainsString('Awa Dossou', Notification::first()->message);
+    }
 }

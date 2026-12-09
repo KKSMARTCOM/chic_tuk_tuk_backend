@@ -35,6 +35,8 @@ final class AdminDriverContractListItemData extends BaseData
         public bool $driverIsActive,
         public ?AdminVehicleContractVehicleData $vehicle,
         public ?string $startDate,
+        /** Début pas encore confirmé : `start_date` est une date prévue. */
+        public bool $isProvisional,
         public ?string $endDate,
         public int $contractMonths,
         public int $monthsElapsed,
@@ -65,6 +67,7 @@ final class AdminDriverContractListItemData extends BaseData
             driverIsActive: (bool) $user?->is_active,
             vehicle: $contract->vehicle ? AdminVehicleContractVehicleData::fromModel($contract->vehicle) : null,
             startDate: $contract->start_date?->toDateString(),
+            isProvisional: $contract->isProvisional(),
             endDate: $contract->end_date?->toDateString(),
             contractMonths: (int) $contract->contract_months,
             monthsElapsed: (int) $contract->months_elapsed,

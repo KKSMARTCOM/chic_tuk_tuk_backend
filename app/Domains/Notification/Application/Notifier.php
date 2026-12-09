@@ -2,6 +2,7 @@
 
 namespace App\Domains\Notification\Application;
 
+use App\Models\DriverContract;
 use App\Domains\Finance\Application\Mail\DisbursementMail;
 use App\Models\Announcement;
 use App\Models\Booking;
@@ -446,6 +447,62 @@ final class Notifier
             'Votre véhicule '.($vehicle?->vehicle_number ?? '').' est en service depuis le '.$contract->start_date->format('d/m/Y').'.',
             'success',
             $vehicle ? "/owner/vehicles/{$vehicle->id}" : null,
+        );
+    }
+
+    // ----- Date de début provisoire d'un agent (2026-12-09) -------------------------------
+    // Le propriétaire n'apprend jamais le nom de l'agent : seulement la date.
+
+    /** Un agent est rattaché au véhicule avec une date de début prévue. */
+    public function agentArrivalPlanned(DriverContract $contract): void
+    {
+        $vehicle = $contract->vehicle;
+
+        $this->vers(
+            $vehicle?->owner,
+            'Arrivée de votre agent',
+            'Votre véhicule '.($vehicle?->vehicle_number ?? '').' : arrivée de l\'agent prévue le '.$this->jour($contract->start_date).'.',
+            'info',
+            $vehicle ? "/owner/vehicles/{$vehicle->id}" : null,
+        );
+    }
+
+    /** La date de début prévue change. */
+    public function agentArrivalPostponed(DriverContract $contract): void
+    {
+        $vehicle = $contract->vehicle;
+
+        $this->vers(
+            $vehicle?->owner,
+            'Arrivée de votre agent reportée',
+            'Votre véhicule '.($vehicle?->vehicle_number ?? '').' : arrivée de l\'agent reportée au '.$this->jour($contract->start_date).'.',
+            'info',
+            $vehicle ? "/owner/vehicles/{$vehicle->id}" : null,
+        );
+    }
+
+    /** Le contrat provisoire est supprimé : l'agent ne vient pas. */
+    public function agentArrivalCancelled(Vehicle $vehicle, CarbonInterface $plannedOn): void
+    {
+        $this->vers(
+            $vehicle->owner,
+            'Arrivée de votre agent annulée',
+            'Votre véhicule '.$vehicle->vehicle_number.' : l\'arrivée de l\'agent prévue le '.$this->jour($plannedOn).' est annulée.',
+            'info',
+            "/owner/vehicles/{$vehicle->id}",
+        );
+    }
+
+    /** La date prévue est passée sans début effectif : les administrateurs confirment ou reportent. */
+    public function provisionalStartOverdue(DriverContract $contract): void
+    {
+        $plate = $contract->vehicle?->vehicle_number ?? '';
+
+        $this->versLesAdmins(
+            'Début d\'agent à confirmer',
+            "{$plate} : arrivée de ".$this->nomDe($contract->driver?->user).' prévue le '.$this->jour($contract->start_date).' — à confirmer ou à reporter.',
+            'warning',
+            "/admin/driver-contracts/{$contract->id}",
         );
     }
 
