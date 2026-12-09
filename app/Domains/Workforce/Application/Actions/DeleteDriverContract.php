@@ -3,6 +3,7 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Workforce\Domain\DriverContractRules;
+use App\Domains\Notification\Application\Notifier;
 use App\Models\DriverContract;
 use App\Models\VehiclePause;
 use App\Shared\Http\ApiException;
@@ -11,11 +12,48 @@ use Illuminate\Support\Facades\DB;
 /** Supprimer un contrat agent — la règle, ex-`DriverContractService::delete()`, vit ci-dessous. */
 final class DeleteDriverContract
 {
-    public function __construct(private readonly UndoDriverContractEnd $undoEnd) {}
+    public function __construct(
+        private readonly UndoDriverContractEnd $undoEnd,
+        private readonly SyncDriverAvailability $syncAvailability,
+        private readonly Notifier $notifier,
+    ) {}
 
     public function __invoke(DriverContract $contract): void
     {
+        if ($contract->isProvisional() && $contract->status === 'active') {
+            $this->deleteProvisional($contract);
+
+            return;
+        }
+
         $this->deleteContract($contract);
+    }
+
+    /**
+     * L'agent ne vient pas (2026-12-09) : son contrat provisoire n'a rien produit, il s'efface.
+     * Rien n'avait été fermé ni mis en service à sa création — pas de fin à défaire, pas de pause
+     * « changement d'agent » à rouvrir. Le propriétaire apprend que l'arrivée est annulée.
+     */
+    private function deleteProvisional(DriverContract $contract): void
+    {
+        [$vehicle, $plannedOn, $driver] = DB::transaction(function () use ($contract) {
+            $contract = DriverContract::query()->lockForUpdate()->with(['vehicle.owner', 'driver'])->findOrFail($contract->id);
+            if (! $contract->isProvisional() || DriverContractRules::hasHistory($contract)) {
+                throw new ApiException(409, 'DRIVER_CONTRACT_NOT_DELETABLE', 'Impossible de supprimer ce contrat : il a des pauses ou des paiements.');
+            }
+
+            $planned = $contract->start_date->copy();
+            $contract->delete();
+            if ($contract->driver) {
+                ($this->syncAvailability)($contract->driver->refresh());
+            }
+
+            return [$contract->vehicle, $planned, $contract->driver];
+        });
+
+        if ($vehicle) {
+            $this->notifier->agentArrivalCancelled($vehicle, $plannedOn);
+        }
     }
 
     /**
