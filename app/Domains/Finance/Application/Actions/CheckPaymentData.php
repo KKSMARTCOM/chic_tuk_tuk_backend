@@ -2,6 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
+use App\Domains\Workforce\Domain\DriverContractRules;
 use App\Models\Commission;
 use App\Models\Driver;
 use App\Models\DriverContract;
@@ -111,6 +112,7 @@ final class CheckPaymentData
 
             if (! empty($data['driver_contract_id'])) {
                 $driverContract = DriverContract::findOrFail($data['driver_contract_id']);
+                DriverContractRules::assertStarted($driverContract);
 
                 if (empty($data['vehicle_contract_id'])) {
                     $data['vehicle_contract_id'] = $driverContract->vehicle_contract_id;

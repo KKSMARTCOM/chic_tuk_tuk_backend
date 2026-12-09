@@ -35,6 +35,10 @@ final class AddHistoricalLeave
             throw new ApiException(409, 'LEAVE_NO_ACTIVE_CONTRACT', 'Aucun contrat actif pour cet agent.');
         }
 
+        if ($contrat->isProvisional()) {
+            throw new ApiException(409, 'LEAVE_CONTRACT_NOT_STARTED', 'Le contrat de cet agent n\'a pas encore commencé : les pauses s\'ouvrent à son début effectif.');
+        }
+
         $debut = Carbon::parse($dateDeDebut)->startOfDay();
 
         if ($debut->lt(Carbon::parse($contrat->start_date)->startOfDay())) {

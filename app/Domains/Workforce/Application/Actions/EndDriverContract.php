@@ -2,6 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
+use App\Domains\Workforce\Domain\DriverContractRules;
 use App\Shared\Support\BeninDate;
 use App\Domains\Notification\Application\Notifier;
 use App\Domains\Workforce\Application\Data\EndDriverContractData;
@@ -45,6 +46,8 @@ final class EndDriverContract
         if ($contract->status !== 'active') {
             throw new ApiException(409, 'DRIVER_CONTRACT_NOT_ACTIVE', 'Ce contrat est déjà terminé.');
         }
+        // Un contrat qui n'a pas commencé se supprime, il ne se termine pas (2026-12-09).
+        DriverContractRules::assertStarted($contract);
 
         // ⚠️ Corrigé le 2026-10-06 : deux contrats de production se sont terminés avant
         // d'avoir commencé, ce qui sortait tous leurs jours du contrat.

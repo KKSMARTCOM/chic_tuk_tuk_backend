@@ -44,6 +44,10 @@ final class AddOngoingLeave
             throw new ApiException(409, 'LEAVE_NO_ACTIVE_CONTRACT', 'Aucun contrat actif pour cet agent.');
         }
 
+        if ($contrat->isProvisional()) {
+            throw new ApiException(409, 'LEAVE_CONTRACT_NOT_STARTED', 'Le contrat de cet agent n\'a pas encore commencé : les pauses s\'ouvrent à son début effectif.');
+        }
+
         return DB::transaction(function () use ($agent, $contrat, $dateDeDebut, $joursDemandes, $auteurId) {
             $pause = LeaveRequest::create([
                 'driver_id' => $agent->id,
