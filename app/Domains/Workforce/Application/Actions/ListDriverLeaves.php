@@ -21,6 +21,9 @@ final class ListDriverLeaves
         $enAttente = $demandes('pending')->orderByDesc('created_at')->get();
         $enCours = $demandes('ongoing')->first();
 
+        $contract = $driver->activeDriverContract;
+        $started = $contract !== null && ! $contract->isProvisional();
+
         return [
             'solde' => [
                 'leave_days_per_month' => $driver->getLeaveDaysPerMonth(),
@@ -36,7 +39,9 @@ final class ListDriverLeaves
             'history' => $demandes('completed')->orderByDesc('start_date')->get(),
             'rejected' => $demandes('rejected')->orderByDesc('created_at')->get(),
             // Ce que `create()` calculait pour décider d'afficher le formulaire.
-            'can_request' => $enAttente->isEmpty() && ! $enCours,
+            'can_request' => $enAttente->isEmpty() && ! $enCours && $started,
+            'contract_started' => $started,
+            'contract_start_date' => $contract?->start_date?->toDateString(),
         ];
     }
 }

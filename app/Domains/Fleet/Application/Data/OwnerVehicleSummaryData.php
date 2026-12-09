@@ -60,7 +60,9 @@ final class OwnerVehicleSummaryData extends BaseData
             // Le véhicule peut n'avoir aucun contrat actif : c'est un cas réel, que le
             // Blade traite déjà par « Aucun contrat actif pour ce véhicule ».
             contract: $contract ? OwnerContractSummaryData::fromModel($contract) : null,
-            preparationDone: $pending ? $pending->preparationSteps->whereNotNull('done_on')->count() : null,
+            // L'arrivée prévue d'un agent (début provisoire) compte comme faite pour le propriétaire.
+            preparationDone: $pending ? $pending->preparationSteps->whereNotNull('done_on')->count()
+                + ($pending->provisionalDriverContract !== null && $pending->preparationSteps->where('is_agent_arrival', true)->whereNull('done_on')->isNotEmpty() ? 1 : 0) : null,
             preparationTotal: $pending?->preparationSteps->count(),
         );
     }

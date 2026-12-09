@@ -81,7 +81,8 @@ final class AdminDriverContractListItemData extends BaseData
                 : null,
             endNotes: $contract->end_notes,
             isEditable: ! $hasHistory,
-            isDeletable: $contract->status !== 'active' && ! $hasHistory,
+            // Un contrat provisoire n'a rien vécu : il se supprime, même actif (2026-12-09).
+            isDeletable: ($contract->status !== 'active' || $contract->isProvisional()) && ! $hasHistory,
             createdAt: $contract->created_at->toIso8601String(),
         );
     }

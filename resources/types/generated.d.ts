@@ -1237,6 +1237,7 @@ done_on: string | null;
 done_by_name: string | null;
 has_proof: boolean;
 proof_original_name: string | null;
+planned_on: string | null;
 };
 export type AdminVehicleActiveContractData = {
 id: string;
@@ -1511,6 +1512,7 @@ label: string;
 done_on: string | null;
 has_proof: boolean;
 is_agent_arrival: boolean;
+planned_on: string | null;
 };
 export type OwnerVehicleAttachmentData = {
 mode: 'existing' | 'new';
@@ -2066,6 +2068,8 @@ ongoing: App.Domains.Workforce.Application.Data.LeaveRequestData | null;
 history: Array<App.Domains.Workforce.Application.Data.LeaveRequestData>;
 rejected: Array<App.Domains.Workforce.Application.Data.LeaveRequestData>;
 can_request: boolean;
+contract_started: boolean;
+contract_start_date: string | null;
 };
 export type EndDriverContractData = {
 end_date: string;
