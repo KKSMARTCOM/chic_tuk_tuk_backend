@@ -115,6 +115,7 @@ final class CreateDriver
             'start_date' => $data['start_date'] ?? now()->toDateString(),
             'contract_months' => $data['contract_months'] ?? $vehicleContract->contract_months,
             'status' => 'active',
+                'start_confirmed_at' => now(), // provisoire en attendant la création provisoire
         ]);
     }
 }

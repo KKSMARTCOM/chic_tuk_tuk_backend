@@ -157,6 +157,7 @@ final class UpdateDriver
                         'start_date' => $data['existing_start_date'],
                         'contract_months' => $data['existing_contract_months'],
                         'status' => 'active',
+                'start_confirmed_at' => now(), // provisoire en attendant la création provisoire
                     ]);
 
                     // Un ancien agent rouvert, ou un agent interne passé sous contrat : la

@@ -82,6 +82,7 @@ final class CreateRenewalContract
             'start_date' => $data['renewal_start_date'],
             'contract_months' => $requestedMonths,
             'status' => 'active',
+                'start_confirmed_at' => now(), // provisoire en attendant la création provisoire
         ]);
 
         ($this->syncAvailability)($driver);
