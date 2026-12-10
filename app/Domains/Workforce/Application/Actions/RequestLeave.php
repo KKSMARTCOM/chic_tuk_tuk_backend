@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Workforce\Application\Notifications\WorkforceNotifications;
 use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Shared\Http\ApiException;
@@ -21,7 +21,7 @@ use Carbon\Carbon;
  */
 final class RequestLeave
 {
-    public function __construct(private readonly Notifier $notifier) {}
+    public function __construct(private readonly WorkforceNotifications $notifier) {}
 
     public function __invoke(Driver $driver, string $startDate, int $requestedDays): LeaveRequest
     {

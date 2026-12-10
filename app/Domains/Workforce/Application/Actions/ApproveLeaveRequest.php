@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Fleet\Application\Actions\CreateAgentLeavePause;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Workforce\Application\Notifications\WorkforceNotifications;
 use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;
@@ -25,7 +25,7 @@ final class ApproveLeaveRequest
 {
     public function __construct(
         private readonly CreateAgentLeavePause $createAgentLeavePause,
-        private readonly Notifier $notifier,
+        private readonly WorkforceNotifications $notifier,
         private readonly SyncDriverAvailability $syncAvailability,
     ) {}
 

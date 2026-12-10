@@ -6,6 +6,7 @@ use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Booking\Application\Notifications\BookingNotifications;
 use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Fleet\Application\Notifications\FleetNotifications;
+use App\Domains\Workforce\Application\Notifications\WorkforceNotifications;
 use App\Domains\Notification\Application\Notifier;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Workforce\Domain\Models\Driver;
@@ -81,6 +82,11 @@ class NotificationRoutingTest extends TestCase
     private function fleetNotifications(): FleetNotifications
     {
         return app(FleetNotifications::class);
+    }
+
+    private function workforceNotifications(): WorkforceNotifications
+    {
+        return app(WorkforceNotifications::class);
     }
 
     /** @return list<string> les noms des destinataires, triés */
@@ -187,7 +193,7 @@ class NotificationRoutingTest extends TestCase
 
     public function test_une_demande_de_pause_remonte_aux_administrateurs(): void
     {
-        $this->notifier()->leaveRequested($this->demandeDe($this->agent));
+        $this->workforceNotifications()->leaveRequested($this->demandeDe($this->agent));
 
         $this->assertSame(['Admin Deux', 'Admin Un'], $this->destinataires());
     }
@@ -197,7 +203,7 @@ class NotificationRoutingTest extends TestCase
         // ⚠️ Le point le plus facile à rater. « Les administrateurs sont prévenus de
         // toutes les actions agent » ne veut pas dire qu'ils reçoivent tout : ici c'est
         // l'un d'eux qui vient de valider.
-        $this->notifier()->leaveApproved($this->demandeDe($this->agent));
+        $this->workforceNotifications()->leaveApproved($this->demandeDe($this->agent));
 
         $this->assertSame(['Awa Dossou'], $this->destinataires());
     }
@@ -207,7 +213,7 @@ class NotificationRoutingTest extends TestCase
         $demande = $this->demandeDe($this->agent);
         $demande->update(['status' => 'rejected', 'rejection_reason' => 'Période trop chargée']);
 
-        $this->notifier()->leaveRejected($demande->refresh());
+        $this->workforceNotifications()->leaveRejected($demande->refresh());
 
         $this->assertSame(['Awa Dossou'], $this->destinataires());
         $this->assertStringContainsString('Période trop chargée', Notification::first()->message);
@@ -215,7 +221,7 @@ class NotificationRoutingTest extends TestCase
 
     public function test_un_autre_agent_n_est_jamais_prevenu_d_une_pause(): void
     {
-        $this->notifier()->leaveApproved($this->demandeDe($this->agent));
+        $this->workforceNotifications()->leaveApproved($this->demandeDe($this->agent));
 
         $this->assertDatabaseMissing('notifications', ['user_id' => $this->autreAgent->id]);
     }
@@ -362,7 +368,7 @@ class NotificationRoutingTest extends TestCase
 
     public function test_les_notifications_d_agent_et_de_proprietaire_mènent_a_un_ecran(): void
     {
-        $this->notifier()->leaveApproved($this->demandeDe($this->agent));
+        $this->workforceNotifications()->leaveApproved($this->demandeDe($this->agent));
         $this->assertSame('/driver/leaves', Notification::latest('id')->first()->data['url']);
 
         Notification::query()->delete();
@@ -516,7 +522,7 @@ class NotificationRoutingTest extends TestCase
 
     public function test_le_rappel_d_un_debut_a_confirmer_va_aux_seuls_administrateurs(): void
     {
-        $this->notifier()->provisionalStartOverdue($this->provisionalContract());
+        $this->workforceNotifications()->provisionalStartOverdue($this->provisionalContract());
 
         $this->assertSame(['Admin Deux', 'Admin Un'], $this->destinataires());
         $this->assertStringContainsString('Awa Dossou', Notification::first()->message);

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Workforce\Application\Notifications\WorkforceNotifications;
 use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Support\BeninDate;
 
@@ -13,7 +13,7 @@ use App\Shared\Support\BeninDate;
  */
 final class RemindOverdueProvisionalStarts
 {
-    public function __construct(private readonly Notifier $notifier) {}
+    public function __construct(private readonly WorkforceNotifications $notifier) {}
 
     /** Rend le nombre de rappels envoyés. */
     public function __invoke(): int

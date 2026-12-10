@@ -3,8 +3,6 @@
 namespace App\Domains\Notification\Application;
 
 use App\Models\Announcement;
-use App\Domains\Workforce\Domain\Models\DriverContract;
-use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Domains\Identity\Domain\Models\User;
 
 /**
@@ -16,17 +14,15 @@ use App\Domains\Identity\Domain\Models\User;
  * écrit noir sur blanc.
  *
  * Depuis le rangement par domaine (2026-12), les événements d'un domaine rangé vivent dans
- * sa propre classe, sur le même modèle (`BookingNotifications`, `FinanceNotifications`, `FleetNotifications`) ; restent ici ceux des
- * domaines pas encore rangés.
+ * sa propre classe, sur le même modèle (`BookingNotifications`, `FinanceNotifications`, `FleetNotifications`,
+ * `WorkforceNotifications`) ; restent ici ceux des domaines pas encore rangés.
  *
  * ## La règle, telle qu'elle a été arrêtée le 2026-09-21
  *
  * | Événement                        | Destinataire                       |
  * |----------------------------------|------------------------------------|
  * | Réservations, inscriptions       | voir `BookingNotifications`        |
- * | Demande de pause déposée         | les administrateurs                |
- * | Pause validée / refusée          | l'agent concerné                   |
- * | Début d'agent prévu et dépassé   | les administrateurs, chaque matin  |
+ * | Pauses des agents, débuts d'agent dépassés | voir `WorkforceNotifications` |
  * | Véhicules (pauses, immobilisation, préparation, service, fin) | voir `FleetNotifications` |
  * | Paiements, versements, fiches     | voir `FinanceNotifications`        |
  * | Communiqué envoyé / relancé       | ses destinataires (arrêtés à l'envoi) |
@@ -50,69 +46,6 @@ use App\Domains\Identity\Domain\Models\User;
 final class Notifier
 {
     public function __construct(private readonly NotificationChannel $channel) {}
-
-    // ----- Pauses agent ------------------------------------------------------
-
-    /** Un agent dépose une demande : les administrateurs ont à la traiter. */
-    public function leaveRequested(LeaveRequest $demande): void
-    {
-        $agent = $demande->driver?->user;
-
-        // La file des demandes n'est plus au menu depuis le 2026-09-22, mais sa route
-        // existe toujours : c'est bien là qu'on tranche une demande.
-        $this->channel->versLesAdmins(
-            'Nouvelle demande de pause',
-            $this->channel->nomDe($agent).' demande '.$demande->requested_days.' jour(s) à partir du '
-                .$this->channel->jour($demande->start_date),
-            'info',
-        );
-    }
-
-    /**
-     * Une demande est validée : l'AGENT est prévenu, pas les administrateurs.
-     *
-     * ⚠️ C'est un administrateur qui vient de valider : lui renvoyer l'information, ainsi
-     * qu'à ses collègues, serait un accusé de réception de sa propre action.
-     */
-    public function leaveApproved(LeaveRequest $demande): void
-    {
-        $this->channel->vers(
-            $demande->driver?->user,
-            'Votre pause est validée',
-            'Elle commence le '.$this->channel->jour($demande->start_date)
-                .' — '.$demande->requested_days.' jour(s).',
-            'success',
-            '/driver/leaves',
-        );
-    }
-
-    public function leaveRejected(LeaveRequest $demande): void
-    {
-        $this->channel->vers(
-            $demande->driver?->user,
-            'Votre demande de pause est refusée',
-            $demande->rejection_reason
-                ? 'Motif : '.$demande->rejection_reason
-                : 'Contactez un administrateur pour en connaître la raison.',
-            'error',
-            '/driver/leaves',
-        );
-    }
-
-    // ----- Début d'agent provisoire -----------------------------------------
-
-    /** La date prévue est passée sans début effectif : les administrateurs confirment ou reportent (2026-12-09). */
-    public function provisionalStartOverdue(DriverContract $contract): void
-    {
-        $plate = $contract->vehicle?->vehicle_number ?? '';
-
-        $this->channel->versLesAdmins(
-            'Début d\'agent à confirmer',
-            "{$plate} : arrivée de ".$this->channel->nomDe($contract->driver?->user).' prévue le '.$this->channel->jour($contract->start_date).' — à confirmer ou à reporter.',
-            'warning',
-            "/admin/driver-contracts/{$contract->id}",
-        );
-    }
 
     // ----- Communiqués -------------------------------------------------------
 

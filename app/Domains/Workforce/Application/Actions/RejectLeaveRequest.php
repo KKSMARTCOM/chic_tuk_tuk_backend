@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Workforce\Application\Notifications\WorkforceNotifications;
 use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Shared\Http\ApiException;
 
@@ -18,7 +18,7 @@ use App\Shared\Http\ApiException;
  */
 final class RejectLeaveRequest
 {
-    public function __construct(private readonly Notifier $notifier) {}
+    public function __construct(private readonly WorkforceNotifications $notifier) {}
 
     public function __invoke(LeaveRequest $demande, string $motif): LeaveRequest
     {
