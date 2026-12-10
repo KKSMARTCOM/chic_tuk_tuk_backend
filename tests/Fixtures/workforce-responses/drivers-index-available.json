@@ -1,0 +1,75 @@
+{
+    "status": 200,
+    "body": {
+        "drivers": [
+            {
+                "id": "<uuid>",
+                "user_id": "<uuid>",
+                "name": "Bella Provisoire",
+                "email": "bella@chictuktuk.com",
+                "phone": "+22990000004",
+                "license_number": "P-000002",
+                "is_active": true,
+                "is_available": true,
+                "vehicle_number": "T-0002",
+                "vehicle_type": "tricycle",
+                "total_trips": 0,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<uuid>",
+                "user_id": "<uuid>",
+                "name": "Dina Libre",
+                "email": "dina@chictuktuk.com",
+                "phone": "+22990000006",
+                "license_number": "P-000004",
+                "is_active": true,
+                "is_available": true,
+                "vehicle_number": null,
+                "vehicle_type": null,
+                "total_trips": 0,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<uuid>",
+                "user_id": "<uuid>",
+                "name": "Emma Essai",
+                "email": "emma@chictuktuk.com",
+                "phone": "+22990000007",
+                "license_number": "P-000005",
+                "is_active": true,
+                "is_available": true,
+                "vehicle_number": "T-0004",
+                "vehicle_type": "tricycle",
+                "total_trips": 0,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<uuid>",
+                "user_id": "<uuid>",
+                "name": "Koffi Agent",
+                "email": "koffi@chictuktuk.com",
+                "phone": "+22990000003",
+                "license_number": "P-000001",
+                "is_active": true,
+                "is_available": true,
+                "vehicle_number": "T-0001",
+                "vehicle_type": "tricycle",
+                "total_trips": 0,
+                "created_at": "<date>"
+            }
+        ],
+        "pagination": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 25,
+            "total": 4
+        },
+        "stats": {
+            "total": 6,
+            "active": 6,
+            "inactive": 0,
+            "available": 4
+        }
+    }
+}

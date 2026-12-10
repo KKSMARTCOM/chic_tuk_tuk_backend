@@ -1,0 +1,27 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "driver_id": "<uuid>",
+            "driver_name": "Koffi Agent",
+            "start_date": "2027-01-04",
+            "requested_days": 3,
+            "expected_end_date": "2027-01-06",
+            "available_leave_days": 4,
+            "has_active_contract": true,
+            "requested_at": "<date>"
+        },
+        {
+            "id": "<uuid>",
+            "driver_id": "<uuid>",
+            "driver_name": "Koffi Agent",
+            "start_date": "2026-12-21",
+            "requested_days": 2,
+            "expected_end_date": "2026-12-22",
+            "available_leave_days": 4,
+            "has_active_contract": true,
+            "requested_at": "<date>"
+        }
+    ]
+}

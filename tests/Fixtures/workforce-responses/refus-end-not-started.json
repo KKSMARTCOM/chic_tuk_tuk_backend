@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Le début effectif de ce contrat n'est pas encore confirmé.",
+        "code": "DRIVER_CONTRACT_NOT_STARTED"
+    }
+}

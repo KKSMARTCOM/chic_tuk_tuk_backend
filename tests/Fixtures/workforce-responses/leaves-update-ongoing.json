@@ -1,0 +1,16 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "status": "ongoing",
+        "start_date": "2026-12-09",
+        "end_date": null,
+        "requested_days": 2,
+        "effective_days": null,
+        "expected_end_date": "2026-12-10",
+        "is_overdue": false,
+        "is_historical": false,
+        "rejection_reason": null,
+        "requested_at": "<date>"
+    }
+}

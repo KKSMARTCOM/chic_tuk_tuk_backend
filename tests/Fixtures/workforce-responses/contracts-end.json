@@ -1,0 +1,76 @@
+{
+    "status": 200,
+    "body": {
+        "contract": {
+            "id": "<uuid>",
+            "status": "ended",
+            "driver": {
+                "id": "<uuid>",
+                "name": "Koffi Agent",
+                "phone": "+22990000003",
+                "email": "koffi@chictuktuk.com"
+            },
+            "driver_is_active": false,
+            "vehicle": {
+                "id": "<uuid>",
+                "vehicle_number": "T-0001",
+                "vehicle_type": "tricycle",
+                "is_active": false,
+                "notes": null
+            },
+            "start_date": "2026-06-01",
+            "is_provisional": false,
+            "end_date": "2026-12-09",
+            "contract_months": 24,
+            "months_elapsed": 7,
+            "accrued_leave_days": 14,
+            "used_leave_days": 5,
+            "available_leave_days": 9,
+            "remaining_leave_days": 43,
+            "end_reason": "demission",
+            "end_reason_label": "Démission",
+            "end_notes": "Départ annoncé",
+            "is_editable": false,
+            "is_deletable": false,
+            "created_at": "<date>"
+        },
+        "payments_count": 0,
+        "total_paid": 0,
+        "payments_by_month": [],
+        "pauses": [
+            {
+                "id": "<uuid>",
+                "start_date": "2026-12-10",
+                "end_date": null,
+                "reason_type": "agent_change",
+                "reason_label": "Changement d'agent",
+                "reason_notes": "demission — Départ annoncé",
+                "is_auto": true,
+                "days_count": null
+            },
+            {
+                "id": "<uuid>",
+                "start_date": "2026-09-07",
+                "end_date": "2026-09-11",
+                "reason_type": "agent_leave",
+                "reason_label": "Pause agent",
+                "reason_notes": null,
+                "is_auto": true,
+                "days_count": 5
+            }
+        ],
+        "vehicle_color": null,
+        "owner": {
+            "id": "<uuid>",
+            "name": "Paul Proprio",
+            "phone": "+22990000002",
+            "email": "paul@chictuktuk.com"
+        },
+        "vehicle_contract_id": "<uuid>",
+        "vehicle_contract_status": "active",
+        "vehicle_contract_months": 24,
+        "vehicle_contract_notes": null,
+        "is_reopenable": true,
+        "days_to_generate": 1
+    }
+}

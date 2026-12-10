@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Un contrat actif ne peut pas être supprimé. Terminez-le d'abord.",
+        "code": "DRIVER_CONTRACT_ACTIVE"
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "status": "rejected",
+        "start_date": "2027-01-04",
+        "end_date": null,
+        "requested_days": 3,
+        "effective_days": null,
+        "expected_end_date": "2027-01-06",
+        "is_overdue": false,
+        "is_historical": false,
+        "rejection_reason": "Période trop chargée",
+        "requested_at": "<date>"
+    }
+}

@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Votre contrat n'a pas encore commencé : les pauses s'ouvrent à son début effectif.",
+        "code": "LEAVE_CONTRACT_NOT_STARTED"
+    }
+}

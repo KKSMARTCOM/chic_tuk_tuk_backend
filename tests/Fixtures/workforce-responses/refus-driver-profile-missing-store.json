@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Votre compte agent est incomplet. Contactez un administrateur.",
+        "code": "DRIVER_PROFILE_MISSING"
+    }
+}

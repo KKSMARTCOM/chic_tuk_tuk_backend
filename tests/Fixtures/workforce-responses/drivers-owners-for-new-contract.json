@@ -1,0 +1,28 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "name": "Paul Proprio",
+            "phone": "+22990000002",
+            "vehicles": [
+                {
+                    "id": "<uuid>",
+                    "vehicle_number": "T-0003",
+                    "vehicle_type": "tricycle",
+                    "color": null,
+                    "contract_months": 24,
+                    "contract_start_date": "2026-03-02"
+                },
+                {
+                    "id": "<uuid>",
+                    "vehicle_number": "T-0005",
+                    "vehicle_type": "tricycle",
+                    "color": null,
+                    "contract_months": 24,
+                    "contract_start_date": "2026-12-01"
+                }
+            ]
+        }
+    ]
+}

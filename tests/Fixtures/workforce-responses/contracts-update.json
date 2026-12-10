@@ -1,0 +1,55 @@
+{
+    "status": 200,
+    "body": {
+        "contract": {
+            "id": "<uuid>",
+            "status": "active",
+            "driver": {
+                "id": "<uuid>",
+                "name": "Bella Provisoire",
+                "phone": "+22990000004",
+                "email": "bella@chictuktuk.com"
+            },
+            "driver_is_active": true,
+            "vehicle": {
+                "id": "<uuid>",
+                "vehicle_number": "T-0002",
+                "vehicle_type": "tricycle",
+                "is_active": true,
+                "notes": null
+            },
+            "start_date": "2026-12-16",
+            "is_provisional": true,
+            "end_date": null,
+            "contract_months": 30,
+            "months_elapsed": 0,
+            "accrued_leave_days": 0,
+            "used_leave_days": 0,
+            "available_leave_days": 0,
+            "remaining_leave_days": 60,
+            "end_reason": null,
+            "end_reason_label": null,
+            "end_notes": null,
+            "is_editable": true,
+            "is_deletable": true,
+            "created_at": "<date>"
+        },
+        "payments_count": 0,
+        "total_paid": 0,
+        "payments_by_month": [],
+        "pauses": [],
+        "vehicle_color": null,
+        "owner": {
+            "id": "<uuid>",
+            "name": "Paul Proprio",
+            "phone": "+22990000002",
+            "email": "paul@chictuktuk.com"
+        },
+        "vehicle_contract_id": "<uuid>",
+        "vehicle_contract_status": "pending",
+        "vehicle_contract_months": 24,
+        "vehicle_contract_notes": null,
+        "is_reopenable": false,
+        "days_to_generate": 0
+    }
+}

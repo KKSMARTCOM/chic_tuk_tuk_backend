@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Ce contrat ne peut plus être modifié directement car il a des pauses ou paiements liés. Pour changer de véhicule, terminez ce contrat et créez-en un nouveau.",
+        "code": "DRIVER_CONTRACT_LOCKED"
+    }
+}

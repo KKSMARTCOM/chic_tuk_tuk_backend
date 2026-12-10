@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Vous avez déjà une demande en attente ou une pause en cours.",
+        "code": "LEAVE_ALREADY_PENDING"
+    }
+}

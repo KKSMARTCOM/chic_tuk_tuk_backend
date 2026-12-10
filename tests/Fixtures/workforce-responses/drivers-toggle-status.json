@@ -1,0 +1,6 @@
+{
+    "status": 200,
+    "body": {
+        "message": "Statut du compte mis à jour avec succès."
+    }
+}

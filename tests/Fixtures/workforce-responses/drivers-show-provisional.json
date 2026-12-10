@@ -1,0 +1,84 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "user_id": "<uuid>",
+        "name": "Bella Provisoire",
+        "email": "bella@chictuktuk.com",
+        "phone": "+22990000004",
+        "adresse": "Cotonou",
+        "is_active": true,
+        "is_available": true,
+        "agent_code": "AG-002",
+        "agent_id": null,
+        "license_number": "P-000002",
+        "created_at": "<date>",
+        "booking_stats": {
+            "total": 0,
+            "completed": 0,
+            "cancelled": 0,
+            "confirmed": 0,
+            "in_progress": 0,
+            "total_minutes": 0,
+            "average_rating": 0
+        },
+        "commission_stats": {
+            "driver_earning": 0,
+            "unpaid_revenue": 0,
+            "paid_revenue": 0
+        },
+        "subscription_revenue": {
+            "total_due": 0,
+            "total_paid": 0,
+            "balance_due": 0,
+            "unallocated_paid": 0,
+            "subscriptions": []
+        },
+        "active_contract": {
+            "id": "<uuid>",
+            "vehicle_id": "<uuid>",
+            "vehicle_number": "T-0002",
+            "vehicle_type": "tricycle",
+            "vehicle_color": null,
+            "owner_id": "<uuid>",
+            "owner_name": "Paul Proprio",
+            "owner_phone": "+22990000002",
+            "contract_months": 24,
+            "start_date": "2026-12-15",
+            "months_elapsed": 0,
+            "editable": true,
+            "is_provisional": true
+        },
+        "recent_bookings": [],
+        "situation": {
+            "commissions": {
+                "due": 0,
+                "paid": 0,
+                "balance": 0,
+                "active_count": 0,
+                "driver_earning": 0
+            },
+            "contract": {
+                "vehicle_number": "T-0002",
+                "start_date": "2026-12-15",
+                "is_active": true,
+                "validated_count": 0,
+                "validated_amount": 0,
+                "pending_count": 0,
+                "pending_amount": 0,
+                "late_count": 0,
+                "late_amount": 0,
+                "last_collected_on": null
+            },
+            "subscriptions": {
+                "count": 0,
+                "completed_bookings": 0,
+                "due": 0,
+                "paid": 0,
+                "balance": 0,
+                "unallocated_paid": 0
+            }
+        },
+        "internal_assignment": null
+    }
+}
