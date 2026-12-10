@@ -2,7 +2,7 @@
 
 namespace App\Console\Commands;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Workforce\Application\Journal\WorkforceJournal;
 use App\Domains\Fleet\Application\Actions\CreateAgentLeavePause;
 use App\Domains\Workforce\Application\Actions\SyncDriverAvailability;
 use App\Domains\Workforce\Domain\Models\LeaveRequest;
@@ -27,7 +27,7 @@ class ActivateLeavePauses extends Command
     /**
      * Execute the console command.
      */
-    public function handle(CreateAgentLeavePause $createAgentLeavePause, SyncDriverAvailability $syncAvailability, ActivityJournal $journal): int
+    public function handle(CreateAgentLeavePause $createAgentLeavePause, SyncDriverAvailability $syncAvailability, WorkforceJournal $journal): int
     {
         // `is_available = true` désigne ici « pas encore activée » : un agent sous contrat dont
         // la pause commence est encore disponible jusqu'à ce passage.

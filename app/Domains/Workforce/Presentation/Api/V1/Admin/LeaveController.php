@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Workforce\Application\Journal\WorkforceJournal;
 use App\Domains\Workforce\Application\Actions\AddHistoricalLeave;
 use App\Domains\Workforce\Application\Actions\AddOngoingLeave;
 use App\Domains\Workforce\Application\Actions\ApproveLeaveRequest;
@@ -38,8 +38,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class LeaveController
 {
-    /** Chaque écriture est tracée APRÈS sa réussite : voir `ActivityJournal`. */
-    public function __construct(private readonly ActivityJournal $journal) {}
+    /** Chaque écriture est tracée APRÈS sa réussite : voir `WorkforceJournal`. */
+    public function __construct(private readonly WorkforceJournal $journal) {}
 
     public function index(Request $request, ListDriverLeaveSummaries $list): JsonResponse
     {

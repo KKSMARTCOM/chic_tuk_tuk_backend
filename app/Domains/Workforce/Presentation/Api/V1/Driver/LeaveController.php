@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Presentation\Api\V1\Driver;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Workforce\Application\Journal\WorkforceJournal;
 use App\Domains\Workforce\Application\Actions\ListDriverLeaves;
 use App\Domains\Workforce\Application\Actions\RequestLeave;
 use App\Domains\Workforce\Application\Data\DriverLeavesData;
@@ -25,8 +25,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class LeaveController
 {
-    /** Chaque écriture est tracée APRÈS sa réussite : voir `ActivityJournal`. */
-    public function __construct(private readonly ActivityJournal $journal) {}
+    /** Chaque écriture est tracée APRÈS sa réussite : voir `WorkforceJournal`. */
+    public function __construct(private readonly WorkforceJournal $journal) {}
 
     public function index(Request $request, ListDriverLeaves $lister): JsonResponse
     {

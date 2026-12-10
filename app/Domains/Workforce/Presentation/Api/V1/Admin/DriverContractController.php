@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Workforce\Application\Journal\WorkforceJournal;
 use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Workforce\Application\Actions\ConfirmDriverContractStart;
 use App\Domains\Workforce\Application\Actions\DeleteDriverContract;
@@ -33,8 +33,8 @@ use Illuminate\Validation\ValidationException;
  */
 final class DriverContractController
 {
-    /** Chaque écriture est tracée APRÈS sa réussite : voir `ActivityJournal`. */
-    public function __construct(private readonly ActivityJournal $journal) {}
+    /** Chaque écriture est tracée APRÈS sa réussite : voir `WorkforceJournal`. */
+    public function __construct(private readonly WorkforceJournal $journal) {}
 
     public function index(Request $request, ListDriverContracts $list): JsonResponse
     {
