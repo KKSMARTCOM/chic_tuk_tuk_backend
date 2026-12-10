@@ -5,7 +5,7 @@ namespace Tests\Feature\Announcement;
 use App\Domains\Announcement\Application\Jobs\DeliverAnnouncement;
 use App\Domains\Announcement\Application\Mail\AnnouncementMail;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Announcement\Application\Notifications\AnnouncementNotifications;
 use App\Domains\Announcement\Domain\Models\Announcement;
 use App\Domains\Announcement\Domain\Models\AnnouncementRecipient;
 use App\Domains\Notification\Domain\Models\Notification;
@@ -162,8 +162,8 @@ class RemindSelectionTest extends TestCase
         $reader = $this->recipient($announcement, ['read_at' => now()]);
 
         $job = new DeliverAnnouncement($announcement->id, [$reader->id], true, true);
-        $job->handle(app(Notifier::class));
-        $job->handle(app(Notifier::class));
+        $job->handle(app(AnnouncementNotifications::class));
+        $job->handle(app(AnnouncementNotifications::class));
 
         $this->assertSame(1, Notification::where('user_id', $reader->user_id)->count());
         Mail::assertSentCount(1);
@@ -233,7 +233,7 @@ class RemindSelectionTest extends TestCase
         $first = now()->subHours(2);
         $announcement->update(['last_reminded_at' => now(), 'last_reminder_note' => 'Mot de la relance B']);
 
-        (new DeliverAnnouncement($announcement->id, [$recipient->id], true, true, $first->toIso8601String()))->handle(app(Notifier::class));
+        (new DeliverAnnouncement($announcement->id, [$recipient->id], true, true, $first->toIso8601String()))->handle(app(AnnouncementNotifications::class));
 
         $this->assertSame(0, Notification::count());
         Mail::assertNothingSent();

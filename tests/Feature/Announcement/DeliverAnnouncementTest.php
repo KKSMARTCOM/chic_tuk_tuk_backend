@@ -4,7 +4,7 @@ namespace Tests\Feature\Announcement;
 
 use App\Domains\Announcement\Application\Jobs\DeliverAnnouncement;
 use App\Domains\Announcement\Application\Mail\AnnouncementMail;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Announcement\Application\Notifications\AnnouncementNotifications;
 use App\Domains\Announcement\Domain\Models\Announcement;
 use App\Domains\Announcement\Domain\Models\AnnouncementRecipient;
 use App\Domains\Notification\Domain\Models\Notification;
@@ -24,7 +24,7 @@ class DeliverAnnouncementTest extends TestCase
         $announcement = Announcement::factory()->sent()->create(['title' => 'Casque obligatoire']);
         $recipient = AnnouncementRecipient::factory()->for($announcement)->create();
 
-        (new DeliverAnnouncement($announcement->id, [$recipient->id]))->handle(app(Notifier::class));
+        (new DeliverAnnouncement($announcement->id, [$recipient->id]))->handle(app(AnnouncementNotifications::class));
 
         $notification = Notification::where('user_id', $recipient->user_id)->sole();
         $this->assertSame('Nouveau communiqué', $notification->title);
@@ -91,7 +91,7 @@ class DeliverAnnouncementTest extends TestCase
             Announcement::whereKey($announcement->id)->update(['status' => 'withdrawn', 'withdrawn_at' => now()]);
         });
 
-        (new DeliverAnnouncement($announcement->id, [$first->id, $second->id]))->handle(app(Notifier::class));
+        (new DeliverAnnouncement($announcement->id, [$first->id, $second->id]))->handle(app(AnnouncementNotifications::class));
 
         // L'ordre de remise n'est pas fixé : un seul des deux est servi, l'autre plus du tout.
         $this->assertSame(1, Notification::count(), 'le second destinataire ne reçoit plus rien');
@@ -152,8 +152,8 @@ class DeliverAnnouncementTest extends TestCase
         $recipient = AnnouncementRecipient::factory()->for($announcement)->create();
 
         $job = new DeliverAnnouncement($announcement->id, [$recipient->id]);
-        $job->handle(app(Notifier::class));
-        $job->handle(app(Notifier::class));
+        $job->handle(app(AnnouncementNotifications::class));
+        $job->handle(app(AnnouncementNotifications::class));
 
         $this->assertSame(1, Notification::where('user_id', $recipient->user_id)->count());
         Mail::assertSent(AnnouncementMail::class, 1);
@@ -166,8 +166,8 @@ class DeliverAnnouncementTest extends TestCase
         $recipient = AnnouncementRecipient::factory()->for($announcement)->create(['emailed_at' => now()->subDay()]);
 
         $job = new DeliverAnnouncement($announcement->id, [$recipient->id], true);
-        $job->handle(app(Notifier::class));
-        $job->handle(app(Notifier::class));
+        $job->handle(app(AnnouncementNotifications::class));
+        $job->handle(app(AnnouncementNotifications::class));
 
         $this->assertSame(1, Notification::where('user_id', $recipient->user_id)->count());
         Mail::assertSent(AnnouncementMail::class, 1);

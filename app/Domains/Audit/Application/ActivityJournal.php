@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Log;
 /**
  * Qui a fait quoi — le journal d'activité (2026-09-29).
  *
- * TOUT passe par ici, sur le modèle du `Notifier` : une méthode par événement, la phrase
+ * TOUT passe par ici, sur le modèle des classes de notification : une méthode par événement, la phrase
  * écrite noir sur blanc. Répondre à « qu'est-ce qui est tracé ? » se fait en lisant ce
  * fichier, pas le dépôt entier.
  *

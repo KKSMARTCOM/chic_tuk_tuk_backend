@@ -21,9 +21,10 @@ use Mockery;
 use Tests\TestCase;
 
 /**
- * Les actions métier appellent-elles réellement le Notifier ?
+ * Les actions métier appellent-elles réellement leurs classes de notification ?
  *
- * ⚠️ `NotificationRoutingTest` vérifie la table de routage en isolant le `Notifier`.
+ * ⚠️ `NotificationRoutingTest` vérifie la table de routage en isolant chaque classe
+ * de notification (`BookingNotifications`…).
  * Cela ne dit RIEN du branchement : on pourrait supprimer tous les appels dans les
  * actions sans qu'un seul de ces tests ne tombe. Ce fichier-ci couvre exactement ce
  * trou — il part de l'action métier et regarde ce qui arrive en base.

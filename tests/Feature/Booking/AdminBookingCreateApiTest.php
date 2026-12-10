@@ -196,7 +196,7 @@ class AdminBookingCreateApiTest extends TestCase
 
     public function test_une_nouvelle_reservation_notifie_les_agents_et_les_administrateurs(): void
     {
-        // Passe par `CreateBooking`, qui appelle déjà le Notifier — aucune
+        // Passe par `CreateBooking`, qui appelle déjà `BookingNotifications` — aucune
         // nouvelle logique de routage à tester ici, seulement qu'elle est bien atteinte.
         User::factory()->profil(Profil::Driver)->create();
         [$admin, $token] = $this->login(Profil::Admin, ['create-bookings']);

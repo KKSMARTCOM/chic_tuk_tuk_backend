@@ -44,7 +44,7 @@ class SettleVehicleContractTest extends TestCase
             ->assertJsonPath('contract.end_date', '2028-03-31');
 
         $this->assertSame('active', $driverContract->refresh()->status);
-        // `Notifier` est final : la notification se lit en base.
+        // `FleetNotifications` est final : la notification se lit en base.
         $this->assertSame(
             'Le contrat de votre véhicule '.$contract->vehicle->vehicle_number.' a pris fin le 31/03/2028.',
             Notification::where('user_id', $contract->vehicle->owner_id)->sole()->message,

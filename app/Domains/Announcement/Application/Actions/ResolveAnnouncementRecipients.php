@@ -10,7 +10,7 @@ use Illuminate\Support\Collection;
  * Qui reçoit un communiqué (2026-10-13).
  *
  * UNE seule règle, pour l'aperçu de l'éditeur ET pour l'envoi : le décompte affiché est
- * celui qui part. Le profil se lit sur `users.profil`, comme le `Notifier` le fait pour les
+ * celui qui part. Le profil se lit sur `users.profil`, comme `NotificationChannel` le fait pour les
  * administrateurs — jamais sur les rôles, dont les noms diffèrent entre environnements.
  */
 final class ResolveAnnouncementRecipients

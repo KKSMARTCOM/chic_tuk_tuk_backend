@@ -29,7 +29,7 @@ class ContractTargetsReachedTest extends TestCase
         parent::setUp();
         Carbon::setTestNow('2026-09-02 09:00:00');
         config(['remuneration.first_month' => '2026-07', 'remuneration.owner_visible' => false]);
-        // `Notifier` est final : on regarde ce qui arrive en base, comme `NotificationHooksTest`.
+        // `FinanceNotifications` est final : on regarde ce qui arrive en base, comme `NotificationHooksTest`.
         $this->app->instance(Messaging::class, Mockery::mock(Messaging::class)->shouldIgnoreMissing());
         $this->admin = User::factory()->profil(Profil::Admin)->create();
     }

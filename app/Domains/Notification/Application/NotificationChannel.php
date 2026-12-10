@@ -11,9 +11,9 @@ use Illuminate\Support\Facades\Log;
  * La plomberie des notifications (2026-12) : l'acheminement vers un utilisateur, les
  * administrateurs ou les agents, « jamais d'échec bruyant », et la mise en forme commune.
  *
- * Les méthodes d'ÉVÉNEMENT (qui est prévenu de quoi) vivent dans `Notifier` pour les
- * domaines pas encore rangés, puis dans le `{Domaine}Notifications` de chaque domaine
- * (2026-12-04). Noms français gardés tels qu'ils étaient dans `Notifier`.
+ * Les méthodes d'ÉVÉNEMENT (qui est prévenu de quoi) vivent dans le `{Domaine}Notifications`
+ * de chaque domaine, sous `Application/Notifications/` (2026-12). Noms français gardés tels
+ * qu'ils étaient dans l'ancien `Notifier`.
  */
 final class NotificationChannel
 {

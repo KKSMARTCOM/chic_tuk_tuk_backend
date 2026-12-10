@@ -7,7 +7,6 @@ use App\Domains\Booking\Application\Notifications\BookingNotifications;
 use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Workforce\Application\Notifications\WorkforceNotifications;
-use App\Domains\Notification\Application\Notifier;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Workforce\Domain\Models\LeaveRequest;
@@ -62,11 +61,6 @@ class NotificationRoutingTest extends TestCase
         $this->agent = User::factory()->profil(Profil::Driver)->create(['name' => 'Awa Dossou']);
         $this->autreAgent = User::factory()->profil(Profil::Driver)->create(['name' => 'Kofi Mensah']);
         $this->proprietaire = User::factory()->profil(Profil::Owner)->create(['name' => 'Propriétaire']);
-    }
-
-    private function notifier(): Notifier
-    {
-        return app(Notifier::class);
     }
 
     private function bookingNotifications(): BookingNotifications

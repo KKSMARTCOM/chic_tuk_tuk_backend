@@ -9,8 +9,8 @@ use App\Domains\Notification\Application\NotificationChannel;
 use App\Domains\Notification\Domain\Models\Notification;
 
 /**
- * Qui est prévenu des réservations (2026-12). Sorti mot pour mot du `Notifier`, qui garde
- * les événements des domaines pas encore rangés ; `NotificationChannel` porte l'envoi.
+ * Qui est prévenu des réservations (2026-12). Sorti mot pour mot de l'ancien `Notifier` ;
+ * `NotificationChannel` porte l'envoi.
  *
  * | Événement                        | Destinataire                       |
  * |----------------------------------|------------------------------------|
@@ -21,7 +21,7 @@ use App\Domains\Notification\Domain\Models\Notification;
  * | Abonnement transféré             | le nouvel agent titulaire          |
  * | Inscription reçue                | les administrateurs                |
  *
- * ⚠️ Mêmes règles que le `Notifier` : APRÈS la transaction, jamais dedans, et sans
+ * ⚠️ Mêmes règles pour toutes les classes de notification : APRÈS la transaction, jamais dedans, et sans
  * jamais échouer bruyamment.
  */
 final class BookingNotifications

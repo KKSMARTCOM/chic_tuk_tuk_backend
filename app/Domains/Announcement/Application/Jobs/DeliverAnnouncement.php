@@ -5,7 +5,7 @@ namespace App\Domains\Announcement\Application\Jobs;
 use App\Domains\Announcement\Application\Mail\AnnouncementMail;
 use App\Domains\Announcement\Domain\Enums\AnnouncementStatus;
 use App\Domains\Notification\Application\Data\NotificationPreferencesData;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Announcement\Application\Notifications\AnnouncementNotifications;
 use App\Domains\Announcement\Domain\Models\Announcement;
 use App\Domains\Announcement\Domain\Models\AnnouncementRecipient;
 use Carbon\CarbonInterface;
@@ -68,7 +68,7 @@ final class DeliverAnnouncement implements ShouldQueue
         );
     }
 
-    public function handle(Notifier $notifier): void
+    public function handle(AnnouncementNotifications $notifications): void
     {
         $announcement = Announcement::with('attachments')->find($this->announcementId);
         if (! $announcement || $announcement->status !== AnnouncementStatus::Sent) {
@@ -89,7 +89,7 @@ final class DeliverAnnouncement implements ShouldQueue
             ->where('announcement_id', $announcement->id)
             ->whereIn('id', $this->recipientIds)
             ->get()
-            ->each(function (AnnouncementRecipient $recipient) use ($announcement, $notifier, $reminderAt) {
+            ->each(function (AnnouncementRecipient $recipient) use ($announcement, $notifications, $reminderAt) {
                 // Retiré pendant la remise : `false` arrête le paquet.
                 if (! $this->stillSent($announcement)) {
                     return false;
@@ -99,8 +99,8 @@ final class DeliverAnnouncement implements ShouldQueue
                 }
 
                 $this->reminder
-                    ? $this->remind($announcement, $recipient, $notifier, $reminderAt)
-                    : $this->publish($announcement, $recipient, $notifier);
+                    ? $this->remind($announcement, $recipient, $notifications, $reminderAt)
+                    : $this->publish($announcement, $recipient, $notifications);
             });
     }
 
@@ -109,10 +109,10 @@ final class DeliverAnnouncement implements ShouldQueue
         return Announcement::query()->whereKey($announcement->id)->value('status') === AnnouncementStatus::Sent;
     }
 
-    private function publish(Announcement $announcement, AnnouncementRecipient $recipient, Notifier $notifier): void
+    private function publish(Announcement $announcement, AnnouncementRecipient $recipient, AnnouncementNotifications $notifications): void
     {
         if ($recipient->notified_at === null) {
-            $notifier->announcementPublished($announcement, $recipient->user);
+            $notifications->announcementPublished($announcement, $recipient->user);
             $recipient->update(['notified_at' => now()]);
         }
 
@@ -121,10 +121,10 @@ final class DeliverAnnouncement implements ShouldQueue
         }
     }
 
-    private function remind(Announcement $announcement, AnnouncementRecipient $recipient, Notifier $notifier, CarbonInterface $reminderAt): void
+    private function remind(Announcement $announcement, AnnouncementRecipient $recipient, AnnouncementNotifications $notifications, CarbonInterface $reminderAt): void
     {
         if (! $recipient->reminder_notified_at?->eq($reminderAt)) {
-            $notifier->announcementReminder($announcement, $recipient->user);
+            $notifications->announcementReminder($announcement, $recipient->user);
             $recipient->update([
                 'reminder_notified_at' => $reminderAt,
                 'reminded_count' => $recipient->reminded_count + 1,
