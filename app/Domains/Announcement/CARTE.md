@@ -5,7 +5,7 @@ comptes choisis), y joint des fichiers, l'envoie, suit qui l'a lu, relance, ajou
 destinataires, le duplique ou le retire ; les quatre espaces lisent les communiqués qu'ils ont
 reçus. Spec : `docs/specs/2026-10-13-communiques-design.md`, complétée par
 `docs/specs/2026-11-04-communiques-relance-ajout-design.md`.
-Rangé et documenté le 2026-12-10.
+Rangé et documenté le 2026-12-10, validé sur staging le même jour.
 
 ## Modèles (`Domain/Models`)
 
