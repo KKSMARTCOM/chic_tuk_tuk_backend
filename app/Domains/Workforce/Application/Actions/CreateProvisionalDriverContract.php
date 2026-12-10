@@ -2,12 +2,12 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Domains\Fleet\Domain\PreparationSteps;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Rules\PreparationSteps;
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\Vehicle;
-use App\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;
 
@@ -23,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class CreateProvisionalDriverContract
 {
-    public function __construct(private readonly Notifier $notifier) {}
+    public function __construct(private readonly FleetNotifications $notifier) {}
 
     public function __invoke(Driver $driver, Vehicle $vehicle, VehicleContract $vehicleContract, string $startDate, int $contractMonths): DriverContract
     {

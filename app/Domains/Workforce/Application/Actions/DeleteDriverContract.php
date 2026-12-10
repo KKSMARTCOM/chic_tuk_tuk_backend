@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Workforce\Domain\DriverContractRules;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Shared\Http\ApiException;
@@ -15,7 +15,7 @@ final class DeleteDriverContract
     public function __construct(
         private readonly UndoDriverContractEnd $undoEnd,
         private readonly SyncDriverAvailability $syncAvailability,
-        private readonly Notifier $notifier,
+        private readonly FleetNotifications $notifier,
     ) {}
 
     public function __invoke(DriverContract $contract): void

@@ -8722,6 +8722,12 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "planned_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -12414,6 +12420,12 @@
                     },
                     "is_agent_arrival": {
                         "type": "boolean"
+                    },
+                    "planned_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     }
                 },
                 "required": [

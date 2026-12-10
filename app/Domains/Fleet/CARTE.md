@@ -238,6 +238,10 @@ Spec : `docs/specs/2026-10-20-preparation-vehicule-design.md`. Entre la créatio
 - Le propriétaire lit `preparation_steps` sur `GET /owner/vehicles/{id}` et
   `preparation_done|total` sur la liste, tant que le contrat est en attente (null ensuite), et
   télécharge la preuve sous la même portée. Aucune permission nouvelle : pas de seeder.
+- **Arrivée prévue (2026-12-09)** : tant que le contrat agent du véhicule est provisoire, l'étape
+  d'arrivée porte `planned_on` (date prévue) sans être cochée ; les deux fronts la montrent cochée
+  « Démarrage prévu le … ». Elle se coche à la confirmation du début (`ConfirmDriverContractStart`,
+  domaine Workforce). Seuls les véhicules aux autres étapes toutes faites sont proposés à un agent.
 
 ### L'état d'un véhicule et de son agent (2026-10-21)
 
@@ -312,6 +316,7 @@ Voir `app/Domains/Finance/CARTE.md` : `SettleVehicleContract` est ici, la règle
   | Reprise après l'annulation d'un départ | le propriétaire du véhicule |
   | Étape de préparation faite (passage « à faire » → « faite » seulement) | le propriétaire du véhicule |
   | Véhicule en service (premier agent d'un contrat en attente), contrat soldé | le propriétaire du véhicule |
+  | Arrivée d'agent prévue, reportée, annulée (contrat agent provisoire, 2026-12-09) | le propriétaire du véhicule — la date seule, jamais le nom de l'agent |
 
 ## Les autres domaines qu'il lit
 

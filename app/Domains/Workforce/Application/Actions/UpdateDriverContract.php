@@ -4,8 +4,8 @@ namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Fleet\Application\Actions\EndVehiclePauseBeforeAgentStart;
 use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
-use App\Domains\Fleet\Domain\PreparationSteps;
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Fleet\Domain\Rules\PreparationSteps;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Workforce\Application\Data\UpdateDriverContractData;
 use App\Domains\Workforce\Domain\DriverContractRules;
 use App\Domains\Workforce\Domain\VehicleAssignmentRules;
@@ -23,7 +23,7 @@ final class UpdateDriverContract
     public function __construct(
         private readonly EndVehiclePauseBeforeAgentStart $endVehiclePause,
         private readonly TakeOverVehicle $takeOver,
-        private readonly Notifier $notifier,
+        private readonly FleetNotifications $notifier,
     ) {}
 
     public function __invoke(DriverContract $contract, UpdateDriverContractData $data): DriverContract

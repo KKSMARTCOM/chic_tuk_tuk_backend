@@ -13,14 +13,16 @@
                 "label": "Installation du Pocket Wifi",
                 "done_on": "2026-12-01",
                 "has_proof": true,
-                "is_agent_arrival": false
+                "is_agent_arrival": false,
+                "planned_on": null
             },
             {
                 "id": "<uuid>",
                 "label": "Arrivée du premier agent",
                 "done_on": null,
                 "has_proof": false,
-                "is_agent_arrival": true
+                "is_agent_arrival": true,
+                "planned_on": null
             }
         ]
     }

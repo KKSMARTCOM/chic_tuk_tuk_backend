@@ -2,14 +2,14 @@
 
 namespace Tests\Feature\Workforce;
 
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Identity\Domain\Enums\Profil;
+use App\Domains\Identity\Domain\Models\User;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Workforce\Application\Actions\RemindOverdueProvisionalStarts;
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\Notification;
-use App\Models\User;
-use App\Models\Vehicle;
-use App\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;

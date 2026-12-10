@@ -2,11 +2,11 @@
 
 namespace Tests\Feature\Workforce;
 
-use App\Domains\Fleet\Domain\PreparationSteps;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
+use App\Domains\Fleet\Domain\Rules\PreparationSteps;
 use App\Domains\Workforce\Domain\DriverContractRules;
 use App\Models\DriverContract;
-use App\Models\VehicleContract;
-use App\Models\VehicleContractPreparationStep;
 use App\Shared\Http\ApiException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;

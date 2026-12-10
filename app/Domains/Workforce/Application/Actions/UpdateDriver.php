@@ -5,7 +5,6 @@ namespace App\Domains\Workforce\Application\Actions;
 use App\Domains\Workforce\Application\Data\UpdateDriverData;
 use App\Domains\Workforce\Domain\VehicleAssignmentRules;
 use App\Models\Driver;
-use App\Models\DriverContract;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Http\ApiException;

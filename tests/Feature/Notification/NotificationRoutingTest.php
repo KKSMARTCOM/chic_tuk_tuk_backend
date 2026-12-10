@@ -491,9 +491,9 @@ class NotificationRoutingTest extends TestCase
 
     private function provisionalContract(): \App\Models\DriverContract
     {
-        $vehicle = \App\Models\Vehicle::factory()->create(['owner_id' => $this->proprietaire->id, 'vehicle_number' => '014']);
+        $vehicle = \App\Domains\Fleet\Domain\Models\Vehicle::factory()->create(['owner_id' => $this->proprietaire->id, 'vehicle_number' => '014']);
         $driver = \App\Models\Driver::factory()->create(['user_id' => $this->agent->id]);
-        $vehicleContract = \App\Models\VehicleContract::factory()->create(['vehicle_id' => $vehicle->id, 'status' => 'pending', 'start_date' => null]);
+        $vehicleContract = \App\Domains\Fleet\Domain\Models\VehicleContract::factory()->create(['vehicle_id' => $vehicle->id, 'status' => 'pending', 'start_date' => null]);
 
         return \App\Models\DriverContract::factory()->forVehicleContract($vehicleContract)->provisional()
             ->create(['driver_id' => $driver->id, 'start_date' => '2026-12-10']);
@@ -503,9 +503,9 @@ class NotificationRoutingTest extends TestCase
     {
         $contract = $this->provisionalContract();
 
-        $this->notifier()->agentArrivalPlanned($contract);
-        $this->notifier()->agentArrivalPostponed($contract);
-        $this->notifier()->agentArrivalCancelled($contract->vehicle, $contract->start_date);
+        $this->fleetNotifications()->agentArrivalPlanned($contract);
+        $this->fleetNotifications()->agentArrivalPostponed($contract);
+        $this->fleetNotifications()->agentArrivalCancelled($contract->vehicle, $contract->start_date);
 
         $this->assertSame(['Propriétaire', 'Propriétaire', 'Propriétaire'], $this->destinataires());
         foreach (Notification::all() as $notification) {

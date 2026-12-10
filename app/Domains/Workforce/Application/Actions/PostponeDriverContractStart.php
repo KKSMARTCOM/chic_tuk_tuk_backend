@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Domains\Notification\Application\Notifier;
+use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Models\DriverContract;
 use App\Shared\Http\ApiException;
 use App\Shared\Support\BeninDate;
@@ -13,7 +13,7 @@ use Illuminate\Validation\ValidationException;
 /** Reporter la date de début prévue d'un contrat agent provisoire (2026-12-09). */
 final class PostponeDriverContractStart
 {
-    public function __construct(private readonly Notifier $notifier) {}
+    public function __construct(private readonly FleetNotifications $notifier) {}
 
     public function __invoke(DriverContract $contract, string $startDate): DriverContract
     {

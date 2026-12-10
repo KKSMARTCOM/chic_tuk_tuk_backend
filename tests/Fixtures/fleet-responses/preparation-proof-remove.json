@@ -10,7 +10,8 @@
                 "done_on": "2026-12-01",
                 "done_by_name": null,
                 "has_proof": true,
-                "proof_original_name": "wifi.pdf"
+                "proof_original_name": "wifi.pdf",
+                "planned_on": null
             },
             {
                 "id": "<uuid>",
@@ -20,7 +21,8 @@
                 "done_on": null,
                 "done_by_name": null,
                 "has_proof": false,
-                "proof_original_name": null
+                "proof_original_name": null,
+                "planned_on": null
             },
             {
                 "id": "<uuid>",
@@ -30,7 +32,8 @@
                 "done_on": null,
                 "done_by_name": null,
                 "has_proof": false,
-                "proof_original_name": null
+                "proof_original_name": null,
+                "planned_on": null
             }
         ],
         "preparation_editable": true

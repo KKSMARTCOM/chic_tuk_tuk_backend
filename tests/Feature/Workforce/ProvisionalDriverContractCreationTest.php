@@ -2,19 +2,19 @@
 
 namespace Tests\Feature\Workforce;
 
-use App\Domains\Fleet\Domain\PreparationSteps;
+use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Fleet\Domain\Models\Vehicle;
+use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
+use App\Domains\Fleet\Domain\Rules\PreparationSteps;
 use App\Domains\Identity\Domain\Enums\Profil;
+use App\Domains\Identity\Domain\Models\User;
+use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Workforce\Application\Actions\UpdateDriverContract;
 use App\Domains\Workforce\Application\Data\UpdateDriverContractData;
 use App\Models\Driver;
 use App\Models\DriverContract;
-use App\Models\Notification;
-use App\Models\Payment;
-use App\Models\User;
-use App\Models\Vehicle;
-use App\Models\VehicleContract;
-use App\Models\VehicleContractPreparationStep;
-use App\Models\VehiclePause;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;

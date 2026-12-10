@@ -7,6 +7,8 @@ use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Domains\Notification\Application\NotificationChannel;
+use App\Models\DriverContract;
+use Carbon\CarbonInterface;
 
 /**
  * Qui est prévenu de quoi pour les véhicules (2026-12) : pauses, immobilisation, préparation,
@@ -20,6 +22,7 @@ use App\Domains\Notification\Application\NotificationChannel;
  * | Reprise après l'annulation d'un départ | le propriétaire du véhicule |
  * | Étape de préparation faite             | le propriétaire du véhicule |
  * | Véhicule en service, contrat soldé     | le propriétaire du véhicule |
+ * | Arrivée d'un agent prévue / reportée / annulée | le propriétaire, sans le nom de l'agent |
  *
  * ⚠️ Mêmes règles : APRÈS la transaction, jamais d'échec bruyant (le canal s'en charge).
  */
@@ -130,6 +133,49 @@ final class FleetNotifications
             'Votre véhicule '.($vehicle?->vehicle_number ?? '').' est en service depuis le '.$contract->start_date->format('d/m/Y').'.',
             'success',
             $vehicle ? "/owner/vehicles/{$vehicle->id}" : null,
+        );
+    }
+
+    // ----- Arrivée d'un agent au début provisoire (2026-12-09) -----------------
+    // Le propriétaire ne voit jamais le nom de l'agent.
+
+    /** Un agent est prévu sur le véhicule, à une date de début provisoire. */
+    public function agentArrivalPlanned(DriverContract $contract): void
+    {
+        $vehicle = $contract->vehicle;
+
+        $this->channel->vers(
+            $vehicle?->owner,
+            'Arrivée de votre agent',
+            'Votre véhicule '.($vehicle?->vehicle_number ?? '').' : arrivée de l\'agent prévue le '.$this->channel->jour($contract->start_date).'.',
+            'info',
+            $vehicle ? "/owner/vehicles/{$vehicle->id}" : null,
+        );
+    }
+
+    /** La date de début prévue change. */
+    public function agentArrivalPostponed(DriverContract $contract): void
+    {
+        $vehicle = $contract->vehicle;
+
+        $this->channel->vers(
+            $vehicle?->owner,
+            'Arrivée de votre agent reportée',
+            'Votre véhicule '.($vehicle?->vehicle_number ?? '').' : arrivée de l\'agent reportée au '.$this->channel->jour($contract->start_date).'.',
+            'info',
+            $vehicle ? "/owner/vehicles/{$vehicle->id}" : null,
+        );
+    }
+
+    /** Le contrat provisoire est supprimé : l'agent ne vient pas. */
+    public function agentArrivalCancelled(Vehicle $vehicle, CarbonInterface $plannedOn): void
+    {
+        $this->channel->vers(
+            $vehicle->owner,
+            'Arrivée de votre agent annulée',
+            'Votre véhicule '.$vehicle->vehicle_number.' : l\'arrivée de l\'agent prévue le '.$this->channel->jour($plannedOn).' est annulée.',
+            'info',
+            "/owner/vehicles/{$vehicle->id}",
         );
     }
 
