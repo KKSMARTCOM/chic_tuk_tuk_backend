@@ -5,7 +5,7 @@ namespace Tests\Feature\Booking\Characterization;
 use App\Domains\Booking\Application\Actions\CompleteBooking;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Finance\Domain\Models\Commission;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

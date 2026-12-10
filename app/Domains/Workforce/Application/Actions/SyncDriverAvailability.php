@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 
 /**
  * Recalcule la disponibilité d'un agent (2026-10-21) — le SEUL endroit où elle se

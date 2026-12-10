@@ -7,7 +7,7 @@ use App\Domains\Fleet\Application\Data\AdminVehicleContractVehicleData;
 use App\Domains\Workforce\Domain\Enums\DriverContractEndReason;
 use App\Domains\Workforce\Domain\Enums\DriverContractStatus;
 use App\Domains\Workforce\Domain\LeaveBalance;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 

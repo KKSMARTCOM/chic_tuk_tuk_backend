@@ -5,7 +5,7 @@ namespace App\Domains\Fleet\Application\Actions;
 use App\Domains\Fleet\Application\Journal\FleetJournal;
 use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Fleet\Domain\Rules\PreparationSteps;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;

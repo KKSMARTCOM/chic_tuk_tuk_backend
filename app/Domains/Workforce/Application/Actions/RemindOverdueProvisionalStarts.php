@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Notification\Application\Notifier;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Support\BeninDate;
 
 /**

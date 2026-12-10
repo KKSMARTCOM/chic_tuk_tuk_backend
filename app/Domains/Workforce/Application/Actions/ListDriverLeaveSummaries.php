@@ -4,8 +4,8 @@ namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Workforce\Application\Data\AdminDriverLeavePageData;
 use App\Domains\Workforce\Application\Data\AdminDriverLeaveSummaryData;
-use App\Models\Driver;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\ListQuery;

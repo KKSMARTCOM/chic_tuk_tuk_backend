@@ -16,7 +16,7 @@ use App\Domains\Booking\Application\Data\AvailableBookingData;
 use App\Domains\Booking\Application\Data\BookingHistoryPageData;
 use App\Domains\Booking\Application\Data\CancelBookingData;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;

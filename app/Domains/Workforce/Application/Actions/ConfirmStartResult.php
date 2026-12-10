@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 
 /** Le contrat confirmé, et le nombre de paiements des jours passés générés avec lui. */
 final class ConfirmStartResult

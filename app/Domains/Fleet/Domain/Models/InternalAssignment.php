@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Domain\HasUuid;
 use Database\Factories\InternalAssignmentFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;

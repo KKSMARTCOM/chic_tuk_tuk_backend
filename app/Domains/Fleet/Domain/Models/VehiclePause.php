@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Domain\Models;
 
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Domain\HasUuid;
 use Database\Factories\VehiclePauseFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;

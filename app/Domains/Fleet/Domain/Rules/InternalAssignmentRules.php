@@ -2,8 +2,8 @@
 
 namespace App\Domains\Fleet\Domain\Rules;
 
-use App\Models\Driver;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;
 

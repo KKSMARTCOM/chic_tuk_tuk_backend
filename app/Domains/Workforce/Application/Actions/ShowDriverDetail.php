@@ -6,7 +6,7 @@ use App\Domains\Finance\Application\Actions\BuildDriverSituation;
 use App\Domains\Finance\Application\Actions\ComputeDriverSubscriptionRevenue;
 use App\Domains\Finance\Application\Actions\SummarizeDriverCommissions;
 use App\Domains\Workforce\Application\Data\AdminDriverDetailData;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 
 /** Le dossier d'un agent — ex-Admin\DriverController::show(). */
 final class ShowDriverDetail

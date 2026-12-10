@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Workforce\Domain\Models;
 
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Fleet\Domain\Models\Vehicle;
@@ -8,9 +8,12 @@ use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Traits\HasUuid;
 use Carbon\Carbon;
+use Database\Factories\DriverContractFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[UseFactory(DriverContractFactory::class)]
 class DriverContract extends Model
 {
     use HasUuid, HasFactory;

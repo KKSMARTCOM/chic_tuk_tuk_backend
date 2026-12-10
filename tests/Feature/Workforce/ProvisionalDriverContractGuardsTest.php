@@ -13,7 +13,7 @@ use App\Domains\Workforce\Application\Actions\AddOngoingLeave;
 use App\Domains\Workforce\Application\Actions\EndDriverContract;
 use App\Domains\Workforce\Application\Actions\RequestLeave;
 use App\Domains\Workforce\Application\Data\EndDriverContractData;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;

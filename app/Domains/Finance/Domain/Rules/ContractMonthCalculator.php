@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Domain\Rules;
 
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;

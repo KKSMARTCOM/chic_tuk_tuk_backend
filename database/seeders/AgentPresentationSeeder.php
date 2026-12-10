@@ -4,8 +4,8 @@ namespace Database\Seeders;
 
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Finance\Domain\Models\Commission;
-use App\Models\Driver;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Domains\Notification\Domain\Models\Notification;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;

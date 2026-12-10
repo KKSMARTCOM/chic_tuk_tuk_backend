@@ -9,7 +9,7 @@ use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Notification\Domain\Models\Notification;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;

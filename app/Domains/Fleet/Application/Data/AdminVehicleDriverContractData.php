@@ -2,7 +2,7 @@
 
 namespace App\Domains\Fleet\Application\Data;
 
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Data\BaseData;
 
 /** Un contrat agent dans l'historique des agents d'un véhicule. */

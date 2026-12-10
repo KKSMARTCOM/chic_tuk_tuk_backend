@@ -13,7 +13,7 @@ use App\Domains\Fleet\Application\Data\InternalAssignmentCandidateData;
 use App\Domains\Fleet\Application\Journal\FleetJournal;
 use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Http\ApiDocs\Created;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;

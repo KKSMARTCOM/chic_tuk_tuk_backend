@@ -3,9 +3,9 @@
 namespace Tests\Feature\Fleet;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Driver;
-use App\Models\DriverContract;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;

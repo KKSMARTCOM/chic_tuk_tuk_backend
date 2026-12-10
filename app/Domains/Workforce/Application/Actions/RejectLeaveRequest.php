@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Notification\Application\Notifier;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Shared\Http\ApiException;
 
 /**

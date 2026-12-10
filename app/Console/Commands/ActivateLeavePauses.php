@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Fleet\Application\Actions\CreateAgentLeavePause;
 use App\Domains\Workforce\Application\Actions\SyncDriverAvailability;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use Illuminate\Console\Command;
 
 class ActivateLeavePauses extends Command

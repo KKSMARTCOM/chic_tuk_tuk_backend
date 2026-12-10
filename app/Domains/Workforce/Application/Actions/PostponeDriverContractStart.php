@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Fleet\Application\Notifications\FleetNotifications;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Http\ApiException;
 use App\Shared\Support\BeninDate;
 use Carbon\Carbon;

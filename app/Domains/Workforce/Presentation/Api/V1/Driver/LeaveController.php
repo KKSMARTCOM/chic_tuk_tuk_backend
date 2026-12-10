@@ -8,7 +8,7 @@ use App\Domains\Workforce\Application\Actions\RequestLeave;
 use App\Domains\Workforce\Application\Data\DriverLeavesData;
 use App\Domains\Workforce\Application\Data\LeaveRequestData;
 use App\Domains\Workforce\Application\Data\RequestLeaveData;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;

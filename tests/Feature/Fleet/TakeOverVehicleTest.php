@@ -5,12 +5,12 @@ namespace Tests\Feature\Fleet;
 use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Workforce\Application\Actions\ConfirmDriverContractStart;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -83,7 +83,7 @@ class TakeOverVehicleTest extends TestCase
     {
         // Correctif du 2026-10-09 : le déplacement laissait l'affectation interne ouverte.
         $from = VehicleContract::factory()->create(['start_date' => '2026-09-01']);
-        $contract = \App\Models\DriverContract::factory()->create([
+        $contract = \App\Domains\Workforce\Domain\Models\DriverContract::factory()->create([
             'vehicle_contract_id' => $from->id, 'vehicle_id' => $from->vehicle_id, 'status' => 'active', 'start_date' => '2026-10-01',
         ]);
         $to = VehicleContract::factory()->create(['status' => 'pending', 'start_date' => null]);

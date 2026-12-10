@@ -8,7 +8,7 @@ use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use Carbon\Carbon;
 
 /**

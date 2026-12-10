@@ -3,7 +3,7 @@
 namespace Tests\Feature\Finance;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;

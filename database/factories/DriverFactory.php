@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

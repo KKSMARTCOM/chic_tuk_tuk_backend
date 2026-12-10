@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;

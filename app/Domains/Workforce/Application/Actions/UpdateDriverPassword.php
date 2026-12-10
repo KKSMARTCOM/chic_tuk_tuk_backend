@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Workforce\Application\Data\UpdateDriverPasswordData;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Support\Facades\Hash;
 

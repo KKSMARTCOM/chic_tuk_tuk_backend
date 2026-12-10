@@ -16,7 +16,7 @@ use App\Domains\Workforce\Application\Actions\UpdateDriverContract;
 use App\Domains\Workforce\Application\Data\DriverContractStartDateData;
 use App\Domains\Workforce\Application\Data\EndDriverContractData;
 use App\Domains\Workforce\Application\Data\UpdateDriverContractData;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;

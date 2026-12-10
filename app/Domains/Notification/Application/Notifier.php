@@ -3,8 +3,8 @@
 namespace App\Domains\Notification\Application;
 
 use App\Models\Announcement;
-use App\Models\DriverContract;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Domains\Identity\Domain\Models\User;
 
 /**

@@ -6,7 +6,7 @@ use App\Domains\Workforce\Application\Actions\DeleteDriverContract;
 use App\Domains\Workforce\Application\Actions\EndDriverContract;
 use App\Domains\Workforce\Application\Actions\ListOwnersForNewContract;
 use App\Domains\Workforce\Application\Data\EndDriverContractData;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Shared\Http\ApiException;

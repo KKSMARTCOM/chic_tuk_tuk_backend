@@ -8,7 +8,7 @@ use App\Domains\Booking\Application\Actions\CompleteBooking;
 use App\Domains\Booking\Application\Actions\RevokeFromSubscription;
 use App\Domains\Booking\Application\Actions\StartBooking;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Http\ApiException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

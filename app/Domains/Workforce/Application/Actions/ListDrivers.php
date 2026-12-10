@@ -5,7 +5,7 @@ namespace App\Domains\Workforce\Application\Actions;
 use App\Domains\Workforce\Application\Data\AdminDriverListItemData;
 use App\Domains\Workforce\Application\Data\AdminDriverPageData;
 use App\Domains\Workforce\Application\Data\AdminDriverStatsData;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Data\PaginationData;

@@ -4,7 +4,7 @@ namespace Tests\Feature\Booking\Enrollment;
 
 use App\Domains\Booking\Application\Actions\CancelBooking;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;

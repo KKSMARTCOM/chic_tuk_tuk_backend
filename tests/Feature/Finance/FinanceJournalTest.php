@@ -7,7 +7,7 @@ use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;

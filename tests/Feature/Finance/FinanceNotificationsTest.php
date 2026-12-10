@@ -8,7 +8,7 @@ use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Notification\Domain\Models\Notification;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;

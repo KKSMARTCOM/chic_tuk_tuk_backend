@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Actions;
 
 use App\Domains\Fleet\Application\Data\InternalAssignmentCandidateData;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 
 /** Les agents qu'on peut affecter en interne : compte actif, sans contrat agent actif ni affectation ouverte. */
 final class ListInternalAssignmentCandidates

@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Application\Data\AdminPaymentSubscriptionOptionData;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 
 /** Les abonnements ayant un revenu acquis, pour le formulaire admin de paiement. */
 final class ListDriverSubscriptionPaymentOptions

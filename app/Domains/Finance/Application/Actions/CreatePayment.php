@@ -2,8 +2,8 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Models\Driver;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Carbon\Carbon;

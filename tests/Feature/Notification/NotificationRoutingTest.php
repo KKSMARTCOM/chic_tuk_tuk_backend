@@ -8,8 +8,8 @@ use App\Domains\Finance\Application\Notifications\FinanceNotifications;
 use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Notification\Application\Notifier;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Domains\Finance\Domain\Models\Payment;
@@ -489,13 +489,13 @@ class NotificationRoutingTest extends TestCase
 
     // ----- Date de début provisoire d'un agent (2026-12-09) -----------------
 
-    private function provisionalContract(): \App\Models\DriverContract
+    private function provisionalContract(): \App\Domains\Workforce\Domain\Models\DriverContract
     {
         $vehicle = \App\Domains\Fleet\Domain\Models\Vehicle::factory()->create(['owner_id' => $this->proprietaire->id, 'vehicle_number' => '014']);
-        $driver = \App\Models\Driver::factory()->create(['user_id' => $this->agent->id]);
+        $driver = \App\Domains\Workforce\Domain\Models\Driver::factory()->create(['user_id' => $this->agent->id]);
         $vehicleContract = \App\Domains\Fleet\Domain\Models\VehicleContract::factory()->create(['vehicle_id' => $vehicle->id, 'status' => 'pending', 'start_date' => null]);
 
-        return \App\Models\DriverContract::factory()->forVehicleContract($vehicleContract)->provisional()
+        return \App\Domains\Workforce\Domain\Models\DriverContract::factory()->forVehicleContract($vehicleContract)->provisional()
             ->create(['driver_id' => $driver->id, 'start_date' => '2026-12-10']);
     }
 

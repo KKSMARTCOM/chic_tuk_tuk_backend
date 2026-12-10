@@ -2,9 +2,9 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\InternalAssignment;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;

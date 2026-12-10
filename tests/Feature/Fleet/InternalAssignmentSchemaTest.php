@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Fleet;
 
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use Illuminate\Database\QueryException;

@@ -8,8 +8,8 @@ use App\Domains\Finance\Domain\Models\Commission;
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
-use App\Models\Driver;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 

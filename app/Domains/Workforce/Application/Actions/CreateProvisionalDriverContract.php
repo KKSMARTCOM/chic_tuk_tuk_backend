@@ -6,8 +6,8 @@ use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Fleet\Domain\Rules\PreparationSteps;
-use App\Models\Driver;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;
 

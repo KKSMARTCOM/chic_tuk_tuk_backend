@@ -8,7 +8,7 @@ use App\Domains\Finance\Application\Data\ContractPaymentGenerationData;
 use App\Domains\Finance\Application\Data\ContractPaymentPeriodData;
 use App\Domains\Finance\Application\Data\ContractPaymentPreviewData;
 use App\Domains\Finance\Application\Data\GenerateContractPaymentsData;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Http\GuardsInternalFailures;
 use Carbon\Carbon;
 use Dedoc\Scramble\Attributes\Group;

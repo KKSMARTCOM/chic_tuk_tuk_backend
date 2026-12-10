@@ -15,8 +15,8 @@ use App\Domains\Workforce\Application\Actions\ListDriverLeaves;
 use App\Domains\Workforce\Application\Actions\ShowDriverContractDetail;
 use App\Domains\Workforce\Application\Data\AdminDriverActiveContractData;
 use App\Domains\Workforce\Application\Data\DriverLeavesData;
-use App\Models\Driver;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

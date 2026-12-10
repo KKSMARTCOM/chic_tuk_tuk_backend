@@ -6,7 +6,7 @@ use App\Domains\Booking\Application\Data\AssignedBookingData;
 use App\Domains\Booking\Application\Data\AvailableBookingData;
 use App\Domains\Booking\Application\Data\BookingHistoryData;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

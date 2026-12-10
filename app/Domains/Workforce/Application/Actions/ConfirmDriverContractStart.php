@@ -7,7 +7,7 @@ use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Fleet\Application\Actions\EndVehiclePauseBeforeAgentStart;
 use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Http\ApiException;
 use App\Shared\Support\BeninDate;
 use Carbon\Carbon;

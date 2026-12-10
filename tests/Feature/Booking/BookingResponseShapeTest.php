@@ -5,7 +5,7 @@ namespace Tests\Feature\Booking;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Booking\Domain\Models\PopularPlace;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;

@@ -4,7 +4,7 @@ namespace Tests\Feature\Workforce;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
@@ -90,7 +90,7 @@ class AdminDriversWritesTest extends TestCase
     public function test_le_compte_d_un_agent_sous_contrat_ne_se_ferme_pas(): void
     {
         $driver = Driver::factory()->create();
-        \App\Models\DriverContract::factory()->create(['driver_id' => $driver->id]);
+        \App\Domains\Workforce\Domain\Models\DriverContract::factory()->create(['driver_id' => $driver->id]);
         [, $token] = $this->connecter(Profil::Admin, ['manage-driver-accounts']);
 
         $this->entete($token)

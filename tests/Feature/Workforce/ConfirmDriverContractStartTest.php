@@ -15,7 +15,7 @@ use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Notification\Domain\Models\Notification;
 use App\Domains\Workforce\Application\Actions\ConfirmDriverContractStart;
 use App\Domains\Workforce\Application\Actions\PostponeDriverContractStart;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;

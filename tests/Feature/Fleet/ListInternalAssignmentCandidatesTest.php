@@ -7,8 +7,8 @@ use App\Domains\Fleet\Application\Data\InternalAssignmentCandidateData;
 use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\Driver;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

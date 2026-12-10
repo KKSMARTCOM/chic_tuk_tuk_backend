@@ -3,7 +3,7 @@
 namespace Tests\Feature\Fleet;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
@@ -110,7 +110,7 @@ class InternalAssignmentApiTest extends TestCase
     {
         $free = Driver::factory()->create();
         $underContract = Driver::factory()->create();
-        \App\Models\DriverContract::factory()->create(['driver_id' => $underContract->id, 'status' => 'active']);
+        \App\Domains\Workforce\Domain\Models\DriverContract::factory()->create(['driver_id' => $underContract->id, 'status' => 'active']);
         $internal = InternalAssignment::factory()->create()->driver;
         $inactive = Driver::factory()->create();
         $inactive->user->update(['is_active' => false]);

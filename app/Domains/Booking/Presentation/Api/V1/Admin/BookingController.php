@@ -27,7 +27,7 @@ use App\Domains\Booking\Application\Data\TransferSubscriptionData;
 use App\Domains\Booking\Application\Data\UpdateAdminBookingData;
 use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Http\ApiDocs\Created;
 use App\Shared\Http\ApiDocs\NoContent;
 use App\Shared\Http\GuardsInternalFailures;

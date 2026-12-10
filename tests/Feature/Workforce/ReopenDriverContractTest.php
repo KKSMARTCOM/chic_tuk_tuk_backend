@@ -5,7 +5,7 @@ namespace Tests\Feature\Workforce;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Workforce\Application\Actions\EndDriverContract;
 use App\Domains\Workforce\Application\Data\EndDriverContractData;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Identity\Domain\Models\User;

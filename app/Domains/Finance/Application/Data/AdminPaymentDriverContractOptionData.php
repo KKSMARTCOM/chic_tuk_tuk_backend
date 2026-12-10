@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Data;
 
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Data\BaseData;
 
 /** Un contrat d'agent, en cours ou terminé, proposé au paiement et à la génération (2026-10-01). */

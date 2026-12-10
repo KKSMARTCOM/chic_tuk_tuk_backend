@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Data;
 
 use App\Domains\Workforce\Domain\Enums\DriverContractStatus;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Data\BaseData;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 

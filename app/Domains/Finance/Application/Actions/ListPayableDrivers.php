@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Application\Data\AdminPaymentDriverOptionData;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 
 /**
  * Les agents proposés au formulaire de paiement : ceux qui ont un contrat actif, comme

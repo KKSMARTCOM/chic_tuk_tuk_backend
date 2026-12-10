@@ -5,7 +5,7 @@ namespace Tests\Feature\Payment;
 use App\Domains\Finance\Application\Actions\ComputeDriverSubscriptionRevenue;
 use App\Domains\Finance\Application\Actions\CreatePayment;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Str;

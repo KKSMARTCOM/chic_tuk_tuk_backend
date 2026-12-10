@@ -4,7 +4,7 @@ namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Workforce\Application\Data\AdminDriverContractListItemData;
 use App\Domains\Workforce\Application\Data\AdminDriverContractPageData;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;
 use Illuminate\Database\Eloquent\Builder;

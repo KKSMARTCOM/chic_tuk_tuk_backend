@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Data;
 
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Data\BaseData;
 
 /** Un agent proposé au filtre « Agent » de la liste des réservations (2026-10-05). */

@@ -3,7 +3,7 @@
 namespace App\Domains\Booking\Application\Data;
 
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Data\BaseData;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 

@@ -8,7 +8,7 @@ use App\Domains\Finance\Application\Data\DriverPaymentHistoryPageData;
 use App\Domains\Finance\Application\Data\DriverSubscriptionFinanceData;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Finance\Domain\Models\Commission;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Finance\Domain\Models\Payment;
 
 /** Construit les gains, soldes et paiements visibles dans « Mes revenus ». */

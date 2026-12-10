@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use Illuminate\Support\Collection;
 
 /**

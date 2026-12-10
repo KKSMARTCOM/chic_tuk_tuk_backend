@@ -276,7 +276,7 @@ l'`attribution` OpenStreetMap. Sous 2 caractères : liste vide sans appel ; plus
 
 ## Les autres domaines qu'il lit
 
-- Workforce : `Driver` (encore `App\Models\Driver`) — disponibilité, courses en cours,
+- Workforce : `Driver` (encore `App\Domains\Workforce\Domain\Models\Driver`) — disponibilité, courses en cours,
   `hasBlockingPreviousBookings()`, compte du titulaire.
 - Finance : `CompleteBooking` injecte `RecordCommission` (commission et gain à la clôture) ;
   `ReopenCompletedBooking` défait la commission (`Commission`).

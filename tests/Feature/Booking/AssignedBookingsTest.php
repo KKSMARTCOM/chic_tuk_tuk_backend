@@ -4,7 +4,7 @@ namespace Tests\Feature\Booking;
 
 use App\Domains\Booking\Application\Actions\ListAssignedBookings;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

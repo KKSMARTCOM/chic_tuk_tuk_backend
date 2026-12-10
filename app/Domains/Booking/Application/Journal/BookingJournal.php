@@ -8,7 +8,7 @@ use App\Domains\Booking\Domain\Enums\BookingStatus;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Models\PopularPlace;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 
 /**
  * Les traces de Booking (2026-12) : réservations, inscriptions d'abonnement, lieux

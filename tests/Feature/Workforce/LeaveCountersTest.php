@@ -4,9 +4,9 @@ namespace Tests\Feature\Workforce;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Workforce\Application\Actions\ListDriverLeaves;
-use App\Models\Driver;
-use App\Models\DriverContract;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;

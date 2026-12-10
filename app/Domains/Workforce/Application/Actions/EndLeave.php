@@ -4,7 +4,7 @@ namespace App\Domains\Workforce\Application\Actions;
 
 use App\Shared\Support\BeninDate;
 use App\Domains\Fleet\Application\Actions\ClosePause;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;

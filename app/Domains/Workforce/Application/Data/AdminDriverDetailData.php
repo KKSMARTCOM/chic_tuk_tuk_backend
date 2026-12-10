@@ -8,7 +8,7 @@ use App\Domains\Finance\Application\Data\AdminDriverSituationData;
 use App\Domains\Finance\Application\Actions\SummarizeDriverCommissions;
 use App\Domains\Fleet\Application\Data\AdminInternalAssignmentData;
 use App\Domains\Workforce\Application\Actions\ComputeDriverBookingStats;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Data\BaseData;
 
 /**

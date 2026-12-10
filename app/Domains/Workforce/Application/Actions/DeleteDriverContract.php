@@ -4,7 +4,7 @@ namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Workforce\Domain\DriverContractRules;
 use App\Domains\Fleet\Application\Notifications\FleetNotifications;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;

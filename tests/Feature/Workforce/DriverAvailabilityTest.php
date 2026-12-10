@@ -5,10 +5,10 @@ namespace Tests\Feature\Workforce;
 use App\Domains\Workforce\Application\Actions\DeleteLeave;
 use App\Domains\Workforce\Application\Actions\EndLeave;
 use App\Domains\Workforce\Application\Actions\SyncDriverAvailability;
-use App\Models\Driver;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\InternalAssignment;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

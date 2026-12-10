@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Workforce\Domain\Models;
 
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Finance\Domain\Models\Commission;
@@ -11,10 +11,13 @@ use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Workforce\Domain\LeaveBalance;
 use App\Traits\HasUuid;
 use Carbon\Carbon;
+use Database\Factories\DriverFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
 
+#[UseFactory(DriverFactory::class)]
 class Driver extends Model
 {
     use HasUuid, Notifiable, HasFactory;

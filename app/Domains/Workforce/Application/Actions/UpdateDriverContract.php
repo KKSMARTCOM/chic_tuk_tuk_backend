@@ -9,7 +9,7 @@ use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Workforce\Application\Data\UpdateDriverContractData;
 use App\Domains\Workforce\Domain\DriverContractRules;
 use App\Domains\Workforce\Domain\VehicleAssignmentRules;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Http\ApiException;
 use App\Shared\Support\BeninDate;

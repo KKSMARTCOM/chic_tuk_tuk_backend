@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Data;
 
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Shared\Data\BaseData;
 use App\Domains\Workforce\Domain\Enums\LeaveStatus;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;

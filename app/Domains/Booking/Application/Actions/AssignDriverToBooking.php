@@ -4,7 +4,7 @@ namespace App\Domains\Booking\Application\Actions;
 
 use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Http\ApiException;
 
 /**

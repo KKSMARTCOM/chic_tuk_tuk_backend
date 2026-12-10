@@ -16,7 +16,7 @@ use App\Domains\Workforce\Application\Data\CreateDriverData;
 use App\Domains\Workforce\Application\Data\ToggleDriverStatusData;
 use App\Domains\Workforce\Application\Data\UpdateDriverData;
 use App\Domains\Workforce\Application\Data\UpdateDriverPasswordData;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\JsonResponse;

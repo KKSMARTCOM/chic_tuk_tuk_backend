@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Data;
 
 use App\Domains\Finance\Domain\Rules\PaymentPlan;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Data\BaseData;
 
 /** L'aperçu d'une génération : chaque jour classé, le montant et les totaux. */

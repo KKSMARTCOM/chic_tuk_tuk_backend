@@ -8,7 +8,7 @@ use App\Domains\Finance\Application\Data\AdminPaymentDriverOptionData;
 use App\Domains\Finance\Application\Data\AdminPaymentPageData;
 use App\Domains\Finance\Application\Data\AdminPaymentStatsData;
 use App\Domains\Finance\Domain\Models\Commission;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;

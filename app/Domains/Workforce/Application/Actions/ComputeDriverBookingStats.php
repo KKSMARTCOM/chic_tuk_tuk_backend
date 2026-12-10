@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 
 /**
  * Le cadre « Statistiques des courses » du dossier agent — ex-

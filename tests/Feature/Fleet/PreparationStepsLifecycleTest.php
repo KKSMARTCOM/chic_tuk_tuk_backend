@@ -6,7 +6,7 @@ use App\Domains\Fleet\Application\Actions\AssignInternalDriver;
 use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
 use App\Domains\Fleet\Domain\Rules\PreparationSteps;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;

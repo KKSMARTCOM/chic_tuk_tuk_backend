@@ -8,7 +8,7 @@ use App\Domains\Finance\Application\Data\AdminDriverSituationData;
 use App\Domains\Finance\Application\Data\AdminDriverSubscriptionSituationData;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Finance\Domain\Models\Commission;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Finance\Domain\Models\Payment;
 use Carbon\Carbon;
 

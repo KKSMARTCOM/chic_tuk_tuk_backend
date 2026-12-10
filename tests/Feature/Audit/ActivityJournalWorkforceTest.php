@@ -4,9 +4,9 @@ namespace Tests\Feature\Audit;
 
 use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\Driver;
-use App\Models\DriverContract;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Domains\Identity\Domain\Models\Role;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Fleet\Domain\Models\Vehicle;

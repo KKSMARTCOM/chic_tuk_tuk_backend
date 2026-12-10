@@ -2,7 +2,7 @@
 
 namespace App\Domains\Booking\Domain\Models;
 
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Models\Testimonial;
 use App\Models\TouristCircuit;
 use App\Domains\Identity\Domain\Models\User;

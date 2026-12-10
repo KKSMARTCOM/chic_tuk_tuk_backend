@@ -5,7 +5,7 @@ namespace App\Domains\Identity\Domain\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Notification\Domain\Models\FcmToken;
 use App\Models\Testimonial;
 use App\Domains\Fleet\Domain\Models\Vehicle;

@@ -7,7 +7,7 @@ use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Fleet\Domain\Models\VehicleContractPreparationStep;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Domains\Notification\Application\NotificationChannel;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use Carbon\CarbonInterface;
 
 /**

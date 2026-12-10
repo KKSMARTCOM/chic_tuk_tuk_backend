@@ -1,14 +1,17 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Workforce\Domain\Models;
 
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Domains\Identity\Domain\Models\User;
 use App\Traits\HasUuid;
 use Carbon\Carbon;
+use Database\Factories\LeaveRequestFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
+#[UseFactory(LeaveRequestFactory::class)]
 class LeaveRequest extends Model
 {
     use HasUuid, HasFactory;

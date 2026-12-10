@@ -3,8 +3,8 @@
 namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Fleet\Application\Actions\CreateAgentLeavePause;
-use App\Models\Driver;
-use App\Models\LeaveRequest;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Shared\Http\ApiException;
 use Illuminate\Support\Facades\DB;
 

@@ -2,8 +2,8 @@
 
 namespace App\Domains\Workforce\Domain;
 
-use App\Models\Driver;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use Carbon\Carbon;
 
 /**

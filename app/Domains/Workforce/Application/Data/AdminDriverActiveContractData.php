@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Data;
 
 use App\Domains\Workforce\Domain\DriverContractRules;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Data\BaseData;
 

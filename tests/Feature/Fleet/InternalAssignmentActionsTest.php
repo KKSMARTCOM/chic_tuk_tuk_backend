@@ -4,8 +4,8 @@ namespace Tests\Feature\Fleet;
 
 use App\Domains\Fleet\Application\Actions\AssignInternalDriver;
 use App\Domains\Fleet\Application\Actions\EndInternalAssignment;
-use App\Models\Driver;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;

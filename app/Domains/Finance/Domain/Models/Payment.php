@@ -3,9 +3,9 @@
 namespace App\Domains\Finance\Domain\Models;
 
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Domain\HasUuid;
 use Database\Factories\PaymentFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;

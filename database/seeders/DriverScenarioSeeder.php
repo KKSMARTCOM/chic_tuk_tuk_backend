@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Driver;
+use App\Domains\Workforce\Domain\Models\Driver;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
 

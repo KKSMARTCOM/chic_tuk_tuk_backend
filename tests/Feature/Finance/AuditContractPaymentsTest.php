@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Finance;
 
-use App\Models\DriverContract;
+use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
