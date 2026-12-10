@@ -23,7 +23,7 @@ use App\Domains\Announcement\Application\Data\PreviewRecipientsData;
 use App\Domains\Announcement\Application\Data\RecipientPreviewData;
 use App\Domains\Announcement\Application\Data\RemindAnnouncementData;
 use App\Domains\Announcement\Application\Data\SaveAnnouncementData;
-use App\Domains\Audit\Application\ActivityJournal;
+use App\Domains\Announcement\Application\Journal\AnnouncementJournal;
 use App\Domains\Announcement\Domain\Models\Announcement;
 use App\Domains\Announcement\Domain\Models\AnnouncementAttachment;
 use App\Shared\Http\ApiException;
@@ -43,7 +43,7 @@ final class AnnouncementController
     use GuardsInternalFailures;
 
     public function __construct(
-        private readonly ActivityJournal $journal,
+        private readonly AnnouncementJournal $journal,
         private readonly ShowAnnouncement $show,
     ) {}
 
