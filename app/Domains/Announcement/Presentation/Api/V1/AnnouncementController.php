@@ -8,7 +8,7 @@ use App\Domains\Announcement\Application\Actions\ReadAnnouncement;
 use App\Domains\Announcement\Application\Data\AnnouncementAttachmentData;
 use App\Domains\Announcement\Application\Data\MyAnnouncementData;
 use App\Domains\Announcement\Domain\Rules\AnnouncementBody;
-use App\Domains\Announcement\Presentation\Api\V1\Admin\AnnouncementController as AdminAnnouncementController;
+use App\Domains\Announcement\Application\Actions\StreamAnnouncementAttachment;
 use App\Domains\Announcement\Domain\Models\AnnouncementAttachment;
 use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
@@ -57,14 +57,14 @@ final class AnnouncementController
         });
     }
 
-    public function downloadAttachment(Request $request, string $announcement, string $attachment, ReadAnnouncement $read): StreamedResponse
+    public function downloadAttachment(Request $request, string $announcement, string $attachment, ReadAnnouncement $read, StreamAnnouncementAttachment $stream): StreamedResponse
     {
         // Même portée que l'ouverture : un téléchargement vaut lecture.
         $recipient = $read($this->user($request), $announcement);
         $file = $recipient->announcement->attachments->firstWhere('id', $attachment)
             ?? throw (new ModelNotFoundException)->setModel(AnnouncementAttachment::class);
 
-        return AdminAnnouncementController::download($file);
+        return $stream($file);
     }
 
     private function user(Request $request): User
