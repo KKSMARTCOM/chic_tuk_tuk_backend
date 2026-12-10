@@ -1,0 +1,7 @@
+{
+    "status": 410,
+    "body": {
+        "message": "Ce communiqué a été retiré.",
+        "code": "ANNOUNCEMENT_WITHDRAWN"
+    }
+}

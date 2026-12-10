@@ -1,0 +1,23 @@
+{
+    "status": 200,
+    "body": {
+        "announcements": [
+            {
+                "id": "<uuid>",
+                "title": "Casque obligatoire",
+                "status": "sent",
+                "status_label": "Envoyé",
+                "created_by_name": "Awa Admin",
+                "sent_at": "<date>",
+                "recipients_count": 3,
+                "read_count": 1
+            }
+        ],
+        "pagination": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 25,
+            "total": 1
+        }
+    }
+}

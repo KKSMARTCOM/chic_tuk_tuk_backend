@@ -1,0 +1,12 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "name": "Bella SOSSA",
+            "profil": "driver",
+            "has_email": true,
+            "is_recipient": true
+        }
+    ]
+}

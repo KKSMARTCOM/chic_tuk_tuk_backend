@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Un brouillon se modifie, il ne se duplique pas.",
+        "code": "ANNOUNCEMENT_IS_DRAFT"
+    }
+}

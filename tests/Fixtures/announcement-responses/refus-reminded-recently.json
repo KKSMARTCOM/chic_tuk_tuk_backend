@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Une relance a été faite à 09:00 : attendez une heure entre deux relances.",
+        "code": "ANNOUNCEMENT_REMINDED_RECENTLY"
+    }
+}

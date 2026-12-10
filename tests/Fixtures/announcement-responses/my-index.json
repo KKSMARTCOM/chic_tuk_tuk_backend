@@ -1,0 +1,19 @@
+{
+    "status": 200,
+    "body": {
+        "announcements": [
+            {
+                "id": "<uuid>",
+                "title": "Casque obligatoire",
+                "sent_at": "<date>",
+                "is_read": true
+            }
+        ],
+        "pagination": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 25,
+            "total": 1
+        }
+    }
+}

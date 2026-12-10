@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Ce communiqué a été envoyé : il ne se modifie plus.",
+        "code": "ANNOUNCEMENT_NOT_DRAFT"
+    }
+}

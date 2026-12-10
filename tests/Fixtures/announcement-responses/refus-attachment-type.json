@@ -1,0 +1,12 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Seuls les PDF et les images JPEG, PNG ou WebP sont acceptés.",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "file": [
+                "Seuls les PDF et les images JPEG, PNG ou WebP sont acceptés."
+            ]
+        }
+    }
+}

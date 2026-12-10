@@ -1,0 +1,25 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "title": "Jours fériés",
+        "body": "Les versements du **25 décembre** sont reportés.",
+        "body_html": "<p>Les versements du <strong>25 décembre</strong> sont reportés.</p>\n",
+        "status": "sent",
+        "status_label": "Envoyé",
+        "target_profiles": [
+            "owner"
+        ],
+        "target_users": [],
+        "attachments": [],
+        "created_by_name": "Awa Admin",
+        "sent_by_name": "Awa Admin",
+        "sent_at": "<date>",
+        "withdrawn_at": null,
+        "last_reminded_at": null,
+        "last_reminder_note": null,
+        "recipients_count": 1,
+        "read_count": 0,
+        "remindable_unread_count": 1
+    }
+}

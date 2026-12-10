@@ -1,0 +1,18 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "title": "Casque obligatoire",
+        "body_html": "<p><strong>Dès lundi</strong>, le casque est obligatoire.</p>\n<ul>\n<li>Merci.</li>\n</ul>\n",
+        "sent_at": "<date>",
+        "read_at": "<date>",
+        "attachments": [
+            {
+                "id": "<uuid>",
+                "original_name": "reglement.pdf",
+                "mime_type": "application/pdf",
+                "size": 18
+            }
+        ]
+    }
+}

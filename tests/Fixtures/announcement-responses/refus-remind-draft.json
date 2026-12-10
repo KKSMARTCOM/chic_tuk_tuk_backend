@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Seul un communiqué envoyé se relance.",
+        "code": "ANNOUNCEMENT_NOT_SENT"
+    }
+}

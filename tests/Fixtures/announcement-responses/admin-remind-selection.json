@@ -1,0 +1,40 @@
+{
+    "status": 200,
+    "body": {
+        "id": "<uuid>",
+        "title": "Casque obligatoire",
+        "body": "**Dès lundi**, le casque est obligatoire.\n\n- Merci.",
+        "body_html": "<p><strong>Dès lundi</strong>, le casque est obligatoire.</p>\n<ul>\n<li>Merci.</li>\n</ul>\n",
+        "status": "sent",
+        "status_label": "Envoyé",
+        "target_profiles": [
+            "driver"
+        ],
+        "target_users": [
+            {
+                "id": "<uuid>",
+                "name": "Carla HOUNSOU",
+                "profil": "client",
+                "has_email": true,
+                "is_recipient": false
+            }
+        ],
+        "attachments": [
+            {
+                "id": "<uuid>",
+                "original_name": "reglement.pdf",
+                "mime_type": "application/pdf",
+                "size": 18
+            }
+        ],
+        "created_by_name": "Awa Admin",
+        "sent_by_name": "Awa Admin",
+        "sent_at": "<date>",
+        "withdrawn_at": null,
+        "last_reminded_at": "<date>",
+        "last_reminder_note": "Merci de lire avant lundi.",
+        "recipients_count": 3,
+        "read_count": 1,
+        "remindable_unread_count": 2
+    }
+}

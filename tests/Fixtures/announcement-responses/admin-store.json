@@ -1,0 +1,33 @@
+{
+    "status": 201,
+    "body": {
+        "id": "<uuid>",
+        "title": "Essai",
+        "body": "Un *texte*.",
+        "body_html": "<p>Un <em>texte</em>.</p>\n",
+        "status": "draft",
+        "status_label": "Brouillon",
+        "target_profiles": [
+            "client"
+        ],
+        "target_users": [
+            {
+                "id": "<uuid>",
+                "name": "Bella SOSSA",
+                "profil": "driver",
+                "has_email": true,
+                "is_recipient": false
+            }
+        ],
+        "attachments": [],
+        "created_by_name": "Awa Admin",
+        "sent_by_name": null,
+        "sent_at": null,
+        "withdrawn_at": null,
+        "last_reminded_at": null,
+        "last_reminder_note": null,
+        "recipients_count": 0,
+        "read_count": 0,
+        "remindable_unread_count": 0
+    }
+}

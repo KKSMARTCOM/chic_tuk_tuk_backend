@@ -1,0 +1,12 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Un fichier fait 10 Mo au plus.",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "file": [
+                "Un fichier fait 10 Mo au plus."
+            ]
+        }
+    }
+}

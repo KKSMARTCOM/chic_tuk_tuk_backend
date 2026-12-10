@@ -1,0 +1,49 @@
+{
+    "status": 200,
+    "body": {
+        "recipients": [
+            {
+                "id": "<uuid>",
+                "user_id": "<uuid>",
+                "name": "Bella SOSSA",
+                "profil": "driver",
+                "read_at": null,
+                "emailed_at": null,
+                "email_skipped": null,
+                "reminded_count": 0,
+                "is_active": true,
+                "added_at": "<date>"
+            },
+            {
+                "id": "<uuid>",
+                "user_id": "<uuid>",
+                "name": "Carla HOUNSOU",
+                "profil": "client",
+                "read_at": null,
+                "emailed_at": null,
+                "email_skipped": null,
+                "reminded_count": 0,
+                "is_active": true,
+                "added_at": "<date>"
+            },
+            {
+                "id": "<uuid>",
+                "user_id": "<uuid>",
+                "name": "Koffi AGBO",
+                "profil": "driver",
+                "read_at": "<date>",
+                "emailed_at": null,
+                "email_skipped": null,
+                "reminded_count": 0,
+                "is_active": true,
+                "added_at": null
+            }
+        ],
+        "pagination": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 25,
+            "total": 3
+        }
+    }
+}

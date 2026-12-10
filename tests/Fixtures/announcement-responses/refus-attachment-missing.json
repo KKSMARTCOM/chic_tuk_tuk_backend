@@ -1,0 +1,12 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Aucun fichier reçu : choisissez un fichier de 10 Mo au plus.",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "file": [
+                "Aucun fichier reçu : choisissez un fichier de 10 Mo au plus."
+            ]
+        }
+    }
+}
