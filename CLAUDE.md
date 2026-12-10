@@ -344,7 +344,7 @@ bout de leur contrat — demandé le 2026-09-22. Le contrôleur Blade ne listait
 agents sous contrat actif, et leur dossier devenait inconsultable dès leur départ. Le
 point délicat n'est pas le filtre mais le CALCUL : leur solde est rapporté à leur DERNIER
 contrat (`Driver::contratDeReference()`), faute de quoi la ligne n'afficherait que des
-zéros. `App\Domains\Workforce\Domain\LeaveBalance` porte la formule, paramétrée par le
+zéros. `App\Domains\Workforce\Domain\Rules\LeaveBalance` porte la formule, paramétrée par le
 contrat, et sert les deux lectures — celle de l'agent (contrat actif, zéro sans contrat)
 et celle de l'administration (contrat de référence). Une seule implémentation : deux
 divergeraient, et c'est ce qui avait produit l'écran contradictoire du 2026-09-21.

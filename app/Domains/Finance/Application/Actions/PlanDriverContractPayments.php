@@ -2,7 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Domains\Workforce\Domain\DriverContractRules;
+use App\Domains\Workforce\Domain\Rules\DriverContractRules;
 use App\Shared\Support\BeninDate;
 use App\Domains\Finance\Domain\Rules\ContractPaymentPlanner;
 use App\Domains\Finance\Domain\Rules\PaymentPlan;

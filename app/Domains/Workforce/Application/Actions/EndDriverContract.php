@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Domains\Workforce\Domain\DriverContractRules;
+use App\Domains\Workforce\Domain\Rules\DriverContractRules;
 use App\Shared\Support\BeninDate;
 use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Workforce\Application\Data\EndDriverContractData;

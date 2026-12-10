@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Domains\Workforce\Domain\DriverContractRules;
+use App\Domains\Workforce\Domain\Rules\DriverContractRules;
 use App\Domains\Fleet\Application\Notifications\FleetNotifications;
 use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\VehiclePause;

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Data;
 
-use App\Domains\Workforce\Domain\LeaveBalance;
+use App\Domains\Workforce\Domain\Rules\LeaveBalance;
 use App\Domains\Workforce\Domain\Models\Driver;
 use App\Shared\Data\BaseData;
 use Carbon\Carbon;

@@ -3,7 +3,7 @@
 namespace App\Domains\Finance\Application\Actions;
 
 use App\Domains\Finance\Domain\Models\Commission;
-use App\Domains\Workforce\Domain\DriverContractRules;
+use App\Domains\Workforce\Domain\Rules\DriverContractRules;
 use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Domains\Finance\Domain\Models\Payment;
