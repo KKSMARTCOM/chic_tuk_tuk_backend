@@ -22,8 +22,9 @@ use Illuminate\Validation\ValidationException;
  *
  *  1. l'unicité de l'email et du téléphone, qui doit s'EXCLURE elle-même (l'agent garde
  *     forcément son propre email) ;
- *  2. les champs de contrat ne sont requis que si l'agent n'a PAS de contrat actif —
- *     exactement la condition que porte `$hasActiveContract` dans le Blade.
+ *  2. les champs de contrat ne sont requis que si l'agent n'a PAS de contrat actif et que
+ *     l'administrateur a choisi d'en créer un (`existing` ou `renewal`) ; `none` enregistre
+ *     les informations seules (2026-12-10).
  */
 final class UpdateDriver
 {
@@ -36,6 +37,7 @@ final class UpdateDriver
     public function __invoke(Driver $driver, UpdateDriverData $data): User
     {
         $hasActiveContract = $driver->activeDriverContract !== null;
+        $createsContract = ! $hasActiveContract && $data->ownerMode !== 'none';
         $payload = $data->toServicePayload();
 
         $rules = [
@@ -43,7 +45,12 @@ final class UpdateDriver
             'phone' => ['required', 'string', Rule::unique('users', 'phone')->where('profil', 'driver')->ignore($driver->user_id)],
         ];
 
-        if (! $hasActiveContract) {
+        if (! $hasActiveContract && ! $createsContract) {
+            // Sans contrat : l'ID agent s'enregistre quand même, il reste unique.
+            $rules['agent_id'] = ['nullable', 'string', 'max:255', Rule::unique('drivers', 'agent_id')->ignore($driver->id)];
+        }
+
+        if ($createsContract) {
             $rules = array_merge($rules, $data->ownerMode === 'renewal'
                 ? [
                     'renewal_owner_id' => ['required', 'exists:users,id'],
@@ -85,7 +92,7 @@ final class UpdateDriver
         try {
             return $this->updateDriver($driver->user_id, array_merge($payload, [
                 '_owner_mode' => $data->ownerMode,
-                '_has_active_contract' => $hasActiveContract,
+                '_creates_contract' => $createsContract,
             ]));
         } catch (ValidationException $e) {
             throw $e;
@@ -117,8 +124,8 @@ final class UpdateDriver
                 ]);
             }
 
-            // 3. Si pas de contrat actif → créer un nouveau contrat
-            if (! ($data['_has_active_contract'] ?? true)) {
+            // 3. Pas de contrat actif et un contrat demandé (`existing` ou `renewal`) → le créer
+            if ($data['_creates_contract'] ?? false) {
 
                 $mode = $data['_owner_mode'] ?? 'existing';
 

@@ -10,10 +10,11 @@ use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 /**
  * Édition d'un agent — ex-Admin\DriverController::update().
  *
- * ⚠️ AUCUN champ de contrat n'est requis ICI, contrairement au Blade : ces champs ne
- * sont obligatoires QUE si l'agent n'a pas de contrat actif, une condition que seul le
- * serveur connaît (l'agent visé, pas le payload). `UpdateDriver` la vérifie lui-même
- * après avoir chargé l'agent, avec les mêmes règles que le Blade.
+ * ⚠️ AUCUN champ de contrat n'est requis ICI : ces champs ne sont obligatoires QUE si
+ * l'agent n'a pas de contrat actif ET que `owner_mode` vaut `existing` ou `renewal`, une
+ * condition que seul le serveur connaît (l'agent visé, pas le payload). `UpdateDriver` la
+ * vérifie lui-même après avoir chargé l'agent. Avec `none` (2026-12-10), seules les
+ * informations de l'agent changent, et les champs de contrat fournis sont ignorés.
  *
  * ⚠️ Le mode `_owner_mode=new` du Blade (créer un propriétaire ET un véhicule à la
  * volée) est DU CODE MORT : aucun bouton de `edit.blade.php` ne l'atteint — seuls
@@ -30,7 +31,8 @@ final class UpdateDriverData extends BaseData
         public string $licenseNumber,
         public ?string $agentCode,
         public ?string $agentId,
-        #[LiteralTypeScriptType("'existing' | 'renewal'")]
+        // `none` (2026-12-10) : les informations seules, sans contrat, pour un agent qui n'en a pas d'actif.
+        #[LiteralTypeScriptType("'none' | 'existing' | 'renewal'")]
         public string $ownerMode,
         // Mode `existing`.
         public ?string $ownerId,
@@ -57,7 +59,7 @@ final class UpdateDriverData extends BaseData
             'license_number' => ['required', 'string'],
             'agent_code' => ['nullable', 'string', 'max:255'],
             'agent_id' => ['nullable', 'string', 'max:255'],
-            'owner_mode' => ['required', 'in:existing,renewal'],
+            'owner_mode' => ['required', 'in:none,existing,renewal'],
             'owner_id' => ['nullable', 'exists:users,id'],
             'vehicle_id' => ['nullable', 'exists:vehicles,id'],
             'existing_contract_months' => ['nullable', 'integer', 'in:24,30,36'],

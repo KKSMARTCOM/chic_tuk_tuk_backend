@@ -121,6 +121,63 @@ class AdminDriverUpdateApiTest extends TestCase
         $this->assertSame('active', $driver->activeDriverContract()->first()->status);
     }
 
+    // ----- Sans contrat actif : mode none (informations seules) -------------------
+
+    public function test_sans_contrat_actif_le_mode_none_change_les_infos_sans_creer_de_contrat(): void
+    {
+        $driver = Driver::factory()->create(['is_available' => false]);
+        [, $token] = $this->connecter(Profil::Admin, ['edit-drivers']);
+
+        $this->entete($token)
+            ->putJson("/api/v1/admin/drivers/{$driver->id}", $this->payload([
+                'owner_mode' => 'none',
+                'name' => 'Ancien Agent Corrigé',
+                'agent_id' => 'AG-NOUVEAU',
+            ]))
+            ->assertOk()
+            ->assertJsonPath('name', 'Ancien Agent Corrigé');
+
+        $this->assertSame(0, DriverContract::where('driver_id', $driver->id)->count());
+        $this->assertSame('AG-NOUVEAU', $driver->refresh()->agent_id);
+        $this->assertFalse($driver->is_available);
+    }
+
+    public function test_en_mode_none_les_champs_de_contrat_fournis_sont_ignores(): void
+    {
+        $driver = Driver::factory()->create();
+        $owner = $this->owner();
+        $vehicle = Vehicle::factory()->create(['owner_id' => $owner->id]);
+        VehicleContract::factory()->forVehicle($vehicle)->create();
+        [, $token] = $this->connecter(Profil::Admin, ['edit-drivers']);
+
+        $this->entete($token)
+            ->putJson("/api/v1/admin/drivers/{$driver->id}", $this->payload([
+                'owner_mode' => 'none',
+                'owner_id' => $owner->id,
+                'vehicle_id' => $vehicle->id,
+                'existing_contract_months' => 24,
+                'existing_start_date' => now()->toDateString(),
+            ]))
+            ->assertOk();
+
+        $this->assertSame(0, DriverContract::where('driver_id', $driver->id)->count());
+    }
+
+    public function test_en_mode_none_un_id_agent_dun_autre_agent_est_refuse(): void
+    {
+        $driver = Driver::factory()->create();
+        Driver::factory()->create(['agent_id' => 'AG-PRIS']);
+        [, $token] = $this->connecter(Profil::Admin, ['edit-drivers']);
+
+        $this->entete($token)
+            ->putJson("/api/v1/admin/drivers/{$driver->id}", $this->payload([
+                'owner_mode' => 'none',
+                'agent_id' => 'AG-PRIS',
+            ]))
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('agent_id');
+    }
+
     // ----- Sans contrat actif : mode existing ------------------------------------
 
     public function test_sans_contrat_actif_le_mode_existing_exige_proprietaire_et_vehicule(): void

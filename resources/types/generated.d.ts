@@ -2195,7 +2195,7 @@ adresse: string | null;
 license_number: string;
 agent_code: string | null;
 agent_id: string | null;
-owner_mode: 'existing' | 'renewal';
+owner_mode: 'none' | 'existing' | 'renewal';
 owner_id: string | null;
 vehicle_id: string | null;
 existing_contract_months: number | null;
