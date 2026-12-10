@@ -450,9 +450,9 @@ passée en UUID — le paquet publie des morphs entiers). Lecture par
 `to`, `search`. Purge nocturne des lignes de plus de 12 mois (`activitylog:clean`, 02:00).
 
 **Tout passe par `App\Domains\Audit\Application\ActivityJournal`**, une méthode par
-événement, sur le modèle du `Notifier` ; le catalogue des codes est l'enum `ActivityEvent`.
+événement, sur le modèle des classes de notification ; le catalogue des codes est l'enum `ActivityEvent`.
 Un domaine rangé porte ses propres traces dans `Application/Journal/` (Booking :
-`BookingJournal`, Finance : `FinanceJournal`, Fleet : `FleetJournal`, Workforce : `WorkforceJournal`), qui s'appuient sur `ActivityJournal` pour l'enregistrement.
+`BookingJournal`, Finance : `FinanceJournal`, Fleet : `FleetJournal`, Workforce : `WorkforceJournal`, Announcement : `AnnouncementJournal`), qui s'appuient sur `ActivityJournal` pour l'enregistrement.
 La phrase est écrite SANS son auteur, figé dans `properties.actor` au moment de l'action.
 
 ⚠️ **On trace depuis les CONTRÔLEURS, pas depuis les actions**, pour un geste fait par
@@ -515,23 +515,9 @@ chaque écriture rend le glossaire entier) ; lu par le propriétaire (`GET /owne
 
 Voir `app/Domains/Booking/CARTE.md`.
 
-## Communiqués : relance choisie, ajout, duplication (2026-11-04)
+## Les communiqués (2026-10-13)
 
-Spec : `docs/specs/2026-11-04-communiques-relance-ajout-design.md` (complète celle du 2026-10-13).
-
-- **Relance** (`POST /admin/announcements/{id}/remind`, `RemindAnnouncementData`) : sans `recipient_ids`, les
-  non-lus actifs reçus depuis plus d'une heure (`remindable_unread_count`) ; avec, les lignes cochées, lues
-  comprises (`DeliverAnnouncement` en `includeRead`). Mot facultatif (200 car.) gardé sur
-  `announcements.last_reminder_note` — le job le relit, une remise rejouée renvoie le même texte. Notification
-  « Rappel : {titre} », texte = le mot, à défaut le titre ; mot en tête de l'e-mail. Une relance ne touche
-  jamais `read_at`. Garde-fou d'une heure par communiqué, inchangé.
-- **Ajout** (`send-announcements`) : `GET …/recipients/new` (« les nouveaux du ciblage », sans `sent_by` ni les
-  destinataires existants) et `POST …/recipients` (`user_ids` ou `new_from_targeting`), communiqué `sent`
-  seulement ; les personnes ajoutées entrent dans `target_user_ids` ; l'envoi d'origine leur part.
-- **Dupliquer** (`POST …/duplicate`, `draft-announcements`) : brouillon neuf depuis `sent` ou `withdrawn`,
-  fichiers COPIÉS sous son dossier, `skipped_attachments` pour un fichier disparu.
-- Journal `announcement.reminded` (`selection`, `note`), `announcement.recipients_added`,
-  `announcement.duplicated` (sur le brouillon, `original_id`).
+Voir `app/Domains/Announcement/CARTE.md` (relance choisie, ajout, duplication, pièces jointes, remise).
 
 ## L'inscription d'un abonnement (2026-10-14)
 
@@ -679,10 +665,11 @@ Voir `app/Domains/Notification/CARTE.md` (les trois défauts corrigés, préfér
 
 ## Qui est prévenu de quoi
 
-**Tout passe par `App\Domains\Notification\Application\Notifier`**, qui porte la table
-de routage. Un domaine rangé porte ses propres envois dans `Application/Notifications/`
-(Booking : `BookingNotifications`, Finance : `FinanceNotifications`, Fleet : `FleetNotifications`, Workforce :
-`WorkforceNotifications`) ; le `Notifier` ne garde que les communiqués, et `NotificationChannel` porte l'envoi. Ne JAMAIS appeler `PushSender` directement depuis une action :
+**Chaque domaine porte ses envois dans `Application/Notifications/`**, une méthode par
+événement, le destinataire écrit noir sur blanc (Booking : `BookingNotifications`, Finance :
+`FinanceNotifications`, Fleet : `FleetNotifications`, Workforce : `WorkforceNotifications`,
+Announcement : `AnnouncementNotifications`) ; `NotificationChannel` porte l'envoi. L'ancien
+`Notifier` a disparu le 2026-12-10, une fois vidé. Ne JAMAIS appeler `PushSender` directement depuis une action :
 éparpiller les envois rendrait impossible de répondre à « qui reçoit quoi ? » autrement
 qu'en relisant le dépôt entier.
 
@@ -692,6 +679,7 @@ qu'en relisant le dépôt entier.
 | Demande de pause déposée, pause validée ou refusée, début d'agent à confirmer | voir `WorkforceNotifications` (`app/Domains/Workforce/CARTE.md`) |
 | Véhicule mis en pause / reprise, immobilisé, étape de préparation faite, en service, contrat soldé | voir `FleetNotifications` (`app/Domains/Fleet/CARTE.md`) |
 | Paiement validé ou annulé, versement enregistré, fiche émise ou annulée, cumuls du contrat | voir `FinanceNotifications` (`app/Domains/Finance/CARTE.md`) |
+| Communiqué publié / relancé | voir `AnnouncementNotifications` (`app/Domains/Announcement/CARTE.md`) |
 
 **La liste des notifications** (2026-10-27) : voir `app/Domains/Notification/CARTE.md` (`visible()`, purge).
 
@@ -708,13 +696,13 @@ front Nuxt n'est pas migré : une destination vers un écran inexistant est pire
 destination. Les chemins futurs sont en commentaire à chaque appel.
 
 ⚠️ **Les notifications partent APRÈS la transaction, jamais dedans.** Dedans, un push
-serait envoyé pour une opération qu'un `rollback` annulerait ensuite. Et `Notifier`
+serait envoyé pour une opération qu'un `rollback` annulerait ensuite. Et `NotificationChannel`
 n'échoue jamais bruyamment : une notification est un effet de bord, elle ne doit pas
 pouvoir empêcher d'accepter une course ou d'enregistrer un paiement. Les échecs vont au
 journal.
 
 Deux fichiers de tests, et il faut les deux : `NotificationRoutingTest` vérifie la table
-en isolant le `Notifier` — surtout par des assertions NÉGATIVES, un routage trop large ne
+en isolant chaque classe de notification — surtout par des assertions NÉGATIVES, un routage trop large ne
 casse rien de visible mais noie les destinataires — et `NotificationHooksTest` vérifie que
 les actions l'appellent réellement, ce que le premier ne dit pas.
 

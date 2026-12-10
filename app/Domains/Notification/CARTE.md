@@ -104,11 +104,11 @@ nulle ne cache une notification. Purge `app:purge-notifications` (03:45) : lues 
   jetons morts.
 - `Application/NotificationChannel` : l'acheminement (`vers`, `versLesAdmins`, `versLesAgents`)
   et « jamais d'échec bruyant » (`sansCasser`).
-- Qui est prévenu de quoi : un `{Domaine}Notifications` par domaine rangé
-  (`BookingNotifications`) ; `Application/Notifier` garde provisoirement les événements des
-  domaines pas encore rangés — pauses (Workforce), véhicules, contrats et préparation (Fleet),
-  paiements, versements et fiches (Finance), communiqués (Announcement) — et disparaît avec le
-  dernier. La table transverse reste dans le CLAUDE.md (« Qui est prévenu de quoi »).
+- Qui est prévenu de quoi : un `{Domaine}Notifications` par domaine, sous
+  `Application/Notifications/` (`BookingNotifications`, `FinanceNotifications`,
+  `FleetNotifications`, `WorkforceNotifications`, `AnnouncementNotifications`). L'ancien
+  `Application/Notifier` a disparu le 2026-12-10, une fois vidé. La table transverse reste dans
+  le CLAUDE.md (« Qui est prévenu de quoi »).
 - Purge : `app:purge-notifications` (`app/Console/Commands/PurgeNotifications.php`, 03:45).
 
 ## Ce qu'il trace

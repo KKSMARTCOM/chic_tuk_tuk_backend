@@ -244,7 +244,7 @@ Spec : `docs/specs/2026-12-09-date-de-debut-provisoire-design.md`. Un contrat ag
   « Système »). Les comptes agents sont des comptes : leurs traces (création, modification,
   statut, mot de passe, suppression) vont à `IdentityJournal`, sur l'objet `driver`.
 - `Application/Notifications/WorkforceNotifications` (sur `NotificationChannel`), mêmes règles
-  que le `Notifier` — après la transaction, sans jamais échouer bruyamment :
+  que pour toutes les classes de notification — après la transaction, sans jamais échouer bruyamment :
 
   | Événement | Destinataire |
   | --- | --- |

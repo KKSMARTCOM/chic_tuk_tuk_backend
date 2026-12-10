@@ -288,7 +288,7 @@ démission : le propriétaire lisait « Actif » sans agent.
   reconduction verrouille le contrat propriétaire avant ses vérifications.
 - Recensement en lecture seule avant la prod : `docs/runbooks/scripts-2026-10/audit-etat-vehicule-agent.php`.
 - ⚠️ **Le départ n'est pas une pause** (2026-11-03) : la pause véhicule `agent_change` se nomme
-  IMMOBILISATION partout. `EndDriverContract` prévient le propriétaire (`Notifier::vehicleImmobilized`,
+  IMMOBILISATION partout. `EndDriverContract` prévient le propriétaire (`FleetNotifications::vehicleImmobilized`,
   après la transaction) ; la liste admin porte `is_immobilized` (et `is_on_pause` faux) et le compteur
   `immobilized`, retiré de `paused`.
 
@@ -307,7 +307,7 @@ Voir `app/Domains/Finance/CARTE.md` : `SettleVehicleContract` est ici, la règle
   `vehicle.preparation_*`). Les comptes propriétaires sont des comptes : leurs traces vont à
   `IdentityJournal`.
 - `Application/Notifications/FleetNotifications` (sur `NotificationChannel`), mêmes règles que
-  le `Notifier` — après la transaction, sans jamais échouer bruyamment :
+  pour toutes les classes de notification — après la transaction, sans jamais échouer bruyamment :
 
   | Événement | Destinataire |
   | --- | --- |

@@ -456,7 +456,7 @@ plus de statut par le formulaire.
   `remuneration_statement.*` de l'enum `ActivityEvent`. Le cumul d'un contrat atteint à la
   validation d'une fiche est tracé par `FleetJournal`.
 - `Application/Notifications/FinanceNotifications` (sur `NotificationChannel`), mêmes règles
-  que le `Notifier` — après la transaction, sans jamais échouer bruyamment :
+  que pour toutes les classes de notification — après la transaction, sans jamais échouer bruyamment :
 
   | Événement | Destinataire |
   | --- | --- |

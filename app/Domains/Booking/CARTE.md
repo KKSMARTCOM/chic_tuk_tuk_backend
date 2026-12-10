@@ -264,7 +264,7 @@ l'`attribution` OpenStreetMap. Sous 2 caractères : liste vide sans appel ; plus
   ajoutés, modifiés, retirés ; tarifs changés (les seules valeurs changées). Codes
   `booking.*` et `settings.popular_place_*`, `settings.pricing_*` de l'enum `ActivityEvent`.
 - `Application/Notifications/BookingNotifications` (sur `NotificationChannel`), mêmes règles
-  que le `Notifier` — après la transaction, sans jamais échouer bruyamment :
+  que pour toutes les classes de notification — après la transaction, sans jamais échouer bruyamment :
 
   | Événement | Destinataire |
   | --- | --- |
