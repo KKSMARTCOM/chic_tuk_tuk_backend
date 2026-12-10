@@ -87,7 +87,8 @@ que l'API sert en cas de panne. Les deux téléchargements restent hors garde, c
 Transféré du CLAUDE.md :
 
 - **Relance** (`POST /admin/announcements/{id}/remind`, `RemindAnnouncementData`) : sans `recipient_ids`, les
-  non-lus actifs reçus depuis plus d'une heure (`remindable_unread_count`) ; avec, les lignes cochées, lues
+  non-lus actifs reçus depuis plus d'une heure (`remindable_unread_count`) — ⚠️ précision du 2026-12-10 : tous
+  ceux de l'envoi d'origine le sont, l'heure n'écarte qu'une personne AJOUTÉE après l'envoi (`RemindAnnouncement`) ; avec, les lignes cochées, lues
   comprises (`DeliverAnnouncement` en `includeRead`). Mot facultatif (200 car.) gardé sur
   `announcements.last_reminder_note` — le job le relit, une remise rejouée renvoie le même texte. Notification
   « Rappel : {titre} », texte = le mot, à défaut le titre ; mot en tête de l'e-mail. Une relance ne touche

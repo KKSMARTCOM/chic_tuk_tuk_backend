@@ -207,7 +207,7 @@ final class AnnouncementController
     /**
      * Chercher des comptes à cibler.
      *
-     * Les comptes actifs dont le nom, l'adresse ou le téléphone contient `q` (deux caractères
+     * Les comptes actifs dont le nom, l'e-mail ou le téléphone contient `q` (deux caractères
      * au moins, sinon une liste vide), vingt au plus, par nom. Avec `announcement_id`, ses
      * destinataires sont signalés par `is_recipient`.
      *
@@ -257,8 +257,9 @@ final class AnnouncementController
     /**
      * Relancer un communiqué.
      *
-     * Sans `recipient_ids`, les non-lus dont le compte est actif et qui l'ont reçu depuis plus
-     * d'une heure ; avec, les lignes choisies, lecteurs compris. Le mot facultatif (`note`, 200
+     * Sans `recipient_ids`, les non-lus dont le compte est actif — tous ceux de l'envoi
+     * d'origine, et, pour une personne ajoutée après l'envoi, à condition de l'avoir reçu depuis
+     * plus d'une heure ; avec, les lignes choisies, lecteurs compris. Le mot facultatif (`note`, 200
      * caractères) devient le texte de la notification et ouvre l'e-mail ; la notification
      * s'intitule « Rappel : {titre} ». Une relance ne change pas la lecture. Refus :
      * `409 ANNOUNCEMENT_NOT_SENT` (seul un communiqué envoyé se relance),

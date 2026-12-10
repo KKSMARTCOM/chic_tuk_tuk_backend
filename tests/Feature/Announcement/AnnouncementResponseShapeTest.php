@@ -206,6 +206,24 @@ class AnnouncementResponseShapeTest extends TestCase
         }
     }
 
+    /** Une pièce ne se télécharge que depuis un communiqué reçu, envoyé, et qui la porte. */
+    public function test_telechargements_refuses(): void
+    {
+        $file = $this->withdrawn->attachments()->create([
+            'original_name' => 'ancien.pdf', 'mime_type' => 'application/pdf', 'size' => 3, 'path' => 'announcements/ancien/a.pdf',
+        ]);
+        $this->as($this->koffiToken)->getJson("/api/v1/announcements/{$this->withdrawn->id}/attachments/{$file->id}")
+            ->assertStatus(410)->assertJsonPath('code', 'ANNOUNCEMENT_WITHDRAWN');
+
+        // La pièce d'un autre communiqué, demandée par l'adresse d'un communiqué reçu.
+        $other = Announcement::factory()->sent()->create();
+        $foreign = $other->attachments()->create([
+            'original_name' => 'autre.pdf', 'mime_type' => 'application/pdf', 'size' => 3, 'path' => 'announcements/autre/a.pdf',
+        ]);
+        $this->as($this->koffiToken)->getJson("/api/v1/announcements/{$this->sent->id}/attachments/{$foreign->id}")->assertNotFound();
+        $this->as($this->adminToken)->getJson("/api/v1/admin/announcements/{$this->sent->id}/attachments/{$foreign->id}")->assertNotFound();
+    }
+
     public function test_refus(): void
     {
         $base = '/api/v1/admin/announcements';

@@ -941,6 +941,18 @@ class ApiDocsSchemaTest extends TestCase
         $this->assertArrayNotHasKey('200', $responses);
     }
 
+    /** La relance vise tout l'envoi d'origine ; seul un ajout récent est écarté. La recherche lit l'e-mail. */
+    public function test_la_relance_et_la_recherche_sont_decrites_comme_le_code(): void
+    {
+        $paths = $this->openApiDocument()['paths'];
+        $remind = $paths['/admin/announcements/{announcement}/remind']['post']['description'] ?? '';
+        $search = $paths['/admin/announcements/recipients/search']['get']['description'] ?? '';
+
+        $this->assertStringContainsString('ajoutée après l\'envoi', $remind);
+        $this->assertStringContainsString('l\'e-mail', $search);
+        $this->assertStringNotContainsString('l\'adresse', $search);
+    }
+
     /** Les pièces jointes se téléchargent comme des fichiers, et s'envoient en multipart. */
     public function test_les_pieces_jointes_sont_des_fichiers(): void
     {

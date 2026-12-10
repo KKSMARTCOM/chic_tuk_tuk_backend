@@ -200,7 +200,7 @@
         "/admin/announcements/recipients/search": {
             "get": {
                 "operationId": "v1.admin.announcements.recipients.search",
-                "description": "Les comptes actifs dont le nom, l'adresse ou le t\u00e9l\u00e9phone contient `q` (deux caract\u00e8res\nau moins, sinon une liste vide), vingt au plus, par nom. Avec `announcement_id`, ses\ndestinataires sont signal\u00e9s par `is_recipient`.\n\n**Permission :** `draft-announcements`",
+                "description": "Les comptes actifs dont le nom, l'e-mail ou le t\u00e9l\u00e9phone contient `q` (deux caract\u00e8res\nau moins, sinon une liste vide), vingt au plus, par nom. Avec `announcement_id`, ses\ndestinataires sont signal\u00e9s par `is_recipient`.\n\n**Permission :** `draft-announcements`",
                 "summary": "Chercher des comptes \u00e0 cibler",
                 "tags": [
                     "Announcement \u2014 Admin"
@@ -666,7 +666,7 @@
         "/admin/announcements/{announcement}/remind": {
             "post": {
                 "operationId": "v1.admin.announcements.remind",
-                "description": "Sans `recipient_ids`, les non-lus dont le compte est actif et qui l'ont re\u00e7u depuis plus\nd'une heure ; avec, les lignes choisies, lecteurs compris. Le mot facultatif (`note`, 200\ncaract\u00e8res) devient le texte de la notification et ouvre l'e-mail ; la notification\ns'intitule \u00ab Rappel : {titre} \u00bb. Une relance ne change pas la lecture. Refus :\n`409 ANNOUNCEMENT_NOT_SENT` (seul un communiqu\u00e9 envoy\u00e9 se relance),\n`409 ANNOUNCEMENT_REMINDED_RECENTLY` (une heure au moins entre deux relances),\n`409 ANNOUNCEMENT_ALL_READ` (tout le monde a lu), `409 ANNOUNCEMENT_NOTHING_TO_REMIND`\n(plus personne \u00e0 relancer) ; `422` sur `recipient_ids` pour une ligne d'un autre\ncommuniqu\u00e9.\n\n**Permission :** `send-announcements`",
+                "description": "Sans `recipient_ids`, les non-lus dont le compte est actif \u2014 tous ceux de l'envoi\nd'origine, et, pour une personne ajout\u00e9e apr\u00e8s l'envoi, \u00e0 condition de l'avoir re\u00e7u depuis\nplus d'une heure ; avec, les lignes choisies, lecteurs compris. Le mot facultatif (`note`, 200\ncaract\u00e8res) devient le texte de la notification et ouvre l'e-mail ; la notification\ns'intitule \u00ab Rappel : {titre} \u00bb. Une relance ne change pas la lecture. Refus :\n`409 ANNOUNCEMENT_NOT_SENT` (seul un communiqu\u00e9 envoy\u00e9 se relance),\n`409 ANNOUNCEMENT_REMINDED_RECENTLY` (une heure au moins entre deux relances),\n`409 ANNOUNCEMENT_ALL_READ` (tout le monde a lu), `409 ANNOUNCEMENT_NOTHING_TO_REMIND`\n(plus personne \u00e0 relancer) ; `422` sur `recipient_ids` pour une ligne d'un autre\ncommuniqu\u00e9.\n\n**Permission :** `send-announcements`",
                 "summary": "Relancer un communiqu\u00e9",
                 "tags": [
                     "Announcement \u2014 Admin"
