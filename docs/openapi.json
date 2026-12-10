@@ -35,7 +35,13 @@
             "name": "Finance \u2014 Agent"
         },
         {
+            "name": "Workforce \u2014 Agent"
+        },
+        {
             "name": "Booking \u2014 Admin"
+        },
+        {
+            "name": "Workforce \u2014 Admin"
         },
         {
             "name": "Fleet \u2014 Admin"
@@ -4474,7 +4480,7 @@
             },
             "post": {
                 "operationId": "v1.admin.vehicle-contracts.preparation-steps.proof.store",
-                "description": "Le corps part en `multipart/form-data`, champ `file`. Une nouvelle preuve remplace\nl'ancienne. Renvoie la pr\u00e9paration enti\u00e8re.\n\nRefus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la pr\u00e9paration.\n\n**Permission :** `edit-contracts`",
+                "description": "Le corps part en `multipart/form-data`, champ `file`. Une nouvelle preuve remplace\nl'ancienne. Renvoie la pr\u00e9paration enti\u00e8re.\n\nRefus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la pr\u00e9paration ;\n`422` sur `file` pour l'\u00e9tape \u00ab arriv\u00e9e du premier agent \u00bb, qui ne prend pas de preuve.\n\n**Permission :** `edit-contracts`",
                 "summary": "Joint la preuve d'une \u00e9tape : un PDF ou une image (JPG, PNG, WEBP) de 10 Mo au plus",
                 "tags": [
                     "Fleet \u2014 Admin"
@@ -5148,7 +5154,7 @@
         "/owner/vehicles/{id}/payments": {
             "get": {
                 "operationId": "v1.owner.vehicles.payments",
-                "description": "Il suit le contrat en cours, ou le contrat sold\u00e9 jusqu'\u00e0 sa date de fin. Sans contrat, la\nr\u00e9ponse est une liste vide `[]`, pas un `404`. Le v\u00e9hicule d'un autre propri\u00e9taire r\u00e9pond `404`, jamais `403`.\n\n**Permission :** `view-own-payments`",
+                "description": "Il suit le contrat en cours, ou le contrat sold\u00e9 jusqu'\u00e0 sa date de fin. Sans contrat, et\npendant la pr\u00e9paration du v\u00e9hicule, la r\u00e9ponse est une liste vide `[]`, pas un `404`. Le v\u00e9hicule d'un autre propri\u00e9taire r\u00e9pond `404`, jamais `403`.\n\n**Permission :** `view-own-payments`",
                 "summary": "Le r\u00e9capitulatif mensuel d'un v\u00e9hicule : ce qui revient au propri\u00e9taire, mois par mois",
                 "tags": [
                     "Fleet \u2014 Propri\u00e9taire"
@@ -6344,6 +6350,1314 @@
                     }
                 }
             }
+        },
+        "/admin/drivers/owners-for-new-contract": {
+            "get": {
+                "operationId": "v1.admin.drivers.owners-for-new-contract",
+                "description": "Seuls les v\u00e9hicules actifs et sans agent sont propos\u00e9s ; un v\u00e9hicule en pr\u00e9paration ne l'est\nqu'une fois toutes ses \u00e9tapes faites, l'arriv\u00e9e de l'agent except\u00e9e.\n\n**Permission :** `create-drivers` ou `edit-drivers`",
+                "summary": "Les propri\u00e9taires qui ont un v\u00e9hicule \u00e0 confier \u00e0 un nouvel agent",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AdminOwnerOptionData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/drivers/owners-for-renewal": {
+            "get": {
+                "operationId": "v1.admin.drivers.owners-for-renewal",
+                "description": "Un v\u00e9hicule y figure quand son contrat propri\u00e9taire est actif, qu'il n'a plus d'agent et qu'un\ncontrat agent s'y est termin\u00e9.\n\n**Permission :** `create-drivers` ou `edit-drivers`",
+                "summary": "Les propri\u00e9taires dont un v\u00e9hicule attend la reconduction du contrat de son ancien agent",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AdminOwnerRenewalOptionData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/drivers": {
+            "get": {
+                "operationId": "v1.admin.drivers.index",
+                "description": "Chaque ligne porte `id`, l'identifiant de l'agent, qui adresse toutes les autres routes, et\n`user_id`, celui de son compte. `stats` compte tous les agents, pas la seule page.\n\nRefus : `400 INVALID_LIST_QUERY` pour un tri ou un filtre hors liste.\n\n**Permission :** `view-drivers`",
+                "summary": "La liste des agents, pagin\u00e9e",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[search]",
+                        "in": "query",
+                        "description": "Contenu dans le nom, l'e-mail, le t\u00e9l\u00e9phone, le num\u00e9ro de permis ou l'immatriculation du v\u00e9hicule actuel.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[is_active]",
+                        "in": "query",
+                        "description": "Comptes actifs (`1`) ou d\u00e9sactiv\u00e9s (`0`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[is_available]",
+                        "in": "query",
+                        "description": "Agents disponibles (`1`) ou non (`0`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Un de `created_at`, `name`, `email`, `is_active`, `total_trips`, `vehicle_number` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-created_at`.",
+                        "schema": {
+                            "type": "string",
+                            "default": "-created_at"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Agents par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.drivers.store",
+                "description": "`contract_mode` vaut `new` (un v\u00e9hicule libre d'un propri\u00e9taire) ou `renewal` (un v\u00e9hicule\nqui attend la reconduction du contrat de son ancien agent). Le contrat na\u00eet PROVISOIRE : ni\npaiement, ni fin, ni pause tant que son d\u00e9but n'est pas confirm\u00e9\n(`POST /admin/driver-contracts/{contractId}/confirm-start`), et sa date pr\u00e9vue n'est jamais\npass\u00e9e. Les dates seules sont des jours du B\u00e9nin. Renvoie le dossier de l'agent.\n\nRefus : un refus d'affectation (`VEHICLE_ALREADY_ASSIGNED`, `OWNER_HAS_NO_FREE_VEHICLE`, `VEHICLE_AWAITS_RENEWAL`, `VEHICLE_WITHOUT_CONTRACT`, `DRIVER_ACCOUNT_DISABLED`, `DRIVER_INTERNALLY_ASSIGNED_ELSEWHERE`) est rendu en `422 DRIVER_CREATE_FAILED`, avec\nson message ; une \u00e9tape de pr\u00e9paration non faite, en `422` sur son champ.\n\n**Permission :** `create-drivers`",
+                "summary": "Cr\u00e9e un agent, son compte et son premier contrat",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateDriverData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`AdminDriverDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/drivers/{driverId}": {
+            "get": {
+                "operationId": "v1.admin.drivers.show",
+                "description": "`{driverId}` est l'identifiant de l'agent, pas celui de son compte. `active_contract` est\n`null` sans contrat en cours ; un contrat provisoire y para\u00eet avec sa date de d\u00e9but pr\u00e9vue.\n`internal_assignment` porte son affectation interne en cours, sans paiement.\n\n**Permission :** `view-drivers`",
+                "summary": "Le dossier d'un agent",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "driverId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.admin.drivers.update",
+                "description": "Avec un contrat en cours, seules ses informations changent. Sans contrat en cours,\n`owner_mode` d\u00e9cide : `none` ne modifie que les informations ; `existing` (un v\u00e9hicule libre)\nou `renewal` (une reconduction) cr\u00e9e un contrat provisoire, et ses champs deviennent requis \u2014\ndate pr\u00e9vue jamais pass\u00e9e, en jour du B\u00e9nin.\n\nRefus : un refus d'affectation (`VEHICLE_ALREADY_ASSIGNED`, `OWNER_HAS_NO_FREE_VEHICLE`, `VEHICLE_AWAITS_RENEWAL`, `VEHICLE_WITHOUT_CONTRACT`, `DRIVER_ACCOUNT_DISABLED`, `DRIVER_INTERNALLY_ASSIGNED_ELSEWHERE`) est rendu en `422 DRIVER_UPDATE_FAILED`, avec\nson message.\n\n**Permission :** `edit-drivers`",
+                "summary": "Modifie un agent ; aussi en `PATCH`, au m\u00eame corps",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "driverId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateDriverData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "patch": {
+                "operationId": "v1.admin.",
+                "description": "Avec un contrat en cours, seules ses informations changent. Sans contrat en cours,\n`owner_mode` d\u00e9cide : `none` ne modifie que les informations ; `existing` (un v\u00e9hicule libre)\nou `renewal` (une reconduction) cr\u00e9e un contrat provisoire, et ses champs deviennent requis \u2014\ndate pr\u00e9vue jamais pass\u00e9e, en jour du B\u00e9nin.\n\nRefus : un refus d'affectation (`VEHICLE_ALREADY_ASSIGNED`, `OWNER_HAS_NO_FREE_VEHICLE`, `VEHICLE_AWAITS_RENEWAL`, `VEHICLE_WITHOUT_CONTRACT`, `DRIVER_ACCOUNT_DISABLED`, `DRIVER_INTERNALLY_ASSIGNED_ELSEWHERE`) est rendu en `422 DRIVER_UPDATE_FAILED`, avec\nson message.\n\n**Permission :** `edit-drivers`",
+                "summary": "Modifie un agent ; aussi en `PATCH`, au m\u00eame corps",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "driverId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateDriverData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.drivers.destroy",
+                "description": "Refus : `409 DRIVER_NOT_DELETABLE` quand l'agent a des courses en cours.\n\n**Permission :** `delete-drivers`",
+                "summary": "Supprime un agent et son compte",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "driverId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/drivers/{driverId}/toggle-status": {
+            "post": {
+                "operationId": "v1.admin.drivers.toggle-status",
+                "description": "Refus : `409 DRIVER_ACCOUNT_IN_SERVICE` pour d\u00e9sactiver un agent en service : terminer son\ncontrat ou son affectation ferme son compte.\n\n**Permission :** `manage-driver-accounts`",
+                "summary": "Active ou d\u00e9sactive le compte d'un agent",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "driverId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ToggleDriverStatusData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MessageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/drivers/{driverId}/password": {
+            "post": {
+                "operationId": "v1.admin.drivers.update-password",
+                "description": "**Permission :** `edit-drivers`",
+                "summary": "Pose un nouveau mot de passe sur le compte d'un agent",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "driverId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateDriverPasswordData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`MessageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MessageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/driver-contracts/assignable-vehicles": {
+            "get": {
+                "operationId": "v1.admin.driver-contracts.assignable-vehicles",
+                "description": "**Permission :** `edit-contracts`",
+                "summary": "Les v\u00e9hicules vers lesquels d\u00e9placer un contrat agent",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AdminAvailableVehicleData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/driver-contracts": {
+            "get": {
+                "operationId": "v1.admin.driver-contracts.index",
+                "description": "Refus : `400 INVALID_LIST_QUERY` pour un tri hors liste.\n\n**Permission :** `view-contracts`",
+                "summary": "La liste des contrats agents, pagin\u00e9e",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Un de `created_at`, `start_date` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-created_at`.",
+                        "schema": {
+                            "type": "string",
+                            "default": "-created_at"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Contrats par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverContractPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverContractPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/driver-contracts/{contractId}": {
+            "get": {
+                "operationId": "v1.admin.driver-contracts.show",
+                "description": "Pour un contrat provisoire, `contract.is_provisional` est vrai et `contract.start_date` est la\ndate pr\u00e9vue. Les jours de pause viennent du m\u00eame calcul que l'\u00e9cran des pauses. Les dates\nseules sont des jours du B\u00e9nin.\n\n**Permission :** `view-contracts`",
+                "summary": "La fiche d'un contrat agent",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.admin.driver-contracts.update",
+                "description": "Changer de v\u00e9hicule fait suivre le contrat propri\u00e9taire. Un contrat provisoire garde une date\npr\u00e9vue jamais pass\u00e9e (`422` sur `start_date`), et son propri\u00e9taire est pr\u00e9venu du report ou\ndu changement de v\u00e9hicule.\n\nRefus : `409 DRIVER_CONTRACT_LOCKED` pour un contrat qui a des pauses ou des paiements ;\n`409 VEHICLE_WITHOUT_CONTRACT`, `409 VEHICLE_ALREADY_ASSIGNED`, `409 OWNER_HAS_NO_FREE_VEHICLE`,\n`409 VEHICLE_AWAITS_RENEWAL` pour le nouveau v\u00e9hicule ; `409 DRIVER_CONTRACT_ALREADY_STARTED`\nquand le d\u00e9but vient d'\u00eatre confirm\u00e9.\n\n**Permission :** `edit-contracts`",
+                "summary": "Modifie la date de d\u00e9but, la dur\u00e9e et, au besoin, le v\u00e9hicule d'un contrat agent",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateDriverContractData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.driver-contracts.destroy",
+                "description": "Supprimer un contrat provisoire annonce au propri\u00e9taire que l'arriv\u00e9e est annul\u00e9e.\n\nRefus : `409 DRIVER_CONTRACT_ACTIVE` pour un contrat en cours ;\n`409 DRIVER_CONTRACT_NOT_DELETABLE` pour un contrat qui a des pauses ou des paiements.\n\n**Permission :** `delete-contracts`",
+                "summary": "Supprime un contrat agent termin\u00e9 ou provisoire qui n'a pas servi",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/driver-contracts/{contractId}/end": {
+            "post": {
+                "operationId": "v1.admin.driver-contracts.end",
+                "description": "Le v\u00e9hicule est immobilis\u00e9 en attendant un nouvel agent. `end_date` est un jour du B\u00e9nin.\n\nRefus : `409 DRIVER_CONTRACT_NOT_ACTIVE` pour un contrat d\u00e9j\u00e0 termin\u00e9 ;\n`409 DRIVER_CONTRACT_NOT_STARTED` pour un contrat provisoire ;\n`422 DRIVER_CONTRACT_END_IN_FUTURE` et `422 DRIVER_CONTRACT_END_BEFORE_START` sur la date.\n\n**Permission :** `edit-contracts`",
+                "summary": "Termine un contrat agent : la date de fin, la raison, une note",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EndDriverContractData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/driver-contracts/{contractId}/confirm-start": {
+            "post": {
+                "operationId": "v1.admin.driver-contracts.confirm-start",
+                "description": "Les paiements des jours pass\u00e9s depuis cette date sont g\u00e9n\u00e9r\u00e9s. La date n'est jamais future,\njamais ant\u00e9rieure \u00e0 l'ajout de l'agent, jamais dans un mois couvert par une fiche valid\u00e9e\n(`422` sur `start_date`). Un jour du B\u00e9nin.\n\nRefus : `409 DRIVER_CONTRACT_ALREADY_STARTED` quand le d\u00e9but est d\u00e9j\u00e0 confirm\u00e9.\n\n**Permission :** `edit-contracts`",
+                "summary": "Confirme le d\u00e9but effectif d'un contrat provisoire : la date r\u00e9elle, aujourd'hui ou avant",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DriverContractStartDateData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/driver-contracts/{contractId}/postpone-start": {
+            "post": {
+                "operationId": "v1.admin.driver-contracts.postpone-start",
+                "description": "La nouvelle date n'est jamais pass\u00e9e et diff\u00e8re de l'actuelle (`422` sur `start_date`).\n\nRefus : `409 DRIVER_CONTRACT_ALREADY_STARTED` quand le d\u00e9but est d\u00e9j\u00e0 confirm\u00e9.\n\n**Permission :** `edit-contracts`",
+                "summary": "Reporte le d\u00e9but pr\u00e9vu d'un contrat provisoire, et pr\u00e9vient le propri\u00e9taire",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DriverContractStartDateData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/driver-contracts/{contractId}/reopen": {
+            "post": {
+                "operationId": "v1.admin.driver-contracts.reopen",
+                "description": "Le contrat redevient actif, le v\u00e9hicule reprend et le propri\u00e9taire est pr\u00e9venu. Aucun\npaiement n'est g\u00e9n\u00e9r\u00e9 : `days_to_generate` annonce les jours \u00e0 g\u00e9n\u00e9rer par p\u00e9riode. Les\npauses cl\u00f4tur\u00e9es ou supprim\u00e9es par la fin ne reviennent pas.\n\nRefus : `409 DRIVER_CONTRACT_NOT_ENDED`, `409 DRIVER_HAS_ACTIVE_CONTRACT`,\n`409 DRIVER_CONTRACT_VEHICLE_TAKEN`, `409 DRIVER_CONTRACT_VEHICLE_CONTRACT_CLOSED`,\n`409 DRIVER_CONTRACT_STATEMENT_VALIDATED`.\n\n**Permission :** `reopen-driver-contracts`",
+                "summary": "Annule la fin d'un contrat agent saisie par erreur",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "contractId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverContractDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverContractDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/leaves": {
+            "get": {
+                "operationId": "v1.admin.leaves.index",
+                "description": "Elle montre aussi les anciens agents, au solde de leur dernier contrat, dont l'acquisition\ns'arr\u00eate \u00e0 la date de fin. Un solde disponible n\u00e9gatif est permis : l'agent a pris d'avance\nsur son acquisition. Les compteurs portent sur tous les agents, pas la seule page.\n\nRefus : `400 INVALID_LIST_QUERY` pour un tri ou un filtre hors liste.\n\n**Permission :** `view-leaves`",
+                "summary": "La liste des soldes de pauses, un agent par ligne, pagin\u00e9e",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[search]",
+                        "in": "query",
+                        "description": "Contenu dans le nom de l'agent.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "description": "Agents sous contrat (`active`) ou anciens agents (toute autre valeur).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[contract]",
+                        "in": "query",
+                        "description": "La dur\u00e9e en mois du contrat de r\u00e9f\u00e9rence.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "filter[available]",
+                        "in": "query",
+                        "description": "Solde disponible positif (`yes`) ou nul et n\u00e9gatif (`no`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[pending]",
+                        "in": "query",
+                        "description": "Avec (`yes`) ou sans (`no`) demande en attente.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Un de `name`, `contract_months`, `total_leave_days`, `leave_days_used`, `available_leave_days`, `remaining_leave_days`, `pending_requests` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-available_leave_days`.",
+                        "schema": {
+                            "type": "string",
+                            "default": "-available_leave_days"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Agents par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverLeavePageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverLeavePageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/leaves/{driverId}": {
+            "get": {
+                "operationId": "v1.admin.leaves.show",
+                "description": "`{driverId}` est l'identifiant de l'agent, pas celui de son compte. Les dates seules sont des\njours du B\u00e9nin.\n\n**Permission :** `view-leaves`",
+                "summary": "Le dossier de pauses d'un agent : son solde et ses pauses",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "driverId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminDriverLeaveDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDriverLeaveDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/leave-requests": {
+            "get": {
+                "operationId": "v1.admin.leave-requests.index",
+                "description": "**Permission :** `view-leave-requests`",
+                "summary": "La file des demandes de pause en attente, la plus r\u00e9cente en t\u00eate",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AdminLeaveRequestData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/leave-requests/{id}/approve": {
+            "post": {
+                "operationId": "v1.admin.leave-requests.approve",
+                "description": "Si la pause commence aujourd'hui ou avant, le v\u00e9hicule est mis en pause et l'agent n'est plus\ndisponible. L'agent et le propri\u00e9taire sont pr\u00e9venus.\n\nRefus : `409 LEAVE_NO_ACTIVE_CONTRACT`, `409 LEAVE_ALREADY_ONGOING`.\n\n**Permission :** `approve-leave-requests`",
+                "summary": "Approuve une demande : elle devient une pause en cours",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`LeaveRequestData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeaveRequestData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/leave-requests/{id}/reject": {
+            "post": {
+                "operationId": "v1.admin.leave-requests.reject",
+                "description": "Refus : `409 LEAVE_NOT_PENDING` pour une demande qui n'est plus en attente.\n\n**Permission :** `reject-leave-requests`",
+                "summary": "Refuse une demande, avec un motif ; l'agent est pr\u00e9venu",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RejectLeaveData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`LeaveRequestData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeaveRequestData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/drivers/{driverId}/leaves/ongoing": {
+            "post": {
+                "operationId": "v1.admin.leaves.store-ongoing",
+                "description": "Si elle commence aujourd'hui ou avant, le v\u00e9hicule est mis en pause et l'agent n'est plus\ndisponible. `start_date` est un jour du B\u00e9nin.\n\nRefus : `409 LEAVE_NO_ACTIVE_CONTRACT`, `409 LEAVE_CONTRACT_NOT_STARTED` (contrat provisoire),\n`409 LEAVE_ALREADY_ONGOING`.\n\n**Permission :** `create-leaves`",
+                "summary": "Pose une pause en cours pour un agent, sans demande de sa part",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "driverId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LeavePeriodData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`LeaveRequestData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeaveRequestData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/drivers/{driverId}/leaves/historical": {
+            "post": {
+                "operationId": "v1.admin.leaves.store-historical",
+                "description": "Refus : `409 LEAVE_NO_ACTIVE_CONTRACT`, `409 LEAVE_CONTRACT_NOT_STARTED` (contrat provisoire) ;\n`422 LEAVE_BEFORE_CONTRACT_START`, `422 LEAVE_NOT_ENTIRELY_PAST` sur les dates.\n\n**Permission :** `create-historical-leaves`",
+                "summary": "Saisit une pause pass\u00e9e, enti\u00e8rement termin\u00e9e avant aujourd'hui",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "driverId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LeavePeriodData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`LeaveRequestData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeaveRequestData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/leaves/{id}/end": {
+            "patch": {
+                "operationId": "v1.admin.leaves.end",
+                "description": "Les jours ouvr\u00e9s r\u00e9ellement pris sont recompt\u00e9s, la pause du v\u00e9hicule se cl\u00f4t, et l'agent\nredevient disponible si aucune autre pause commenc\u00e9e ne le retient.\n\nRefus : `409 LEAVE_NOT_ONGOING` ; `422 LEAVE_END_IN_FUTURE`, `422 LEAVE_END_BEFORE_START` sur la date.\n\n**Permission :** `edit-leaves`",
+                "summary": "Cl\u00f4ture une pause en cours \u00e0 sa date de fin r\u00e9elle, un jour du B\u00e9nin",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/EndLeaveData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`LeaveRequestData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeaveRequestData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/leaves/{id}/historical": {
+            "patch": {
+                "operationId": "v1.admin.leaves.update-historical",
+                "description": "Seule une pause termin\u00e9e d'origine administrative se corrige : une pause issue d'une demande\nd'agent a \u00e9t\u00e9 v\u00e9cue.\n\nRefus : `409 LEAVE_NOT_HISTORICAL` ; `422 LEAVE_NOT_ENTIRELY_PAST` sur les dates.\n\n**Permission :** `edit-leaves`",
+                "summary": "Corrige une pause termin\u00e9e",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LeavePeriodData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`LeaveRequestData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeaveRequestData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/leaves/{id}/ongoing": {
+            "patch": {
+                "operationId": "v1.admin.leaves.update-ongoing",
+                "description": "Refus : `409 LEAVE_NOT_ONGOING`.\n\n**Permission :** `edit-leaves`",
+                "summary": "Corrige le d\u00e9but ou la dur\u00e9e d'une pause en cours ; la pause du v\u00e9hicule suit",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LeavePeriodData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`LeaveRequestData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeaveRequestData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/leaves/{id}": {
+            "delete": {
+                "operationId": "v1.admin.leaves.destroy",
+                "description": "Une pause en cours se supprime toujours : la pause du v\u00e9hicule est annul\u00e9e, l'agent redevient\ndisponible, et une demande d'agent dispara\u00eet avec elle. Une pause termin\u00e9e ne se supprime que\nsi elle est d'origine administrative.\n\nRefus : `409 LEAVE_NOT_DELETABLE`.\n\n**Permission :** `delete-leaves`",
+                "summary": "Supprime une pause",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/driver/leaves": {
+            "get": {
+                "operationId": "v1.driver.leaves.index",
+                "description": "`can_request` dit si une demande est possible : sous contrat commenc\u00e9, sans demande en\nattente ni pause en cours. Les dates seules sont des jours du B\u00e9nin.\n\nRefus : `409 DRIVER_PROFILE_MISSING` quand le compte n'a pas de fiche agent.",
+                "summary": "Mes pauses : le solde, les demandes en attente, la pause en cours, l'historique et les refus",
+                "tags": [
+                    "Workforce \u2014 Agent"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`DriverLeavesData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/DriverLeavesData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.driver.leaves.store",
+                "description": "Refus : `409 DRIVER_PROFILE_MISSING`, `409 LEAVE_NO_ACTIVE_CONTRACT`,\n`409 LEAVE_CONTRACT_NOT_STARTED`, `409 LEAVE_BEFORE_CONTRACT_START`, `409 LEAVE_ALREADY_PENDING`.",
+                "summary": "Demande une pause, au moins un jour \u00e0 l'avance (jour du B\u00e9nin) ; les administrateurs sont pr\u00e9venus",
+                "tags": [
+                    "Workforce \u2014 Agent"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RequestLeaveData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`LeaveRequestData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LeaveRequestData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
         }
     },
     "components": {
@@ -6469,7 +7783,12 @@
                         "type": "string"
                     },
                     "vehicle_type": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "moto",
+                            "tricycle",
+                            "car"
+                        ]
                     },
                     "owner_id": {
                         "type": [
@@ -7196,7 +8515,11 @@
                         "type": "boolean"
                     },
                     "status": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "recorded",
+                            "cancelled"
+                        ]
                     },
                     "cancellation_reason": {
                         "type": [
@@ -7247,6 +8570,112 @@
                 ],
                 "title": "AdminDisbursementsData"
             },
+            "AdminDriverActiveContractData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_color": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "owner_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "owner_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "owner_phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "months_elapsed": {
+                        "type": "integer"
+                    },
+                    "editable": {
+                        "type": "boolean"
+                    },
+                    "is_provisional": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_id",
+                    "vehicle_number",
+                    "contract_months",
+                    "start_date",
+                    "months_elapsed",
+                    "editable",
+                    "is_provisional"
+                ],
+                "title": "AdminDriverActiveContractData"
+            },
+            "AdminDriverBookingStatsData": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "completed": {
+                        "type": "integer"
+                    },
+                    "cancelled": {
+                        "type": "integer"
+                    },
+                    "confirmed": {
+                        "type": "integer"
+                    },
+                    "in_progress": {
+                        "type": "integer"
+                    },
+                    "total_minutes": {
+                        "type": "integer"
+                    },
+                    "average_rating": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "total",
+                    "completed",
+                    "cancelled",
+                    "confirmed",
+                    "in_progress",
+                    "total_minutes",
+                    "average_rating"
+                ],
+                "title": "AdminDriverBookingStatsData"
+            },
             "AdminDriverCommissionSituationData": {
                 "type": "object",
                 "properties": {
@@ -7274,6 +8703,237 @@
                     "driver_earning"
                 ],
                 "title": "AdminDriverCommissionSituationData"
+            },
+            "AdminDriverCommissionStatsData": {
+                "type": "object",
+                "properties": {
+                    "driver_earning": {
+                        "type": "number"
+                    },
+                    "unpaid_revenue": {
+                        "type": "number"
+                    },
+                    "paid_revenue": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "driver_earning",
+                    "unpaid_revenue",
+                    "paid_revenue"
+                ],
+                "title": "AdminDriverCommissionStatsData"
+            },
+            "AdminDriverContractDetailData": {
+                "type": "object",
+                "properties": {
+                    "contract": {
+                        "$ref": "#/components/schemas/AdminDriverContractListItemData"
+                    },
+                    "payments_count": {
+                        "type": "integer"
+                    },
+                    "total_paid": {
+                        "type": "number"
+                    },
+                    "payments_by_month": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminVehicleContractMonthData"
+                        }
+                    },
+                    "pauses": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/VehiclePauseData"
+                        }
+                    },
+                    "vehicle_color": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "owner": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleContractPartyData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "vehicle_contract_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_contract_status": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_contract_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "vehicle_contract_notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_reopenable": {
+                        "type": "boolean"
+                    },
+                    "days_to_generate": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "contract",
+                    "payments_count",
+                    "total_paid",
+                    "payments_by_month",
+                    "pauses",
+                    "is_reopenable",
+                    "days_to_generate"
+                ],
+                "title": "AdminDriverContractDetailData"
+            },
+            "AdminDriverContractListItemData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "driver": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleContractPartyData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "driver_is_active": {
+                        "type": "boolean"
+                    },
+                    "vehicle": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminVehicleContractVehicleData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_provisional": {
+                        "type": "boolean"
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "months_elapsed": {
+                        "type": "integer"
+                    },
+                    "accrued_leave_days": {
+                        "type": "integer"
+                    },
+                    "used_leave_days": {
+                        "type": "integer"
+                    },
+                    "available_leave_days": {
+                        "type": "integer"
+                    },
+                    "remaining_leave_days": {
+                        "type": "integer"
+                    },
+                    "end_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "end_reason_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "end_notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_editable": {
+                        "type": "boolean"
+                    },
+                    "is_deletable": {
+                        "type": "boolean"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "driver_is_active",
+                    "is_provisional",
+                    "contract_months",
+                    "months_elapsed",
+                    "accrued_leave_days",
+                    "used_leave_days",
+                    "available_leave_days",
+                    "remaining_leave_days",
+                    "is_editable",
+                    "is_deletable",
+                    "created_at"
+                ],
+                "title": "AdminDriverContractListItemData"
+            },
+            "AdminDriverContractPageData": {
+                "type": "object",
+                "properties": {
+                    "contracts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminDriverContractListItemData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    }
+                },
+                "required": [
+                    "contracts",
+                    "pagination"
+                ],
+                "title": "AdminDriverContractPageData"
             },
             "AdminDriverContractSituationData": {
                 "type": "object",
@@ -7327,6 +8987,437 @@
                 ],
                 "title": "AdminDriverContractSituationData"
             },
+            "AdminDriverDetailData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "adresse": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "is_available": {
+                        "type": "boolean"
+                    },
+                    "agent_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "agent_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "license_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "created_at": {
+                        "type": "string"
+                    },
+                    "booking_stats": {
+                        "$ref": "#/components/schemas/AdminDriverBookingStatsData"
+                    },
+                    "commission_stats": {
+                        "$ref": "#/components/schemas/AdminDriverCommissionStatsData"
+                    },
+                    "subscription_revenue": {
+                        "$ref": "#/components/schemas/AdminDriverSubscriptionRevenueData"
+                    },
+                    "active_contract": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminDriverActiveContractData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "recent_bookings": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminDriverRecentBookingData"
+                        }
+                    },
+                    "situation": {
+                        "$ref": "#/components/schemas/AdminDriverSituationData"
+                    },
+                    "internal_assignment": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminInternalAssignmentData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "user_id",
+                    "is_active",
+                    "is_available",
+                    "created_at",
+                    "booking_stats",
+                    "commission_stats",
+                    "subscription_revenue",
+                    "recent_bookings",
+                    "situation"
+                ],
+                "title": "AdminDriverDetailData"
+            },
+            "AdminDriverLeaveDetailData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "has_active_contract": {
+                        "type": "boolean"
+                    },
+                    "contract_start": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "leave_days_per_month": {
+                        "type": "integer"
+                    },
+                    "total_leave_days": {
+                        "type": "integer"
+                    },
+                    "leave_days_used": {
+                        "type": "integer"
+                    },
+                    "available_leave_days": {
+                        "type": "integer"
+                    },
+                    "remaining_leave_days": {
+                        "type": "integer"
+                    },
+                    "pending": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LeaveRequestData"
+                        }
+                    },
+                    "ongoing": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/LeaveRequestData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "history": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LeaveRequestData"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "user_id",
+                    "has_active_contract",
+                    "leave_days_per_month",
+                    "total_leave_days",
+                    "leave_days_used",
+                    "available_leave_days",
+                    "remaining_leave_days",
+                    "pending",
+                    "history"
+                ],
+                "title": "AdminDriverLeaveDetailData"
+            },
+            "AdminDriverLeavePageData": {
+                "type": "object",
+                "properties": {
+                    "drivers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminDriverLeaveSummaryData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    },
+                    "contract_months_options": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "pending_requests_total": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "drivers",
+                    "pagination",
+                    "contract_months_options",
+                    "pending_requests_total"
+                ],
+                "title": "AdminDriverLeavePageData"
+            },
+            "AdminDriverLeaveSummaryData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "has_active_contract": {
+                        "type": "boolean"
+                    },
+                    "contract_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "leave_days_per_month": {
+                        "type": "integer"
+                    },
+                    "total_leave_days": {
+                        "type": "integer"
+                    },
+                    "leave_days_used": {
+                        "type": "integer"
+                    },
+                    "available_leave_days": {
+                        "type": "integer"
+                    },
+                    "remaining_leave_days": {
+                        "type": "integer"
+                    },
+                    "is_on_leave": {
+                        "type": "boolean"
+                    },
+                    "ongoing_since": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "pending_requests": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "user_id",
+                    "has_active_contract",
+                    "leave_days_per_month",
+                    "total_leave_days",
+                    "leave_days_used",
+                    "available_leave_days",
+                    "remaining_leave_days",
+                    "is_on_leave",
+                    "pending_requests"
+                ],
+                "title": "AdminDriverLeaveSummaryData"
+            },
+            "AdminDriverListItemData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "license_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "is_available": {
+                        "type": "boolean"
+                    },
+                    "vehicle_number": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "total_trips": {
+                        "type": "integer"
+                    },
+                    "created_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "user_id",
+                    "is_active",
+                    "is_available",
+                    "total_trips",
+                    "created_at"
+                ],
+                "title": "AdminDriverListItemData"
+            },
+            "AdminDriverPageData": {
+                "type": "object",
+                "properties": {
+                    "drivers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminDriverListItemData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    },
+                    "stats": {
+                        "$ref": "#/components/schemas/AdminDriverStatsData"
+                    }
+                },
+                "required": [
+                    "drivers",
+                    "pagination",
+                    "stats"
+                ],
+                "title": "AdminDriverPageData"
+            },
+            "AdminDriverRecentBookingData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "from_location": {
+                        "type": "string"
+                    },
+                    "to_location": {
+                        "type": "string"
+                    },
+                    "pickup_at": {
+                        "type": "string",
+                        "description": "Heure murale du B\u00e9nin (UTC+1), en ISO 8601 sans d\u00e9calage (`2026-10-05T08:00:00`) : ce n'est pas un instant. Lue en UTC, elle glisserait d'une heure."
+                    },
+                    "driver_earning": {
+                        "type": "number"
+                    },
+                    "commission": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "from_location",
+                    "to_location",
+                    "pickup_at",
+                    "driver_earning",
+                    "commission"
+                ],
+                "title": "AdminDriverRecentBookingData"
+            },
             "AdminDriverSituationData": {
                 "type": "object",
                 "properties": {
@@ -7352,6 +9443,93 @@
                     "subscriptions"
                 ],
                 "title": "AdminDriverSituationData"
+            },
+            "AdminDriverStatsData": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "active": {
+                        "type": "integer"
+                    },
+                    "inactive": {
+                        "type": "integer"
+                    },
+                    "available": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "total",
+                    "active",
+                    "inactive",
+                    "available"
+                ],
+                "title": "AdminDriverStatsData"
+            },
+            "AdminDriverSubscriptionRevenueData": {
+                "type": "object",
+                "properties": {
+                    "total_due": {
+                        "type": "number"
+                    },
+                    "total_paid": {
+                        "type": "number"
+                    },
+                    "balance_due": {
+                        "type": "number"
+                    },
+                    "unallocated_paid": {
+                        "type": "number"
+                    },
+                    "subscriptions": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminDriverSubscriptionRevenueItemData"
+                        }
+                    }
+                },
+                "required": [
+                    "total_due",
+                    "total_paid",
+                    "balance_due",
+                    "unallocated_paid",
+                    "subscriptions"
+                ],
+                "title": "AdminDriverSubscriptionRevenueData"
+            },
+            "AdminDriverSubscriptionRevenueItemData": {
+                "type": "object",
+                "properties": {
+                    "subscription_id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "bookings_count": {
+                        "type": "integer"
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "paid": {
+                        "type": "number"
+                    },
+                    "balance_due": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "subscription_id",
+                    "booking_number",
+                    "bookings_count",
+                    "amount",
+                    "paid",
+                    "balance_due"
+                ],
+                "title": "AdminDriverSubscriptionRevenueItemData"
             },
             "AdminDriverSubscriptionSituationData": {
                 "type": "object",
@@ -7392,7 +9570,11 @@
                         "type": "string"
                     },
                     "status": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "missing",
+                            "submitted"
+                        ]
                     },
                     "url": {
                         "type": "string"
@@ -7440,6 +9622,11 @@
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "school",
+                            "work",
+                            null
                         ]
                     },
                     "school_name": {
@@ -7482,6 +9669,12 @@
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "cni",
+                            "passport",
+                            "other",
+                            null
                         ]
                     },
                     "id_document_other": {
@@ -7579,6 +9772,54 @@
                     "start_date"
                 ],
                 "title": "AdminInternalAssignmentData"
+            },
+            "AdminLeaveRequestData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "driver_id": {
+                        "type": "string"
+                    },
+                    "driver_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "requested_days": {
+                        "type": "integer"
+                    },
+                    "expected_end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "available_leave_days": {
+                        "type": "integer"
+                    },
+                    "has_active_contract": {
+                        "type": "boolean"
+                    },
+                    "requested_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "driver_id",
+                    "start_date",
+                    "requested_days",
+                    "available_leave_days",
+                    "has_active_contract",
+                    "requested_at"
+                ],
+                "title": "AdminLeaveRequestData"
             },
             "AdminOwnerDetailData": {
                 "type": "object",
@@ -7948,10 +10189,24 @@
                         "type": "string"
                     },
                     "vehicle_type": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "moto",
+                            "tricycle",
+                            "car"
+                        ]
                     },
                     "state": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "paused",
+                            "immobilized",
+                            "pending",
+                            "completed",
+                            "no_contract",
+                            "inactive"
+                        ]
                     },
                     "pause_since": {
                         "type": [
@@ -8048,6 +10303,37 @@
                 ],
                 "title": "AdminOwnerListItemData"
             },
+            "AdminOwnerOptionData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminOwnerVehicleOptionData"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicles"
+                ],
+                "title": "AdminOwnerOptionData"
+            },
             "AdminOwnerPageData": {
                 "type": "object",
                 "properties": {
@@ -8070,6 +10356,85 @@
                     "stats"
                 ],
                 "title": "AdminOwnerPageData"
+            },
+            "AdminOwnerRenewalOptionData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicles": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminOwnerRenewalVehicleOptionData"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicles"
+                ],
+                "title": "AdminOwnerRenewalOptionData"
+            },
+            "AdminOwnerRenewalVehicleOptionData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "color": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "total_months": {
+                        "type": "integer"
+                    },
+                    "months_used": {
+                        "type": "integer"
+                    },
+                    "remaining_months": {
+                        "type": "integer"
+                    },
+                    "suggested_start_date": {
+                        "type": "string"
+                    },
+                    "vehicle_contract_id": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number",
+                    "total_months",
+                    "months_used",
+                    "remaining_months",
+                    "suggested_start_date",
+                    "vehicle_contract_id"
+                ],
+                "title": "AdminOwnerRenewalVehicleOptionData"
             },
             "AdminOwnerStatsData": {
                 "type": "object",
@@ -8177,7 +10542,12 @@
                         "type": "string"
                     },
                     "vehicle_type": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "moto",
+                            "tricycle",
+                            "car"
+                        ]
                     },
                     "notes": {
                         "type": [
@@ -8217,6 +10587,46 @@
                 ],
                 "title": "AdminOwnerVehicleData"
             },
+            "AdminOwnerVehicleOptionData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "vehicle_type": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "color": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "contract_start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number"
+                ],
+                "title": "AdminOwnerVehicleOptionData"
+            },
             "AdminPaymentData": {
                 "type": "object",
                 "properties": {
@@ -8252,7 +10662,14 @@
                         "type": "string"
                     },
                     "payment_method": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "cash",
+                            "bank_transfer",
+                            "check",
+                            "mobile_money",
+                            "other"
+                        ]
                     },
                     "status": {
                         "type": "string"
@@ -9667,7 +12084,12 @@
                         "type": "string"
                     },
                     "vehicle_type": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "moto",
+                            "tricycle",
+                            "car"
+                        ]
                     },
                     "is_active": {
                         "type": "boolean"
@@ -9739,7 +12161,12 @@
                         "type": "string"
                     },
                     "vehicle_type": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "moto",
+                            "tricycle",
+                            "car"
+                        ]
                     },
                     "notes": {
                         "type": [
@@ -9890,7 +12317,12 @@
                         "type": "string"
                     },
                     "vehicle_type": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "moto",
+                            "tricycle",
+                            "car"
+                        ]
                     },
                     "notes": {
                         "type": [
@@ -10214,7 +12646,11 @@
                         "type": "string"
                     },
                     "status": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "confirmed",
+                            "in_progress"
+                        ]
                     },
                     "trip_type": {
                         "type": "string"
@@ -10460,7 +12896,11 @@
                         "type": "string"
                     },
                     "status": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "completed",
+                            "cancelled"
+                        ]
                     },
                     "from_location": {
                         "type": "string"
@@ -10896,6 +13336,122 @@
                 ],
                 "title": "CreateAdminBookingData"
             },
+            "CreateDriverData": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "password": {
+                        "type": "string"
+                    },
+                    "adresse": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "license_number": {
+                        "type": "string"
+                    },
+                    "agent_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "agent_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract_mode": {
+                        "type": "string",
+                        "enum": [
+                            "new",
+                            "renewal"
+                        ]
+                    },
+                    "owner_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "contract_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renewal_agent_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renewal_agent_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renewal_owner_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renewal_vehicle_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renewal_contract_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "renewal_start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "phone",
+                    "password",
+                    "license_number",
+                    "contract_mode"
+                ],
+                "title": "CreateDriverData"
+            },
             "CreateOwnerData": {
                 "type": "object",
                 "properties": {
@@ -10951,13 +13507,25 @@
                         "type": "string"
                     },
                     "payment_type": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "commission",
+                            "contract",
+                            "subscription_revenue"
+                        ]
                     },
                     "amount": {
                         "type": "number"
                     },
                     "payment_method": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "cash",
+                            "bank_transfer",
+                            "check",
+                            "mobile_money",
+                            "other"
+                        ]
                     },
                     "payment_date": {
                         "type": "string"
@@ -11267,6 +13835,18 @@
                 ],
                 "title": "DisbursementSummaryData"
             },
+            "DriverContractStartDateData": {
+                "type": "object",
+                "properties": {
+                    "start_date": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "start_date"
+                ],
+                "title": "DriverContractStartDateData"
+            },
             "DriverDashboardData": {
                 "type": "object",
                 "properties": {
@@ -11380,6 +13960,79 @@
                 ],
                 "title": "DriverFinanceData"
             },
+            "DriverLeavesData": {
+                "type": "object",
+                "properties": {
+                    "leave_days_per_month": {
+                        "type": "integer"
+                    },
+                    "total_leave_days": {
+                        "type": "integer"
+                    },
+                    "leave_days_used": {
+                        "type": "integer"
+                    },
+                    "available_leave_days": {
+                        "type": "integer"
+                    },
+                    "remaining_leave_days": {
+                        "type": "integer"
+                    },
+                    "pending": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LeaveRequestData"
+                        }
+                    },
+                    "ongoing": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/LeaveRequestData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "history": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LeaveRequestData"
+                        }
+                    },
+                    "rejected": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/LeaveRequestData"
+                        }
+                    },
+                    "can_request": {
+                        "type": "boolean"
+                    },
+                    "contract_started": {
+                        "type": "boolean"
+                    },
+                    "contract_start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "leave_days_per_month",
+                    "total_leave_days",
+                    "leave_days_used",
+                    "available_leave_days",
+                    "remaining_leave_days",
+                    "pending",
+                    "history",
+                    "rejected",
+                    "can_request",
+                    "contract_started"
+                ],
+                "title": "DriverLeavesData"
+            },
             "DriverPaymentHistoryData": {
                 "type": "object",
                 "properties": {
@@ -11387,7 +14040,11 @@
                         "type": "string"
                     },
                     "payment_type": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "commission",
+                            "subscription_revenue"
+                        ]
                     },
                     "amount": {
                         "type": "number"
@@ -11532,6 +14189,34 @@
                 ],
                 "title": "EarningsBucketData"
             },
+            "EndDriverContractData": {
+                "type": "object",
+                "properties": {
+                    "end_date": {
+                        "type": "string"
+                    },
+                    "end_reason": {
+                        "type": "string",
+                        "enum": [
+                            "demission",
+                            "abandon",
+                            "fin_contrat",
+                            "autre"
+                        ]
+                    },
+                    "end_notes": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "end_date",
+                    "end_reason"
+                ],
+                "title": "EndDriverContractData"
+            },
             "EndInternalAssignmentData": {
                 "type": "object",
                 "properties": {
@@ -11543,6 +14228,18 @@
                     "end_date"
                 ],
                 "title": "EndInternalAssignmentData"
+            },
+            "EndLeaveData": {
+                "type": "object",
+                "properties": {
+                    "end_date": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "end_date"
+                ],
+                "title": "EndLeaveData"
             },
             "EnrollmentPersonData": {
                 "type": "object",
@@ -11665,6 +14362,82 @@
                     "id"
                 ],
                 "title": "InternalAssignmentCandidateData"
+            },
+            "LeavePeriodData": {
+                "type": "object",
+                "properties": {
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "requested_days": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "start_date",
+                    "requested_days"
+                ],
+                "title": "LeavePeriodData"
+            },
+            "LeaveRequestData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "requested_days": {
+                        "type": "integer"
+                    },
+                    "effective_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "expected_end_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "is_overdue": {
+                        "type": "boolean"
+                    },
+                    "is_historical": {
+                        "type": "boolean"
+                    },
+                    "rejection_reason": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "requested_at": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "status",
+                    "start_date",
+                    "requested_days",
+                    "is_overdue",
+                    "is_historical",
+                    "requested_at"
+                ],
+                "title": "LeaveRequestData"
             },
             "LoginData": {
                 "type": "object",
@@ -11823,6 +14596,12 @@
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "ready",
+                            "preparing",
+                            "expired",
+                            null
                         ]
                     },
                     "downloads_left": {
@@ -11874,7 +14653,13 @@
                         "type": "string"
                     },
                     "type": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "info",
+                            "success",
+                            "warning",
+                            "error"
+                        ]
                     },
                     "is_read": {
                         "type": "boolean"
@@ -12184,7 +14969,12 @@
                         "type": "string"
                     },
                     "granularity": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "day",
+                            "week",
+                            "month"
+                        ]
                     },
                     "statements_visible": {
                         "type": "boolean"
@@ -12350,7 +15140,11 @@
                         "type": "number"
                     },
                     "status": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "completed",
+                            "pending"
+                        ]
                     }
                 },
                 "required": [
@@ -12455,7 +15249,12 @@
                         "type": "boolean"
                     },
                     "pdf_state": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "ready",
+                            "preparing",
+                            "expired"
+                        ]
                     },
                     "downloads_left": {
                         "type": "integer"
@@ -12710,7 +15509,16 @@
                         "type": "string"
                     },
                     "class": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "out_of_contract",
+                            "weekend",
+                            "agent_pause",
+                            "immobilized",
+                            "paid",
+                            "cancelled",
+                            "to_generate"
+                        ]
                     },
                     "payment_id": {
                         "type": [
@@ -12991,6 +15799,18 @@
                 ],
                 "title": "PurgedData"
             },
+            "RejectLeaveData": {
+                "type": "object",
+                "properties": {
+                    "rejection_reason": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "rejection_reason"
+                ],
+                "title": "RejectLeaveData"
+            },
             "RemunerationStatementDetailData": {
                 "type": "object",
                 "properties": {
@@ -13100,10 +15920,19 @@
                         ]
                     },
                     "delivery": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "email",
+                            "none"
+                        ]
                     },
                     "pdf_state": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "ready",
+                            "preparing",
+                            "expired"
+                        ]
                     },
                     "owner_download_count": {
                         "type": "integer"
@@ -13191,6 +16020,22 @@
                 ],
                 "title": "RemunerationStatementSiblingData"
             },
+            "RequestLeaveData": {
+                "type": "object",
+                "properties": {
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "requested_days": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "start_date",
+                    "requested_days"
+                ],
+                "title": "RequestLeaveData"
+            },
             "ResetPasswordData": {
                 "type": "object",
                 "properties": {
@@ -13219,7 +16064,12 @@
                         "type": "string"
                     },
                     "vehicle_type": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "moto",
+                            "tricycle",
+                            "car"
+                        ]
                     },
                     "notes": {
                         "type": [
@@ -13470,7 +16320,11 @@
                         "type": "string"
                     },
                     "kind": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "school",
+                            "work"
+                        ]
                     },
                     "school_name": {
                         "type": [
@@ -13518,6 +16372,12 @@
                         "type": [
                             "string",
                             "null"
+                        ],
+                        "enum": [
+                            "cni",
+                            "passport",
+                            "other",
+                            null
                         ]
                     },
                     "id_document_other": {
@@ -13553,6 +16413,18 @@
                     }
                 },
                 "title": "TerminateSubscriptionData"
+            },
+            "ToggleDriverStatusData": {
+                "type": "object",
+                "properties": {
+                    "is_active": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "is_active"
+                ],
+                "title": "ToggleDriverStatusData"
             },
             "TransferSubscriptionData": {
                 "type": "object",
@@ -13667,6 +16539,158 @@
                 ],
                 "title": "UpdateAdminUserPasswordData"
             },
+            "UpdateDriverContractData": {
+                "type": "object",
+                "properties": {
+                    "start_date": {
+                        "type": "string"
+                    },
+                    "contract_months": {
+                        "type": "integer"
+                    },
+                    "vehicle_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "start_date",
+                    "contract_months"
+                ],
+                "title": "UpdateDriverContractData"
+            },
+            "UpdateDriverData": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "email": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "phone": {
+                        "type": "string"
+                    },
+                    "adresse": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "license_number": {
+                        "type": "string"
+                    },
+                    "agent_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "agent_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "owner_mode": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "existing",
+                            "renewal"
+                        ]
+                    },
+                    "owner_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "vehicle_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "existing_contract_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "existing_start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renewal_agent_code": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renewal_agent_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renewal_owner_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renewal_vehicle_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "renewal_contract_months": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "renewal_start_date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "phone",
+                    "license_number",
+                    "owner_mode"
+                ],
+                "title": "UpdateDriverData"
+            },
+            "UpdateDriverPasswordData": {
+                "type": "object",
+                "properties": {
+                    "password": {
+                        "type": "string"
+                    },
+                    "password_confirmation": {
+                        "type": "string",
+                        "description": "Recopie de `password`, \u00e0 l'identique."
+                    }
+                },
+                "required": [
+                    "password",
+                    "password_confirmation"
+                ],
+                "title": "UpdateDriverPasswordData"
+            },
             "UpdateInvestedAmountData": {
                 "type": "object",
                 "properties": {
@@ -13756,7 +16780,14 @@
                         "type": "number"
                     },
                     "payment_method": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "cash",
+                            "bank_transfer",
+                            "check",
+                            "mobile_money",
+                            "other"
+                        ]
                     },
                     "payment_date": {
                         "type": "string"

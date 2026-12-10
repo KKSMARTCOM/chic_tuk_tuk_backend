@@ -43,6 +43,11 @@ class ApiDocsSchemaTest extends TestCase
         '/admin/settings/vehicle-contracts', '/admin/settings/preparation-steps', '/owner/vehicles',
     ];
 
+    /** Les chemins de Workforce ; la génération des paiements d'un contrat agent, à Finance, est écartée par `workforceOperations()`. */
+    private const WORKFORCE_PREFIXES = [
+        '/admin/drivers', '/admin/driver-contracts', '/admin/leaves', '/admin/leave-requests', '/driver/leaves',
+    ];
+
     /** Les six routes de Notification qui répondent 204. */
     private const NOTIFICATION_NO_CONTENT = [
         ['patch', '/notifications/{id}/read'], ['patch', '/notifications/{id}/unread'], ['delete', '/notifications/{id}'],
@@ -690,6 +695,130 @@ class ApiDocsSchemaTest extends TestCase
         }
     }
 
+    public function test_chaque_route_de_workforce_est_documentee(): void
+    {
+        $operations = $this->workforceOperations($this->openApiDocument());
+
+        $this->assertCount(32, $operations, implode(', ', array_keys($operations)));
+        foreach ($operations as $name => $operation) {
+            $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
+            $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");
+        }
+    }
+
+    /**
+     * Chaque réponse JSON documentée de Workforce porte les clés de la réponse réelle, figée
+     * dans les instantanés de `WorkforceResponseShapeTest`.
+     */
+    public function test_le_schema_documente_de_chaque_reponse_de_workforce_a_les_cles_servies(): void
+    {
+        $driver = '/admin/drivers/{driverId}';
+        $contract = '/admin/driver-contracts/{contractId}';
+
+        $this->assertDocumentedKeysMatchSnapshots('workforce-responses', [
+            'drivers-index' => ['get', '/admin/drivers'], 'drivers-store' => ['post', '/admin/drivers'],
+            'drivers-owners-for-new-contract' => ['get', '/admin/drivers/owners-for-new-contract'],
+            'drivers-show-effective' => ['get', $driver], 'drivers-show-provisional' => ['get', $driver],
+            'drivers-show-former' => ['get', $driver],
+            'drivers-update-put' => ['put', $driver], 'drivers-update-patch' => ['patch', $driver],
+            'drivers-toggle-status' => ['post', "{$driver}/toggle-status"], 'drivers-password' => ['post', "{$driver}/password"],
+            'contracts-index' => ['get', '/admin/driver-contracts'],
+            'contracts-assignable-vehicles' => ['get', '/admin/driver-contracts/assignable-vehicles'],
+            'contracts-show-effective' => ['get', $contract], 'contracts-show-provisional' => ['get', $contract],
+            'contracts-update' => ['put', $contract], 'contracts-end' => ['post', "{$contract}/end"],
+            'contracts-confirm-start' => ['post', "{$contract}/confirm-start"],
+            'contracts-postpone-start' => ['post', "{$contract}/postpone-start"],
+            'contracts-reopen' => ['post', "{$contract}/reopen"],
+            'leaves-index' => ['get', '/admin/leaves'], 'leaves-show' => ['get', '/admin/leaves/{driverId}'],
+            'leaves-requests' => ['get', '/admin/leave-requests'],
+            'leaves-approve' => ['post', '/admin/leave-requests/{id}/approve'],
+            'leaves-reject' => ['post', '/admin/leave-requests/{id}/reject'],
+            'leaves-store-ongoing' => ['post', "{$driver}/leaves/ongoing"],
+            'leaves-store-historical' => ['post', "{$driver}/leaves/historical"],
+            'leaves-end' => ['patch', '/admin/leaves/{id}/end'],
+            'leaves-update-historical' => ['patch', '/admin/leaves/{id}/historical'],
+            'leaves-update-ongoing' => ['patch', '/admin/leaves/{id}/ongoing'],
+            'driver-leaves-index' => ['get', '/driver/leaves'], 'driver-leaves-store' => ['post', '/driver/leaves'],
+        ]);
+    }
+
+    /** L'instantané des propriétaires à reconduire est une liste vide : le schéma de ses éléments est vérifié ici. */
+    public function test_les_proprietaires_a_reconduire_sont_documentes_en_liste(): void
+    {
+        $doc = $this->openApiDocument();
+        $schema = $doc['paths']['/admin/drivers/owners-for-renewal']['get']['responses']['200']['content']['application/json']['schema'] ?? [];
+
+        $this->assertSame('array', $schema['type'] ?? null);
+        $this->assertSame('#/components/schemas/AdminOwnerRenewalOptionData', $schema['items']['$ref'] ?? null);
+    }
+
+    public function test_la_modification_d_un_agent_existe_en_put_et_en_patch(): void
+    {
+        $path = $this->openApiDocument()['paths']['/admin/drivers/{driverId}'] ?? [];
+
+        $this->assertArrayHasKey('put', $path);
+        $this->assertArrayHasKey('patch', $path);
+        $this->assertNotNull($path['put']['requestBody'] ?? null);
+        $this->assertSame($path['put']['requestBody'], $path['patch']['requestBody'] ?? null);
+    }
+
+    public function test_le_choix_sans_contrat_est_documente(): void
+    {
+        $doc = $this->openApiDocument();
+        $schema = $doc['paths']['/admin/drivers/{driverId}']['put']['requestBody']['content']['application/json']['schema'] ?? [];
+        $ownerMode = $this->resolve($doc, $this->resolve($doc, $schema)['properties']['owner_mode'] ?? []);
+
+        $this->assertEqualsCanonicalizing(['none', 'existing', 'renewal'], $ownerMode['enum'] ?? []);
+    }
+
+    /** Les codes sont lus dans le code : un refus ajouté sans doc fait échouer le test. */
+    public function test_les_refus_de_workforce_sont_documentes(): void
+    {
+        $codes = [];
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path('Domains/Workforce')));
+        foreach ($files as $file) {
+            if ($file->getExtension() === 'php') {
+                preg_match_all("/ApiException\\(\\s*\\d{3},\\s*'([A-Z_]+)'/", (string) file_get_contents($file->getPathname()), $matches);
+                $codes = [...$codes, ...$matches[1]];
+            }
+        }
+        $this->assertNotEmpty($codes);
+
+        $descriptions = implode("\n", array_map(fn (array $operation) => $operation['description'] ?? '', $this->workforceOperations($this->openApiDocument())));
+        foreach (array_unique($codes) as $code) {
+            $this->assertStringContainsString($code, $descriptions, "{$code} absent de la doc de Workforce");
+        }
+    }
+
+    /** Les filtres sont lus dans l'action de chaque liste, pour qu'un filtre ajouté sans doc fasse échouer le test. */
+    public function test_les_listes_de_workforce_documentent_leurs_parametres(): void
+    {
+        $doc = $this->openApiDocument();
+        $lists = [
+            '/admin/drivers' => 'ListDrivers', '/admin/driver-contracts' => 'ListDriverContracts',
+            '/admin/leaves' => 'ListDriverLeaveSummaries',
+        ];
+
+        foreach ($lists as $path => $action) {
+            $source = (string) file_get_contents(app_path("Domains/Workforce/Application/Actions/{$action}.php"));
+            preg_match_all("/(?:exact|boolean|callback)\\('([a-z_]+)'/", $source, $matches);
+            $names = $matches[1];
+            if (str_contains($source, 'ListQuery::search(')) {
+                $names[] = 'search';
+            }
+            if (preg_match("/FILTERS = \\[([^\\]]*)\\]/", $source, $constant)) {
+                preg_match_all("/'([a-z_]+)'/", $constant[1], $listed);
+                $names = [...$names, ...$listed[1]];
+            }
+            $filters = array_map(fn (string $name) => "filter[{$name}]", array_diff($names, ['total_trips', 'vehicle_number']));
+
+            $parameters = array_column($doc['paths'][$path]['get']['parameters'] ?? [], null, 'name');
+            foreach ([...$filters, 'page', 'per_page', 'sort'] as $name) {
+                $this->assertSame('query', $parameters[$name]['in'] ?? null, "{$path} : {$name}");
+            }
+        }
+    }
+
     /**
      * La doc s'adresse à un développeur externe : aucune description publiée ne parle de la
      * mise en oeuvre. Les descriptions de réponse, que Scramble remplit du nom de la `Data`,
@@ -790,6 +919,22 @@ class ApiDocsSchemaTest extends TestCase
         return array_filter(
             $this->operationsUnder($doc, self::FLEET_PREFIXES),
             fn (string $name) => ! preg_match('#/(disbursements|statements)(/|$)#', $name),
+            ARRAY_FILTER_USE_KEY,
+        );
+    }
+
+    /**
+     * Les opérations de Workforce : ses préfixes, moins la génération des paiements d'un
+     * contrat agent, qui appartient à Finance.
+     *
+     * @param  array<string, mixed>  $doc
+     * @return array<string, array<string, mixed>>
+     */
+    private function workforceOperations(array $doc): array
+    {
+        return array_filter(
+            $this->operationsUnder($doc, self::WORKFORCE_PREFIXES),
+            fn (string $name) => ! str_contains($name, '/payments/'),
             ARRAY_FILTER_USE_KEY,
         );
     }

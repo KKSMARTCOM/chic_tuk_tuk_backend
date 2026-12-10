@@ -94,8 +94,8 @@ final class VehicleController
     /**
      * Le récapitulatif mensuel d'un véhicule : ce qui revient au propriétaire, mois par mois.
      *
-     * Il suit le contrat en cours, ou le contrat soldé jusqu'à sa date de fin. Sans contrat, la
-     * réponse est une liste vide `[]`, pas un `404`. Le véhicule d'un autre propriétaire répond `404`, jamais `403`.
+     * Il suit le contrat en cours, ou le contrat soldé jusqu'à sa date de fin. Sans contrat, et
+     * pendant la préparation du véhicule, la réponse est une liste vide `[]`, pas un `404`. Le véhicule d'un autre propriétaire répond `404`, jamais `403`.
      *
      * @return list<MonthlyPayoutData>
      */

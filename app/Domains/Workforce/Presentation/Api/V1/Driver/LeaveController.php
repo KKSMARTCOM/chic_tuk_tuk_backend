@@ -23,6 +23,14 @@ final class LeaveController
     /** Chaque écriture est tracée APRÈS sa réussite : voir `WorkforceJournal`. */
     public function __construct(private readonly WorkforceJournal $journal) {}
 
+    /**
+     * Mes pauses : le solde, les demandes en attente, la pause en cours, l'historique et les refus.
+     *
+     * `can_request` dit si une demande est possible : sous contrat commencé, sans demande en
+     * attente ni pause en cours. Les dates seules sont des jours du Bénin.
+     *
+     * Refus : `409 DRIVER_PROFILE_MISSING` quand le compte n'a pas de fiche agent.
+     */
     public function index(Request $request, ListDriverLeaves $list, FindCurrentDriver $currentDriver): DriverLeavesData
     {
         return $this->guard($request, 'la lecture des pauses',
@@ -30,6 +38,12 @@ final class LeaveController
             fn () => $list($currentDriver($request->user())));
     }
 
+    /**
+     * Demande une pause, au moins un jour à l'avance (jour du Bénin) ; les administrateurs sont prévenus.
+     *
+     * Refus : `409 DRIVER_PROFILE_MISSING`, `409 LEAVE_NO_ACTIVE_CONTRACT`,
+     * `409 LEAVE_CONTRACT_NOT_STARTED`, `409 LEAVE_BEFORE_CONTRACT_START`, `409 LEAVE_ALREADY_PENDING`.
+     */
     #[Created]
     public function store(
         Request $request,

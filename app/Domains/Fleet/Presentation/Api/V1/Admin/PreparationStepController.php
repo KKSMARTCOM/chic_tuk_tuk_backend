@@ -130,7 +130,8 @@ final class PreparationStepController
      * Le corps part en `multipart/form-data`, champ `file`. Une nouvelle preuve remplace
      * l'ancienne. Renvoie la préparation entière.
      *
-     * Refus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la préparation.
+     * Refus : `409 PREPARATION_LOCKED` quand le contrat n'est plus en attente : la mise en service fige la préparation ;
+     * `422` sur `file` pour l'étape « arrivée du premier agent », qui ne prend pas de preuve.
      */
     #[BodyFromRules(rulesMethod: 'proofRules', mediaType: 'multipart/form-data')]
     public function attachProof(Request $request, string $contractId, string $stepId, AttachPreparationProof $attach): AdminPreparationData

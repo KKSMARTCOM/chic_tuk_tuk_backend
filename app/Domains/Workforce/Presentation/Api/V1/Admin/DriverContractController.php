@@ -23,6 +23,7 @@ use App\Domains\Workforce\Domain\Models\DriverContract;
 use App\Shared\Http\ApiDocs\NoContent;
 use App\Shared\Http\GuardsInternalFailures;
 use Dedoc\Scramble\Attributes\Group;
+use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
@@ -40,6 +41,14 @@ final class DriverContractController
     /** Chaque écriture est tracée APRÈS sa réussite : voir `WorkforceJournal`. */
     public function __construct(private readonly WorkforceJournal $journal) {}
 
+    /**
+     * La liste des contrats agents, paginée.
+     *
+     * Refus : `400 INVALID_LIST_QUERY` pour un tri hors liste.
+     */
+    #[QueryParameter('sort', 'Un de `created_at`, `start_date` ; `-` devant pour l\'ordre décroissant. Par défaut `-created_at`.', type: 'string', default: '-created_at')]
+    #[QueryParameter('page', 'Numéro de page.', type: 'int', default: 1)]
+    #[QueryParameter('per_page', 'Contrats par page, au plus 100.', type: 'int', default: 25)]
     public function index(Request $request, ListDriverContracts $list): AdminDriverContractPageData
     {
         return $this->guard($request, 'la liste des contrats agents',
@@ -47,7 +56,11 @@ final class DriverContractController
             fn () => $list($request->query()));
     }
 
-    /** @return list<AdminAvailableVehicleData> */
+    /**
+     * Les véhicules vers lesquels déplacer un contrat agent.
+     *
+     * @return list<AdminAvailableVehicleData>
+     */
     public function assignableVehicles(Request $request, ListAssignableVehicles $list): array
     {
         return $this->guard($request, 'la liste des véhicules assignables',
@@ -55,6 +68,13 @@ final class DriverContractController
             fn () => $list());
     }
 
+    /**
+     * La fiche d'un contrat agent.
+     *
+     * Pour un contrat provisoire, `contract.is_provisional` est vrai et `contract.start_date` est la
+     * date prévue. Les jours de pause viennent du même calcul que l'écran des pauses. Les dates
+     * seules sont des jours du Bénin.
+     */
     public function show(Request $request, string $contractId, ShowDriverContractDetail $show): AdminDriverContractDetailData
     {
         return $this->guard($request, 'la fiche du contrat agent',
@@ -62,6 +82,18 @@ final class DriverContractController
             fn () => $show($contractId));
     }
 
+    /**
+     * Modifie la date de début, la durée et, au besoin, le véhicule d'un contrat agent.
+     *
+     * Changer de véhicule fait suivre le contrat propriétaire. Un contrat provisoire garde une date
+     * prévue jamais passée (`422` sur `start_date`), et son propriétaire est prévenu du report ou
+     * du changement de véhicule.
+     *
+     * Refus : `409 DRIVER_CONTRACT_LOCKED` pour un contrat qui a des pauses ou des paiements ;
+     * `409 VEHICLE_WITHOUT_CONTRACT`, `409 VEHICLE_ALREADY_ASSIGNED`, `409 OWNER_HAS_NO_FREE_VEHICLE`,
+     * `409 VEHICLE_AWAITS_RENEWAL` pour le nouveau véhicule ; `409 DRIVER_CONTRACT_ALREADY_STARTED`
+     * quand le début vient d'être confirmé.
+     */
     public function update(
         Request $request,
         string $contractId,
@@ -80,6 +112,15 @@ final class DriverContractController
             });
     }
 
+    /**
+     * Termine un contrat agent : la date de fin, la raison, une note.
+     *
+     * Le véhicule est immobilisé en attendant un nouvel agent. `end_date` est un jour du Bénin.
+     *
+     * Refus : `409 DRIVER_CONTRACT_NOT_ACTIVE` pour un contrat déjà terminé ;
+     * `409 DRIVER_CONTRACT_NOT_STARTED` pour un contrat provisoire ;
+     * `422 DRIVER_CONTRACT_END_IN_FUTURE` et `422 DRIVER_CONTRACT_END_BEFORE_START` sur la date.
+     */
     public function end(
         Request $request,
         string $contractId,
@@ -98,7 +139,15 @@ final class DriverContractController
             });
     }
 
-    /** Le début effectif : la date réelle, aujourd'hui ou avant. */
+    /**
+     * Confirme le début effectif d'un contrat provisoire : la date réelle, aujourd'hui ou avant.
+     *
+     * Les paiements des jours passés depuis cette date sont générés. La date n'est jamais future,
+     * jamais antérieure à l'ajout de l'agent, jamais dans un mois couvert par une fiche validée
+     * (`422` sur `start_date`). Un jour du Bénin.
+     *
+     * Refus : `409 DRIVER_CONTRACT_ALREADY_STARTED` quand le début est déjà confirmé.
+     */
     public function confirmStart(
         Request $request,
         string $contractId,
@@ -116,7 +165,13 @@ final class DriverContractController
             });
     }
 
-    /** Une nouvelle date prévue, tant que le début n'est pas confirmé. */
+    /**
+     * Reporte le début prévu d'un contrat provisoire, et prévient le propriétaire.
+     *
+     * La nouvelle date n'est jamais passée et diffère de l'actuelle (`422` sur `start_date`).
+     *
+     * Refus : `409 DRIVER_CONTRACT_ALREADY_STARTED` quand le début est déjà confirmé.
+     */
     public function postponeStart(
         Request $request,
         string $contractId,
@@ -136,6 +191,17 @@ final class DriverContractController
             });
     }
 
+    /**
+     * Annule la fin d'un contrat agent saisie par erreur.
+     *
+     * Le contrat redevient actif, le véhicule reprend et le propriétaire est prévenu. Aucun
+     * paiement n'est généré : `days_to_generate` annonce les jours à générer par période. Les
+     * pauses clôturées ou supprimées par la fin ne reviennent pas.
+     *
+     * Refus : `409 DRIVER_CONTRACT_NOT_ENDED`, `409 DRIVER_HAS_ACTIVE_CONTRACT`,
+     * `409 DRIVER_CONTRACT_VEHICLE_TAKEN`, `409 DRIVER_CONTRACT_VEHICLE_CONTRACT_CLOSED`,
+     * `409 DRIVER_CONTRACT_STATEMENT_VALIDATED`.
+     */
     public function reopen(
         Request $request,
         string $contractId,
@@ -157,6 +223,14 @@ final class DriverContractController
             });
     }
 
+    /**
+     * Supprime un contrat agent terminé ou provisoire qui n'a pas servi.
+     *
+     * Supprimer un contrat provisoire annonce au propriétaire que l'arrivée est annulée.
+     *
+     * Refus : `409 DRIVER_CONTRACT_ACTIVE` pour un contrat en cours ;
+     * `409 DRIVER_CONTRACT_NOT_DELETABLE` pour un contrat qui a des pauses ou des paiements.
+     */
     #[NoContent]
     public function destroy(Request $request, string $contractId, DeleteDriverContract $delete): Response
     {
