@@ -4,9 +4,9 @@ namespace Tests\Feature\Announcement;
 
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
-use App\Models\Announcement;
-use App\Models\AnnouncementAttachment;
-use App\Models\AnnouncementRecipient;
+use App\Domains\Announcement\Domain\Models\Announcement;
+use App\Domains\Announcement\Domain\Models\AnnouncementAttachment;
+use App\Domains\Announcement\Domain\Models\AnnouncementRecipient;
 use Database\Seeders\ReferenceRolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;

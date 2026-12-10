@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Announcement\Domain;
+namespace App\Domains\Announcement\Domain\Enums;
 
 /** Le cycle d'un communiqué (2026-10-13). Envoyé, il est figé ; retiré, c'est définitif. */
 enum AnnouncementStatus: string

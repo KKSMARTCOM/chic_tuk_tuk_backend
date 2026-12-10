@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Announcement;
 
-use App\Domains\Announcement\Domain\AnnouncementStatus;
-use App\Models\Announcement;
-use App\Models\AnnouncementRecipient;
+use App\Domains\Announcement\Domain\Enums\AnnouncementStatus;
+use App\Domains\Announcement\Domain\Models\Announcement;
+use App\Domains\Announcement\Domain\Models\AnnouncementRecipient;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;

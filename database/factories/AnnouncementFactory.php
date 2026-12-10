@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Models\Announcement;
+use App\Domains\Announcement\Domain\Models\Announcement;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 

@@ -6,7 +6,7 @@ use App\Domains\Announcement\Application\Actions\AddAnnouncementAttachment;
 use App\Domains\Announcement\Application\Actions\DeleteAnnouncementDraft;
 use App\Domains\Announcement\Application\Actions\SaveAnnouncementDraft;
 use App\Domains\Announcement\Application\Data\SaveAnnouncementData;
-use App\Models\Announcement;
+use App\Domains\Announcement\Domain\Models\Announcement;
 use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 use Illuminate\Foundation\Testing\RefreshDatabase;

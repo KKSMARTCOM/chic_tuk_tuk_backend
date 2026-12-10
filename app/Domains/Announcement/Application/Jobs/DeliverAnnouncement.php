@@ -3,11 +3,11 @@
 namespace App\Domains\Announcement\Application\Jobs;
 
 use App\Domains\Announcement\Application\Mail\AnnouncementMail;
-use App\Domains\Announcement\Domain\AnnouncementStatus;
+use App\Domains\Announcement\Domain\Enums\AnnouncementStatus;
 use App\Domains\Notification\Application\Data\NotificationPreferencesData;
 use App\Domains\Notification\Application\Notifier;
-use App\Models\Announcement;
-use App\Models\AnnouncementRecipient;
+use App\Domains\Announcement\Domain\Models\Announcement;
+use App\Domains\Announcement\Domain\Models\AnnouncementRecipient;
 use Carbon\CarbonInterface;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;

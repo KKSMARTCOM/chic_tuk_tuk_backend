@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Domains\Announcement\Domain;
+namespace App\Domains\Announcement\Domain\Rules;
 
 use Illuminate\Support\Str;
 

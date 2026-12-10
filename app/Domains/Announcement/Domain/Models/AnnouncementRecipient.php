@@ -1,9 +1,11 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Announcement\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
 use App\Traits\HasUuid;
+use Database\Factories\AnnouncementRecipientFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -17,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  * disent ce qui a déjà été remis : le job de remise les consulte pour ne rien envoyer deux
  * fois s'il est rejoué. `email_skipped` vaut `failed` quand l'envoi a échoué.
  */
+#[UseFactory(AnnouncementRecipientFactory::class)]
 class AnnouncementRecipient extends Model
 {
     use HasFactory, HasUuid;

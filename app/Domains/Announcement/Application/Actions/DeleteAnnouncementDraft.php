@@ -2,7 +2,7 @@
 
 namespace App\Domains\Announcement\Application\Actions;
 
-use App\Models\Announcement;
+use App\Domains\Announcement\Domain\Models\Announcement;
 use Illuminate\Support\Facades\Storage;
 
 /** Supprimer un brouillon et ses fichiers. Un communiqué envoyé ne se supprime pas : il se retire. */

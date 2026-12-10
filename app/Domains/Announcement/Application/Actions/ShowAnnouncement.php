@@ -5,9 +5,9 @@ namespace App\Domains\Announcement\Application\Actions;
 use App\Domains\Announcement\Application\Data\AdminAnnouncementData;
 use App\Domains\Announcement\Application\Data\AnnouncementAttachmentData;
 use App\Domains\Announcement\Application\Data\AnnouncementUserData;
-use App\Domains\Announcement\Domain\AnnouncementBody;
-use App\Models\Announcement;
-use App\Models\AnnouncementAttachment;
+use App\Domains\Announcement\Domain\Rules\AnnouncementBody;
+use App\Domains\Announcement\Domain\Models\Announcement;
+use App\Domains\Announcement\Domain\Models\AnnouncementAttachment;
 use App\Domains\Identity\Domain\Models\User;
 
 /** GET /admin/announcements/{id} */

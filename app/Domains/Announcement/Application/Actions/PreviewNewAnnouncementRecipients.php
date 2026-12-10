@@ -2,7 +2,7 @@
 
 namespace App\Domains\Announcement\Application\Actions;
 
-use App\Models\Announcement;
+use App\Domains\Announcement\Domain\Models\Announcement;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Support\Collection;
 

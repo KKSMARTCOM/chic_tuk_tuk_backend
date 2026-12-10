@@ -2,7 +2,7 @@
 
 namespace App\Domains\Content\Application\Data;
 
-use App\Domains\Announcement\Domain\AnnouncementBody;
+use App\Domains\Announcement\Domain\Rules\AnnouncementBody;
 use App\Models\GlossaryTerm;
 use App\Shared\Data\BaseData;
 

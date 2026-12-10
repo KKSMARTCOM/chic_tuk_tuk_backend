@@ -111,7 +111,7 @@ count: number;
 only_id: string | null;
 };
 }
-declare namespace App.Domains.Announcement.Domain {
+declare namespace App.Domains.Announcement.Domain.Enums {
 export type AnnouncementStatus = 'draft' | 'sent' | 'withdrawn';
 }
 declare namespace App.Domains.Audit.Application.Data {

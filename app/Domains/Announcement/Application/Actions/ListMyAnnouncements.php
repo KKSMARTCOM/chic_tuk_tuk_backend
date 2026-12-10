@@ -4,8 +4,8 @@ namespace App\Domains\Announcement\Application\Actions;
 
 use App\Domains\Announcement\Application\Data\MyAnnouncementListItemData;
 use App\Domains\Announcement\Application\Data\MyAnnouncementPageData;
-use App\Domains\Announcement\Domain\AnnouncementStatus;
-use App\Models\AnnouncementRecipient;
+use App\Domains\Announcement\Domain\Enums\AnnouncementStatus;
+use App\Domains\Announcement\Domain\Models\AnnouncementRecipient;
 use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;

@@ -2,7 +2,7 @@
 
 namespace Tests\Unit\Announcement;
 
-use App\Domains\Announcement\Domain\AnnouncementBody;
+use App\Domains\Announcement\Domain\Rules\AnnouncementBody;
 use Tests\TestCase;
 
 /** Le seul endroit où le Markdown devient du HTML. */

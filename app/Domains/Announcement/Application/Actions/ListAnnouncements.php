@@ -4,7 +4,7 @@ namespace App\Domains\Announcement\Application\Actions;
 
 use App\Domains\Announcement\Application\Data\AdminAnnouncementListItemData;
 use App\Domains\Announcement\Application\Data\AdminAnnouncementPageData;
-use App\Models\Announcement;
+use App\Domains\Announcement\Domain\Models\Announcement;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;
 use Spatie\QueryBuilder\QueryBuilder;

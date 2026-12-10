@@ -1,10 +1,12 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Announcement\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
-use App\Domains\Announcement\Domain\AnnouncementStatus;
+use App\Domains\Announcement\Domain\Enums\AnnouncementStatus;
 use App\Traits\HasUuid;
+use Database\Factories\AnnouncementFactory;
+use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -14,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
  * ⚠️ `target_profiles` et `target_user_ids` sont le CIBLAGE choisi, pas les destinataires :
  * ceux-ci sont calculés une fois, à l'envoi, dans `announcement_recipients`.
  */
+#[UseFactory(AnnouncementFactory::class)]
 class Announcement extends Model
 {
     use HasFactory, HasUuid;

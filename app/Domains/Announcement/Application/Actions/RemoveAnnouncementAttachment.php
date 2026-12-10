@@ -2,8 +2,8 @@
 
 namespace App\Domains\Announcement\Application\Actions;
 
-use App\Models\Announcement;
-use App\Models\AnnouncementAttachment;
+use App\Domains\Announcement\Domain\Models\Announcement;
+use App\Domains\Announcement\Domain\Models\AnnouncementAttachment;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Facades\Storage;
 

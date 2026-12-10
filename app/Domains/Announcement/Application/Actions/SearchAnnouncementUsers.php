@@ -5,7 +5,7 @@ namespace App\Domains\Announcement\Application\Actions;
 use App\Domains\Announcement\Application\Data\AnnouncementUserData;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use App\Models\AnnouncementRecipient;
+use App\Domains\Announcement\Domain\Models\AnnouncementRecipient;
 use Illuminate\Support\Str;
 
 /** Les comptes actifs dont le nom, l'e-mail ou le téléphone contient la saisie — 20 au plus. */

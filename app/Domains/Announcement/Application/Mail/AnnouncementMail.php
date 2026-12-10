@@ -2,9 +2,9 @@
 
 namespace App\Domains\Announcement\Application\Mail;
 
-use App\Domains\Announcement\Domain\AnnouncementBody;
-use App\Models\Announcement;
-use App\Models\AnnouncementAttachment;
+use App\Domains\Announcement\Domain\Rules\AnnouncementBody;
+use App\Domains\Announcement\Domain\Models\Announcement;
+use App\Domains\Announcement\Domain\Models\AnnouncementAttachment;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Attachment;

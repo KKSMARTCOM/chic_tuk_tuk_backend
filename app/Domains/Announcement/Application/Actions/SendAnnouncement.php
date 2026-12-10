@@ -3,8 +3,8 @@
 namespace App\Domains\Announcement\Application\Actions;
 
 use App\Domains\Announcement\Application\Jobs\DeliverAnnouncement;
-use App\Domains\Announcement\Domain\AnnouncementStatus;
-use App\Models\Announcement;
+use App\Domains\Announcement\Domain\Enums\AnnouncementStatus;
+use App\Domains\Announcement\Domain\Models\Announcement;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Announcement\Application\Data;
 
-use App\Models\AnnouncementAttachment;
+use App\Domains\Announcement\Domain\Models\AnnouncementAttachment;
 use App\Shared\Data\BaseData;
 
 /** Une pièce jointe : de quoi l'afficher et la télécharger, jamais son chemin sur le disque. */

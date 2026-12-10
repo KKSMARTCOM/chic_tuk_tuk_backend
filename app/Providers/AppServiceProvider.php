@@ -38,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
      * 2026_09_15_100000_rewrite_morph_types_to_aliases.
      */
     private const MORPH_MAP = [
-        'announcement'     => \App\Models\Announcement::class,
+        'announcement'     => \App\Domains\Announcement\Domain\Models\Announcement::class,
         'booking'          => \App\Domains\Booking\Domain\Models\Booking::class,
         'commission'       => \App\Domains\Finance\Domain\Models\Commission::class,
         'driver'           => \App\Domains\Workforce\Domain\Models\Driver::class,
