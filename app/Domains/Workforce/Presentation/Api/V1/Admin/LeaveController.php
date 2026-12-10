@@ -2,233 +2,170 @@
 
 namespace App\Domains\Workforce\Presentation\Api\V1\Admin;
 
-use App\Domains\Workforce\Application\Journal\WorkforceJournal;
 use App\Domains\Workforce\Application\Actions\AddHistoricalLeave;
 use App\Domains\Workforce\Application\Actions\AddOngoingLeave;
 use App\Domains\Workforce\Application\Actions\ApproveLeaveRequest;
 use App\Domains\Workforce\Application\Actions\DeleteLeave;
 use App\Domains\Workforce\Application\Actions\EndLeave;
 use App\Domains\Workforce\Application\Actions\ListDriverLeaveSummaries;
+use App\Domains\Workforce\Application\Actions\ListPendingLeaveRequests;
 use App\Domains\Workforce\Application\Actions\RejectLeaveRequest;
+use App\Domains\Workforce\Application\Actions\ShowDriverLeaveDetail;
 use App\Domains\Workforce\Application\Actions\UpdateHistoricalLeave;
 use App\Domains\Workforce\Application\Actions\UpdateOngoingLeave;
 use App\Domains\Workforce\Application\Data\AdminDriverLeaveDetailData;
+use App\Domains\Workforce\Application\Data\AdminDriverLeavePageData;
 use App\Domains\Workforce\Application\Data\AdminLeaveRequestData;
 use App\Domains\Workforce\Application\Data\EndLeaveData;
 use App\Domains\Workforce\Application\Data\LeavePeriodData;
 use App\Domains\Workforce\Application\Data\LeaveRequestData;
 use App\Domains\Workforce\Application\Data\RejectLeaveData;
+use App\Domains\Workforce\Application\Journal\WorkforceJournal;
 use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Workforce\Domain\Models\LeaveRequest;
-use App\Shared\Http\ApiException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\JsonResponse;
+use App\Shared\Http\ApiDocs\Created;
+use App\Shared\Http\ApiDocs\NoContent;
+use App\Shared\Http\GuardsInternalFailures;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
 /**
- * Les pauses, vus de l'administration : la liste des agents, le dossier de l'un d'eux,
+ * Les pauses, vues de l'administration : la liste des agents, le dossier de l'un d'eux,
  * et la file des demandes à traiter.
- *
- * Mêmes règles de try/catch que les espaces agent et propriétaire : ValidationException,
- * ApiException et ModelNotFoundException relancées EN PREMIER, `\Throwable` et non
- * `\Exception`, et le message d'exception au journal seulement.
  */
+#[Group('Workforce — Admin')]
 final class LeaveController
 {
+    use GuardsInternalFailures;
+
     /** Chaque écriture est tracée APRÈS sa réussite : voir `WorkforceJournal`. */
     public function __construct(private readonly WorkforceJournal $journal) {}
 
-    public function index(Request $request, ListDriverLeaveSummaries $list): JsonResponse
+    public function index(Request $request, ListDriverLeaveSummaries $list): AdminDriverLeavePageData
     {
-        try {
-            return response()->json($list($request->query()));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->echec($e, $request, 'la liste des pauses',
-                'La liste des pauses n\'a pas pu être chargée. Réessayez.', 'ADMIN_LEAVES_FAILED');
-        }
+        return $this->guard($request, 'la liste des pauses',
+            'La liste des pauses n\'a pas pu être chargée. Réessayez.', 'ADMIN_LEAVES_FAILED',
+            fn () => $list($request->query()));
     }
 
-    public function show(Request $request, string $driverId): JsonResponse
+    public function show(Request $request, string $driverId, ShowDriverLeaveDetail $show): AdminDriverLeaveDetailData
     {
-        try {
-            $agent = Driver::with(['user', 'activeDriverContract'])->findOrFail($driverId);
-
-            return response()->json(AdminDriverLeaveDetailData::fromModel($agent));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->echec($e, $request, 'le dossier de pauses d\'un agent',
-                'Ce dossier n\'a pas pu être chargé. Réessayez.', 'ADMIN_LEAVE_DETAIL_FAILED');
-        }
+        return $this->guard($request, 'le dossier de pauses d\'un agent',
+            'Ce dossier n\'a pas pu être chargé. Réessayez.', 'ADMIN_LEAVE_DETAIL_FAILED',
+            fn () => $show($driverId));
     }
 
-    public function requests(Request $request): JsonResponse
+    /** @return list<AdminLeaveRequestData> */
+    public function requests(Request $request, ListPendingLeaveRequests $list): array
     {
-        try {
-            $demandes = LeaveRequest::with(['driver.user', 'driver.activeDriverContract'])
-                ->where('status', 'pending')
-                ->orderByDesc('created_at')
-                ->get();
-
-            return response()->json(
-                $demandes->map(fn (LeaveRequest $d) => AdminLeaveRequestData::fromModel($d))->all()
-            );
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->echec($e, $request, 'la file des demandes de pause',
-                'Les demandes n\'ont pas pu être chargées. Réessayez.', 'ADMIN_LEAVE_REQUESTS_FAILED');
-        }
+        return $this->guard($request, 'la file des demandes de pause',
+            'Les demandes n\'ont pas pu être chargées. Réessayez.', 'ADMIN_LEAVE_REQUESTS_FAILED',
+            fn () => $list());
     }
 
     // ----- Les écritures -----------------------------------------------------
 
-    public function approve(Request $request, string $id, ApproveLeaveRequest $approuver): JsonResponse
+    public function approve(Request $request, string $id, ApproveLeaveRequest $approve): LeaveRequestData
     {
-        try {
-            $demande = LeaveRequest::findOrFail($id);
+        return $this->guard($request, "l'approbation d'une pause",
+            "Cette demande n'a pas pu être approuvée.", 'LEAVE_APPROVE_FAILED',
+            function () use ($id, $approve) {
+                $leave = $approve(LeaveRequest::findOrFail($id));
+                $this->journal->leaveApproved($leave->load('driver.user'));
 
-            $pause = $approuver($demande);
-            $this->journal->leaveApproved($pause->load('driver.user'));
-
-            return response()->json(LeaveRequestData::fromModel($pause));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->echec($e, $request, "l'approbation d'une pause",
-                "Cette demande n'a pas pu être approuvée.", 'LEAVE_APPROVE_FAILED');
-        }
+                return LeaveRequestData::fromModel($leave);
+            });
     }
 
-    public function reject(Request $request, string $id, RejectLeaveData $data, RejectLeaveRequest $refuser): JsonResponse
+    public function reject(Request $request, string $id, RejectLeaveData $data, RejectLeaveRequest $reject): LeaveRequestData
     {
-        try {
-            $demande = LeaveRequest::findOrFail($id);
+        return $this->guard($request, "le refus d'une pause",
+            "Cette demande n'a pas pu être refusée.", 'LEAVE_REJECT_FAILED',
+            function () use ($id, $data, $reject) {
+                $leave = $reject(LeaveRequest::findOrFail($id), $data->rejectionReason);
+                $this->journal->leaveRejected($leave->load('driver.user'), $data->rejectionReason);
 
-            $pause = $refuser($demande, $data->rejectionReason);
-            $this->journal->leaveRejected($pause->load('driver.user'), $data->rejectionReason);
-
-            return response()->json(LeaveRequestData::fromModel($pause));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->echec($e, $request, "le refus d'une pause",
-                "Cette demande n'a pas pu être refusée.", 'LEAVE_REJECT_FAILED');
-        }
+                return LeaveRequestData::fromModel($leave);
+            });
     }
 
-    public function end(Request $request, string $id, EndLeaveData $data, EndLeave $cloturer): JsonResponse
+    public function end(Request $request, string $id, EndLeaveData $data, EndLeave $end): LeaveRequestData
     {
-        try {
-            $pause = LeaveRequest::findOrFail($id);
+        return $this->guard($request, "la clôture d'une pause",
+            "Cette pause n'a pas pu être clôturée.", 'LEAVE_END_FAILED',
+            function () use ($id, $data, $end) {
+                $leave = $end(LeaveRequest::findOrFail($id), $data->endDate);
+                $this->journal->leaveEnded($leave->load('driver.user'));
 
-            $pause = $cloturer($pause, $data->endDate);
-            $this->journal->leaveEnded($pause->load('driver.user'));
-
-            return response()->json(LeaveRequestData::fromModel($pause));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->echec($e, $request, "la clôture d'une pause",
-                "Cette pause n'a pas pu être clôturée.", 'LEAVE_END_FAILED');
-        }
+                return LeaveRequestData::fromModel($leave);
+            });
     }
 
-    public function storeOngoing(Request $request, string $driverId, LeavePeriodData $data, AddOngoingLeave $poser): JsonResponse
+    #[Created]
+    public function storeOngoing(Request $request, string $driverId, LeavePeriodData $data, AddOngoingLeave $add): LeaveRequestData
     {
-        try {
-            $agent = Driver::findOrFail($driverId);
-            $pause = $poser($agent, $data->startDate, $data->requestedDays, (string) $request->user()->id);
-            $this->journal->leaveAdded($pause->load('driver.user'), historical: false);
+        return $this->guard($request, "l'ajout d'une pause en cours",
+            "Cette pause n'a pas pu être ajoutée.", 'LEAVE_ADD_ONGOING_FAILED',
+            function () use ($request, $driverId, $data, $add) {
+                $driver = Driver::findOrFail($driverId);
+                $leave = $add($driver, $data->startDate, $data->requestedDays, (string) $request->user()->id);
+                $this->journal->leaveAdded($leave->load('driver.user'), historical: false);
 
-            return response()->json(LeaveRequestData::fromModel($pause), 201);
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->echec($e, $request, "l'ajout d'une pause en cours",
-                "Cette pause n'a pas pu être ajoutée.", 'LEAVE_ADD_ONGOING_FAILED');
-        }
+                return LeaveRequestData::fromModel($leave)->created();
+            });
     }
 
-    public function storeHistorical(Request $request, string $driverId, LeavePeriodData $data, AddHistoricalLeave $saisir): JsonResponse
+    #[Created]
+    public function storeHistorical(Request $request, string $driverId, LeavePeriodData $data, AddHistoricalLeave $add): LeaveRequestData
     {
-        try {
-            $agent = Driver::findOrFail($driverId);
-            $pause = $saisir($agent, $data->startDate, $data->requestedDays, (string) $request->user()->id);
-            $this->journal->leaveAdded($pause->load('driver.user'), historical: true);
+        return $this->guard($request, "la saisie d'une pause historique",
+            "Cette pause n'a pas pu être saisie.", 'LEAVE_ADD_HISTORICAL_FAILED',
+            function () use ($request, $driverId, $data, $add) {
+                $driver = Driver::findOrFail($driverId);
+                $leave = $add($driver, $data->startDate, $data->requestedDays, (string) $request->user()->id);
+                $this->journal->leaveAdded($leave->load('driver.user'), historical: true);
 
-            return response()->json(LeaveRequestData::fromModel($pause), 201);
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->echec($e, $request, "la saisie d'une pause historique",
-                "Cette pause n'a pas pu être saisie.", 'LEAVE_ADD_HISTORICAL_FAILED');
-        }
+                return LeaveRequestData::fromModel($leave)->created();
+            });
     }
 
-    public function updateHistorical(Request $request, string $id, LeavePeriodData $data, UpdateHistoricalLeave $corriger): JsonResponse
+    public function updateHistorical(Request $request, string $id, LeavePeriodData $data, UpdateHistoricalLeave $correct): LeaveRequestData
     {
-        try {
-            $pause = LeaveRequest::findOrFail($id);
+        return $this->guard($request, "la correction d'une pause historique",
+            "Cette pause n'a pas pu être corrigée.", 'LEAVE_UPDATE_HISTORICAL_FAILED',
+            function () use ($id, $data, $correct) {
+                $leave = $correct(LeaveRequest::findOrFail($id), $data->startDate, $data->requestedDays);
+                $this->journal->leaveCorrected($leave->load('driver.user'));
 
-            $pause = $corriger($pause, $data->startDate, $data->requestedDays);
-            $this->journal->leaveCorrected($pause->load('driver.user'));
-
-            return response()->json(LeaveRequestData::fromModel($pause));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->echec($e, $request, "la correction d'une pause historique",
-                "Cette pause n'a pas pu être corrigée.", 'LEAVE_UPDATE_HISTORICAL_FAILED');
-        }
+                return LeaveRequestData::fromModel($leave);
+            });
     }
 
-    public function updateOngoing(Request $request, string $id, LeavePeriodData $data, UpdateOngoingLeave $corriger): JsonResponse
+    public function updateOngoing(Request $request, string $id, LeavePeriodData $data, UpdateOngoingLeave $correct): LeaveRequestData
     {
-        try {
-            $pause = LeaveRequest::findOrFail($id);
+        return $this->guard($request, "la correction d'une pause en cours",
+            "Cette pause n'a pas pu être corrigée.", 'LEAVE_UPDATE_ONGOING_FAILED',
+            function () use ($id, $data, $correct) {
+                $leave = $correct(LeaveRequest::findOrFail($id), $data->startDate, $data->requestedDays);
+                $this->journal->leaveCorrected($leave->load('driver.user'));
 
-            $pause = $corriger($pause, $data->startDate, $data->requestedDays);
-            $this->journal->leaveCorrected($pause->load('driver.user'));
-
-            return response()->json(LeaveRequestData::fromModel($pause));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->echec($e, $request, "la correction d'une pause en cours",
-                "Cette pause n'a pas pu être corrigée.", 'LEAVE_UPDATE_ONGOING_FAILED');
-        }
+                return LeaveRequestData::fromModel($leave);
+            });
     }
 
-    public function destroy(Request $request, string $id, DeleteLeave $supprimer): Response|JsonResponse
+    #[NoContent]
+    public function destroy(Request $request, string $id, DeleteLeave $delete): Response
     {
-        try {
-            $pause = LeaveRequest::with('driver.user')->findOrFail($id);
-            $label = $this->journal->leaveLabel($pause);
-            $supprimer($pause);
-            $this->journal->leaveDeleted($pause->id, $label);
+        return $this->guard($request, "la suppression d'une pause historique",
+            "Cette pause n'a pas pu être supprimée.", 'LEAVE_DELETE_FAILED',
+            function () use ($id, $delete) {
+                $leave = LeaveRequest::with('driver.user')->findOrFail($id);
+                $label = $this->journal->leaveLabel($leave);
+                $delete($leave);
+                $this->journal->leaveDeleted($leave->id, $label);
 
-            return response()->noContent();
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            return $this->echec($e, $request, "la suppression d'une pause historique",
-                "Cette pause n'a pas pu être supprimée.", 'LEAVE_DELETE_FAILED');
-        }
-    }
-
-    private function echec(\Throwable $e, Request $request, string $quoi, string $message, string $code): JsonResponse
-    {
-        Log::error("Erreur lors de {$quoi} : ".$e->getMessage(), [
-            'exception' => $e,
-            'user_id' => $request->user()?->id,
-        ]);
-
-        return response()->json(['message' => $message, 'code' => $code], 500);
+                return response()->noContent();
+            });
     }
 }

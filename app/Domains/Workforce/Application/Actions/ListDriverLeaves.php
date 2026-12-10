@@ -2,6 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
+use App\Domains\Workforce\Application\Data\DriverLeavesData;
 use App\Domains\Workforce\Domain\Models\Driver;
 
 /**
@@ -13,8 +14,13 @@ use App\Domains\Workforce\Domain\Models\Driver;
  */
 final class ListDriverLeaves
 {
+    public function __invoke(Driver $driver): DriverLeavesData
+    {
+        return DriverLeavesData::fromArray($this->read($driver));
+    }
+
     /** @return array<string, mixed> */
-    public function __invoke(Driver $driver): array
+    private function read(Driver $driver): array
     {
         $demandes = fn (string $statut) => $driver->leaveRequests()->where('status', $statut);
 

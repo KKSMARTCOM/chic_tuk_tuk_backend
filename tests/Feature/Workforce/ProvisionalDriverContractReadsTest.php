@@ -14,7 +14,6 @@ use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Workforce\Application\Actions\ListDriverLeaves;
 use App\Domains\Workforce\Application\Actions\ShowDriverContractDetail;
 use App\Domains\Workforce\Application\Data\AdminDriverActiveContractData;
-use App\Domains\Workforce\Application\Data\DriverLeavesData;
 use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Workforce\Domain\Models\DriverContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -75,7 +74,7 @@ class ProvisionalDriverContractReadsTest extends TestCase
 
     public function test_driver_leaves_say_the_contract_has_not_started(): void
     {
-        $data = DriverLeavesData::fromArray(app(ListDriverLeaves::class)($this->contract->driver));
+        $data = app(ListDriverLeaves::class)($this->contract->driver);
 
         $this->assertFalse($data->contractStarted);
         $this->assertSame('2026-12-10', $data->contractStartDate);

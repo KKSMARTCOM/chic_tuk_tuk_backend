@@ -60,7 +60,7 @@ class LeaveCountersTest extends TestCase
     /** @return array<string, mixed> */
     private function compteurs(Driver $driver): array
     {
-        return app(ListDriverLeaves::class)($driver)['solde'];
+        return app(ListDriverLeaves::class)($driver)->toArray();
     }
 
     public function test_un_agent_sans_contrat_actif_ne_se_voit_promettre_aucun_droit(): void

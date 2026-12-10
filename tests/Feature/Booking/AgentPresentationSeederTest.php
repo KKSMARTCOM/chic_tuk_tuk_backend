@@ -83,11 +83,11 @@ class AgentPresentationSeederTest extends TestCase
         $this->assertSame(1, $nonLues);
 
         $pausesVisibles = app(ListDriverLeaves::class)($agent);
-        $this->assertFalse($pausesVisibles['can_request']);
-        $this->assertCount(1, $pausesVisibles['pending']);
-        $this->assertNotNull($pausesVisibles['ongoing']);
-        $this->assertCount(1, $pausesVisibles['history']);
-        $this->assertCount(1, $pausesVisibles['rejected']);
+        $this->assertFalse($pausesVisibles->canRequest);
+        $this->assertCount(1, $pausesVisibles->pending);
+        $this->assertNotNull($pausesVisibles->ongoing);
+        $this->assertCount(1, $pausesVisibles->history);
+        $this->assertCount(1, $pausesVisibles->rejected);
 
         $this->assertSame(
             12,
