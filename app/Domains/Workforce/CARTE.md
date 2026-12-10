@@ -3,7 +3,7 @@
 Les agents : leurs comptes vus de l'administration, leurs contrats agents (création avec l'agent,
 début provisoire puis confirmé, modification, fin, réouverture), leurs pauses (demandées par
 l'agent, approuvées, posées ou saisies par l'administration, corrigées, clôturées) et leur solde.
-Rangé et documenté le 2026-12-10.
+Rangé et documenté le 2026-12-10, validé sur staging le même jour.
 
 ## Modèles (`Domain/Models`)
 
