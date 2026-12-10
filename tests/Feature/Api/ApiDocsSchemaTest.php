@@ -48,6 +48,9 @@ class ApiDocsSchemaTest extends TestCase
         '/admin/drivers', '/admin/driver-contracts', '/admin/leaves', '/admin/leave-requests', '/driver/leaves',
     ];
 
+    /** Les chemins des communiqués : l'administration et les communiqués reçus. */
+    private const ANNOUNCEMENT_PREFIXES = ['/admin/announcements', '/announcements'];
+
     /** Les six routes de Notification qui répondent 204. */
     private const NOTIFICATION_NO_CONTENT = [
         ['patch', '/notifications/{id}/read'], ['patch', '/notifications/{id}/unread'], ['delete', '/notifications/{id}'],
@@ -888,6 +891,106 @@ class ApiDocsSchemaTest extends TestCase
                 $this->assertEqualsCanonicalizing(array_keys($served['body'][0]), array_keys($this->resolve($doc, $schema['items'])['properties']), $snapshot);
             } else {
                 $this->assertEqualsCanonicalizing(array_keys($served['body']), array_keys($schema['properties'] ?? []), $snapshot);
+            }
+        }
+    }
+
+    public function test_chaque_route_des_communiques_est_documentee(): void
+    {
+        $operations = $this->operationsUnder($this->openApiDocument(), self::ANNOUNCEMENT_PREFIXES);
+
+        $this->assertCount(21, $operations, implode(', ', array_keys($operations)));
+        foreach ($operations as $name => $operation) {
+            $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
+            $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");
+        }
+    }
+
+    /**
+     * Chaque réponse JSON documentée des communiqués porte les clés de la réponse réelle, figée
+     * dans les instantanés de `AnnouncementResponseShapeTest`.
+     */
+    public function test_le_schema_documente_de_chaque_reponse_des_communiques_a_les_cles_servies(): void
+    {
+        $base = '/admin/announcements';
+        $one = "{$base}/{announcement}";
+
+        $this->assertDocumentedKeysMatchSnapshots('announcement-responses', [
+            'admin-index' => ['get', $base], 'admin-index-sent' => ['get', $base],
+            'admin-show-sent' => ['get', $one], 'admin-show-draft' => ['get', $one],
+            'admin-recipients' => ['get', "{$one}/recipients"],
+            'admin-preview' => ['post', "{$base}/recipients/preview"],
+            'admin-search' => ['get', "{$base}/recipients/search"],
+            'admin-new-recipients' => ['get', "{$one}/recipients/new"],
+            'admin-store' => ['post', $base], 'admin-update' => ['put', $one],
+            'admin-add-attachment' => ['post', "{$one}/attachments"],
+            'admin-remove-attachment' => ['delete', "{$one}/attachments/{attachment}"],
+            'admin-send' => ['post', "{$one}/send"], 'admin-remind' => ['post', "{$one}/remind"],
+            'admin-add-recipients' => ['post', "{$one}/recipients"],
+            'admin-duplicate' => ['post', "{$one}/duplicate"], 'admin-withdraw' => ['post', "{$one}/withdraw"],
+            'my-index' => ['get', '/announcements'], 'my-unread-count' => ['get', '/announcements/unread-count'],
+            'my-show' => ['get', '/announcements/{announcement}'],
+        ]);
+    }
+
+    public function test_la_suppression_d_un_brouillon_repond_sans_contenu(): void
+    {
+        $responses = $this->openApiDocument()['paths']['/admin/announcements/{announcement}']['delete']['responses'] ?? [];
+
+        $this->assertArrayHasKey('204', $responses);
+        $this->assertArrayNotHasKey('200', $responses);
+    }
+
+    /** Les pièces jointes se téléchargent comme des fichiers, et s'envoient en multipart. */
+    public function test_les_pieces_jointes_sont_des_fichiers(): void
+    {
+        $doc = $this->openApiDocument();
+
+        foreach (['/admin/announcements/{announcement}/attachments/{attachment}', '/announcements/{announcement}/attachments/{attachment}'] as $path) {
+            $content = $doc['paths'][$path]['get']['responses']['200']['content'] ?? null;
+            $this->assertNotNull($content, $path);
+            $this->assertArrayNotHasKey('application/json', $content, $path);
+            $this->assertSame(['type' => 'string', 'format' => 'binary'], $content['application/octet-stream']['schema'] ?? null, $path);
+        }
+
+        $schema = $doc['paths']['/admin/announcements/{announcement}/attachments']['post']['requestBody']['content']['multipart/form-data']['schema'] ?? null;
+        $this->assertNotNull($schema);
+        $this->assertSame('binary', $this->resolve($doc, $schema)['properties']['file']['format'] ?? null);
+    }
+
+    /** Les codes sont lus dans le code : un refus ajouté sans doc fait échouer le test. */
+    public function test_les_refus_des_communiques_sont_documentes(): void
+    {
+        $codes = [];
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(app_path('Domains/Announcement')));
+        foreach ($files as $file) {
+            if ($file->getExtension() === 'php') {
+                preg_match_all("/ApiException\\(\\s*\\d{3},\\s*'([A-Z_]+)'/", (string) file_get_contents($file->getPathname()), $matches);
+                $codes = [...$codes, ...$matches[1]];
+            }
+        }
+        $this->assertNotEmpty($codes);
+
+        $descriptions = implode("\n", array_map(fn (array $operation) => $operation['description'] ?? '', $this->operationsUnder($this->openApiDocument(), self::ANNOUNCEMENT_PREFIXES)));
+        foreach (array_unique($codes) as $code) {
+            $this->assertStringContainsString($code, $descriptions, "{$code} absent de la doc des communiqués");
+        }
+    }
+
+    public function test_les_listes_des_communiques_documentent_leurs_parametres(): void
+    {
+        $doc = $this->openApiDocument();
+        $lists = [
+            '/admin/announcements' => ['filter[status]', 'sort', 'page', 'per_page'],
+            '/admin/announcements/{announcement}/recipients' => ['filter[read]', 'page', 'per_page'],
+            '/announcements' => ['page', 'per_page'],
+            '/admin/announcements/recipients/search' => ['q', 'announcement_id'],
+        ];
+
+        foreach ($lists as $path => $names) {
+            $parameters = array_column($doc['paths'][$path]['get']['parameters'] ?? [], null, 'name');
+            foreach ($names as $name) {
+                $this->assertSame('query', $parameters[$name]['in'] ?? null, "{$path} : {$name}");
             }
         }
     }

@@ -50,10 +50,16 @@
             "name": "Finance \u2014 Admin"
         },
         {
+            "name": "Announcement \u2014 Admin"
+        },
+        {
             "name": "Identity \u2014 Admin"
         },
         {
             "name": "Notification \u2014 Compte"
+        },
+        {
+            "name": "Announcement \u2014 Destinataire"
         }
     ],
     "security": [
@@ -62,6 +68,864 @@
         }
     ],
     "paths": {
+        "/admin/announcements": {
+            "get": {
+                "operationId": "v1.admin.announcements.index",
+                "description": "Brouillons, envoy\u00e9s et retir\u00e9s, avec le nombre de destinataires et de lecteurs de chacun.\n\n**Permission :** `draft-announcements`",
+                "summary": "Lister les communiqu\u00e9s",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "filter[status]",
+                        "in": "query",
+                        "description": "Un de `draft`, `sent`, `withdrawn`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sort",
+                        "in": "query",
+                        "description": "Un de `created_at`, `sent_at` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-created_at`.",
+                        "schema": {
+                            "type": "string",
+                            "default": "-created_at"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Communiqu\u00e9s par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminAnnouncementPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminAnnouncementPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.announcements.store",
+                "description": "Le texte s'\u00e9crit en Markdown. Le ciblage combine des profils (`target_profiles`) et des\ncomptes choisis (`target_user_ids`) ; personne n'est pr\u00e9venu tant que le brouillon n'est\npas envoy\u00e9.\n\n**Permission :** `draft-announcements`",
+                "summary": "\u00c9crire un brouillon",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveAnnouncementData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`AdminAnnouncementData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminAnnouncementData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/announcements/recipients/preview": {
+            "post": {
+                "operationId": "v1.admin.announcements.recipients.preview",
+                "description": "Le d\u00e9compte qui partira \u00e0 l'envoi : les comptes actifs des profils coch\u00e9s et les comptes\nchoisis, sans l'exp\u00e9diteur ; `with_email` compte ceux qui ont une adresse.\n\n**Permission :** `draft-announcements`",
+                "summary": "Compter les destinataires d'un ciblage",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PreviewRecipientsData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`RecipientPreviewData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecipientPreviewData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/announcements/recipients/search": {
+            "get": {
+                "operationId": "v1.admin.announcements.recipients.search",
+                "description": "Les comptes actifs dont le nom, l'adresse ou le t\u00e9l\u00e9phone contient `q` (deux caract\u00e8res\nau moins, sinon une liste vide), vingt au plus, par nom. Avec `announcement_id`, ses\ndestinataires sont signal\u00e9s par `is_recipient`.\n\n**Permission :** `draft-announcements`",
+                "summary": "Chercher des comptes \u00e0 cibler",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "q",
+                        "in": "query",
+                        "description": "Le texte cherch\u00e9, deux caract\u00e8res au moins.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "announcement_id",
+                        "in": "query",
+                        "description": "Un communiqu\u00e9 envoy\u00e9 dont signaler les destinataires.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AnnouncementUserData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/announcements/{announcement}": {
+            "get": {
+                "operationId": "v1.admin.announcements.show",
+                "description": "Le texte en Markdown (`body`) et rendu en HTML par le serveur (`body_html`), le ciblage,\nles pi\u00e8ces jointes, les compteurs de lecture et la derni\u00e8re relance.\n\n**Permission :** `draft-announcements`",
+                "summary": "Le d\u00e9tail d'un communiqu\u00e9",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminAnnouncementData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminAnnouncementData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "put": {
+                "operationId": "v1.admin.announcements.update",
+                "description": "Seul un brouillon se modifie : `409 ANNOUNCEMENT_NOT_DRAFT` pour un communiqu\u00e9 envoy\u00e9 ou\nretir\u00e9.\n\n**Permission :** `draft-announcements`",
+                "summary": "Modifier un brouillon",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SaveAnnouncementData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminAnnouncementData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminAnnouncementData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.announcements.destroy",
+                "description": "Avec ses pi\u00e8ces jointes. Seul un brouillon se supprime : `409 ANNOUNCEMENT_NOT_DRAFT`.\n\n**Permission :** `draft-announcements`",
+                "summary": "Supprimer un brouillon",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Pas de contenu."
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/announcements/{announcement}/attachments": {
+            "post": {
+                "operationId": "v1.admin.announcements.attachments.store",
+                "description": "Le corps part en `multipart/form-data`, champ `file` : un PDF ou une image JPEG, PNG ou\nWebP, 10 Mo au plus, cinq pi\u00e8ces au plus par communiqu\u00e9. Le type est lu dans le contenu\ndu fichier, pas dans son nom. Rend le communiqu\u00e9. `409 ANNOUNCEMENT_NOT_DRAFT` pour un\ncommuniqu\u00e9 envoy\u00e9 ou retir\u00e9.\n\n**Permission :** `draft-announcements`",
+                "summary": "Joindre un fichier \u00e0 un brouillon",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary",
+                                        "contentMediaType": "application/octet-stream",
+                                        "description": "Maximum file size: 10240 kilobytes."
+                                    }
+                                },
+                                "required": [
+                                    "file"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "`AdminAnnouncementData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminAnnouncementData"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/announcements/{announcement}/attachments/{attachment}": {
+            "get": {
+                "operationId": "v1.admin.announcements.attachments.show",
+                "description": "Toujours servie en t\u00e9l\u00e9chargement (`Content-Disposition: attachment`), au type enregistr\u00e9,\navec `X-Content-Type-Options: nosniff`.\n\n**Permission :** `draft-announcements`",
+                "summary": "T\u00e9l\u00e9charger une pi\u00e8ce jointe",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "attachment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Le fichier.",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.announcements.attachments.destroy",
+                "description": "Rend le communiqu\u00e9. `409 ANNOUNCEMENT_NOT_DRAFT` pour un communiqu\u00e9 envoy\u00e9 ou retir\u00e9.\n\n**Permission :** `draft-announcements`",
+                "summary": "Retirer une pi\u00e8ce jointe d'un brouillon",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "attachment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminAnnouncementData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminAnnouncementData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/announcements/{announcement}/recipients": {
+            "get": {
+                "operationId": "v1.admin.announcements.recipients",
+                "description": "Les non-lus d'abord, puis par nom ; pour chacun, la lecture, l'e-mail, les relances, et\n`added_at` pour une personne ajout\u00e9e apr\u00e8s l'envoi.\n\n**Permission :** `draft-announcements`",
+                "summary": "Le suivi des destinataires d'un communiqu\u00e9",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[read]",
+                        "in": "query",
+                        "description": "Un de `read`, `unread`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Destinataires par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AnnouncementRecipientPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnnouncementRecipientPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.announcements.recipients.store",
+                "description": "Les comptes choisis (`user_ids`), ou les nouveaux du ciblage (`new_from_targeting`). Ils\nre\u00e7oivent l'envoi d'origine, notification et e-mail. `409 ANNOUNCEMENT_NOT_SENT` pour un\nbrouillon ou un communiqu\u00e9 retir\u00e9 ; `422` sur `user_ids` quand personne n'est \u00e0 ajouter.\n\n**Permission :** `send-announcements`",
+                "summary": "Ajouter des destinataires \u00e0 un communiqu\u00e9 envoy\u00e9",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/AddAnnouncementRecipientsData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminAnnouncementData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminAnnouncementData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/announcements/{announcement}/duplicate": {
+            "post": {
+                "operationId": "v1.admin.announcements.duplicate",
+                "description": "Rend un brouillon neuf depuis un communiqu\u00e9 envoy\u00e9 ou retir\u00e9 : m\u00eame titre, m\u00eame texte,\nm\u00eame ciblage, pi\u00e8ces jointes copi\u00e9es. `skipped_attachments` compte les pi\u00e8ces dont le\nfichier a disparu et qui ne sont pas reprises. `409 ANNOUNCEMENT_IS_DRAFT` : un brouillon\nse modifie, il ne se duplique pas.\n\n**Permission :** `draft-announcements`",
+                "summary": "Dupliquer un communiqu\u00e9",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "`AnnouncementDuplicateData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnnouncementDuplicateData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/announcements/{announcement}/send": {
+            "post": {
+                "operationId": "v1.admin.announcements.send",
+                "description": "Arr\u00eate la liste des destinataires du ciblage \u00e0 cet instant, puis les pr\u00e9vient en t\u00e2che de\nfond : une notification, et un e-mail \u00e0 ceux qui ont une adresse et ne l'ont pas refus\u00e9.\n`409 ANNOUNCEMENT_NOT_DRAFT` pour un communiqu\u00e9 d\u00e9j\u00e0 envoy\u00e9 ; `422` sans titre ni texte,\nou quand le ciblage ne vise personne.\n\n**Permission :** `send-announcements`",
+                "summary": "Envoyer un brouillon",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminAnnouncementData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminAnnouncementData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/announcements/{announcement}/remind": {
+            "post": {
+                "operationId": "v1.admin.announcements.remind",
+                "description": "Sans `recipient_ids`, les non-lus dont le compte est actif et qui l'ont re\u00e7u depuis plus\nd'une heure ; avec, les lignes choisies, lecteurs compris. Le mot facultatif (`note`, 200\ncaract\u00e8res) devient le texte de la notification et ouvre l'e-mail ; la notification\ns'intitule \u00ab Rappel : {titre} \u00bb. Une relance ne change pas la lecture. Refus :\n`409 ANNOUNCEMENT_NOT_SENT` (seul un communiqu\u00e9 envoy\u00e9 se relance),\n`409 ANNOUNCEMENT_REMINDED_RECENTLY` (une heure au moins entre deux relances),\n`409 ANNOUNCEMENT_ALL_READ` (tout le monde a lu), `409 ANNOUNCEMENT_NOTHING_TO_REMIND`\n(plus personne \u00e0 relancer) ; `422` sur `recipient_ids` pour une ligne d'un autre\ncommuniqu\u00e9.\n\n**Permission :** `send-announcements`",
+                "summary": "Relancer un communiqu\u00e9",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RemindAnnouncementData"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminAnnouncementData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminAnnouncementData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/announcements/{announcement}/recipients/new": {
+            "get": {
+                "operationId": "v1.admin.announcements.recipients.new",
+                "description": "Ce que le ciblage d'origine donnerait aujourd'hui, moins ceux qui l'ont d\u00e9j\u00e0 re\u00e7u et\nl'exp\u00e9diteur ; `with_email` compte ceux qui ont une adresse.\n\n**Permission :** `send-announcements`",
+                "summary": "Les nouveaux du ciblage d'un communiqu\u00e9 envoy\u00e9",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`RecipientPreviewData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecipientPreviewData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/announcements/{announcement}/withdraw": {
+            "post": {
+                "operationId": "v1.admin.announcements.withdraw",
+                "description": "Les destinataires ne le voient plus : l'ouvrir leur r\u00e9pond `410 ANNOUNCEMENT_WITHDRAWN`.\n`409 ANNOUNCEMENT_NOT_SENT` pour un communiqu\u00e9 qui n'est pas envoy\u00e9.\n\n**Permission :** `send-announcements`",
+                "summary": "Retirer un communiqu\u00e9",
+                "tags": [
+                    "Announcement \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminAnnouncementData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminAnnouncementData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/announcements": {
+            "get": {
+                "operationId": "v1.announcements.index",
+                "description": "Les communiqu\u00e9s envoy\u00e9s que j'ai re\u00e7us, du plus r\u00e9cent au plus ancien, avec leur \u00e9tat de\nlecture. Un communiqu\u00e9 retir\u00e9 n'y figure plus.",
+                "summary": "Mes communiqu\u00e9s",
+                "tags": [
+                    "Announcement \u2014 Destinataire"
+                ],
+                "parameters": [
+                    {
+                        "name": "page",
+                        "in": "query",
+                        "description": "Num\u00e9ro de page.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 1
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "description": "Communiqu\u00e9s par page, au plus 100.",
+                        "schema": {
+                            "type": "integer",
+                            "default": 25
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MyAnnouncementPageData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MyAnnouncementPageData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/announcements/unread-count": {
+            "get": {
+                "operationId": "v1.announcements.unread-count",
+                "description": "`only_id` donne le communiqu\u00e9 quand il n'y en a qu'un, pour l'ouvrir directement.",
+                "summary": "Le nombre de mes communiqu\u00e9s non lus",
+                "tags": [
+                    "Announcement \u2014 Destinataire"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`UnreadAnnouncementsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UnreadAnnouncementsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/announcements/{announcement}": {
+            "get": {
+                "operationId": "v1.announcements.show",
+                "description": "La premi\u00e8re ouverture le marque lu, et marque lue sa notification. `404` pour un\ncommuniqu\u00e9 qu'on n'a pas re\u00e7u ; `410 ANNOUNCEMENT_WITHDRAWN` pour un communiqu\u00e9 retir\u00e9.",
+                "summary": "Ouvrir un communiqu\u00e9 re\u00e7u",
+                "tags": [
+                    "Announcement \u2014 Destinataire"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`MyAnnouncementData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/MyAnnouncementData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/announcements/{announcement}/attachments/{attachment}": {
+            "get": {
+                "operationId": "v1.announcements.attachments.show",
+                "description": "M\u00eame port\u00e9e que l'ouverture, qu'elle vaut : `404` pour un communiqu\u00e9 qu'on n'a pas re\u00e7u,\n`410 ANNOUNCEMENT_WITHDRAWN` pour un communiqu\u00e9 retir\u00e9. Toujours servie en\nt\u00e9l\u00e9chargement, avec `X-Content-Type-Options: nosniff`.",
+                "summary": "T\u00e9l\u00e9charger une pi\u00e8ce jointe d'un communiqu\u00e9 re\u00e7u",
+                "tags": [
+                    "Announcement \u2014 Destinataire"
+                ],
+                "parameters": [
+                    {
+                        "name": "announcement",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "attachment",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Le fichier.",
+                        "content": {
+                            "application/octet-stream": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/dashboard": {
             "get": {
                 "operationId": "v1.admin.dashboard",
@@ -7773,6 +8637,195 @@
                 ],
                 "title": "ActivityEntryData"
             },
+            "AddAnnouncementRecipientsData": {
+                "type": "object",
+                "properties": {
+                    "user_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "new_from_targeting": {
+                        "type": "boolean"
+                    }
+                },
+                "title": "AddAnnouncementRecipientsData"
+            },
+            "AdminAnnouncementData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": "string"
+                    },
+                    "body_html": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "draft",
+                            "sent",
+                            "withdrawn"
+                        ]
+                    },
+                    "status_label": {
+                        "type": "string"
+                    },
+                    "target_profiles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "target_users": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AnnouncementUserData"
+                        }
+                    },
+                    "attachments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AnnouncementAttachmentData"
+                        }
+                    },
+                    "created_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sent_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sent_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "withdrawn_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "last_reminded_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "last_reminder_note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "recipients_count": {
+                        "type": "integer"
+                    },
+                    "read_count": {
+                        "type": "integer"
+                    },
+                    "remindable_unread_count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "body",
+                    "body_html",
+                    "status",
+                    "status_label",
+                    "target_profiles",
+                    "target_users",
+                    "attachments",
+                    "recipients_count",
+                    "read_count",
+                    "remindable_unread_count"
+                ],
+                "title": "AdminAnnouncementData"
+            },
+            "AdminAnnouncementListItemData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "status": {
+                        "type": "string",
+                        "enum": [
+                            "draft",
+                            "sent",
+                            "withdrawn"
+                        ]
+                    },
+                    "status_label": {
+                        "type": "string"
+                    },
+                    "created_by_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "sent_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "recipients_count": {
+                        "type": "integer"
+                    },
+                    "read_count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "status",
+                    "status_label",
+                    "recipients_count",
+                    "read_count"
+                ],
+                "title": "AdminAnnouncementListItemData"
+            },
+            "AdminAnnouncementPageData": {
+                "type": "object",
+                "properties": {
+                    "announcements": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminAnnouncementListItemData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    }
+                },
+                "required": [
+                    "announcements",
+                    "pagination"
+                ],
+                "title": "AdminAnnouncementPageData"
+            },
             "AdminAvailableVehicleData": {
                 "type": "object",
                 "properties": {
@@ -12570,6 +13623,156 @@
                 ],
                 "title": "AdminVehicleStatsData"
             },
+            "AnnouncementAttachmentData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "original_name": {
+                        "type": "string"
+                    },
+                    "mime_type": {
+                        "type": "string"
+                    },
+                    "size": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "id",
+                    "original_name",
+                    "mime_type",
+                    "size"
+                ],
+                "title": "AnnouncementAttachmentData"
+            },
+            "AnnouncementDuplicateData": {
+                "type": "object",
+                "properties": {
+                    "announcement": {
+                        "$ref": "#/components/schemas/AdminAnnouncementData"
+                    },
+                    "skipped_attachments": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "announcement",
+                    "skipped_attachments"
+                ],
+                "title": "AnnouncementDuplicateData"
+            },
+            "AnnouncementRecipientData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "user_id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "profil": {
+                        "type": "string"
+                    },
+                    "read_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "emailed_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "email_skipped": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "enum": [
+                            "no_address",
+                            "opted_out",
+                            "failed",
+                            null
+                        ]
+                    },
+                    "reminded_count": {
+                        "type": "integer"
+                    },
+                    "is_active": {
+                        "type": "boolean"
+                    },
+                    "added_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "user_id",
+                    "profil",
+                    "reminded_count",
+                    "is_active"
+                ],
+                "title": "AnnouncementRecipientData"
+            },
+            "AnnouncementRecipientPageData": {
+                "type": "object",
+                "properties": {
+                    "recipients": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AnnouncementRecipientData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    }
+                },
+                "required": [
+                    "recipients",
+                    "pagination"
+                ],
+                "title": "AnnouncementRecipientPageData"
+            },
+            "AnnouncementUserData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "profil": {
+                        "type": "string"
+                    },
+                    "has_email": {
+                        "type": "boolean"
+                    },
+                    "is_recipient": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "profil",
+                    "has_email"
+                ],
+                "title": "AnnouncementUserData"
+            },
             "AssignDriverData": {
                 "type": "object",
                 "properties": {
@@ -14640,6 +15843,86 @@
                 ],
                 "title": "MonthlyPayoutData"
             },
+            "MyAnnouncementData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "body_html": {
+                        "type": "string"
+                    },
+                    "sent_at": {
+                        "type": "string"
+                    },
+                    "read_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "attachments": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AnnouncementAttachmentData"
+                        }
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "body_html",
+                    "sent_at",
+                    "attachments"
+                ],
+                "title": "MyAnnouncementData"
+            },
+            "MyAnnouncementListItemData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "title": {
+                        "type": "string"
+                    },
+                    "sent_at": {
+                        "type": "string"
+                    },
+                    "is_read": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "title",
+                    "sent_at",
+                    "is_read"
+                ],
+                "title": "MyAnnouncementListItemData"
+            },
+            "MyAnnouncementPageData": {
+                "type": "object",
+                "properties": {
+                    "announcements": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/MyAnnouncementListItemData"
+                        }
+                    },
+                    "pagination": {
+                        "$ref": "#/components/schemas/PaginationData"
+                    }
+                },
+                "required": [
+                    "announcements",
+                    "pagination"
+                ],
+                "title": "MyAnnouncementPageData"
+            },
             "NotificationData": {
                 "type": "object",
                 "properties": {
@@ -15564,6 +16847,24 @@
                 ],
                 "title": "PreparationStepTemplateData"
             },
+            "PreviewRecipientsData": {
+                "type": "object",
+                "properties": {
+                    "target_profiles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "target_user_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "title": "PreviewRecipientsData"
+            },
             "PriceQuoteData": {
                 "type": "object",
                 "properties": {
@@ -15799,6 +17100,22 @@
                 ],
                 "title": "PurgedData"
             },
+            "RecipientPreviewData": {
+                "type": "object",
+                "properties": {
+                    "total": {
+                        "type": "integer"
+                    },
+                    "with_email": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "total",
+                    "with_email"
+                ],
+                "title": "RecipientPreviewData"
+            },
             "RejectLeaveData": {
                 "type": "object",
                 "properties": {
@@ -15810,6 +17127,27 @@
                     "rejection_reason"
                 ],
                 "title": "RejectLeaveData"
+            },
+            "RemindAnnouncementData": {
+                "type": "object",
+                "properties": {
+                    "recipient_ids": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "note": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "title": "RemindAnnouncementData"
             },
             "RemunerationStatementDetailData": {
                 "type": "object",
@@ -16056,6 +17394,36 @@
                     "password_confirmation"
                 ],
                 "title": "ResetPasswordData"
+            },
+            "SaveAnnouncementData": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string"
+                    },
+                    "body": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "target_profiles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "target_user_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "title"
+                ],
+                "title": "SaveAnnouncementData"
             },
             "SaveVehicleData": {
                 "type": "object",
@@ -16437,6 +17805,24 @@
                     "driver_id"
                 ],
                 "title": "TransferSubscriptionData"
+            },
+            "UnreadAnnouncementsData": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "only_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "count"
+                ],
+                "title": "UnreadAnnouncementsData"
             },
             "UpdateAdminBookingData": {
                 "type": "object",
@@ -17269,6 +18655,36 @@
                             },
                             "required": [
                                 "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ValidationException": {
+                "description": "Validation error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Errors overview."
+                                },
+                                "errors": {
+                                    "type": "object",
+                                    "description": "A detailed description of each field that failed validation.",
+                                    "additionalProperties": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    }
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "errors"
                             ]
                         }
                     }
