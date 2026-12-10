@@ -5,19 +5,18 @@ namespace App\Domains\Announcement\Presentation\Api\V1;
 use App\Domains\Announcement\Application\Actions\CountUnreadAnnouncements;
 use App\Domains\Announcement\Application\Actions\ListMyAnnouncements;
 use App\Domains\Announcement\Application\Actions\ReadAnnouncement;
-use App\Domains\Announcement\Application\Data\AnnouncementAttachmentData;
-use App\Domains\Announcement\Application\Data\MyAnnouncementData;
-use App\Domains\Announcement\Domain\Rules\AnnouncementBody;
+use App\Domains\Announcement\Application\Actions\ShowMyAnnouncement;
 use App\Domains\Announcement\Application\Actions\StreamAnnouncementAttachment;
+use App\Domains\Announcement\Application\Data\MyAnnouncementData;
+use App\Domains\Announcement\Application\Data\MyAnnouncementPageData;
+use App\Domains\Announcement\Application\Data\UnreadAnnouncementsData;
 use App\Domains\Announcement\Domain\Models\AnnouncementAttachment;
 use App\Domains\Identity\Domain\Models\User;
-use App\Shared\Http\ApiException;
+use App\Shared\Http\ApiDocs\FileResponse;
 use App\Shared\Http\GuardsInternalFailures;
+use Dedoc\Scramble\Attributes\Group;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -26,37 +25,33 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * ⚠️ Comme `/notifications` : ni `abilities:` ni `permission:`, les quatre espaces s'en
  * servent. La portée vient de la ligne destinataire de `Auth::user()`.
  */
+#[Group('Announcement — Destinataire')]
 final class AnnouncementController
 {
     use GuardsInternalFailures;
 
-    public function index(Request $request, ListMyAnnouncements $list): JsonResponse
+    private const WHAT = 'la lecture d\'un communiqué reçu';
+
+    private const MESSAGE = 'Vos communiqués n\'ont pas pu être chargés. Réessayez.';
+
+    private const CODE = 'ANNOUNCEMENTS_READ_FAILED';
+
+    public function index(Request $request, ListMyAnnouncements $list): MyAnnouncementPageData
     {
-        return $this->respond($request, fn () => response()->json($list($this->user($request), $request->query())));
+        return $this->guard($request, self::WHAT, self::MESSAGE, self::CODE, fn () => $list($this->user($request), $request->query()));
     }
 
-    public function unreadCount(Request $request, CountUnreadAnnouncements $count): JsonResponse
+    public function unreadCount(Request $request, CountUnreadAnnouncements $count): UnreadAnnouncementsData
     {
-        return $this->respond($request, fn () => response()->json($count($this->user($request))));
+        return $this->guard($request, self::WHAT, self::MESSAGE, self::CODE, fn () => $count($this->user($request)));
     }
 
-    public function show(Request $request, string $announcement, ReadAnnouncement $read): JsonResponse
+    public function show(Request $request, string $announcement, ShowMyAnnouncement $show): MyAnnouncementData
     {
-        return $this->respond($request, function () use ($request, $announcement, $read) {
-            $recipient = $read($this->user($request), $announcement);
-            $a = $recipient->announcement;
-
-            return response()->json(new MyAnnouncementData(
-                id: $a->id,
-                title: $a->title,
-                bodyHtml: AnnouncementBody::toHtml((string) $a->body),
-                sentAt: $a->sent_at->toIso8601String(),
-                readAt: $recipient->read_at?->toIso8601String(),
-                attachments: $a->attachments->map(fn (AnnouncementAttachment $f) => AnnouncementAttachmentData::fromModel($f))->all(),
-            ));
-        });
+        return $this->guard($request, self::WHAT, self::MESSAGE, self::CODE, fn () => $show($this->user($request), $announcement));
     }
 
+    #[FileResponse]
     public function downloadAttachment(Request $request, string $announcement, string $attachment, ReadAnnouncement $read, StreamAnnouncementAttachment $stream): StreamedResponse
     {
         // Même portée que l'ouverture : un téléchargement vaut lecture.
@@ -73,10 +68,5 @@ final class AnnouncementController
         $user = $request->user();
 
         return $user;
-    }
-
-    private function respond(Request $request, \Closure $action): JsonResponse
-    {
-        return $this->guard($request, 'la lecture d\'un communiqué reçu', 'Vos communiqués n\'ont pas pu être chargés. Réessayez.', 'ANNOUNCEMENTS_READ_FAILED', $action);
     }
 }
