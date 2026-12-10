@@ -18,10 +18,11 @@ final class AdminPreparationData extends BaseData
     public static function forContract(VehicleContract $contract): self
     {
         $contract->refresh();
+        $planned = $contract->provisionalDriverContract()->first()?->start_date?->toDateString();
 
         return new self(
             preparationSteps: $contract->preparationSteps()->with('doneBy')->get()
-                ->map(fn ($step) => AdminPreparationStepData::fromModel($step))->all(),
+                ->map(fn ($step) => AdminPreparationStepData::fromModel($step, $planned))->all(),
             preparationEditable: PreparationSteps::isEditable($contract),
         );
     }

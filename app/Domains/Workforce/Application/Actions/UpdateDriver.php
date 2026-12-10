@@ -2,8 +2,6 @@
 
 namespace App\Domains\Workforce\Application\Actions;
 
-use App\Domains\Fleet\Application\Actions\EndVehiclePauseBeforeAgentStart;
-use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
 use App\Domains\Workforce\Application\Data\UpdateDriverData;
 use App\Domains\Workforce\Domain\VehicleAssignmentRules;
 use App\Models\Driver;
@@ -11,9 +9,11 @@ use App\Models\DriverContract;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Http\ApiException;
+use App\Shared\Support\BeninDate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Modifier un agent — ex-Admin\DriverController::update().
@@ -30,8 +30,7 @@ final class UpdateDriver
 {
     public function __construct(
         private readonly CreateRenewalContract $createRenewalContract,
-        private readonly EndVehiclePauseBeforeAgentStart $endVehiclePause,
-        private readonly TakeOverVehicle $takeOver,
+        private readonly CreateProvisionalDriverContract $createProvisional,
         private readonly SyncDriverAvailability $syncAvailability,
     ) {}
 
@@ -51,14 +50,15 @@ final class UpdateDriver
                     'renewal_owner_id' => ['required', 'exists:users,id'],
                     'renewal_vehicle_id' => ['required', 'exists:vehicles,id'],
                     'renewal_contract_months' => ['required', 'integer', 'min:1'],
-                    'renewal_start_date' => ['required', 'date'],
+                    'renewal_start_date' => ['required', 'date', 'after_or_equal:'.BeninDate::today()],
                     'renewal_agent_id' => ['nullable', 'string', 'max:255', Rule::unique('drivers', 'agent_id')->ignore($driver->id)],
                 ]
                 : [
                     'owner_id' => ['required', 'exists:users,id'],
                     'vehicle_id' => ['required', 'exists:vehicles,id'],
                     'existing_contract_months' => ['required', 'integer', 'in:24,30,36'],
-                    'existing_start_date' => ['required', 'date'],
+                    // Date de début PROVISOIRE (2026-12-09) : aujourd'hui au plus tôt, au Bénin.
+                    'existing_start_date' => ['required', 'date', 'after_or_equal:'.BeninDate::today()],
                     // Absente du Blade, qui ne la vérifiait qu'en renewal : sans elle, deux
                     // agents pouvaient partager un ID, la colonne n'ayant pas d'index unique.
                     'agent_id' => ['nullable', 'string', 'max:255', Rule::unique('drivers', 'agent_id')->ignore($driver->id)],
@@ -73,6 +73,8 @@ final class UpdateDriver
             'vehicle_id.required' => 'Le véhicule est requis.',
             'existing_contract_months.required' => 'La durée du contrat est requise.',
             'existing_start_date.required' => 'La date de début est requise.',
+            'existing_start_date.after_or_equal' => 'La date de début prévue ne peut pas être passée.',
+            'renewal_start_date.after_or_equal' => 'La date de début prévue ne peut pas être passée.',
             'renewal_owner_id.required' => 'Le propriétaire est requis.',
             'renewal_vehicle_id.required' => 'Le véhicule est requis.',
             'renewal_contract_months.required' => 'La durée du contrat est requise.',
@@ -86,6 +88,8 @@ final class UpdateDriver
                 '_owner_mode' => $data->ownerMode,
                 '_has_active_contract' => $hasActiveContract,
             ]));
+        } catch (ValidationException $e) {
+            throw $e;
         } catch (\Exception $e) {
             throw new ApiException(422, 'DRIVER_UPDATE_FAILED', $e->getMessage());
         }
@@ -138,26 +142,14 @@ final class UpdateDriver
                         throw new \Exception('Le véhicule sélectionné n\'a pas de contrat propriétaire actif ou en attente.');
                     }
 
-                    // La pause du véhicule se ferme la veille de l'arrivée : oubliée ici
-                    // jusqu'au 2026-10-06, elle restait ouverte et immobilisait l'agent.
-                    ($this->endVehiclePause)($vehicle, $data['existing_start_date']);
-
-                    $elsewhere = $user->driver->activeInternalAssignment;
-                    if ($elsewhere && $elsewhere->vehicle_contract_id !== $vehicleContract->id) {
-                        throw new \Exception('Cet agent est affecté en interne à un autre véhicule : terminez d\'abord cette affectation.');
-                    }
-
-                    // L'affectation interne se termine la veille, un contrat en attente commence (2026-10-09).
-                    ($this->takeOver)($vehicleContract, $data['existing_start_date'], $user->driver);
-
-                    DriverContract::create([
-                        'driver_id' => $user->driver->id,
-                        'vehicle_id' => $vehicle->id,
-                        'vehicle_contract_id' => $vehicleContract->id,
-                        'start_date' => $data['existing_start_date'],
-                        'contract_months' => $data['existing_contract_months'],
-                        'status' => 'active',
-                    ]);
+                    // Date de début PROVISOIRE (2026-12-09) : rien ne bouge avant le début effectif.
+                    ($this->createProvisional)(
+                        $user->driver,
+                        $vehicle,
+                        $vehicleContract,
+                        $data['existing_start_date'],
+                        (int) $data['existing_contract_months'],
+                    );
 
                     // Un ancien agent rouvert, ou un agent interne passé sous contrat : la
                     // fin de son affectation l'avait rendu indisponible (2026-10-21).

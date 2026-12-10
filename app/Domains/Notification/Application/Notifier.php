@@ -3,6 +3,7 @@
 namespace App\Domains\Notification\Application;
 
 use App\Models\Announcement;
+use App\Models\DriverContract;
 use App\Models\LeaveRequest;
 use App\Domains\Identity\Domain\Models\User;
 
@@ -25,6 +26,7 @@ use App\Domains\Identity\Domain\Models\User;
  * | Réservations, inscriptions       | voir `BookingNotifications`        |
  * | Demande de pause déposée         | les administrateurs                |
  * | Pause validée / refusée          | l'agent concerné                   |
+ * | Début d'agent prévu et dépassé   | les administrateurs, chaque matin  |
  * | Véhicules (pauses, immobilisation, préparation, service, fin) | voir `FleetNotifications` |
  * | Paiements, versements, fiches     | voir `FinanceNotifications`        |
  * | Communiqué envoyé / relancé       | ses destinataires (arrêtés à l'envoi) |
@@ -94,6 +96,21 @@ final class Notifier
                 : 'Contactez un administrateur pour en connaître la raison.',
             'error',
             '/driver/leaves',
+        );
+    }
+
+    // ----- Début d'agent provisoire -----------------------------------------
+
+    /** La date prévue est passée sans début effectif : les administrateurs confirment ou reportent (2026-12-09). */
+    public function provisionalStartOverdue(DriverContract $contract): void
+    {
+        $plate = $contract->vehicle?->vehicle_number ?? '';
+
+        $this->channel->versLesAdmins(
+            'Début d\'agent à confirmer',
+            "{$plate} : arrivée de ".$this->channel->nomDe($contract->driver?->user).' prévue le '.$this->channel->jour($contract->start_date).' — à confirmer ou à reporter.',
+            'warning',
+            "/admin/driver-contracts/{$contract->id}",
         );
     }
 

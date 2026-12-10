@@ -23,7 +23,7 @@ use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
  * `driver.id` est l'identifiant de l'AGENT (`drivers.id`).
  *
  * ⚠️ Attend un contrat chargé par `ListDriverContracts::query()` : les compteurs
- * `leave_requests_count` et `payments_count`, `driver.user`, `vehicle`.
+ * `leave_requests_count`, `payments_count` et `contract_payments_count`, `driver.user`, `vehicle`.
  */
 final class AdminDriverContractListItemData extends BaseData
 {
@@ -35,6 +35,8 @@ final class AdminDriverContractListItemData extends BaseData
         public bool $driverIsActive,
         public ?AdminVehicleContractVehicleData $vehicle,
         public ?string $startDate,
+        /** Début pas encore confirmé : `start_date` est une date prévue. */
+        public bool $isProvisional,
         public ?string $endDate,
         public int $contractMonths,
         public int $monthsElapsed,
@@ -56,7 +58,10 @@ final class AdminDriverContractListItemData extends BaseData
         $driver = $contract->driver;
         $user = $driver?->user;
         $balance = $driver ? LeaveBalance::pour($driver, $contract) : LeaveBalance::aucun();
-        $hasHistory = $contract->leave_requests_count > 0 || $contract->payments_count > 0;
+        // Un contrat provisoire n'est verrouillé que par une pause ou un paiement de contrat : les
+        // commissions de ses courses y sont rattachées sans qu'il ait servi (2026-12-09).
+        $payments = $contract->isProvisional() ? $contract->contract_payments_count : $contract->payments_count;
+        $hasHistory = $contract->leave_requests_count > 0 || $payments > 0;
 
         return new self(
             id: $contract->id,
@@ -65,6 +70,7 @@ final class AdminDriverContractListItemData extends BaseData
             driverIsActive: (bool) $user?->is_active,
             vehicle: $contract->vehicle ? AdminVehicleContractVehicleData::fromModel($contract->vehicle) : null,
             startDate: $contract->start_date?->toDateString(),
+            isProvisional: $contract->isProvisional(),
             endDate: $contract->end_date?->toDateString(),
             contractMonths: (int) $contract->contract_months,
             monthsElapsed: (int) $contract->months_elapsed,
@@ -78,7 +84,8 @@ final class AdminDriverContractListItemData extends BaseData
                 : null,
             endNotes: $contract->end_notes,
             isEditable: ! $hasHistory,
-            isDeletable: $contract->status !== 'active' && ! $hasHistory,
+            // Un contrat provisoire n'a rien vécu : il se supprime, même actif (2026-12-09).
+            isDeletable: ($contract->status !== 'active' || $contract->isProvisional()) && ! $hasHistory,
             createdAt: $contract->created_at->toIso8601String(),
         );
     }

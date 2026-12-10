@@ -340,6 +340,9 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
         Route::middleware('permission:edit-contracts')->group(function () {
             Route::put('/driver-contracts/{contract}', [DriverContractController::class, 'update'])->name('driver-contracts.update');
             Route::post('/driver-contracts/{contract}/end', [DriverContractController::class, 'end'])->name('driver-contracts.end');
+            // La date de début provisoire (2026-12-09).
+            Route::post('/driver-contracts/{contract}/confirm-start', [DriverContractController::class, 'confirmStart'])->name('driver-contracts.confirm-start');
+            Route::post('/driver-contracts/{contract}/postpone-start', [DriverContractController::class, 'postponeStart'])->name('driver-contracts.postpone-start');
         });
 
         // L'administrateur seul défait une fin de contrat saisie par erreur (2026-10-21).

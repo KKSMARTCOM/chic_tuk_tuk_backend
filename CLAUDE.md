@@ -14,9 +14,9 @@ eux est l'API : un changement de contrat se livre **ici d'abord**, et de façon
 rétrocompatible, puisque l'ancien front continue d'appeler la nouvelle API le temps de
 son propre déploiement.
 
-⚠️ **La branche `prod` porte encore l'application Blade complète** (services, contrôleurs,
-vues). Un correctif de production s'y écrit dans le code Blade ; il ne se reporte plus
-sur `staging` par cherry-pick, mais à la main, dans l'action de domaine correspondante.
+⚠️ **La branche `prod` ne porte plus l'application Blade** (vérifié le 2026-12-09 : `app/Http/Controllers`
+ne contient que `Controller.php`, pas de `routes/web.php`). Un correctif de production s'écrit dans
+l'action de domaine ; il se reporte sur `staging` à la main, les domaines y étant rangés autrement.
 
 ## Commandes
 
@@ -51,6 +51,7 @@ php artisan app:generate-remuneration-statements --month=2026-10
 php artisan app:regenerate-remuneration-pdfs  # --dry-run : refait les PDF des fiches validées
 php artisan app:purge-remuneration-pdfs      # chaque nuit à 3 h : PDF de plus d'un an
 php artisan app:audit-contract-payments      # lecture seule, avant une reconstitution
+php artisan app:remind-overdue-provisional-starts  # 08:00 au Bénin : débuts d'agent à confirmer
 ```
 
 Les tests tournent sur une base PostgreSQL **dédiée** (`chic_tuktuk_db_test`, réglée dans
@@ -652,6 +653,15 @@ Voir `app/Domains/Fleet/CARTE.md`.
 
 Voir `app/Domains/Fleet/CARTE.md`.
 
+## La date de début provisoire (2026-12-09)
+
+Spec : `docs/specs/2026-12-09-date-de-debut-provisoire-design.md`. Un contrat agent naît PROVISOIRE (`start_confirmed_at` null, statut `active`) : aucun paiement, ni fin, ni pause, ni paiement manuel (`409 DRIVER_CONTRACT_NOT_STARTED`, `LEAVE_CONTRACT_NOT_STARTED`) ; seuls les véhicules aux étapes faites sont proposés, et l'arrivée paraît cochée « Démarrage prévu le … » sans l'être.
+- `POST /admin/driver-contracts/{id}/confirm-start` (`ConfirmDriverContractStart`) fait ce que faisait l'arrivée d'un agent (fin de pause, reprise du véhicule, disponibilité) et génère les jours passés depuis la date réelle — jamais future, jamais avant l'ajout de l'agent, jamais dans un mois à fiche validée ; le jour même aussi à partir de 23:00 au Bénin.
+- La date PRÉVUE n'est jamais passée (création, édition, reconduction, modification, report). `POST …/postpone-start` reporte et prévient le propriétaire ; supprimer un contrat provisoire lui annonce l'arrivée annulée. Le propriétaire ne voit jamais le nom de l'agent.
+- ⚠️ Les commissions des courses de l'agent provisoire se rattachent à son contrat (`CreatePayment`) : pour un contrat provisoire, seuls une pause ou un paiement de CONTRAT verrouillent (`DriverContractRules::hasHistory`, `contract_payments_count`) ; supprimé, il les laisse détachées.
+- Les contrats d'avant la migration sont effectifs (`start_confirmed_at` = `created_at`), et la colonne vaut l'instant par défaut : l'image précédente crée des contrats effectifs. ⚠️ Un retour arrière impose de confirmer ou de supprimer d'abord les contrats provisoires, que l'ancienne image paierait. `DriverContract::scopeEffective()` filtre la génération du soir.
+- Rappel aux administrateurs chaque matin tant que la date prévue est passée (`app:remind-overdue-provisional-starts`).
+
 ## Commandes artisan
 
 - `app:expire-bookings` → `ExpireStaleBookings` : les courses pending dépassées de 24 h
@@ -664,6 +674,7 @@ Voir `app/Domains/Fleet/CARTE.md`.
 - `app:purge-remuneration-pdfs` : efface les PDF de fiches générés depuis plus de `remuneration.pdf_retention_days` jours ; la fiche reste
 - `app:purge-notifications` : chaque nuit à 03:45, les notifications lues de plus de 90 jours et celles des courses terminées ou supprimées (2026-10-27)
 - `app:purge-expired-cache` : chaque nuit à 04:00, efface les lignes expirées de la table `cache` (recherche de lieux, 2026-10-27)
+- `app:remind-overdue-provisional-starts` → `RemindOverdueProvisionalStarts` : un rappel aux administrateurs par contrat agent provisoire dont le début prévu est passé (date du Bénin)
 - `app:audit-contract-payments` : LECTURE SEULE — plus ancien contrat, paiements sans mois, sans contrat, sur un jour d'arrêt, en double sur un même contrat véhicule (deux agents compris), en attente d'un mois passé
 
 ## Scheduler (bootstrap/app.php → withSchedule)
@@ -676,6 +687,7 @@ Laravel 11+ sans Kernel.php : le scheduler est déclaré directement dans `boots
 | `app:process-recurring-bookings` | tous les jours à 01:00        |
 | `app:generate-daily`             | lun-ven à 23:30 **heure du Bénin** (`weekdays()`, `timezone('Africa/Porto-Novo')`) |
 | `app:activate-leave-pauses`      | toutes les 2 heures           |
+| `app:remind-overdue-provisional-starts` | tous les jours à 08:00 **heure du Bénin** |
 | `app:generate-remuneration-statements` | le 1er du mois à 02:00 |
 | `app:purge-remuneration-pdfs`   | tous les jours à 03:00        |
 | `app:purge-enrollment-id-documents` | tous les jours à 03:30 |

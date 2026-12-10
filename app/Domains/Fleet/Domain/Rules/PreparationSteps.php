@@ -82,6 +82,23 @@ final class PreparationSteps
         $step->fill(['proof_path' => null, 'proof_original_name' => null, 'proof_mime_type' => null, 'proof_size' => null]);
     }
 
+    /**
+     * Un agent n'arrive sur un véhicule en attente qu'une fois toutes ses étapes faites, l'arrivée
+     * exceptée (2026-12-09). Un contrat en service n'a plus d'étapes à attendre.
+     */
+    public static function assertReadyForAgent(VehicleContract $contract): void
+    {
+        if ($contract->status !== 'pending') {
+            return;
+        }
+
+        $missing = VehicleContractPreparationStep::where('vehicle_contract_id', $contract->id)
+            ->where('is_agent_arrival', false)->whereNull('done_on')->exists();
+        if ($missing) {
+            throw ValidationException::withMessages(['vehicle_id' => 'Toutes les étapes de préparation de ce véhicule doivent être faites avant l\'arrivée d\'un agent.']);
+        }
+    }
+
     /** Les étapes ne se modifient que tant que le contrat est en attente. */
     public static function isEditable(VehicleContract $contract): bool
     {

@@ -35,6 +35,8 @@ final class GenerateDailyContractPayments
         // le dernier jour est dû quand l'agent n'était pas en pause (règle du 2026-10-06).
         // Le classement des jours écarte ensuite ce qui sort du contrat.
         $contracts = DriverContract::with(['driver', 'vehicleContract'])
+            // Un début encore provisoire ne doit rien (2026-12-09).
+            ->effective()
             ->where(fn ($query) => $query->where('status', 'active')
                 ->orWhere(fn ($ended) => $ended->where('status', 'ended')->whereDate('end_date', '>=', $today)))
             // Un contrat soldé aux cumuls continue : l'agent va au bout du sien, au profit de

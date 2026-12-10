@@ -3,6 +3,7 @@
 namespace Tests\Feature\Workforce;
 
 use App\Domains\Identity\Domain\Enums\Profil;
+use App\Domains\Workforce\Application\Actions\ConfirmDriverContractStart;
 use App\Models\Driver;
 use App\Models\DriverContract;
 use App\Domains\Identity\Domain\Models\User;
@@ -181,6 +182,7 @@ class AdminDriverUpdateApiTest extends TestCase
                 'existing_start_date' => '2026-09-09',
             ]))
             ->assertOk();
+        $this->confirmStart($vehicle, '2026-09-09');
 
         $this->assertSame('2026-09-08', $pause->fresh()->end_date?->toDateString());
         Carbon::setTestNow();
@@ -341,6 +343,9 @@ class AdminDriverUpdateApiTest extends TestCase
             ->assertOk();
 
         $this->assertTrue($driver->refresh()->is_available);
+        // La pause « changement d'agent » attend le début effectif (2026-12-09).
+        $this->assertNotNull($vehicle->refresh()->activePause);
+        $this->confirmStart($vehicle, \App\Shared\Support\BeninDate::today());
         $this->assertNull($vehicle->refresh()->activePause);
     }
 
@@ -470,5 +475,13 @@ class AdminDriverUpdateApiTest extends TestCase
             ->putJson("/api/v1/admin/drivers/{$driver->id}", $this->payload(['phone' => $autre->user->phone]))
             ->assertUnprocessable()
             ->assertJsonValidationErrors('phone');
+    }
+
+    /** Le début effectif de l'agent arrivé sur ce véhicule, à cette date (2026-12-09). */
+    private function confirmStart(Vehicle $vehicle, string $day): void
+    {
+        $contract = DriverContract::where('vehicle_id', $vehicle->id)->where('status', 'active')->firstOrFail();
+        $this->assertTrue($contract->isProvisional(), 'le contrat naît provisoire');
+        app(ConfirmDriverContractStart::class)($contract, $day);
     }
 }

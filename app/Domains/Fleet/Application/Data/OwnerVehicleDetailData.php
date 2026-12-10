@@ -43,7 +43,10 @@ final class OwnerVehicleDetailData extends BaseData
             activePause: $pause ? ActivePauseData::fromModel($pause) : null,
             contract: $contract ? OwnerContractDetailData::fromModel($contract) : null,
             preparationSteps: $vehicle->liveVehicleContract?->status === 'pending'
-                ? $vehicle->liveVehicleContract->preparationSteps->map(fn ($step) => OwnerPreparationStepData::fromModel($step))->all()
+                ? $vehicle->liveVehicleContract->preparationSteps->map(fn ($step) => OwnerPreparationStepData::fromModel(
+                    $step,
+                    $vehicle->liveVehicleContract->provisionalDriverContract?->start_date?->toDateString(),
+                ))->all()
                 : null,
         );
     }

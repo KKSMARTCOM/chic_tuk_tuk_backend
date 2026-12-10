@@ -14,9 +14,11 @@ final class OwnerPreparationStepData extends BaseData
         public ?string $doneOn,
         public bool $hasProof,
         public bool $isAgentArrival,
+        /** L'arrivée de l'agent prévue à cette date (début provisoire), jamais son nom. */
+        public ?string $plannedOn = null,
     ) {}
 
-    public static function fromModel(VehicleContractPreparationStep $step): self
+    public static function fromModel(VehicleContractPreparationStep $step, ?string $plannedArrival = null): self
     {
         return new self(
             id: $step->id,
@@ -24,6 +26,7 @@ final class OwnerPreparationStepData extends BaseData
             doneOn: $step->done_on?->toDateString(),
             hasProof: $step->proof_path !== null,
             isAgentArrival: $step->is_agent_arrival,
+            plannedOn: $step->is_agent_arrival && $step->done_on === null ? $plannedArrival : null,
         );
     }
 }

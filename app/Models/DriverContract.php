@@ -20,6 +20,7 @@ class DriverContract extends Model
         'vehicle_id',
         'vehicle_contract_id',
         'start_date',
+        'start_confirmed_at',
         'end_date',
         'contract_months',
         'status',
@@ -29,6 +30,7 @@ class DriverContract extends Model
 
     protected $casts = [
         'start_date' => 'date',
+        'start_confirmed_at' => 'datetime',
         'end_date'   => 'date',
     ];
 
@@ -60,6 +62,21 @@ class DriverContract extends Model
     public function vehiclePauses()
     {
         return $this->hasMany(VehiclePause::class);
+    }
+
+    /**
+     * Début pas encore confirmé (2026-12-09) : `start_date` est une date prévue. L'agent roule,
+     * mais aucun paiement ni aucune pause ne naît sur ce contrat.
+     */
+    public function isProvisional(): bool
+    {
+        return $this->start_confirmed_at === null;
+    }
+
+    /** Les contrats dont le début effectif est confirmé. */
+    public function scopeEffective($query)
+    {
+        return $query->whereNotNull('start_confirmed_at');
     }
 
     public function isActive(): bool

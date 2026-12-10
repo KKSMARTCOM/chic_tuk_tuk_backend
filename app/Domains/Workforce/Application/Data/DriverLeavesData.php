@@ -30,6 +30,10 @@ final class DriverLeavesData extends BaseData
         /** @var array<int, LeaveRequestData> */
         public array $rejected,
         public bool $canRequest,
+        /** Faux tant que le début du contrat est provisoire : aucune pause ne s'ouvre. */
+        public bool $contractStarted,
+        /** La date de début du contrat actif, prévue tant qu'il n'a pas commencé. */
+        public ?string $contractStartDate,
     ) {}
 
     /** @param array<string, mixed> $donnees la sortie de ListDriverLeaves */
@@ -50,6 +54,8 @@ final class DriverLeavesData extends BaseData
             history: $liste('history'),
             rejected: $liste('rejected'),
             canRequest: (bool) $donnees['can_request'],
+            contractStarted: (bool) $donnees['contract_started'],
+            contractStartDate: $donnees['contract_start_date'],
         );
     }
 }

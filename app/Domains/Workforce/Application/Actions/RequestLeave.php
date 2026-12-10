@@ -35,6 +35,10 @@ final class RequestLeave
             );
         }
 
+        if ($contract->isProvisional()) {
+            throw new ApiException(409, 'LEAVE_CONTRACT_NOT_STARTED', 'Votre contrat n\'a pas encore commencé : les pauses s\'ouvrent à son début effectif.');
+        }
+
         $start = Carbon::parse($startDate)->startOfDay();
 
         if ($start->lt(Carbon::parse($contract->start_date)->startOfDay())) {

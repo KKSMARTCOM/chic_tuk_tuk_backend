@@ -2,6 +2,7 @@
 
 namespace App\Domains\Workforce\Application\Data;
 
+use App\Domains\Workforce\Domain\DriverContractRules;
 use App\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Data\BaseData;
@@ -24,6 +25,8 @@ final class AdminDriverActiveContractData extends BaseData
         public int $monthsElapsed,
         /** Le contrat reste modifiable tant qu'aucune pause ni paiement n'y est lié. */
         public bool $editable,
+        /** Début prévu, pas encore confirmé : ni paiement, ni fin, en attendant « Début effectif ». */
+        public bool $isProvisional,
     ) {}
 
     public static function fromModel(DriverContract $contract, Vehicle $vehicle): self
@@ -40,7 +43,8 @@ final class AdminDriverActiveContractData extends BaseData
             contractMonths: (int) $contract->contract_months,
             startDate: $contract->start_date->format('Y-m-d'),
             monthsElapsed: (int) $contract->months_elapsed,
-            editable: $contract->leaveRequests()->count() === 0 && $contract->payments()->count() === 0,
+            editable: ! DriverContractRules::hasHistory($contract),
+            isProvisional: $contract->isProvisional(),
         );
     }
 }

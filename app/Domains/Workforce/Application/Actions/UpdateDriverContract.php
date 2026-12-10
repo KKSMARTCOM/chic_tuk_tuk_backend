@@ -4,12 +4,17 @@ namespace App\Domains\Workforce\Application\Actions;
 
 use App\Domains\Fleet\Application\Actions\EndVehiclePauseBeforeAgentStart;
 use App\Domains\Fleet\Application\Actions\TakeOverVehicle;
+use App\Domains\Fleet\Domain\PreparationSteps;
+use App\Domains\Notification\Application\Notifier;
 use App\Domains\Workforce\Application\Data\UpdateDriverContractData;
 use App\Domains\Workforce\Domain\DriverContractRules;
 use App\Domains\Workforce\Domain\VehicleAssignmentRules;
 use App\Models\DriverContract;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Shared\Http\ApiException;
+use App\Shared\Support\BeninDate;
+use Carbon\Carbon;
+use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\DB;
 
 /** Modifier un contrat agent — ex-Admin\DriverContractController::update(). */
@@ -18,16 +23,69 @@ final class UpdateDriverContract
     public function __construct(
         private readonly EndVehiclePauseBeforeAgentStart $endVehiclePause,
         private readonly TakeOverVehicle $takeOver,
+        private readonly Notifier $notifier,
     ) {}
 
     public function __invoke(DriverContract $contract, UpdateDriverContractData $data): DriverContract
     {
         $vehicle = $data->vehicleId ? Vehicle::findOrFail($data->vehicleId) : $contract->vehicle;
 
+        if ($contract->isProvisional()) {
+            return $this->updateProvisional($contract, $data, $vehicle);
+        }
+
         return $this->updateContract($contract, [
             'start_date' => $data->startDate,
             'contract_months' => $data->contractMonths,
         ], $vehicle);
+    }
+
+    /**
+     * Un contrat au début provisoire (2026-12-09) se modifie sans fermer de pause ni mettre de
+     * contrat propriétaire en service : rien n'a commencé. Une nouvelle date est un report ; un
+     * autre véhicule doit être prêt, et chacun des deux propriétaires est prévenu.
+     */
+    private function updateProvisional(DriverContract $contract, UpdateDriverContractData $data, Vehicle $vehicle): DriverContract
+    {
+        $before = ['vehicle' => $contract->vehicle, 'date' => $contract->start_date->copy()];
+
+        $contract = DB::transaction(function () use ($contract, $data, $vehicle) {
+            $contract = DriverContract::query()->lockForUpdate()->findOrFail($contract->id);
+            // Confirmé entre la lecture et le verrou : ce n'est plus une modification sans effet.
+            if (! $contract->isProvisional()) {
+                throw new ApiException(409, 'DRIVER_CONTRACT_ALREADY_STARTED', 'Le début effectif de ce contrat vient d\'être confirmé : rechargez la fiche.');
+            }
+            $newDate = Carbon::parse($data->startDate)->startOfDay();
+            if (! $newDate->isSameDay($contract->start_date) && $newDate->lt(BeninDate::startOfToday())) {
+                throw ValidationException::withMessages(['start_date' => 'La date de début prévue ne peut pas être passée.']);
+            }
+            $update = ['start_date' => $data->startDate, 'contract_months' => $data->contractMonths];
+
+            if ($vehicle->id !== $contract->vehicle_id) {
+                VehicleAssignmentRules::assertAssignable($vehicle, $contract->driver_id, $contract->id);
+                VehicleAssignmentRules::assertNotAwaitingRenewal($vehicle);
+                $vehicleContract = $vehicle->liveVehicleContract;
+                if (! $vehicleContract) {
+                    throw new ApiException(409, 'VEHICLE_WITHOUT_CONTRACT', "Le véhicule {$vehicle->vehicle_number} n'a pas de contrat propriétaire actif ou en attente.");
+                }
+                PreparationSteps::assertReadyForAgent($vehicleContract);
+                $update['vehicle_id'] = $vehicle->id;
+                $update['vehicle_contract_id'] = $vehicleContract->id;
+            }
+
+            $contract->update($update);
+
+            return $contract->refresh()->load('vehicle.owner');
+        });
+
+        if ($before['vehicle'] && $before['vehicle']->id !== $contract->vehicle_id) {
+            $this->notifier->agentArrivalCancelled($before['vehicle'], $before['date']);
+            $this->notifier->agentArrivalPlanned($contract);
+        } elseif (! $before['date']->isSameDay($contract->start_date)) {
+            $this->notifier->agentArrivalPostponed($contract);
+        }
+
+        return $contract;
     }
 
     /**

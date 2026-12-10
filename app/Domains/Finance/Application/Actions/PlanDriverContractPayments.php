@@ -2,6 +2,7 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
+use App\Domains\Workforce\Domain\DriverContractRules;
 use App\Shared\Support\BeninDate;
 use App\Domains\Finance\Domain\Rules\ContractPaymentPlanner;
 use App\Domains\Finance\Domain\Rules\PaymentPlan;
@@ -23,6 +24,8 @@ final class PlanDriverContractPayments
 {
     public function __invoke(DriverContract $contract, Carbon $from, Carbon $to): PaymentPlan
     {
+        // Ni génération sur une période ni aperçu avant le début effectif (2026-12-09).
+        DriverContractRules::assertStarted($contract);
         $contract->loadMissing('vehicleContract');
         $vehicleContract = $contract->vehicleContract;
         if ($vehicleContract === null || $vehicleContract->daily_amount === null) {

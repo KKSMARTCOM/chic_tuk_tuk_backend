@@ -3,6 +3,7 @@
 namespace App\Domains\Workforce\Application\Data;
 
 use App\Shared\Data\BaseData;
+use App\Shared\Support\BeninDate;
 use App\Shared\Validation\EmailRules;
 use Illuminate\Validation\Rule;
 use Spatie\LaravelData\Support\Validation\ValidationContext;
@@ -71,12 +72,13 @@ final class CreateDriverData extends BaseData
             $rules['renewal_owner_id'] = ['required', 'exists:users,id'];
             $rules['renewal_vehicle_id'] = ['required', 'exists:vehicles,id'];
             $rules['renewal_contract_months'] = ['required', 'integer', 'min:1'];
-            $rules['renewal_start_date'] = ['required', 'date'];
+            // Date de début PROVISOIRE (2026-12-09) : aujourd'hui au plus tôt, au Bénin.
+            $rules['renewal_start_date'] = ['required', 'date', 'after_or_equal:'.BeninDate::today()];
         } else {
             $rules['owner_id'] = ['nullable', 'exists:users,id'];
             $rules['vehicle_id'] = ['nullable', 'required_with:owner_id', 'exists:vehicles,id'];
             $rules['contract_months'] = ['nullable', 'integer', 'in:24,30,36'];
-            $rules['start_date'] = ['nullable', 'date'];
+            $rules['start_date'] = ['nullable', 'date', 'after_or_equal:'.BeninDate::today()];
         }
 
         return $rules;
@@ -87,6 +89,8 @@ final class CreateDriverData extends BaseData
     {
         return [
             'name.required' => 'Le nom est requis.',
+            'start_date.after_or_equal' => 'La date de début prévue ne peut pas être passée.',
+            'renewal_start_date.after_or_equal' => 'La date de début prévue ne peut pas être passée.',
             'phone.required' => 'Le téléphone est requis.',
             'phone.unique' => 'Ce numéro de téléphone est déjà utilisé.',
             'email.unique' => 'Cet email est déjà utilisé.',
