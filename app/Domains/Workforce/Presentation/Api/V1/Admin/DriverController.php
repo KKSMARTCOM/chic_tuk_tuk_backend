@@ -109,13 +109,15 @@ final class DriverController
     }
 
     /**
-     * Crée un agent, son compte et son premier contrat.
+     * Crée un agent, son compte et, le plus souvent, son premier contrat.
      *
      * `contract_mode` vaut `new` (un véhicule libre d'un propriétaire) ou `renewal` (un véhicule
-     * qui attend la reconduction du contrat de son ancien agent). Le contrat naît PROVISOIRE : ni
-     * paiement, ni fin, ni pause tant que son début n'est pas confirmé
-     * (`POST /admin/driver-contracts/{contractId}/confirm-start`), et sa date prévue n'est jamais
-     * passée. Les dates seules sont des jours du Bénin. Renvoie le dossier de l'agent.
+     * qui attend la reconduction du contrat de son ancien agent).
+     * En `new`, sans propriétaire ni véhicule, l'agent naît sans contrat (`active_contract` à `null`).
+     *
+     * Le contrat naît PROVISOIRE : ni paiement, ni fin, ni pause tant que son début n'est pas
+     * confirmé (`POST /admin/driver-contracts/{contractId}/confirm-start`), et sa date prévue n'est
+     * jamais passée. Les dates seules sont des jours du Bénin. Renvoie le dossier de l'agent.
      *
      * Refus : un refus d'affectation (`VEHICLE_ALREADY_ASSIGNED`, `OWNER_HAS_NO_FREE_VEHICLE`, `VEHICLE_AWAITS_RENEWAL`, `VEHICLE_WITHOUT_CONTRACT`, `DRIVER_ACCOUNT_DISABLED`, `DRIVER_INTERNALLY_ASSIGNED_ELSEWHERE`) est rendu en `422 DRIVER_CREATE_FAILED`, avec
      * son message ; une étape de préparation non faite, en `422` sur son champ.

@@ -752,6 +752,14 @@ class ApiDocsSchemaTest extends TestCase
         $this->assertSame('#/components/schemas/AdminOwnerRenewalOptionData', $schema['items']['$ref'] ?? null);
     }
 
+    /** En mode `new`, sans propriétaire ni véhicule, l'agent naît sans contrat : la doc ne promet pas le contraire. */
+    public function test_la_creation_d_un_agent_ne_promet_pas_toujours_un_contrat(): void
+    {
+        $description = $this->openApiDocument()['paths']['/admin/drivers']['post']['description'] ?? '';
+
+        $this->assertStringContainsString('sans propriétaire ni véhicule', $description);
+    }
+
     public function test_la_modification_d_un_agent_existe_en_put_et_en_patch(): void
     {
         $path = $this->openApiDocument()['paths']['/admin/drivers/{driverId}'] ?? [];
