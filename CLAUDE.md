@@ -149,8 +149,7 @@ Voir `app/Domains/Booking/CARTE.md` (colonnes, accesseurs, `isVisibleToDriver`).
 
 ### Driver
 
-- Relations : driverContracts(), activeDriverContract(), currentVehicle()
-- Colonnes : failed_login_attempts, locked_until, last_failed_login (sur User)
+Voir `app/Domains/Workforce/CARTE.md`.
 
 ### Vehicle, VehicleContract, VehiclePause
 
@@ -158,9 +157,7 @@ Voir `app/Domains/Fleet/CARTE.md`.
 
 ### DriverContract
 
-- Relations : driver(), vehicle(), vehicleContract(), leaveRequests(), payments(), vehiclePauses()
-- Accessors : months_elapsed, accrued_leave_days, used_leave_days, available_leave_days, total_paid
-- Méthode : isActive()
+Voir `app/Domains/Workforce/CARTE.md`.
 
 ### Payment
 
@@ -168,9 +165,7 @@ Voir `app/Domains/Finance/CARTE.md`.
 
 ### LeaveRequest
 
-- Colonnes : driver_id, driver_contract_id, dates (array), rejection_reason,
-  status (pending/ongoing/completed/rejected — « approved » a été retiré par la migration
-  2026_08_12_220013 : une demande acceptée passe directement à `ongoing`)
+Voir `app/Domains/Workforce/CARTE.md`.
 
 ## Logique booking — points critiques
 
@@ -290,103 +285,16 @@ Routes existantes : `GET /api/v1/health`, `GET /api/v1/public/pricing/quote`,
 **Les propriétaires, leur dossier, les véhicules et les contrats propriétaires** (`/admin/owners*`,
 `/admin/vehicles*`, `/admin/vehicle-contracts*`, domaine `Fleet`) : voir `app/Domains/Fleet/CARTE.md`.
 
-**Les contrats agents** (`/admin/driver-contracts*`, domaine `Workforce`, F4) — liste,
-fiche, modification, clôture, suppression, et les véhicules vers lesquels déplacer un
-contrat (`assignable-vehicles`), par `DriverContractService`, partagé avec le Blade. Pas
-de création : un contrat agent naît avec l'agent, depuis sa création ou son édition.
-Terminer demande `edit-contracts`. Décidé le 2026-09-26 :
-
-- ⚠️ **Un contrat qui a des pauses agent ou des paiements ne se modifie pas**
-  (`DRIVER_CONTRACT_LOCKED`) — la règle n'était portée que par la vue Blade du dossier —
-  **et ne se supprime pas** (`DRIVER_CONTRACT_NOT_DELETABLE`) : les clés passeraient à
-  null, et ses pauses sortiraient du solde de l'agent, calculé contrat par contrat. Un
-  contrat actif ne se supprime pas (`DRIVER_CONTRACT_ACTIVE`).
-- ⚠️ **Changer de véhicule fait suivre le contrat véhicule** : `vehicle_contract_id`
-  restait celui de l'ancien véhicule, et les paiements suivants partaient sur le mauvais
-  contrat véhicule. Le nouveau véhicule doit en avoir un (`VEHICLE_WITHOUT_CONTRACT`).
-  `validateVehicleAssignment()` lève désormais des `ApiException`
-  (`VEHICLE_ALREADY_ASSIGNED`, `OWNER_HAS_NO_FREE_VEHICLE`) — la création et l'édition
-  d'agent les enveloppent toujours dans leur propre code, sans changement visible.
-- On ne termine qu'un contrat actif (`DRIVER_CONTRACT_NOT_ACTIVE`) : une seconde clôture
-  créait une seconde pause véhicule automatique.
-- ⚠️ **Les jours de pause de ces écrans viennent de `LeaveBalance`**, la formule de
-  l'écran des pauses, qui expose aussi `accruedDays`. Les vues Blade des contrats agents
-  lisent encore les accesseurs du modèle (`used_leave_days`, `accrued_leave_days`), une
-  seconde formule qui compte une pause en cours en jours calendaires et ignore les
-  demandes en attente : les deux chemins peuvent afficher des soldes différents jusqu'à
-  la bascule.
-- Le total payé et les paiements par mois ne comptent que les paiements `completed`, au
-  montant `amount` payé par l'agent.
+**Les agents et les contrats agents** (`/admin/drivers*`, `/admin/driver-contracts*`, domaine
+`Workforce`) : voir `app/Domains/Workforce/CARTE.md`.
 
 **Les commissions et les paiements** (`/admin/commissions*`, `/admin/payments*`) : voir `app/Domains/Finance/CARTE.md`.
 
 **Les comptes administrateurs et les rôles** (`/admin/users*`, `/admin/roles*`,
 `/admin/permissions`, domaine `Identity`) : voir `app/Domains/Identity/CARTE.md`.
 
-⚠️ Les routes de pauses prennent l'identifiant de l'**AGENT** (`drivers.id`), là où le
-Blade emploie celui de son **COMPTE** (`users.id`). Les deux sont des uuid et se
-confondent sans rien casser de visible : les réponses portent `id` et `user_id`
-explicitement.
-
-⚠️ **`edit-leaves` a été ajoutée au catalogue le 2026-09-22.** Le quatuor
-view/create/edit/delete existe pour dix domaines ; les pauses n'en avaient que trois, si
-bien que clôturer ou corriger une pause n'avait aucune permission honnête à porter — les
-routes Blade correspondantes n'en exigent d'ailleurs aucune. Accordée à `admin` (par
-calcul) et à `utilisateur`. **Rejouer le seeder après déploiement.**
-
-⚠️ **Saisir une pause PASSÉE a sa propre permission depuis le 2026-11-23** :
-`create-historical-leaves` (`POST /admin/drivers/{driver}/leaves/historical`), à l'administrateur seul
-(par calcul) ; l'Utilisateur garde `create-leaves`, la pause en cours. La corriger reste sous
-`edit-leaves`. **Rejouer le seeder après déploiement.**
-
-⚠️ **La liste des pauses montre AUSSI les anciens agents**, ceux qui ne sont pas allés au
-bout de leur contrat — demandé le 2026-09-22. Le contrôleur Blade ne listait que les
-agents sous contrat actif, et leur dossier devenait inconsultable dès leur départ. Le
-point délicat n'est pas le filtre mais le CALCUL : leur solde est rapporté à leur DERNIER
-contrat (`Driver::contratDeReference()`), faute de quoi la ligne n'afficherait que des
-zéros. `App\Domains\Workforce\Domain\Rules\LeaveBalance` porte la formule, paramétrée par le
-contrat, et sert les deux lectures — celle de l'agent (contrat actif, zéro sans contrat)
-et celle de l'administration (contrat de référence). Une seule implémentation : deux
-divergeraient, et c'est ce qui avait produit l'écran contradictoire du 2026-09-21.
-
-⚠️ L'acquisition d'un ancien agent s'arrête à la date de FIN de son contrat. Sans cette
-borne, quelqu'un parti il y a deux ans continuerait d'accumuler deux jours par mois.
-
-**Les huit écritures de pauses** (approuver, refuser, clôturer, poser une pause en cours
-ou historique, corriger l'une ou l'autre, supprimer) vivent dans
-`app/Domains/Workforce/Application/Actions/`. ⚠️ `Admin\LeaveController` **DÉLÈGUE**
-depuis le 2026-09-22, comme `BookingService` pour les courses : toute modification de
-comportement se fait dans l'action, jamais dans le contrôleur, sous peine de recréer deux
-implémentations divergentes. Les refus sont des `ApiException` portant les messages
-d'origine mot pour mot ; le contrôleur les rend en flash, à l'identique.
-
-⚠️ **Ce sont les EFFETS DE BORD qui se perdent en transposant**, parce qu'ils ne se voient
-pas dans la réponse. Approuver crée une pause VÉHICULE et rend l'agent indisponible — mais
-seulement si la pause commence aujourd'hui ou avant. Clôturer recompte les jours OUVRÉS
-réellement pris, clôture la pause véhicule, et ne rend l'agent disponible que s'il ne lui
-reste AUCUNE autre pause en cours. Corriger une pause en cours répercute la date sur la
-pause véhicule — les laisser diverger est le défaut le plus coûteux de cet écran.
-
-⚠️ **Une pause TERMINÉE ne se corrige et ne se supprime que si elle est d'origine
-ADMINISTRATIVE** (`admin_historical`, `legacy`). Une pause terminée issue d'une demande
-d'agent a été vécue : la réécrire ou l'effacer changerait un fait, pas une saisie.
-
-⚠️ **Une pause EN COURS se supprime, quelle que soit son origine** — ajouté le
-2026-09-22. Rien n'a encore été consommé. Avant cela, une pause posée par erreur n'avait
-aucune issue : on ne pouvait que la « clôturer », ce qui enregistre des jours effectifs et
-les consomme, gardant la trace d'une absence qui n'a pas eu lieu.
-
-La suppression DÉFAIT les effets : la pause véhicule est **annulée** (`cancelPause`) et
-non clôturée — la clôturer laisserait dans l'historique du propriétaire une
-immobilisation fictive —, et l'agent redevient disponible. ⚠️ Pour une pause née d'une
-demande d'agent, l'effacement emporte la demande : l'agent devra la redéposer.
-
-⚠️ **La disponibilité se décide sur la DATE, pas sur le statut.** Une pause `ongoing`
-dont le début est à venir ne bloque personne — `AddOngoingLeave` et `ApproveLeaveRequest`
-laissent d'ailleurs l'agent disponible dans ce cas. `UpdateOngoingLeave` et `DeleteLeave`
-suivent la même règle depuis le 2026-09-22 : `hasOngoingLeave()` ne suffit pas, il répond
-oui pour une pause future. Et on ne libère jamais un agent qu'une AUTRE pause,
-réellement commencée, retient.
+**Les pauses** (`/admin/leaves*`, `/admin/leave-requests*`, `/admin/drivers/{driver}/leaves/*`, domaine
+`Workforce`) : voir `app/Domains/Workforce/CARTE.md`.
 
 ⚠️ Le profil `admin` recouvre DEUX rôles très différents : `admin` (62 permissions) et
 `utilisateur` — anciennement `lecteur`, libellé « Utilisateur » — qui en porte 41 dont 27
@@ -405,20 +313,8 @@ par `syncPermissions`. Une migration
 (`2026_09_21_180000_rename_role_lecteur_to_utilisateur`) déplace les comptes puis
 supprime l'ancien. Le même piège vaudra pour tout renommage futur.
 
-**Espace agent, sous-lot 3b** : `GET` et `POST /driver/leaves` (les pauses), et
-`PATCH /auth/profile` (nom, téléphone, adresse — l'e-mail et la photo en sont exclus).
-
-⚠️ Les routes de pauses ne portent **aucune** `permission:`, et c'est délibéré :
-`view-leaves` et `create-leaves` sont les permissions d'ADMINISTRATION des pauses de tous
-les agents, portées par `lecteur` et `admin`. En réutiliser une ici mêlerait « voir mes
-pauses » et « gérer celles des autres ». `abilities:driver` garde l'espace, et la portée
-vient de `Auth::user()->driver`.
-
-⚠️ Les quatre refus de `DriverLeaveController::store()` étaient des
-`redirect()->back()->with('error')`, donc invisibles pour une API. `RequestLeave` les
-lève en `ApiException` — `LEAVE_NO_ACTIVE_CONTRACT`, `LEAVE_BEFORE_CONTRACT_START`,
-`LEAVE_ALREADY_PENDING` — avec les messages repris mot pour mot, pour que le chemin Blade
-affiche les mêmes flash.
+**Espace agent, sous-lot 3b** (les pauses de l'agent) : voir `app/Domains/Workforce/CARTE.md` ; `PATCH /auth/profile` :
+voir `app/Domains/Identity/CARTE.md`.
 
 **Espace agent, sous-lot 3a** (les courses et le tableau de bord de l'agent) : voir `app/Domains/Booking/CARTE.md`
 — dont les deux `Data` d'une course et `pickup_at` sans décalage.
@@ -556,7 +452,7 @@ passée en UUID — le paquet publie des morphs entiers). Lecture par
 **Tout passe par `App\Domains\Audit\Application\ActivityJournal`**, une méthode par
 événement, sur le modèle du `Notifier` ; le catalogue des codes est l'enum `ActivityEvent`.
 Un domaine rangé porte ses propres traces dans `Application/Journal/` (Booking :
-`BookingJournal`, Finance : `FinanceJournal`, Fleet : `FleetJournal`), qui s'appuient sur `ActivityJournal` pour l'enregistrement.
+`BookingJournal`, Finance : `FinanceJournal`, Fleet : `FleetJournal`, Workforce : `WorkforceJournal`), qui s'appuient sur `ActivityJournal` pour l'enregistrement.
 La phrase est écrite SANS son auteur, figé dans `properties.actor` au moment de l'action.
 
 ⚠️ **On trace depuis les CONTRÔLEURS, pas depuis les actions**, pour un geste fait par
@@ -655,12 +551,7 @@ Voir `app/Domains/Fleet/CARTE.md`.
 
 ## La date de début provisoire (2026-12-09)
 
-Spec : `docs/specs/2026-12-09-date-de-debut-provisoire-design.md`. Un contrat agent naît PROVISOIRE (`start_confirmed_at` null, statut `active`) : aucun paiement, ni fin, ni pause, ni paiement manuel (`409 DRIVER_CONTRACT_NOT_STARTED`, `LEAVE_CONTRACT_NOT_STARTED`) ; seuls les véhicules aux étapes faites sont proposés, et l'arrivée paraît cochée « Démarrage prévu le … » sans l'être.
-- `POST /admin/driver-contracts/{id}/confirm-start` (`ConfirmDriverContractStart`) fait ce que faisait l'arrivée d'un agent (fin de pause, reprise du véhicule, disponibilité) et génère les jours passés depuis la date réelle — jamais future, jamais avant l'ajout de l'agent, jamais dans un mois à fiche validée ; le jour même aussi à partir de 23:00 au Bénin.
-- La date PRÉVUE n'est jamais passée (création, édition, reconduction, modification, report). `POST …/postpone-start` reporte et prévient le propriétaire ; supprimer un contrat provisoire lui annonce l'arrivée annulée. Le propriétaire ne voit jamais le nom de l'agent.
-- ⚠️ Les commissions des courses de l'agent provisoire se rattachent à son contrat (`CreatePayment`) : pour un contrat provisoire, seuls une pause ou un paiement de CONTRAT verrouillent (`DriverContractRules::hasHistory`, `contract_payments_count`) ; supprimé, il les laisse détachées.
-- Les contrats d'avant la migration sont effectifs (`start_confirmed_at` = `created_at`), et la colonne vaut l'instant par défaut : l'image précédente crée des contrats effectifs. ⚠️ Un retour arrière impose de confirmer ou de supprimer d'abord les contrats provisoires, que l'ancienne image paierait. `DriverContract::scopeEffective()` filtre la génération du soir.
-- Rappel aux administrateurs chaque matin tant que la date prévue est passée (`app:remind-overdue-provisional-starts`).
+Voir `app/Domains/Workforce/CARTE.md`.
 
 ## Commandes artisan
 
@@ -775,33 +666,7 @@ Voir `app/Domains/Notification/CARTE.md` (jetons FCM, seul un jeton mort se supp
 - Sanctum + session : Auth::login() obligatoire en plus de createToken()
 - Paiements : voir `app/Domains/Finance/CARTE.md`.
 - Pauses : pas de restriction de dépassement, surplus affiché en rouge
-- ⚠️ **`LeaveRequestFactory` pose `effective_days` par défaut**, cohérent avec son état
-  par défaut `completed`. Une demande `pending` ou `ongoing` n'en a PAS : utiliser les
-  états `pending()` et `ongoing()`, qui les remettent à null. Les calculs de solde lisent
-  `effective_days ?? requested_days`, donc un résidu fausse silencieusement le solde —
-  piège payé le 2026-09-22, sur un test qui attendait 12 et trouvait 9.
-- ⚠️ **Les compteurs de pauses sont PAR CONTRAT.** `DriverContractService` remet
-  `leave_days_used` à zéro à la clôture d'un contrat, et le droit annoncé vaut
-  `2 × contract_months` du contrat courant : les pauses d'un contrat précédent ne doivent
-  donc pas grever le solde du nouveau. `getLeaveRequestsByStatus()` filtre sur le contrat
-  actif depuis le 2026-09-21 et rend 0 quand il n'y en a pas.
-
-  Trois défauts corrigés ce jour-là, tous visibles sur le même écran d'un agent réel qui
-  affichait `total 48 / utilisés 0 / disponibles -5` avec cinq jours dans son historique :
-
-  1. `getContractMonths()` retombait sur 24 mois **même sans contrat actif**, donc l'écran
-     annonçait 48 jours de droits à quelqu'un qui n'a pas de contrat ;
-  2. `leave_days_used` était lu depuis la COLONNE, jamais mise à jour sur ces agents-là :
-     « Jours utilisés : 0 » s'affichait au-dessus de l'historique qui le démentait.
-     `getLeaveDaysTaken()` recompte depuis les pauses terminées ;
-  3. les pauses d'un contrat clos se déduisaient du solde courant, d'où le `-5`.
-
-  ⚠️ Un « Disponibles à date » NÉGATIF n'est pas un défaut : le dépassement est permis, et
-  le négatif dit « vous avez pris d'avance sur votre acquisition ». Ne pas le ramener à 0.
-
-  ⚠️ `leave_days_used` n'est plus la source de vérité des jours pris. La colonne est
-  toujours écrite par `markLeaveDaysUsed()` mais ne doit plus être lue directement.
-
+- Pauses : `LeaveRequestFactory` et les compteurs par contrat — voir `app/Domains/Workforce/CARTE.md`.
 - ⚠️ **Deux routes orphelines retirées le 2026-09-21** : `client.payments.history` et
   `client.leaves.history` pointaient vers des méthodes inexistantes de
   `DashboardController` et répondaient donc 500. La seconde exigeait `view-leaves`, la
@@ -816,16 +681,15 @@ Voir `app/Domains/Notification/CARTE.md` (les trois défauts corrigés, préfér
 
 **Tout passe par `App\Domains\Notification\Application\Notifier`**, qui porte la table
 de routage. Un domaine rangé porte ses propres envois dans `Application/Notifications/`
-(Booking : `BookingNotifications`, Finance : `FinanceNotifications`, Fleet : `FleetNotifications`) ; le `Notifier` garde les événements des domaines
-pas encore rangés, et `NotificationChannel` porte l'envoi. Ne JAMAIS appeler `PushSender` directement depuis une action :
+(Booking : `BookingNotifications`, Finance : `FinanceNotifications`, Fleet : `FleetNotifications`, Workforce :
+`WorkforceNotifications`) ; le `Notifier` ne garde que les communiqués, et `NotificationChannel` porte l'envoi. Ne JAMAIS appeler `PushSender` directement depuis une action :
 éparpiller les envois rendrait impossible de répondre à « qui reçoit quoi ? » autrement
 qu'en relisant le dépôt entier.
 
 | Événement | Destinataire |
 |---|---|
 | Réservations : nouvelle, acceptée, démarrée, terminée, annulée, révoquée, rouverte, abonnement transféré, inscription reçue | voir `BookingNotifications` (`app/Domains/Booking/CARTE.md`) |
-| Demande de pause déposée | les administrateurs |
-| Pause validée / refusée | l'agent concerné |
+| Demande de pause déposée, pause validée ou refusée, début d'agent à confirmer | voir `WorkforceNotifications` (`app/Domains/Workforce/CARTE.md`) |
 | Véhicule mis en pause / reprise, immobilisé, étape de préparation faite, en service, contrat soldé | voir `FleetNotifications` (`app/Domains/Fleet/CARTE.md`) |
 | Paiement validé ou annulé, versement enregistré, fiche émise ou annulée, cumuls du contrat | voir `FinanceNotifications` (`app/Domains/Finance/CARTE.md`) |
 
