@@ -174,6 +174,10 @@ disponibles et courses d'un agent.
 
 ## La logique métier vit dans `app/Domains`
 
+Les fourre-tout n'existent plus (2026-12-11) : ni `app/Models`, ni `app/Services`, ni `app/Consts`,
+ni `app/Helpers`, ni `app/Traits`, ni `app/Http`. Une classe vit dans son domaine, ou dans
+`app/Shared` quand tous la partagent ; `NoCatchAllFoldersTest` garde ces dossiers fermés.
+
 `app/Services` n'existe plus depuis le 2026-09-27 : ses méthodes vivantes ont été
 **déplacées sans réécriture** dans les domaines, celles que seul le Blade appelait ont
 disparu avec lui. Trois formes :
@@ -205,7 +209,7 @@ Conventions du nouveau code — ne pas réintroduire les anciennes :
   Base commune : `App\Shared\Data\BaseData` (mapping snake_case dans les deux sens).
 - **Découpage DDD** sous `app/Domains/{Contexte}/` : `Domain/` (modèles, Enums, règles),
   `Application/` (Data, Actions, Queries), `Presentation/Api/V1/`. Contextes retenus :
-  Booking, Identity, Fleet, Workforce, Finance, Notification, Content.
+  Identity, Booking, Notification, Finance, Fleet, Workforce, Announcement, Content, Audit.
 - **Enums plutôt que `app/Consts`** pour les valeurs contraintes. Leurs valeurs reflètent
   les contraintes CHECK PostgreSQL — les modifier impose une migration de données.
 - **Morph map obligatoire** (`AppServiceProvider::MORPH_MAP`) : la base stocke des alias
@@ -235,10 +239,11 @@ Conventions du nouveau code — ne pas réintroduire les anciennes :
   La panne devient `InternalFailure` (`ShouldntReport` : journalisée une seule fois), rendue
   en `500 {message, code}` — elle est LEVÉE, pour qu'une méthode puisse déclarer sa `Data` en
   type de retour. `GuardsInternalFailuresTest` et `InternalFailureTest` la verrouillent.
-  ⚠️ Les domaines pas encore rangés gardent leurs `try/catch` écrits à la main, aux mêmes
-  règles. Exceptions voulues : `AuthController::login` (son `catch` trace les refus) et
+  Tous les domaines sont rangés (2026-12-11) : plus aucun `try/catch` écrit à la main, sauf
+  quatre exceptions voulues : `AuthController::login` (son `catch` trace les refus),
   `PasswordController::forgot`, qui journalise **sans renvoyer d'erreur** — toute réponse
-  distinguable rouvrirait l'énumération des comptes.
+  distinguable rouvrirait l'énumération des comptes —, le devis public (`503` sans détail) et
+  la réservation publique (`422` sans détail) de Booking.
 - Les traces ne fuitent jamais quand `APP_DEBUG` est à `false`
   (`tests/Feature/Identity/ErrorHandlingTest.php`).
 - **Endpoints publics** (`routes/api/v1/public.php`) : throttlés, sans champ de prix en
@@ -443,50 +448,9 @@ test qui surcharge `keepDateShape()` garde la forme des dates (chiffres masqués
 
 ## Le journal d'activité (2026-09-29)
 
-Qui a fait quoi : `spatie/laravel-activitylog`, table `activity_log` (migration fusionnée et
-passée en UUID — le paquet publie des morphs entiers). Lecture par
-`GET /admin/activity-log` (`view-activity-log`, l'administrateur seul), filtres `event`
-(un code, ou un préfixe de groupe comme `booking.`), `causer_id`, `subject_id`, `from`,
-`to`, `search`. Purge nocturne des lignes de plus de 12 mois (`activitylog:clean`, 02:00).
-
-**Tout passe par le journal de son domaine, sur `App\Domains\Audit\Application\ActivityJournal`**, une méthode par
-événement, sur le modèle des classes de notification ; le catalogue des codes est l'enum `ActivityEvent`.
-Un domaine rangé porte ses propres traces dans `Application/Journal/` (Booking :
-`BookingJournal`, Finance : `FinanceJournal`, Fleet : `FleetJournal`, Workforce : `WorkforceJournal`, Announcement : `AnnouncementJournal`, Content : `ContentJournal`), qui s'appuient sur `ActivityJournal` pour l'enregistrement.
-`ActivityJournal` ne porte plus que la plomberie (`record()`, `changes()`, `money()`) depuis le 2026-12-11.
-La phrase est écrite SANS son auteur, figé dans `properties.actor` au moment de l'action.
-
-⚠️ **On trace depuis les CONTRÔLEURS, pas depuis les actions**, pour un geste fait par
-quelqu'un : c'est le contrôleur qui connaît l'intention. L'affectation d'un agent passe par
-`AcceptBooking` comme une course prise par l'agent — tracée dans l'action, elle dirait
-« Koffi a accepté » quand Awa a affecté. Les tâches planifiées tracent depuis leur action,
-au nom du « Système ». Toujours APRÈS la réussite ; et le journal n'échoue jamais
-bruyamment (une trace manquée va au journal applicatif).
-
-Lot 1 tracé : connexions (réussies, refusées avec l'adresse saisie, verrouillées,
-désactivées), déconnexions, appareils, mots de passe ; toutes les écritures sur les
-réservations (admin, agent, en ligne, expiration) ; les réglages, avec les seules valeurs
-changées. Lot 2 : comptes propriétaires, véhicules et leurs pauses, contrats véhicule,
-paiements, commissions. Lot 3 : comptes agents et administrateurs, rôles, disponibilité
-et contrats des agents, pauses (demandées par l'agent, validées, refusées, terminées,
-saisies, corrigées, supprimées) et leur démarrage planifié. **Tout geste d'écriture de
-l'API est désormais tracé** : un nouvel endpoint d'écriture appelle le journal de son domaine.
-
-⚠️ **Un compte AGENT a pour objet l'agent (`driver`), pas son compte utilisateur** : la
-fiche est adressée par l'agent. Les méthodes `account*` du journal prennent l'objet en
-second argument pour ce cas.
-
-⚠️ **Un groupe d'événements = un PRÉFIXE de code** (`booking.`, `vehicle.`, `payment.`) :
-l'écran filtre un groupe entier par lui. Un nouvel événement prend le préfixe de son
-groupe — les contrats véhicule sont `vehicle.contract_*`, les commissions
-`payment.commission_*`.
-
-⚠️ **La génération du soir écrit UNE ligne par passage** (« a généré 12 paiements
-journaliers »), jamais une par paiement : un par contrat actif et par jour ouvré noierait
-le journal. Même règle pour toute tâche planifiée à venir qui produit en masse.
-
-Les traces de compte portent `properties.profil`, exposé en `subject_profil` : un compte
-propriétaire et un compte agent ne mènent pas à la même fiche.
+Tout passe par le journal de son domaine (`Application/Journal/`), sur la plomberie de
+`App\Domains\Audit\Application\ActivityJournal` ; tracer depuis le CONTRÔLEUR, APRÈS la réussite.
+Voir `app/Domains/Audit/CARTE.md`.
 
 ## Le récapitulatif du propriétaire, fusionné avec les fiches (2026-09-30)
 
@@ -628,7 +592,7 @@ Voir `app/Domains/Notification/CARTE.md` (jetons FCM, seul un jeton mort se supp
   clauses `orWhere` qui auraient trouvé. Tester la forme avant (`Str::isUuid()`) plutôt
   que de laisser le moteur trancher. Même origine que le piège du `CONCAT` sur les dates :
   ce qui marcherait en MySQL casse ici.
-- UUID partout (HasUuid trait), keyType=string, incrementing=false
+- UUID partout (`App\Shared\Domain\HasUuid`), keyType=string, incrementing=false
 - PostgreSQL : pas de CONCAT pour dates → (pickup_date::date + pickup_time::time).
   ⚠️ `Driver::hasBlockingPreviousBookings()` violait cette règle et en a payé le prix :
   elle comparait un `CONCAT` SQL à une chaîne PHP bâtie depuis un Carbon, dont la
