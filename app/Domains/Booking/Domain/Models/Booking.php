@@ -3,8 +3,8 @@
 namespace App\Domains\Booking\Domain\Models;
 
 use App\Domains\Workforce\Domain\Models\Driver;
-use App\Models\Testimonial;
-use App\Models\TouristCircuit;
+use App\Domains\Content\Domain\Models\Testimonial;
+use App\Domains\Content\Domain\Models\TouristCircuit;
 use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Domain\HasUuid;
 use Carbon\Carbon;

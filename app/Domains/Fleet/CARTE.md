@@ -320,7 +320,7 @@ Voir `app/Domains/Finance/CARTE.md` : `SettleVehicleContract` est ici, la règle
 
 ## Les autres domaines qu'il lit
 
-- Workforce : `Driver`, `DriverContract`, `LeaveRequest` (encore sous `App\Models`),
+- Workforce : `Driver`, `DriverContract`, `LeaveRequest`,
   `SyncDriverAvailability`, `VehicleAssignmentRules`, `DriverContractStatus`.
 - Finance : `BuildMonthlyPayoutRecap` et `ListOwnerVehiclePayments` (le récapitulatif et les
   paiements du propriétaire), `BuildDisbursementSummary`, les fiches, versements et paiements

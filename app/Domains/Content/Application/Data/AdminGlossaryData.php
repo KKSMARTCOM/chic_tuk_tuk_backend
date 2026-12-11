@@ -2,7 +2,7 @@
 
 namespace App\Domains\Content\Application\Data;
 
-use App\Models\GlossaryTerm;
+use App\Domains\Content\Domain\Models\GlossaryTerm;
 use App\Shared\Data\BaseData;
 
 /** Le glossaire entier, par ordre alphabétique, rendu par chaque route d'administration. */

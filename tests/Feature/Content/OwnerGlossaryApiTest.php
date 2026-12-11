@@ -3,7 +3,7 @@
 namespace Tests\Feature\Content;
 
 use App\Domains\Identity\Domain\Enums\Profil;
-use App\Models\GlossaryTerm;
+use App\Domains\Content\Domain\Models\GlossaryTerm;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;

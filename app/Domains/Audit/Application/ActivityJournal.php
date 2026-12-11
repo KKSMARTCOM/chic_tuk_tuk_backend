@@ -3,7 +3,7 @@
 namespace App\Domains\Audit\Application;
 
 use App\Domains\Audit\Domain\ActivityEvent;
-use App\Models\GlossaryTerm;
+use App\Domains\Content\Domain\Models\GlossaryTerm;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;

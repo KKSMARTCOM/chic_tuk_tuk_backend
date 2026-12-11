@@ -4,7 +4,7 @@ namespace App\Domains\Content\Presentation\Api\V1\Admin;
 
 use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Content\Application\Data\AdminGlossaryData;
-use App\Models\GlossaryTerm;
+use App\Domains\Content\Domain\Models\GlossaryTerm;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\GuardsInternalFailures;
 use Illuminate\Database\Eloquent\ModelNotFoundException;

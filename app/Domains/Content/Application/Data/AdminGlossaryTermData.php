@@ -3,7 +3,7 @@
 namespace App\Domains\Content\Application\Data;
 
 use App\Domains\Announcement\Domain\Rules\AnnouncementBody;
-use App\Models\GlossaryTerm;
+use App\Domains\Content\Domain\Models\GlossaryTerm;
 use App\Shared\Data\BaseData;
 
 /** Un terme côté admin : le Markdown pour l'éditeur, et son rendu sûr. */

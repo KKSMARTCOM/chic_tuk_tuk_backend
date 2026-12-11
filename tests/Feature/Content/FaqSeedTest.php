@@ -2,8 +2,8 @@
 
 namespace Tests\Feature\Content;
 
-use App\Models\FaqEntry;
-use App\Models\FaqSection;
+use App\Domains\Content\Domain\Models\FaqEntry;
+use App\Domains\Content\Domain\Models\FaqSection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 

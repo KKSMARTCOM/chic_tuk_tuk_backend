@@ -2,9 +2,9 @@
 
 namespace Tests\Feature\Content;
 
-use App\Models\FaqEntry;
-use App\Models\FaqSection;
-use App\Models\GlossaryTerm;
+use App\Domains\Content\Domain\Models\FaqEntry;
+use App\Domains\Content\Domain\Models\FaqSection;
+use App\Domains\Content\Domain\Models\GlossaryTerm;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;

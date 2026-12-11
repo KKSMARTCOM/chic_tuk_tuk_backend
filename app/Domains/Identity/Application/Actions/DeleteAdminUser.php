@@ -3,7 +3,7 @@
 namespace App\Domains\Identity\Application\Actions;
 
 use App\Domains\Booking\Domain\Models\Booking;
-use App\Models\Testimonial;
+use App\Domains\Content\Domain\Models\Testimonial;
 use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
 

@@ -3,7 +3,7 @@
 namespace App\Domains\Content\Presentation\Api\V1\Owner;
 
 use App\Domains\Content\Application\Data\OwnerGlossaryTermData;
-use App\Models\GlossaryTerm;
+use App\Domains\Content\Domain\Models\GlossaryTerm;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;

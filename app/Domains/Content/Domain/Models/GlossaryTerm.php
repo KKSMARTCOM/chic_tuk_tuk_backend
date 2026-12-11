@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Content\Domain\Models;
 
 use App\Traits\HasUuid;
 use Illuminate\Database\Eloquent\Model;

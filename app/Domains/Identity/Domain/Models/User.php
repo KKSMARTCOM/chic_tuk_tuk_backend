@@ -7,7 +7,7 @@ namespace App\Domains\Identity\Domain\Models;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Notification\Domain\Models\FcmToken;
-use App\Models\Testimonial;
+use App\Domains\Content\Domain\Models\Testimonial;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Domain\HasUuid;

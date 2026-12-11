@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Domains\Content\Domain\Models;
 
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Traits\HasUuid;
