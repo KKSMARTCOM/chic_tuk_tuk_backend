@@ -404,7 +404,7 @@ progression peut perdre un point. En local,
 appeler `php8.4` tant que le `php` par défaut de la machine est 8.2 : Composer
 (`vendor/composer/platform_check.php`) refuse de démarrer sous 8.2.
 
-## Documentation de l'API (2026-12-XX)
+## Documentation de l'API (2026-12-11)
 
 Doc OpenAPI déduite du code par `dedoc/scramble` (gratuit) et `skiexx/laravel-data-scramble`
 (lit les `Data`, snake_case compris), choisie le 2026-12-04 parce qu'elle passe
