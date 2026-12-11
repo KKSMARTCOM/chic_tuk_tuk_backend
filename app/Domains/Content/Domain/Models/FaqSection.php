@@ -2,7 +2,7 @@
 
 namespace App\Domains\Content\Domain\Models;
 
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 
 /** Une rubrique de la FAQ des propriétaires (2026-10-22). */

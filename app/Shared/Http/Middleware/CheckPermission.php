@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Middleware;
+namespace App\Shared\Http\Middleware;
 
 use Closure;
 use Illuminate\Auth\AuthenticationException;

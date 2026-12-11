@@ -3,7 +3,7 @@
 namespace App\Domains\Workforce\Application\Journal;
 
 use App\Domains\Audit\Application\ActivityJournal;
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Workforce\Domain\Enums\DriverContractEndReason;
 use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Workforce\Domain\Models\DriverContract;

@@ -3,7 +3,7 @@
 namespace Tests\Feature\Content;
 
 use App\Domains\Audit\Application\ActivityJournal;
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Content\Application\Journal\ContentJournal;
 use App\Domains\Content\Domain\Models\GlossaryTerm;
 use Illuminate\Foundation\Testing\RefreshDatabase;

@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Middleware\CheckPermission;
+use App\Shared\Http\Middleware\CheckPermission;
 use App\Shared\Http\ApiExceptionRenderer;
 use App\Shared\Http\Middleware\EnforceTokenFreshness;
 use App\Shared\Http\Middleware\VerifyTurnstile;

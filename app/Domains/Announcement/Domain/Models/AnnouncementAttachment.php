@@ -2,7 +2,7 @@
 
 namespace App\Domains\Announcement\Domain\Models;
 
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
 use Illuminate\Database\Eloquent\Model;
 
 /** Une pièce jointe d'un communiqué, sur le disque `local` (non public). */

@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Identity;
 
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Identity\Domain\Models\Role;
 use App\Domains\Identity\Domain\Models\User;

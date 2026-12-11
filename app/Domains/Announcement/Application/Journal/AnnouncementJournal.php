@@ -4,7 +4,7 @@ namespace App\Domains\Announcement\Application\Journal;
 
 use App\Domains\Announcement\Domain\Models\Announcement;
 use App\Domains\Audit\Application\ActivityJournal;
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 
 /**
  * Les traces des communiqués (2026-12). Sorties mot pour mot de `ActivityJournal`, qui garde

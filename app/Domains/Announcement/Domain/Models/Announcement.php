@@ -4,7 +4,7 @@ namespace App\Domains\Announcement\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Announcement\Domain\Enums\AnnouncementStatus;
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
 use Database\Factories\AnnouncementFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

@@ -6,7 +6,7 @@ use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
 use Carbon\Carbon;
 use Database\Factories\DriverContractFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;

@@ -2,7 +2,7 @@
 
 namespace App\Domains\Audit\Application;
 
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;

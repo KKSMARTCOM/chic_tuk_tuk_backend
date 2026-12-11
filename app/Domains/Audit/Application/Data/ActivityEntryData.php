@@ -2,7 +2,7 @@
 
 namespace App\Domains\Audit\Application\Data;
 
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Shared\Data\BaseData;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;

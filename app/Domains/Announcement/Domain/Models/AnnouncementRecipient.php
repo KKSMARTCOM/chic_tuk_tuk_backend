@@ -3,7 +3,7 @@
 namespace App\Domains\Announcement\Domain\Models;
 
 use App\Domains\Identity\Domain\Models\User;
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
 use Database\Factories\AnnouncementRecipientFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;

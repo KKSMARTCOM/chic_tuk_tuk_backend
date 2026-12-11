@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Domains\Audit\Domain;
+namespace App\Domains\Audit\Domain\Enums;
 
 /**
  * Le catalogue des événements du journal d'activité.
  *
  * Le code (`booking.driver_assigned`) est ce qui se filtre et se stocke ; le libellé est
- * celui du filtre de l'écran. Un événement ajouté ici doit l'être aussi dans
- * `ActivityJournal`, qui en écrit la phrase.
+ * celui du filtre de l'écran. Un événement ajouté ici l'est aussi dans le `{Domaine}Journal`
+ * de son domaine, qui en écrit la phrase.
  */
 enum ActivityEvent: string
 {

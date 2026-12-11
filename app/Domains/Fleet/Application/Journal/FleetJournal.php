@@ -3,7 +3,7 @@
 namespace App\Domains\Fleet\Application\Journal;
 
 use App\Domains\Audit\Application\ActivityJournal;
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;

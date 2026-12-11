@@ -3,7 +3,7 @@
 namespace App\Domains\Booking\Application\Journal;
 
 use App\Domains\Audit\Application\ActivityJournal;
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Booking\Domain\Enums\BookingStatus;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Models\PopularPlace;

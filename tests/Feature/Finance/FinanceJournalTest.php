@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Finance;
 
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Finance\Application\Journal\FinanceJournal;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Identity\Domain\Enums\Profil;

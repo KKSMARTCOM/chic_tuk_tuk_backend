@@ -5,7 +5,7 @@ namespace Tests\Feature\Announcement;
 use App\Domains\Announcement\Application\Journal\AnnouncementJournal;
 use App\Domains\Announcement\Domain\Models\Announcement;
 use App\Domains\Audit\Application\ActivityJournal;
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Spatie\Activitylog\Models\Activity;
 use Tests\TestCase;

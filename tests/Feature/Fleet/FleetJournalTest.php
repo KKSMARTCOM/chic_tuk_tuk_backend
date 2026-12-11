@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Fleet;
 
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Fleet\Application\Journal\FleetJournal;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;

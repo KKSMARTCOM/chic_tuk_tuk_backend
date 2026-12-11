@@ -9,7 +9,7 @@ use App\Domains\Fleet\Domain\Models\InternalAssignment;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Workforce\Domain\Rules\LeaveBalance;
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
 use Carbon\Carbon;
 use Database\Factories\DriverFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;

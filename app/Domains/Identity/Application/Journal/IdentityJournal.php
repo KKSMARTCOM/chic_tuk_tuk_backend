@@ -3,7 +3,7 @@
 namespace App\Domains\Identity\Application\Journal;
 
 use App\Domains\Audit\Application\ActivityJournal;
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\Role;
 use App\Domains\Identity\Domain\Models\User;

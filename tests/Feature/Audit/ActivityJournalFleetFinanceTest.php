@@ -3,7 +3,7 @@
 namespace Tests\Feature\Audit;
 
 use App\Domains\Finance\Application\Journal\FinanceJournal;
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Finance\Application\Actions\GenerateDailyContractPayments;
 use App\Domains\Finance\Application\Actions\GenerateRemunerationStatements;
 use App\Domains\Identity\Domain\Enums\Profil;

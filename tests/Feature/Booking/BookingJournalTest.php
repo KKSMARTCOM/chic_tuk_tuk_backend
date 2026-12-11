@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Booking;
 
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Booking\Application\Journal\BookingJournal;
 use App\Domains\Booking\Domain\Models\Booking;
 use Illuminate\Foundation\Testing\RefreshDatabase;

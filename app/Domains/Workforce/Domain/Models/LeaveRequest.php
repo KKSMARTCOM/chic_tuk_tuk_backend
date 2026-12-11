@@ -4,7 +4,7 @@ namespace App\Domains\Workforce\Domain\Models;
 
 use App\Domains\Fleet\Domain\Models\VehiclePause;
 use App\Domains\Identity\Domain\Models\User;
-use App\Traits\HasUuid;
+use App\Shared\Domain\HasUuid;
 use Carbon\Carbon;
 use Database\Factories\LeaveRequestFactory;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;

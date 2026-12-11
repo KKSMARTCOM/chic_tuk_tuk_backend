@@ -5,7 +5,7 @@ namespace App\Domains\Audit\Application\Actions;
 use App\Domains\Audit\Application\Data\ActivityEntryData;
 use App\Domains\Audit\Application\Data\ActivityEventOptionData;
 use App\Domains\Audit\Application\Data\ActivityLogPageData;
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Shared\Data\PaginationData;
 use App\Shared\Http\ListQuery;
 use Carbon\Carbon;

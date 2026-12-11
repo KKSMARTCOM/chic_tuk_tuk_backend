@@ -2,7 +2,7 @@
 
 namespace Tests\Feature\Workforce;
 
-use App\Domains\Audit\Domain\ActivityEvent;
+use App\Domains\Audit\Domain\Enums\ActivityEvent;
 use App\Domains\Workforce\Application\Journal\WorkforceJournal;
 use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use Illuminate\Foundation\Testing\RefreshDatabase;
