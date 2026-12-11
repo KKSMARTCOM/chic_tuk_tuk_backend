@@ -2,8 +2,8 @@
 
 namespace App\Domains\Content\Presentation\Api\V1\Admin;
 
-use App\Domains\Audit\Application\ActivityJournal;
 use App\Domains\Content\Application\Data\AdminGlossaryData;
+use App\Domains\Content\Application\Journal\ContentJournal;
 use App\Domains\Content\Domain\Models\GlossaryTerm;
 use App\Shared\Http\ApiException;
 use App\Shared\Http\GuardsInternalFailures;
@@ -22,7 +22,7 @@ final class GlossaryController
 {
     use GuardsInternalFailures;
 
-    public function __construct(private readonly ActivityJournal $journal) {}
+    public function __construct(private readonly ContentJournal $journal) {}
 
     public function show(Request $request): JsonResponse
     {

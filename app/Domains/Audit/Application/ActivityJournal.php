@@ -3,7 +3,6 @@
 namespace App\Domains\Audit\Application;
 
 use App\Domains\Audit\Domain\ActivityEvent;
-use App\Domains\Content\Domain\Models\GlossaryTerm;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
@@ -35,10 +34,9 @@ use Illuminate\Support\Facades\Log;
  *
  * ## Deux étages (2026-12)
  *
- * La PLOMBERIE (`record()`, `changes()`, `money()`) sert à tous les domaines. Les méthodes
- * d'événement quittent ce fichier pour le `{Domaine}Journal` de leur domaine, au fil du
- * rangement (2026-12-04) : celles qui restent ici sont celles des domaines pas
- * encore rangés.
+ * La PLOMBERIE (`record()`, `changes()`, `money()`) sert à tous les domaines, et ce fichier
+ * ne porte plus qu'elle : chaque méthode d'événement vit dans le `{Domaine}Journal` de son
+ * domaine (`Application/Journal/`), depuis le rangement de 2026-12.
  *
  * ⚠️ Le journal n'échoue jamais bruyamment : une trace est un effet de bord, elle ne doit
  * pas pouvoir faire échouer une affectation ou un paiement. Les échecs vont au journal
@@ -47,29 +45,6 @@ use Illuminate\Support\Facades\Log;
 final class ActivityJournal
 {
     public const SYSTEM = 'Système';
-
-    // ----- Le glossaire des propriétaires (2026-10-30) : jamais le texte d'une définition ------
-
-    public function glossaryTermCreated(GlossaryTerm $term): void
-    {
-        $this->record(ActivityEvent::GlossaryTermCreated, $term, "a ajouté le terme « {$term->term} » au glossaire");
-    }
-
-    public function glossaryTermUpdated(GlossaryTerm $term): void
-    {
-        $this->record(ActivityEvent::GlossaryTermUpdated, $term, "a modifié le terme « {$term->term} » du glossaire");
-    }
-
-    public function glossaryTermVisibility(GlossaryTerm $term): void
-    {
-        $this->record($term->is_visible ? ActivityEvent::GlossaryTermShown : ActivityEvent::GlossaryTermHidden, $term,
-            ($term->is_visible ? 'a montré' : 'a masqué')." le terme « {$term->term} » aux propriétaires");
-    }
-
-    public function glossaryTermDeleted(string $term): void
-    {
-        $this->record(ActivityEvent::GlossaryTermDeleted, null, "a supprimé le terme « {$term} » du glossaire");
-    }
 
     // ----- Plomberie ---------------------------------------------------------------------
 
