@@ -1,0 +1,7 @@
+{
+    "status": 403,
+    "body": {
+        "message": "Invalid ability provided.",
+        "code": "FORBIDDEN"
+    }
+}

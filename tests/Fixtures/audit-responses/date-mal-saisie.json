@@ -1,0 +1,676 @@
+{
+    "status": 200,
+    "body": {
+        "entries": [
+            {
+                "id": "<id>",
+                "event": "booking.ancien_code",
+                "event_label": null,
+                "actor": "Système",
+                "causer_id": null,
+                "description": "a fait un geste disparu",
+                "subject_type": null,
+                "subject_id": null,
+                "subject_profil": null,
+                "ip": null,
+                "changes": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "event": "settings.glossary_term_created",
+                "event_label": "Terme du glossaire ajouté",
+                "actor": "Awa Admin",
+                "causer_id": "<uuid>",
+                "description": "a ajouté le terme « Terme d'essai du journal » au glossaire",
+                "subject_type": "glossary_term",
+                "subject_id": "<uuid>",
+                "subject_profil": null,
+                "ip": "127.0.0.1",
+                "changes": null,
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "event": "settings.pricing_updated",
+                "event_label": "Tarifs modifiés",
+                "actor": "Awa Admin",
+                "causer_id": "<uuid>",
+                "description": "a modifié les tarifs des courses",
+                "subject_type": null,
+                "subject_id": null,
+                "subject_profil": null,
+                "ip": "127.0.0.1",
+                "changes": {
+                    "base_price": {
+                        "from": 500,
+                        "to": 600
+                    }
+                },
+                "created_at": "<date>"
+            },
+            {
+                "id": "<id>",
+                "event": "booking.created",
+                "event_label": "Réservation créée",
+                "actor": "Awa Admin",
+                "causer_id": "<uuid>",
+                "description": "a créé la course CTT-AUDIT01",
+                "subject_type": "booking",
+                "subject_id": "<uuid>",
+                "subject_profil": null,
+                "ip": "127.0.0.1",
+                "changes": null,
+                "created_at": "<date>"
+            }
+        ],
+        "pagination": {
+            "current_page": 1,
+            "last_page": 1,
+            "per_page": 25,
+            "total": 4
+        },
+        "events": [
+            {
+                "value": "auth.login",
+                "label": "Connexion",
+                "group": "Connexions"
+            },
+            {
+                "value": "auth.login_failed",
+                "label": "Connexion refusée",
+                "group": "Connexions"
+            },
+            {
+                "value": "auth.logout",
+                "label": "Déconnexion",
+                "group": "Connexions"
+            },
+            {
+                "value": "auth.session_revoked",
+                "label": "Appareil déconnecté",
+                "group": "Connexions"
+            },
+            {
+                "value": "auth.other_sessions_revoked",
+                "label": "Autres appareils déconnectés",
+                "group": "Connexions"
+            },
+            {
+                "value": "auth.password_changed",
+                "label": "Mot de passe changé",
+                "group": "Connexions"
+            },
+            {
+                "value": "auth.password_reset",
+                "label": "Mot de passe réinitialisé",
+                "group": "Connexions"
+            },
+            {
+                "value": "booking.created",
+                "label": "Réservation créée",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.enrollment_submitted",
+                "label": "Inscription d'abonnement reçue",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.enrollment_corrected",
+                "label": "Inscription d'abonnement corrigée",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.enrollment_link_renewed",
+                "label": "Lien d'inscription renouvelé",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.enrollment_id_document_purged",
+                "label": "Pièces d'identité effacées",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.updated",
+                "label": "Réservation modifiée",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.deleted",
+                "label": "Réservation supprimée",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.driver_assigned",
+                "label": "Agent affecté",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.driver_removed",
+                "label": "Agent retiré",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.status_changed",
+                "label": "Statut changé",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.reopened",
+                "label": "Course rouverte",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.accepted",
+                "label": "Course acceptée",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.started",
+                "label": "Course démarrée",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.completed",
+                "label": "Course terminée",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.cancelled",
+                "label": "Course annulée",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.expired",
+                "label": "Réservation expirée",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.subscription_revoked",
+                "label": "Abonnement rendu",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.subscription_transferred",
+                "label": "Abonnement transféré",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.subscription_terminated",
+                "label": "Abonnement résilié",
+                "group": "Réservations"
+            },
+            {
+                "value": "account.created",
+                "label": "Compte créé",
+                "group": "Comptes et rôles"
+            },
+            {
+                "value": "account.updated",
+                "label": "Compte modifié",
+                "group": "Comptes et rôles"
+            },
+            {
+                "value": "account.status_changed",
+                "label": "Compte activé ou désactivé",
+                "group": "Comptes et rôles"
+            },
+            {
+                "value": "account.password_set",
+                "label": "Mot de passe défini par un admin",
+                "group": "Comptes et rôles"
+            },
+            {
+                "value": "account.deleted",
+                "label": "Compte supprimé",
+                "group": "Comptes et rôles"
+            },
+            {
+                "value": "account.role_created",
+                "label": "Rôle créé",
+                "group": "Comptes et rôles"
+            },
+            {
+                "value": "account.role_updated",
+                "label": "Rôle modifié",
+                "group": "Comptes et rôles"
+            },
+            {
+                "value": "account.role_deleted",
+                "label": "Rôle supprimé",
+                "group": "Comptes et rôles"
+            },
+            {
+                "value": "driver.availability_changed",
+                "label": "Disponibilité d'un agent",
+                "group": "Agents"
+            },
+            {
+                "value": "driver.contract_updated",
+                "label": "Contrat agent modifié",
+                "group": "Agents"
+            },
+            {
+                "value": "driver.contract_ended",
+                "label": "Contrat agent terminé",
+                "group": "Agents"
+            },
+            {
+                "value": "driver.contract_deleted",
+                "label": "Contrat agent supprimé",
+                "group": "Agents"
+            },
+            {
+                "value": "driver.contract_reopened",
+                "label": "Fin de contrat agent annulée",
+                "group": "Agents"
+            },
+            {
+                "value": "driver.contract_start_confirmed",
+                "label": "Début effectif d'un contrat agent",
+                "group": "Agents"
+            },
+            {
+                "value": "driver.contract_start_postponed",
+                "label": "Début prévu d'un contrat agent reporté",
+                "group": "Agents"
+            },
+            {
+                "value": "leave.requested",
+                "label": "Pause demandée",
+                "group": "Pauses"
+            },
+            {
+                "value": "leave.approved",
+                "label": "Pause validée",
+                "group": "Pauses"
+            },
+            {
+                "value": "leave.rejected",
+                "label": "Pause refusée",
+                "group": "Pauses"
+            },
+            {
+                "value": "leave.ended",
+                "label": "Pause terminée",
+                "group": "Pauses"
+            },
+            {
+                "value": "leave.added",
+                "label": "Pause saisie par un admin",
+                "group": "Pauses"
+            },
+            {
+                "value": "leave.corrected",
+                "label": "Pause corrigée",
+                "group": "Pauses"
+            },
+            {
+                "value": "leave.deleted",
+                "label": "Pause supprimée",
+                "group": "Pauses"
+            },
+            {
+                "value": "leave.started",
+                "label": "Pauses démarrées",
+                "group": "Pauses"
+            },
+            {
+                "value": "vehicle.created",
+                "label": "Véhicule ajouté",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.updated",
+                "label": "Véhicule modifié",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.status_changed",
+                "label": "Véhicule activé ou désactivé",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.deleted",
+                "label": "Véhicule supprimé",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.paused",
+                "label": "Véhicule mis en pause",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.pause_ended",
+                "label": "Pause véhicule terminée",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.pause_cancelled",
+                "label": "Pause véhicule annulée",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.contract_created",
+                "label": "Contrat propriétaire créé",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.contract_updated",
+                "label": "Contrat propriétaire modifié",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.contract_invested_amount_updated",
+                "label": "Montant investi corrigé",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.contract_deleted",
+                "label": "Contrat propriétaire supprimé",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.contract_activated",
+                "label": "Contrat propriétaire commencé",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.contract_target_reached",
+                "label": "Cumul du contrat atteint",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.contract_completed",
+                "label": "Contrat propriétaire soldé",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.internal_assignment_created",
+                "label": "Agent interne affecté",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.internal_assignment_ended",
+                "label": "Affectation interne terminée",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.preparation_step_done",
+                "label": "Étape de préparation cochée",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.preparation_step_undone",
+                "label": "Étape de préparation décochée",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.preparation_step_redated",
+                "label": "Étape de préparation datée de nouveau",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.preparation_step_added",
+                "label": "Étape de préparation ajoutée",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.preparation_step_renamed",
+                "label": "Étape de préparation renommée",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.preparation_step_removed",
+                "label": "Étape de préparation retirée",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.preparation_proof_attached",
+                "label": "Preuve d'étape jointe",
+                "group": "Flotte"
+            },
+            {
+                "value": "vehicle.preparation_proof_removed",
+                "label": "Preuve d'étape retirée",
+                "group": "Flotte"
+            },
+            {
+                "value": "payment.created",
+                "label": "Paiement enregistré",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.updated",
+                "label": "Paiement modifié",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.validated",
+                "label": "Paiement validé",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.cancelled",
+                "label": "Paiement annulé",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.deleted",
+                "label": "Paiement supprimé",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.disbursement_recorded",
+                "label": "Versement enregistré",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.disbursement_updated",
+                "label": "Versement corrigé",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.disbursement_cancelled",
+                "label": "Versement annulé",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.daily_generated",
+                "label": "Paiements journaliers générés",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.period_generated",
+                "label": "Paiements générés sur une période",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.batch_validated",
+                "label": "Paiements validés en groupe",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.batch_cancelled",
+                "label": "Paiements annulés en groupe",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.cancelled_purged",
+                "label": "Paiements annulés vidés",
+                "group": "Paiements"
+            },
+            {
+                "value": "payment.commission_cancelled",
+                "label": "Commission annulée",
+                "group": "Paiements"
+            },
+            {
+                "value": "remuneration_statement.generated",
+                "label": "Fiches de rémunération générées",
+                "group": "Fiches de rémunération"
+            },
+            {
+                "value": "remuneration_statement.validated",
+                "label": "Fiche de rémunération validée",
+                "group": "Fiches de rémunération"
+            },
+            {
+                "value": "remuneration_statement.sent",
+                "label": "Fiche de rémunération envoyée",
+                "group": "Fiches de rémunération"
+            },
+            {
+                "value": "remuneration_statement.send_requested",
+                "label": "Envoi d'une fiche de rémunération demandé",
+                "group": "Fiches de rémunération"
+            },
+            {
+                "value": "remuneration_statement.cancelled",
+                "label": "Fiche de rémunération annulée",
+                "group": "Fiches de rémunération"
+            },
+            {
+                "value": "remuneration_statement.purged",
+                "label": "Fiches annulées vidées",
+                "group": "Fiches de rémunération"
+            },
+            {
+                "value": "announcement.sent",
+                "label": "Communiqué envoyé",
+                "group": "Communiqués"
+            },
+            {
+                "value": "announcement.reminded",
+                "label": "Communiqué relancé",
+                "group": "Communiqués"
+            },
+            {
+                "value": "announcement.recipients_added",
+                "label": "Destinataires ajoutés",
+                "group": "Communiqués"
+            },
+            {
+                "value": "announcement.duplicated",
+                "label": "Communiqué dupliqué",
+                "group": "Communiqués"
+            },
+            {
+                "value": "announcement.withdrawn",
+                "label": "Communiqué retiré",
+                "group": "Communiqués"
+            },
+            {
+                "value": "announcement.deleted",
+                "label": "Brouillon de communiqué supprimé",
+                "group": "Communiqués"
+            },
+            {
+                "value": "settings.pricing_updated",
+                "label": "Tarifs modifiés",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.contract_terms_updated",
+                "label": "Réglages des contrats modifiés",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.preparation_steps_updated",
+                "label": "Étapes de préparation modifiées",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.glossary_term_created",
+                "label": "Terme du glossaire ajouté",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.glossary_term_updated",
+                "label": "Terme du glossaire modifié",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.glossary_term_shown",
+                "label": "Terme du glossaire montré",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.glossary_term_hidden",
+                "label": "Terme du glossaire masqué",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.glossary_term_deleted",
+                "label": "Terme du glossaire supprimé",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.faq_section_created",
+                "label": "Rubrique de FAQ ajoutée",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.faq_section_renamed",
+                "label": "Rubrique de FAQ renommée",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.faq_section_moved",
+                "label": "Rubrique de FAQ déplacée",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.faq_section_deleted",
+                "label": "Rubrique de FAQ supprimée",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.faq_entry_created",
+                "label": "Question de FAQ ajoutée",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.faq_entry_updated",
+                "label": "Question de FAQ modifiée",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.faq_entry_shown",
+                "label": "Question de FAQ montrée",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.faq_entry_hidden",
+                "label": "Question de FAQ masquée",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.faq_entry_moved",
+                "label": "Question de FAQ déplacée",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.faq_entry_deleted",
+                "label": "Question de FAQ supprimée",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.popular_place_added",
+                "label": "Lieu populaire ajouté",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.popular_place_updated",
+                "label": "Lieu populaire modifié",
+                "group": "Réglages"
+            },
+            {
+                "value": "settings.popular_place_removed",
+                "label": "Lieu populaire supprimé",
+                "group": "Réglages"
+            }
+        ]
+    }
+}
