@@ -3,32 +3,18 @@
 namespace App\Domains\Audit\Presentation\Api\V1\Admin;
 
 use App\Domains\Audit\Application\Actions\ListActivityLog;
-use App\Shared\Http\ApiException;
-use Illuminate\Database\Eloquent\ModelNotFoundException;
-use Illuminate\Http\JsonResponse;
+use App\Domains\Audit\Application\Data\ActivityLogPageData;
+use App\Shared\Http\GuardsInternalFailures;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Validation\ValidationException;
 
-/** Le journal d'activité, en lecture seule. Mêmes règles de try/catch que l'API v1. */
+/** Le journal d'activité, en lecture seule. Non publié dans la doc OpenAPI : écran interne de l'administrateur. */
 final class ActivityLogController
 {
-    public function index(Request $request, ListActivityLog $list): JsonResponse
-    {
-        try {
-            return response()->json($list($request->query()));
-        } catch (ValidationException|ApiException|ModelNotFoundException $e) {
-            throw $e;
-        } catch (\Throwable $e) {
-            Log::error('Erreur lors de la lecture du journal d\'activité : '.$e->getMessage(), [
-                'exception' => $e,
-                'user_id' => $request->user()?->id,
-            ]);
+    use GuardsInternalFailures;
 
-            return response()->json([
-                'message' => 'Le journal d\'activité n\'a pas pu être chargé. Réessayez.',
-                'code' => 'ACTIVITY_LOG_READ_FAILED',
-            ], 500);
-        }
+    public function index(Request $request, ListActivityLog $list): ActivityLogPageData
+    {
+        return $this->guard($request, 'la lecture du journal d\'activité', 'Le journal d\'activité n\'a pas pu être chargé. Réessayez.', 'ACTIVITY_LOG_READ_FAILED',
+            fn () => $list($request->query()));
     }
 }

@@ -1062,6 +1062,13 @@ class ApiDocsSchemaTest extends TestCase
         }
     }
 
+    /** Le journal d'activité est un écran interne de l'administrateur : il n'est pas publié (2026-12-11). */
+    public function test_le_journal_d_activite_n_est_pas_publie(): void
+    {
+        $this->assertSame([], $this->operationsUnder($this->openApiDocument(), ['/admin/activity-log']));
+        $this->assertNotContains('Audit', config('api-docs.domains'));
+    }
+
     /**
      * Les opérations dont le chemin commence par l'un des préfixes, par « méthode chemin ».
      *
