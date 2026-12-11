@@ -3,7 +3,7 @@
 Qui a fait quoi : la plomberie commune des traces (`ActivityJournal`), le catalogue des codes
 (`ActivityEvent`) et la lecture du journal par l'administrateur. Les traces elles-mêmes sont
 écrites par le `{Domaine}Journal` de chaque domaine. Spec : `docs/specs/2026-12-04-architecture-et-doc-openapi-design.md` (§5.4).
-Rangé le 2026-12-11. **Non publié dans la doc OpenAPI** (décidé le 2026-12-11) : écran interne de
+Rangé le 2026-12-11, validé sur staging le même jour. **Non publié dans la doc OpenAPI** (décidé le 2026-12-11) : écran interne de
 l'administrateur.
 
 ## Modèles
