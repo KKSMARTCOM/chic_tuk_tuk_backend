@@ -7,12 +7,12 @@
     },
     "servers": [
         {
-            "url": "https://api.chictuktuk.com/api/v1",
-            "description": "Production"
-        },
-        {
             "url": "https://api-staging.chictuktuk.com/api/v1",
             "description": "Staging"
+        },
+        {
+            "url": "https://api.chictuktuk.com/api/v1",
+            "description": "Production"
         }
     ],
     "tags": [

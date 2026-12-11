@@ -131,9 +131,10 @@ MD,
      * ],
      * ```
      */
+    // Staging en premier : c'est le serveur que la doc propose par défaut pour essayer les routes.
     'servers' => [
-        'Production' => 'https://api.chictuktuk.com/api/v1',
         'Staging' => 'https://api-staging.chictuktuk.com/api/v1',
+        'Production' => 'https://api.chictuktuk.com/api/v1',
     ],
 
     /**

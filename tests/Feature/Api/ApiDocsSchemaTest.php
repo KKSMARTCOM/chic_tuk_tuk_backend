@@ -1069,6 +1069,14 @@ class ApiDocsSchemaTest extends TestCase
         $this->assertNotContains('Audit', config('api-docs.domains'));
     }
 
+    /** La doc propose staging par défaut pour essayer les routes ; la production reste dans la liste. */
+    public function test_staging_est_le_serveur_propose_par_defaut(): void
+    {
+        $servers = array_column($this->openApiDocument()['servers'] ?? [], 'url');
+
+        $this->assertSame(['https://api-staging.chictuktuk.com/api/v1', 'https://api.chictuktuk.com/api/v1'], $servers);
+    }
+
     /**
      * Les opérations dont le chemin commence par l'un des préfixes, par « méthode chemin ».
      *
