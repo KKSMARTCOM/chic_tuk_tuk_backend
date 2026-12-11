@@ -1,0 +1,15 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Le terme est obligatoire. (and 1 more error)",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "term": [
+                "Le terme est obligatoire."
+            ],
+            "definition": [
+                "La définition est obligatoire."
+            ]
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "term": "Échéance",
+            "definition_html": "<p>La date du versement.</p>\n"
+        },
+        {
+            "id": "<uuid>",
+            "term": "Solde dû",
+            "definition_html": "<p>Ce qui reste à verser.</p>\n<p><strong>Solde dû = Total recettes − Charges</strong></p>\n<p>Voir <a href=\"https://chictuktuk.com/contrat\">le contrat</a>.</p>\n"
+        }
+    ]
+}

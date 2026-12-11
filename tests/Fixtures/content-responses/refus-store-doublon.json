@@ -1,0 +1,12 @@
+{
+    "status": 422,
+    "body": {
+        "message": "Ce terme existe déjà.",
+        "code": "VALIDATION_FAILED",
+        "errors": {
+            "term": [
+                "Ce terme existe déjà."
+            ]
+        }
+    }
+}

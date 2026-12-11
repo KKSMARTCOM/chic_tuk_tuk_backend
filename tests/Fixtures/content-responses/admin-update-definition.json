@@ -1,0 +1,35 @@
+{
+    "status": 200,
+    "body": {
+        "terms": [
+            {
+                "id": "<uuid>",
+                "term": "avance",
+                "definition": "Une somme versée *avant* le premier mois.",
+                "definition_html": "<p>Une somme versée <em>avant</em> le premier mois.</p>\n",
+                "is_visible": false
+            },
+            {
+                "id": "<uuid>",
+                "term": "Brut",
+                "definition": "Les recettes avant les charges.",
+                "definition_html": "<p>Les recettes avant les charges.</p>\n",
+                "is_visible": false
+            },
+            {
+                "id": "<uuid>",
+                "term": "Échéance",
+                "definition": "La date du versement.",
+                "definition_html": "<p>La date du versement.</p>\n",
+                "is_visible": true
+            },
+            {
+                "id": "<uuid>",
+                "term": "Solde dû",
+                "definition": "Ce qui reste à verser au propriétaire.",
+                "definition_html": "<p>Ce qui reste à verser au propriétaire.</p>\n",
+                "is_visible": true
+            }
+        ]
+    }
+}
