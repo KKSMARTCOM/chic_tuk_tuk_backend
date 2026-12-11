@@ -3,7 +3,7 @@
 Le glossaire des propriétaires : l'administrateur écrit les termes et leurs définitions en
 Markdown, le propriétaire lit les termes visibles. Le domaine garde aussi des contenus anciens,
 sans route. Spec : `docs/specs/2026-10-30-glossaire-proprietaire-design.md`.
-Rangé et documenté le 2026-12-11.
+Rangé et documenté le 2026-12-11, validé sur staging le même jour.
 
 ## Modèles (`Domain/Models`)
 
