@@ -37,11 +37,26 @@ final class GlossaryController
 
     public function __construct(private readonly ContentJournal $journal) {}
 
+    /**
+     * Le glossaire entier, termes masqués compris.
+     *
+     * Chaque terme porte sa définition en Markdown (`definition`, pour l'éditeur) et son rendu en
+     * HTML sûr (`definition_html`). Les termes sont triés par ordre alphabétique, sans tenir compte
+     * de la casse ni des accents.
+     */
     public function show(Request $request, ShowAdminGlossary $show): AdminGlossaryData
     {
         return $this->guard($request, 'la lecture du glossaire', self::MESSAGE, self::CODE, fn () => $show());
     }
 
+    /**
+     * Ajoute un terme au glossaire. Renvoie le glossaire entier.
+     *
+     * Les espaces autour du terme sont retirés. Un terme est unique sans tenir compte de la casse ni
+     * des accents : un doublon est un `422` sur `term` (« Ce terme existe déjà. »). La définition est
+     * en Markdown, 20 000 caractères au plus. Un terme neuf reste masqué aux propriétaires tant que
+     * `is_visible` n'est pas vrai.
+     */
     #[BodyFromRules(rulesMethod: 'storeRules')]
     public function store(Request $request, CreateGlossaryTerm $create, ShowAdminGlossary $show): AdminGlossaryData
     {
@@ -53,6 +68,14 @@ final class GlossaryController
         });
     }
 
+    /**
+     * Modifie un terme. Renvoie le glossaire entier.
+     *
+     * N'envoyer que les champs qui changent : aucun n'est obligatoire, et montrer ou masquer un terme
+     * n'envoie que `is_visible`. Garder son propre terme, à la casse ou aux accents près, n'est pas un
+     * doublon ; prendre celui d'un autre terme est un `422` sur `term` (« Ce terme existe déjà. »).
+     * Les espaces autour du terme sont retirés. Un terme inconnu est un `404`, avant toute validation.
+     */
     #[BodyFromRules(rulesMethod: 'updateRules')]
     public function update(Request $request, string $id, UpdateGlossaryTerm $update, ShowAdminGlossary $show): AdminGlossaryData
     {
@@ -70,6 +93,11 @@ final class GlossaryController
         });
     }
 
+    /**
+     * Supprime un terme. Renvoie le glossaire entier.
+     *
+     * Un terme inconnu est un `404`.
+     */
     public function destroy(Request $request, string $id, DeleteGlossaryTerm $delete, ShowAdminGlossary $show): AdminGlossaryData
     {
         return $this->guard($request, 'la suppression d\'un terme', self::MESSAGE, self::CODE, function () use ($id, $delete, $show) {

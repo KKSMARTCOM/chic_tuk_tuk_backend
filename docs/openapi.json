@@ -29,6 +29,9 @@
             "name": "Finance \u2014 Propri\u00e9taire"
         },
         {
+            "name": "Content \u2014 Propri\u00e9taire"
+        },
+        {
             "name": "Booking \u2014 Agent"
         },
         {
@@ -51,6 +54,9 @@
         },
         {
             "name": "Announcement \u2014 Admin"
+        },
+        {
+            "name": "Content \u2014 Admin"
         },
         {
             "name": "Identity \u2014 Admin"
@@ -2691,6 +2697,200 @@
                     }
                 },
                 "security": []
+            }
+        },
+        "/admin/glossary": {
+            "get": {
+                "operationId": "v1.admin.glossary.show",
+                "description": "Chaque terme porte sa d\u00e9finition en Markdown (`definition`, pour l'\u00e9diteur) et son rendu en\nHTML s\u00fbr (`definition_html`). Les termes sont tri\u00e9s par ordre alphab\u00e9tique, sans tenir compte\nde la casse ni des accents.\n\n**Permission :** `manage-business-settings`",
+                "summary": "Le glossaire entier, termes masqu\u00e9s compris",
+                "tags": [
+                    "Content \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminGlossaryData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminGlossaryData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/glossary/terms": {
+            "post": {
+                "operationId": "v1.admin.glossary.terms.store",
+                "description": "Les espaces autour du terme sont retir\u00e9s. Un terme est unique sans tenir compte de la casse ni\ndes accents : un doublon est un `422` sur `term` (\u00ab Ce terme existe d\u00e9j\u00e0. \u00bb). La d\u00e9finition est\nen Markdown, 20 000 caract\u00e8res au plus. Un terme neuf reste masqu\u00e9 aux propri\u00e9taires tant que\n`is_visible` n'est pas vrai.\n\n**Permission :** `manage-business-settings`",
+                "summary": "Ajoute un terme au glossaire. Renvoie le glossaire entier",
+                "tags": [
+                    "Content \u2014 Admin"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "term": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "definition": {
+                                        "type": "string",
+                                        "maxLength": 20000
+                                    },
+                                    "is_visible": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "required": [
+                                    "term",
+                                    "definition"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminGlossaryData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminGlossaryData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/glossary/terms/{id}": {
+            "patch": {
+                "operationId": "v1.admin.glossary.terms.update",
+                "description": "N'envoyer que les champs qui changent : aucun n'est obligatoire, et montrer ou masquer un terme\nn'envoie que `is_visible`. Garder son propre terme, \u00e0 la casse ou aux accents pr\u00e8s, n'est pas un\ndoublon ; prendre celui d'un autre terme est un `422` sur `term` (\u00ab Ce terme existe d\u00e9j\u00e0. \u00bb).\nLes espaces autour du terme sont retir\u00e9s. Un terme inconnu est un `404`, avant toute validation.\n\n**Permission :** `manage-business-settings`",
+                "summary": "Modifie un terme. Renvoie le glossaire entier",
+                "tags": [
+                    "Content \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "term": {
+                                        "type": "string",
+                                        "maxLength": 255
+                                    },
+                                    "definition": {
+                                        "type": "string",
+                                        "maxLength": 20000
+                                    },
+                                    "is_visible": {
+                                        "type": "boolean"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "`AdminGlossaryData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminGlossaryData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "delete": {
+                "operationId": "v1.admin.glossary.terms.destroy",
+                "description": "Un terme inconnu est un `404`.\n\n**Permission :** `manage-business-settings`",
+                "summary": "Supprime un terme. Renvoie le glossaire entier",
+                "tags": [
+                    "Content \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminGlossaryData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminGlossaryData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/owner/glossary": {
+            "get": {
+                "operationId": "v1.owner.glossary",
+                "description": "Les seuls termes visibles, par ordre alphab\u00e9tique sans tenir compte de la casse ni des accents.\nLa d\u00e9finition n'arrive que rendue en HTML s\u00fbr (`definition_html`), jamais en Markdown.\n\n**Permission :** `view-own-contracts`",
+                "summary": "Le glossaire du propri\u00e9taire",
+                "tags": [
+                    "Content \u2014 Propri\u00e9taire"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/OwnerGlossaryTermData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
             }
         },
         "/admin/vehicle-contracts/{contractId}/disbursements": {
@@ -10776,6 +10976,49 @@
                 ],
                 "title": "AdminEnrollmentData"
             },
+            "AdminGlossaryData": {
+                "type": "object",
+                "properties": {
+                    "terms": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminGlossaryTermData"
+                        }
+                    }
+                },
+                "required": [
+                    "terms"
+                ],
+                "title": "AdminGlossaryData"
+            },
+            "AdminGlossaryTermData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "term": {
+                        "type": "string"
+                    },
+                    "definition": {
+                        "type": "string"
+                    },
+                    "definition_html": {
+                        "type": "string"
+                    },
+                    "is_visible": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "term",
+                    "definition",
+                    "definition_html",
+                    "is_visible"
+                ],
+                "title": "AdminGlossaryTermData"
+            },
             "AdminInternalAssignmentData": {
                 "type": "object",
                 "properties": {
@@ -16409,6 +16652,26 @@
                     "vehicle_number"
                 ],
                 "title": "OwnerEarningsVehicleData"
+            },
+            "OwnerGlossaryTermData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "term": {
+                        "type": "string"
+                    },
+                    "definition_html": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "id",
+                    "term",
+                    "definition_html"
+                ],
+                "title": "OwnerGlossaryTermData"
             },
             "OwnerPaymentListItemData": {
                 "type": "object",

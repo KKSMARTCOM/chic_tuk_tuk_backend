@@ -14,7 +14,14 @@ final class GlossaryController
 {
     use GuardsInternalFailures;
 
-    /** @return list<OwnerGlossaryTermData> */
+    /**
+     * Le glossaire du propriétaire.
+     *
+     * Les seuls termes visibles, par ordre alphabétique sans tenir compte de la casse ni des accents.
+     * La définition n'arrive que rendue en HTML sûr (`definition_html`), jamais en Markdown.
+     *
+     * @return list<OwnerGlossaryTermData>
+     */
     public function index(Request $request, ListOwnerGlossary $list): array
     {
         return $this->guard($request, 'la lecture du glossaire', 'Le glossaire n\'a pas pu être chargé. Réessayez.', 'OWNER_GLOSSARY_READ_FAILED', fn () => $list());

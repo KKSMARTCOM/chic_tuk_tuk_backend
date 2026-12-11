@@ -51,6 +51,8 @@ class ApiDocsSchemaTest extends TestCase
     /** Les chemins des communiqués : l'administration et les communiqués reçus. */
     private const ANNOUNCEMENT_PREFIXES = ['/admin/announcements', '/announcements'];
 
+    private const CONTENT_PREFIXES = ['/admin/glossary', '/owner/glossary'];
+
     /** Les six routes de Notification qui répondent 204. */
     private const NOTIFICATION_NO_CONTENT = [
         ['patch', '/notifications/{id}/read'], ['patch', '/notifications/{id}/unread'], ['delete', '/notifications/{id}'],
@@ -1004,6 +1006,59 @@ class ApiDocsSchemaTest extends TestCase
             foreach ($names as $name) {
                 $this->assertSame('query', $parameters[$name]['in'] ?? null, "{$path} : {$name}");
             }
+        }
+    }
+
+    public function test_chaque_route_du_glossaire_est_documentee(): void
+    {
+        $operations = $this->operationsUnder($this->openApiDocument(), self::CONTENT_PREFIXES);
+
+        $this->assertCount(5, $operations, implode(', ', array_keys($operations)));
+        foreach ($operations as $name => $operation) {
+            $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
+            $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");
+        }
+    }
+
+    /**
+     * Chaque réponse JSON documentée du glossaire porte les clés de la réponse réelle, figée
+     * dans les instantanés de `ContentResponseShapeTest` ; la liste du propriétaire, par ses éléments.
+     */
+    public function test_le_schema_documente_de_chaque_reponse_du_glossaire_a_les_cles_servies(): void
+    {
+        $one = '/admin/glossary/terms/{id}';
+
+        $this->assertDocumentedKeysMatchSnapshots('content-responses', [
+            'admin-show' => ['get', '/admin/glossary'],
+            'admin-store' => ['post', '/admin/glossary/terms'],
+            'admin-update-definition' => ['patch', $one], 'admin-update-visibility' => ['patch', $one],
+            'admin-update-rename' => ['patch', $one],
+            'admin-destroy' => ['delete', $one],
+            'owner-index' => ['get', '/owner/glossary'],
+        ]);
+    }
+
+    /** « Tout montrer » n'envoie que `is_visible` : la doc de la modification n'exige aucun champ. */
+    public function test_la_modification_d_un_terme_n_exige_aucun_champ(): void
+    {
+        $paths = $this->openApiDocument()['paths'];
+        $patch = $paths['/admin/glossary/terms/{id}']['patch']['requestBody']['content']['application/json']['schema'] ?? [];
+        $post = $paths['/admin/glossary/terms']['post']['requestBody']['content']['application/json']['schema'] ?? [];
+
+        $this->assertEqualsCanonicalizing(['term', 'definition', 'is_visible'], array_keys($patch['properties'] ?? []));
+        $this->assertSame([], $patch['required'] ?? []);
+        $this->assertEqualsCanonicalizing(['term', 'definition'], $post['required'] ?? []);
+    }
+
+    public function test_les_ecritures_du_glossaire_rendent_le_glossaire_entier(): void
+    {
+        $doc = $this->openApiDocument();
+        $schemaOf = fn (string $path, string $method) => $this->resolve($doc, $doc['paths'][$path][$method]['responses']['200']['content']['application/json']['schema'] ?? []);
+        $show = $schemaOf('/admin/glossary', 'get');
+
+        $this->assertArrayHasKey('terms', $show['properties'] ?? []);
+        foreach ([['/admin/glossary/terms', 'post'], ['/admin/glossary/terms/{id}', 'patch'], ['/admin/glossary/terms/{id}', 'delete']] as [$path, $method]) {
+            $this->assertSame($show, $schemaOf($path, $method), "{$method} {$path}");
         }
     }
 
