@@ -239,7 +239,7 @@ Conventions du nouveau code — ne pas réintroduire les anciennes :
   La panne devient `InternalFailure` (`ShouldntReport` : journalisée une seule fois), rendue
   en `500 {message, code}` — elle est LEVÉE, pour qu'une méthode puisse déclarer sa `Data` en
   type de retour. `GuardsInternalFailuresTest` et `InternalFailureTest` la verrouillent.
-  Tous les domaines sont rangés (2026-12-11) : plus aucun `try/catch` écrit à la main, sauf
+  Tous les domaines sont rangés (2026-12-11) : plus aucun `try/catch` écrit à la main dans les contrôleurs, sauf
   quatre exceptions voulues : `AuthController::login` (son `catch` trace les refus),
   `PasswordController::forgot`, qui journalise **sans renvoyer d'erreur** — toute réponse
   distinguable rouvrirait l'énumération des comptes —, le devis public (`503` sans détail) et
