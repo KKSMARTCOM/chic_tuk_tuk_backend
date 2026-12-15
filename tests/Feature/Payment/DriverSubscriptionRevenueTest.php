@@ -176,4 +176,21 @@ class DriverSubscriptionRevenueTest extends TestCase
             'payment_date' => now()->toDateString(),
         ]);
     }
+    public function test_liste_les_abonnements_du_plus_recent_au_plus_ancien(): void
+    {
+        $driver = $this->makeDriver();
+        $ids = [];
+        foreach (['ancien' => '2026-10-05', 'recent' => '2026-12-04', 'milieu' => '2026-11-10'] as $key => $date) {
+            $ids[$key] = Booking::create(array_merge($this->bookingDefaults(), [
+                'pickup_date' => $date,
+                'driver_id' => $driver->id,
+                'is_recurring' => true,
+                'driver_earning' => 850,
+            ]))->id;
+        }
+
+        $order = (new ComputeDriverSubscriptionRevenue)($driver->id)['subscriptions']->pluck('subscription_id')->all();
+
+        $this->assertSame([$ids['recent'], $ids['milieu'], $ids['ancien']], $order);
+    }
 }

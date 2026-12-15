@@ -63,8 +63,11 @@ final class ComputeDriverSubscriptionRevenue
                     'amount' => $amount,
                     'paid' => $paid,
                     'balance_due' => $amount - $paid,
+                    'starts_on' => $reference->pickup_date?->format('Y-m-d'),
                 ];
             })
+            // Du plus récent au plus ancien, par le premier jour de l'abonnement (2026-12-15).
+            ->sortByDesc('starts_on')
             ->values();
 
         $totalDue = (float) $subscriptions->sum('amount');
