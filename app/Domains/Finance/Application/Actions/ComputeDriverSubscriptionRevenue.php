@@ -32,7 +32,7 @@ final class ComputeDriverSubscriptionRevenue
             ->where(function ($query) {
                 $query->where('is_recurring', true)->orWhereNotNull('parent_booking_id');
             })
-            ->with('parentBooking')
+            ->with(['user', 'parentBooking.user'])
             ->get()
             ->filter(fn ($booking) => $booking->is_subscription_parent || $booking->is_subscription_child);
 
@@ -58,6 +58,7 @@ final class ComputeDriverSubscriptionRevenue
                 return [
                     'subscription_id' => $reference->id,
                     'booking_number' => $reference->booking_number,
+                    'client_name' => $reference->client_name ?? $reference->user?->name,
                     'bookings_count' => $group->count(),
                     'amount' => $amount,
                     'paid' => $paid,

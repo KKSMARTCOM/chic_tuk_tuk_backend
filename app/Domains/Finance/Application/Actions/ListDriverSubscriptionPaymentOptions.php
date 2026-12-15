@@ -20,6 +20,7 @@ final class ListDriverSubscriptionPaymentOptions
             ->map(fn (array $subscription) => new AdminPaymentSubscriptionOptionData(
                 subscriptionBookingId: $subscription['subscription_id'],
                 bookingNumber: $subscription['booking_number'],
+                clientName: $subscription['client_name'],
                 balanceDue: (float) $subscription['balance_due'],
             ))
             ->values()

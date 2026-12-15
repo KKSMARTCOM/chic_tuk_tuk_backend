@@ -10,6 +10,7 @@ final class AdminPaymentSubscriptionOptionData extends BaseData
     public function __construct(
         public string $subscriptionBookingId,
         public string $bookingNumber,
+        public ?string $clientName,
         public float $balanceDue,
     ) {}
 }

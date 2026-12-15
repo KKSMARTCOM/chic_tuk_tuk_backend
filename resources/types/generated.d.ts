@@ -144,6 +144,13 @@ declare namespace App.Domains.Audit.Domain.Enums {
 export type ActivityEvent = 'auth.login' | 'auth.login_failed' | 'auth.logout' | 'auth.session_revoked' | 'auth.other_sessions_revoked' | 'auth.password_changed' | 'auth.password_reset' | 'booking.created' | 'booking.enrollment_submitted' | 'booking.enrollment_corrected' | 'booking.enrollment_link_renewed' | 'booking.enrollment_id_document_purged' | 'booking.updated' | 'booking.deleted' | 'booking.driver_assigned' | 'booking.driver_removed' | 'booking.status_changed' | 'booking.reopened' | 'booking.accepted' | 'booking.started' | 'booking.completed' | 'booking.cancelled' | 'booking.expired' | 'booking.subscription_revoked' | 'booking.subscription_transferred' | 'booking.subscription_terminated' | 'account.created' | 'account.updated' | 'account.status_changed' | 'account.password_set' | 'account.deleted' | 'account.role_created' | 'account.role_updated' | 'account.role_deleted' | 'driver.availability_changed' | 'driver.contract_updated' | 'driver.contract_ended' | 'driver.contract_deleted' | 'driver.contract_reopened' | 'driver.contract_start_confirmed' | 'driver.contract_start_postponed' | 'leave.requested' | 'leave.approved' | 'leave.rejected' | 'leave.ended' | 'leave.added' | 'leave.corrected' | 'leave.deleted' | 'leave.started' | 'vehicle.created' | 'vehicle.updated' | 'vehicle.status_changed' | 'vehicle.deleted' | 'vehicle.paused' | 'vehicle.pause_ended' | 'vehicle.pause_cancelled' | 'vehicle.contract_created' | 'vehicle.contract_updated' | 'vehicle.contract_invested_amount_updated' | 'vehicle.contract_deleted' | 'vehicle.contract_activated' | 'vehicle.contract_target_reached' | 'vehicle.contract_completed' | 'vehicle.internal_assignment_created' | 'vehicle.internal_assignment_ended' | 'vehicle.preparation_step_done' | 'vehicle.preparation_step_undone' | 'vehicle.preparation_step_redated' | 'vehicle.preparation_step_added' | 'vehicle.preparation_step_renamed' | 'vehicle.preparation_step_removed' | 'vehicle.preparation_proof_attached' | 'vehicle.preparation_proof_removed' | 'payment.created' | 'payment.updated' | 'payment.validated' | 'payment.cancelled' | 'payment.deleted' | 'payment.disbursement_recorded' | 'payment.disbursement_updated' | 'payment.disbursement_cancelled' | 'payment.daily_generated' | 'payment.period_generated' | 'payment.batch_validated' | 'payment.batch_cancelled' | 'payment.cancelled_purged' | 'payment.commission_cancelled' | 'remuneration_statement.generated' | 'remuneration_statement.validated' | 'remuneration_statement.sent' | 'remuneration_statement.send_requested' | 'remuneration_statement.cancelled' | 'remuneration_statement.purged' | 'announcement.sent' | 'announcement.reminded' | 'announcement.recipients_added' | 'announcement.duplicated' | 'announcement.withdrawn' | 'announcement.deleted' | 'settings.pricing_updated' | 'settings.contract_terms_updated' | 'settings.preparation_steps_updated' | 'settings.glossary_term_created' | 'settings.glossary_term_updated' | 'settings.glossary_term_shown' | 'settings.glossary_term_hidden' | 'settings.glossary_term_deleted' | 'settings.faq_section_created' | 'settings.faq_section_renamed' | 'settings.faq_section_moved' | 'settings.faq_section_deleted' | 'settings.faq_entry_created' | 'settings.faq_entry_updated' | 'settings.faq_entry_shown' | 'settings.faq_entry_hidden' | 'settings.faq_entry_moved' | 'settings.faq_entry_deleted' | 'settings.popular_place_added' | 'settings.popular_place_updated' | 'settings.popular_place_removed';
 }
 declare namespace App.Domains.Booking.Application.Data {
+export type AdminBookingChildData = {
+id: string;
+booking_number: string;
+pickup_at: string;
+status: App.Domains.Booking.Domain.Enums.BookingStatus;
+driver_name: string | null;
+};
 export type AdminBookingDetailData = {
 id: string;
 booking_number: string;
@@ -190,6 +197,7 @@ parent_booking_number: string | null;
 remaining_days: number;
 subscription_end_date: string | null;
 child_bookings_count: number;
+child_bookings: Array<App.Domains.Booking.Application.Data.AdminBookingChildData>;
 is_revoked: boolean;
 revoked_at: string | null;
 started_at: string | null;
@@ -768,6 +776,7 @@ cancelled_payments_count: number;
 export type AdminPaymentSubscriptionOptionData = {
 subscription_booking_id: string;
 booking_number: string;
+client_name: string | null;
 balance_due: number;
 };
 export type AdminRemunerationStatementListItemData = {
@@ -2062,6 +2071,7 @@ subscriptions: Array<App.Domains.Workforce.Application.Data.AdminDriverSubscript
 export type AdminDriverSubscriptionRevenueItemData = {
 subscription_id: string;
 booking_number: string;
+client_name: string | null;
 bookings_count: number;
 amount: number;
 paid: number;

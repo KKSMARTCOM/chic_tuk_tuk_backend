@@ -29,6 +29,7 @@ final class AdminDriverSubscriptionRevenueData extends BaseData
             subscriptions: $revenue['subscriptions']->map(fn (array $s) => new AdminDriverSubscriptionRevenueItemData(
                 subscriptionId: $s['subscription_id'],
                 bookingNumber: $s['booking_number'],
+                clientName: $s['client_name'],
                 bookingsCount: $s['bookings_count'],
                 amount: (float) $s['amount'],
                 paid: (float) $s['paid'],

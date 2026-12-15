@@ -46,6 +46,7 @@
         "remaining_days": 1,
         "subscription_end_date": null,
         "child_bookings_count": 0,
+        "child_bookings": [],
         "is_revoked": false,
         "revoked_at": null,
         "started_at": null,

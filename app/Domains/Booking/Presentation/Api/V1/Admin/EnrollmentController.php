@@ -102,7 +102,7 @@ final class EnrollmentController
 
     private function detail(string $bookingId): AdminBookingDetailData
     {
-        $booking = Booking::with(['user', 'driver.user', 'touristCircuit', 'promoCode', 'parentBooking.user', 'childBookings', 'subscriptionDriver.user', 'enrollment.people'])->findOrFail($bookingId);
+        $booking = Booking::with(['user', 'driver.user', 'touristCircuit', 'promoCode', 'parentBooking.user', 'childBookings.driver.user', 'subscriptionDriver.user', 'enrollment.people'])->findOrFail($bookingId);
 
         return AdminBookingDetailData::fromModel($booking);
     }

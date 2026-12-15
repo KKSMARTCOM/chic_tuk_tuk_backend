@@ -56,6 +56,30 @@ class AdminSubscriptionApiTest extends TestCase
         return $this->withHeader('Authorization', "Bearer {$token}");
     }
 
+    // ----- Courses filles --------------------------------------------------------------
+
+    public function test_the_detail_of_a_subscription_lists_its_children_by_date(): void
+    {
+        $token = $this->login();
+        $a = $this->makeDriver();
+        $parent = $this->makeParent();
+        $later = $this->makeChild($parent, ['pickup_date' => '2026-09-30']);
+        $earlier = $this->makeChild($parent, ['pickup_date' => '2026-09-29', 'status' => 'completed', 'driver_id' => $a->id]);
+
+        $this->asBearer($token)->getJson("/api/v1/admin/bookings/{$parent->id}")
+            ->assertOk()
+            ->assertJsonPath('child_bookings.0.id', $earlier->id)
+            ->assertJsonPath('child_bookings.0.pickup_at', '2026-09-29T08:00:00')
+            ->assertJsonPath('child_bookings.0.status', 'completed')
+            ->assertJsonPath('child_bookings.0.driver_name', $a->user->name)
+            ->assertJsonPath('child_bookings.1.id', $later->id)
+            ->assertJsonPath('child_bookings.1.driver_name', null);
+
+        // Une course fille ne liste rien.
+        $this->asBearer($token)->getJson("/api/v1/admin/bookings/{$later->id}")
+            ->assertJsonPath('child_bookings', []);
+    }
+
     // ----- Transfert -------------------------------------------------------------------
 
     public function test_the_detail_offers_the_transfer_of_a_taken_subscription(): void

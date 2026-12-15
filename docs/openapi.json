@@ -9063,6 +9063,37 @@
                 ],
                 "title": "AdminAvailableVehicleData"
             },
+            "AdminBookingChildData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "pickup_at": {
+                        "type": "string",
+                        "description": "Heure murale du B\u00e9nin (UTC+1), en ISO 8601 sans d\u00e9calage (`2026-10-05T08:00:00`) : ce n'est pas un instant. Lue en UTC, elle glisserait d'une heure."
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "driver_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "booking_number",
+                    "pickup_at",
+                    "status"
+                ],
+                "title": "AdminBookingChildData"
+            },
             "AdminBookingDetailData": {
                 "type": "object",
                 "properties": {
@@ -9274,6 +9305,12 @@
                     "child_bookings_count": {
                         "type": "integer"
                     },
+                    "child_bookings": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminBookingChildData"
+                        }
+                    },
                     "is_revoked": {
                         "type": "boolean"
                     },
@@ -9388,6 +9425,7 @@
                     "is_recurring",
                     "remaining_days",
                     "child_bookings_count",
+                    "child_bookings",
                     "is_revoked",
                     "created_at",
                     "updated_at",
@@ -10760,6 +10798,12 @@
                     },
                     "booking_number": {
                         "type": "string"
+                    },
+                    "client_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "bookings_count": {
                         "type": "integer"
@@ -12247,6 +12291,12 @@
                     },
                     "booking_number": {
                         "type": "string"
+                    },
+                    "client_name": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
                     },
                     "balance_due": {
                         "type": "number"

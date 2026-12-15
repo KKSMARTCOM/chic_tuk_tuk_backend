@@ -46,6 +46,15 @@
         "remaining_days": 4,
         "subscription_end_date": "2026-12-11",
         "child_bookings_count": 1,
+        "child_bookings": [
+            {
+                "id": "<uuid>",
+                "booking_number": "CTT-LFM4LFM4",
+                "pickup_at": "9999-99-99T99:99:99",
+                "status": "pending",
+                "driver_name": null
+            }
+        ],
         "is_revoked": false,
         "revoked_at": null,
         "started_at": null,

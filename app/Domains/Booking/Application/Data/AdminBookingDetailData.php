@@ -115,6 +115,13 @@ final class AdminBookingDetailData extends BaseData
         public ?string $subscriptionEndDate,
         /** Les courses filles, pour un abonnement parent. */
         public int $childBookingsCount,
+        /**
+         * Les courses filles d'un abonnement parent, par date de prise en charge (vide
+         * ailleurs). Le chargement doit inclure `childBookings.driver.user`.
+         *
+         * @var array<int, AdminBookingChildData>
+         */
+        public array $childBookings,
         public bool $isRevoked,
         public ?string $revokedAt,
 
@@ -240,6 +247,12 @@ final class AdminBookingDetailData extends BaseData
             remainingDays: (int) ($booking->remaining_days ?? 0),
             subscriptionEndDate: $booking->subscription_end_date?->format('Y-m-d'),
             childBookingsCount: $booking->childBookings->count(),
+            childBookings: $booking->is_recurring
+                ? $booking->childBookings
+                    ->sortBy(fn (Booking $child) => self::pickupAt($child))
+                    ->map(fn (Booking $child) => AdminBookingChildData::fromModel($child))
+                    ->values()->all()
+                : [],
             isRevoked: (bool) $booking->is_revoked,
             revokedAt: self::instant($booking->revoked_at),
 

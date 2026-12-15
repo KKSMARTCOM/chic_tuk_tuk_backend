@@ -10,6 +10,7 @@ final class AdminDriverSubscriptionRevenueItemData extends BaseData
     public function __construct(
         public string $subscriptionId,
         public string $bookingNumber,
+        public ?string $clientName,
         public int $bookingsCount,
         public float $amount,
         public float $paid,

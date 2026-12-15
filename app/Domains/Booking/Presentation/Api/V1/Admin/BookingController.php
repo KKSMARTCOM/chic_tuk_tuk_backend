@@ -89,7 +89,7 @@ final class BookingController
         return $this->guard($request, 'le dossier d\'une réservation', 'Cette réservation n\'a pas pu être chargée. Réessayez.', 'ADMIN_BOOKING_DETAIL_FAILED',
             fn () => AdminBookingDetailData::fromModel(Booking::with([
                 'user', 'driver.user', 'touristCircuit', 'promoCode',
-                'parentBooking.user', 'childBookings', 'subscriptionDriver.user', 'enrollment.people',
+                'parentBooking.user', 'childBookings.driver.user', 'subscriptionDriver.user', 'enrollment.people',
             ])->findOrFail($bookingId)));
     }
 
@@ -143,7 +143,7 @@ final class BookingController
             $this->journal->bookingCreated($booking);
 
             return AdminBookingDetailData::fromModel(
-                $booking->load(['user', 'driver.user', 'parentBooking', 'childBookings'])
+                $booking->load(['user', 'driver.user', 'parentBooking', 'childBookings.driver.user'])
             )->created();
         });
     }
@@ -163,7 +163,7 @@ final class BookingController
     {
         return $this->guard($request, 'l\'affectation d\'un agent', 'Cet agent n\'a pas pu être affecté.', 'BOOKING_ASSIGN_FAILED', function () use ($bookingId, $data, $assign) {
             $booking = $assign(Booking::findOrFail($bookingId), $data->driverId)
-                ->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
+                ->load(['user', 'driver.user', 'parentBooking', 'childBookings.driver.user']);
             $this->journal->driverAssigned($booking, $booking->driver);
 
             return AdminBookingDetailData::fromModel($booking);
@@ -182,7 +182,7 @@ final class BookingController
             $booking = Booking::with('driver.user')->findOrFail($bookingId);
             $driver = $booking->driver;
 
-            $booking = $remove($booking)->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
+            $booking = $remove($booking)->load(['user', 'driver.user', 'parentBooking', 'childBookings.driver.user']);
             $this->journal->driverRemoved($booking, $driver);
 
             return AdminBookingDetailData::fromModel($booking);
@@ -201,7 +201,7 @@ final class BookingController
     {
         return $this->guard($request, 'la modification d\'une réservation', 'Cette réservation n\'a pas pu être modifiée. Vérifiez le trajet et réessayez.', 'BOOKING_UPDATE_FAILED', function () use ($bookingId, $data, $update) {
             $booking = $update(Booking::findOrFail($bookingId), $data)
-                ->load(['user', 'driver.user', 'parentBooking', 'childBookings', 'enrollment.people']);
+                ->load(['user', 'driver.user', 'parentBooking', 'childBookings.driver.user', 'enrollment.people']);
             $this->journal->bookingUpdated($booking);
 
             return AdminBookingDetailData::fromModel($booking);
@@ -226,7 +226,7 @@ final class BookingController
             $from = $booking->status;
 
             $booking = $change($booking, $data->status, $data->cancellationReason)
-                ->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
+                ->load(['user', 'driver.user', 'parentBooking', 'childBookings.driver.user']);
             $this->journal->bookingStatusChanged($booking, $from, $booking->status);
 
             return AdminBookingDetailData::fromModel($booking);
@@ -247,7 +247,7 @@ final class BookingController
             $booking = Booking::findOrFail($bookingId);
 
             $booking = $transfer($booking->id, $data->driverId)
-                ->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
+                ->load(['user', 'driver.user', 'parentBooking', 'childBookings.driver.user']);
             $this->journal->subscriptionTransferred($booking, Driver::with('user')->find($data->driverId));
 
             return AdminBookingDetailData::fromModel($booking);
@@ -267,7 +267,7 @@ final class BookingController
     {
         return $this->guard($request, 'la résiliation d\'un abonnement', 'Cet abonnement n\'a pas pu être résilié.', 'SUBSCRIPTION_TERMINATE_FAILED', function () use ($bookingId, $data, $terminate) {
             $booking = $terminate(Booking::findOrFail($bookingId), $data->cancellationReason)
-                ->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
+                ->load(['user', 'driver.user', 'parentBooking', 'childBookings.driver.user']);
             $this->journal->subscriptionTerminated($booking, $data->cancellationReason);
 
             return AdminBookingDetailData::fromModel($booking);
@@ -286,7 +286,7 @@ final class BookingController
     {
         return $this->guard($request, 'la réouverture d\'une réservation', 'Cette réservation n\'a pas pu être rouverte.', 'BOOKING_REOPEN_FAILED', function () use ($bookingId, $reopen) {
             $booking = $reopen(Booking::findOrFail($bookingId))
-                ->load(['user', 'driver.user', 'parentBooking', 'childBookings']);
+                ->load(['user', 'driver.user', 'parentBooking', 'childBookings.driver.user']);
             $this->journal->bookingReopened($booking);
 
             return AdminBookingDetailData::fromModel($booking);

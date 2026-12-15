@@ -59,6 +59,7 @@ class DriverSubscriptionRevenueTest extends TestCase
             'driver_id' => $a1->id,
             'is_recurring' => true,
             'driver_earning' => 1000,
+            'client_name' => 'GiGi',
         ]));
 
         // A1 a effectué le parent + 7 enfants (8 courses au total).
@@ -99,6 +100,9 @@ class DriverSubscriptionRevenueTest extends TestCase
         $revenueA2 = $computeRevenue($a2->id);
         $this->assertSame(4000.0, $revenueA2['total_due']);
         $this->assertSame(4, $revenueA2['subscriptions'][0]['bookings_count']);
+        // Le nom du client vient du parent, même pour qui n'a fait que des courses filles.
+        $this->assertSame('GiGi', $revenueA1['subscriptions'][0]['client_name']);
+        $this->assertSame('GiGi', $revenueA2['subscriptions'][0]['client_name']);
 
         $revenueA3 = $computeRevenue($a3->id);
         $this->assertSame(3000.0, $revenueA3['total_due']);
