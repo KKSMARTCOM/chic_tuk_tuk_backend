@@ -5,9 +5,12 @@ namespace Tests\Feature\Booking;
 use App\Domains\Booking\Application\Actions\CreateBooking;
 use App\Domains\Booking\Application\Actions\GenerateNextSubscriptionDay;
 use App\Domains\Booking\Application\Actions\RecordMissedChild;
+use App\Domains\Booking\Application\Data\AdminBookingDetailData;
+use App\Domains\Booking\Application\Data\AvailableBookingData;
 use App\Domains\Booking\Domain\Models\Booking;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Tests\Feature\Booking\Concerns\BuildsSubscriptions;
 use Tests\TestCase;
@@ -112,5 +115,48 @@ class CirculationDaysScheduleTest extends TestCase
             'pickup_date' => '2026-12-23', 'pickup_time' => '08:00', // un mercredi
             'days' => 6, 'circulation_days' => [1, 2, 4, 5],
         ]);
+    }
+
+    /**
+     * Une ligne écrite par l'image précédente pendant le déploiement : le code, sans liste.
+     * Ses copies et ses sorties doivent garder ses jours, jamais « tous les jours ».
+     */
+    private function parentKnownByCodeOnly(): Booking
+    {
+        $parent = $this->makeParent([
+            'pickup_date' => '2026-12-21',
+            'days' => 6,
+            'remaining_days' => 6,
+            'week_days' => 'lun_ven',
+            'next_recurring_date' => '2026-12-21 01:00:00',
+        ]);
+        DB::table('bookings')->where('id', $parent->id)->update(['circulation_days' => null]);
+
+        return $parent->fresh();
+    }
+
+    public function test_une_journee_generee_depuis_un_parent_connu_par_son_code_garde_ses_jours(): void
+    {
+        $parent = $this->parentKnownByCodeOnly();
+
+        Carbon::setTestNow('2026-12-22 01:00');
+        app(GenerateNextSubscriptionDay::class)($parent->id);
+
+        $child = Booking::where('parent_booking_id', $parent->id)->sole();
+        $this->assertSame([1, 2, 3, 4, 5], $child->circulation_days);
+        $this->assertSame('lun_ven', $child->week_days instanceof \BackedEnum ? $child->week_days->value : $child->week_days);
+    }
+
+    public function test_les_sorties_d_un_parent_connu_par_son_code_disent_ses_jours(): void
+    {
+        $parent = $this->parentKnownByCodeOnly();
+
+        $detail = AdminBookingDetailData::fromModel($parent);
+        $this->assertSame([1, 2, 3, 4, 5], $detail->circulationDays);
+        $this->assertSame('Lun → Ven (5j/7)', $detail->circulationDaysLabel);
+
+        $available = AvailableBookingData::fromModel($parent);
+        $this->assertSame([1, 2, 3, 4, 5], $available->circulationDays);
+        $this->assertSame('Lun → Ven (5j/7)', $available->circulationDaysLabel);
     }
 }

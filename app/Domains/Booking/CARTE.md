@@ -118,6 +118,14 @@ CLAUDE.md, « API v1 ». Le reste :
   déduit de la liste par le modèle à chaque enregistrement (`null` pour des jours à la carte), et gardé
   pour les écrans qui ne lisent que lui ; un chemin qui n'écrit que le code reçoit sa liste. La migration
   a repris la liste de toutes les réservations qui avaient un code.
+- ⚠️ **Recopier ou rendre une ligne passe par `storedCirculationDays()`**, jamais par la colonne brute :
+  une ligne écrite par l'image précédente pendant le déploiement (ou après un retour arrière) n'a que son
+  code, et la recopier avec une liste nulle effaçait aussi le code — la journée générée ou l'abonnement
+  recréé par une annulation circulait alors tous les jours.
+- ⚠️ **Pas de retour à l'image précédente après une réservation à la carte** : l'ancienne image ne lit que
+  `week_days`, nul pour des jours à la carte, et y retombe sur « tous les jours » ; ses modifications ne
+  touchent pas la liste, qui reprendrait le dessus au redéploiement. Les lister avant un retour :
+  `select booking_number from bookings where circulation_days is not null and week_days is null;`.
 - L'API reçoit `circulation_days` (1 à 7 entiers distincts de 0 à 6), ou encore l'ancien `week_days`
   (traduit ; la liste l'emporte si les deux arrivent) — `ValidatesCirculationDays`, partagé par la
   réservation publique et la création et la modification admin. Un premier jour hors de la liste ressort
@@ -125,7 +133,8 @@ CLAUDE.md, « API v1 ». Le reste :
   Elle rend `circulation_days`, `circulation_days_label` et `week_days` (nul pour des jours à la carte).
 - `upcoming_days` (fiche admin d'un parent) : les journées pas encore générées, date, numéro et
   rattrapage — `UpcomingSubscriptionDays`, qui suit pas à pas `GenerateNextSubscriptionDay` (un test
-  les compare). Vide pour un abonnement annulé, expiré, résilié ou au bout de ses journées.
+  les compare). Le numéro part des dates déjà faites (parent et filles), comme la grille : pendant les
+  rattrapages `remaining_days` reste à 1. Vide pour un abonnement annulé, expiré, résilié ou au bout de ses journées.
 - next_recurring_date = veille du jour J+1 à 1h
 - subscription_driver_id propagé depuis le parent sur tous les enfants
 - Révocation : is_revoked=true, subscription_driver_id=null sur la course révoquée uniquement

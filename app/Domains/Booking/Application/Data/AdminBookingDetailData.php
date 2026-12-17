@@ -236,8 +236,8 @@ final class AdminBookingDetailData extends BaseData
             days: (int) ($booking->days ?? 1),
             passengers: (int) ($booking->passengers ?? 1),
             weekDays: $booking->week_days,
-            circulationDays: $booking->circulation_days,
-            circulationDaysLabel: $booking->circulation_days ? $booking->circulation()->label() : null,
+            circulationDays: $booking->storedCirculationDays(),
+            circulationDaysLabel: $booking->storedCirculationDays() !== null ? $booking->circulation()->label() : null,
             specialRequests: $booking->special_requests,
             touristCircuitName: $booking->touristCircuit?->name,
 

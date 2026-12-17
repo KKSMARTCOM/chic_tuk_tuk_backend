@@ -135,6 +135,18 @@ class Booking extends Model
             ?? CirculationDays::from($this->week_days)
             ?? CirculationDays::everyDay();
     }
+
+    /**
+     * La liste enregistrée, à défaut celle du code ; `null` sans l'un ni l'autre (course
+     * simple). Pour recopier une ligne ou la rendre : une ligne écrite par l'image précédente
+     * n'a que son code, et la recopier sans liste la ferait circuler tous les jours.
+     *
+     * @return list<int>|null
+     */
+    public function storedCirculationDays(): ?array
+    {
+        return (CirculationDays::from($this->circulation_days) ?? CirculationDays::from($this->week_days))?->days();
+    }
     //*********** */
     // RELATIONS
     //*********** */

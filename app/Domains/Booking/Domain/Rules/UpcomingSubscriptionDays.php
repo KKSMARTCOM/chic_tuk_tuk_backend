@@ -33,7 +33,16 @@ final class UpcomingSubscriptionDays
         $circulation = $parent->circulation();
         $normal = max(0, (int) $parent->remaining_days - 1);
         $makeup = max((int) $parent->makeup_go_count, (int) $parent->makeup_return_count);
-        $number = (int) $parent->days - (int) $parent->remaining_days + 2;
+        // Le rang suit les dates déjà faites, comme la grille de la fiche : pendant les
+        // rattrapages `remaining_days` reste à 1, et la formule seule redonnerait le même
+        // numéro à chaque rattrapage.
+        $doneDates = Booking::where('parent_booking_id', $parent->id)
+            ->pluck('pickup_date')
+            ->push($parent->pickup_date)
+            ->map(fn ($date) => Carbon::parse($date)->toDateString())
+            ->unique()
+            ->count();
+        $number = max((int) $parent->days - (int) $parent->remaining_days + 2, $doneDates + 1);
 
         $days = [];
         $date = Carbon::parse($parent->next_recurring_date)->addDay()->startOfDay();

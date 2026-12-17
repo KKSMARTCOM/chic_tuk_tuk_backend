@@ -40,8 +40,8 @@ final class PublicEnrollmentBookingData extends BaseData
             roundTrip: (bool) $booking->round_trip,
             returnTime: $booking->return_time ? substr((string) $booking->return_time, 0, 5) : null,
             weekDays: $booking->week_days,
-            circulationDays: $booking->circulation_days,
-            circulationDaysLabel: $booking->circulation_days ? $booking->circulation()->label() : null,
+            circulationDays: $booking->storedCirculationDays(),
+            circulationDaysLabel: $booking->storedCirculationDays() !== null ? $booking->circulation()->label() : null,
             days: (int) ($booking->days ?? 1),
             specialRequests: $booking->special_requests,
         );

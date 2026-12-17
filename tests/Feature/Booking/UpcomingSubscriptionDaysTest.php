@@ -86,6 +86,25 @@ class UpcomingSubscriptionDaysTest extends TestCase
         $this->assertSame([false, true], array_column($upcoming, 'is_makeup'));
     }
 
+    public function test_un_rattrapage_deja_genere_compte_dans_la_numerotation(): void
+    {
+        // 3 journées : J1 le 21, J2 le 22, J3 le 24, puis un premier rattrapage le 25 (J4).
+        // Un second trajet reste dû : il sera J5, jamais un second J4.
+        $parent = $this->parent([
+            'days' => 3,
+            'remaining_days' => 1,
+            'makeup_go_count' => 1,
+            'next_recurring_date' => '2026-12-27 01:00:00',
+        ]);
+        foreach (['2026-12-22', '2026-12-24', '2026-12-25'] as $date) {
+            $this->makeChild($parent, ['pickup_date' => $date, 'status' => 'completed']);
+        }
+
+        $upcoming = UpcomingSubscriptionDays::for($parent->fresh());
+
+        $this->assertSame([['date' => '2026-12-28', 'number' => 5, 'is_makeup' => true]], $upcoming);
+    }
+
     public function test_un_abonnement_resilie_ou_annule_n_a_rien_a_venir(): void
     {
         $this->assertSame([], UpcomingSubscriptionDays::for($this->parent(['subscription_terminated_at' => '2026-12-22 10:00:00'])));
