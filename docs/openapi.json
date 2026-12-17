@@ -9084,13 +9084,21 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "trip_type": {
+                        "type": "string",
+                        "enum": [
+                            "go",
+                            "return"
+                        ]
                     }
                 },
                 "required": [
                     "id",
                     "booking_number",
                     "pickup_at",
-                    "status"
+                    "status",
+                    "trip_type"
                 ],
                 "title": "AdminBookingChildData"
             },

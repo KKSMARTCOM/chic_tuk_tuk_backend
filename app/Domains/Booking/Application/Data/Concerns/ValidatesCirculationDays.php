@@ -21,7 +21,8 @@ trait ValidatesCirculationDays
     {
         return [
             'circulation_days' => ['nullable', 'array', 'min:1', 'max:7'],
-            'circulation_days.*' => ['integer', 'between:0,6', 'distinct'],
+            // `numeric` d'abord : `integer` accepterait `true`, que `between` mesurerait en longueur.
+            'circulation_days.*' => ['numeric', 'integer', 'between:0,6', 'distinct'],
         ];
     }
 

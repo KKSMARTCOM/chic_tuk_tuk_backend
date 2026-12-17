@@ -72,6 +72,7 @@ class AdminSubscriptionApiTest extends TestCase
             ->assertJsonPath('child_bookings.0.pickup_at', '2026-09-29T08:00:00')
             ->assertJsonPath('child_bookings.0.status', 'completed')
             ->assertJsonPath('child_bookings.0.driver_name', $a->user->name)
+            ->assertJsonPath('child_bookings.0.trip_type', 'go')
             ->assertJsonPath('child_bookings.1.id', $later->id)
             ->assertJsonPath('child_bookings.1.driver_name', null);
 

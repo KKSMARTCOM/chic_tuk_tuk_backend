@@ -128,6 +128,16 @@ class CirculationDaysInputTest extends TestCase
             ->assertJsonStructure(['errors' => ['circulation_days.1']]);
     }
 
+    public function test_un_booleen_n_est_pas_un_jour(): void
+    {
+        $token = $this->adminToken(['create-bookings']);
+
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/v1/admin/bookings', $this->adminPayload(['circulation_days' => [true]]))
+            ->assertStatus(422)
+            ->assertJsonStructure(['errors' => ['circulation_days.0']]);
+    }
+
     public function test_un_depart_un_mercredi_nomme_les_jours(): void
     {
         $this->postJson('/api/v1/public/bookings', $this->publicBooking([

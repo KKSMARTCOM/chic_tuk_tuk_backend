@@ -105,6 +105,20 @@ class UpcomingSubscriptionDaysTest extends TestCase
         $this->assertSame([['date' => '2026-12-28', 'number' => 5, 'is_makeup' => true]], $upcoming);
     }
 
+    public function test_un_aller_retour_sans_heure_de_retour_n_annonce_pas_de_rattrapage_de_retour(): void
+    {
+        // La génération ignore les retours dus sans heure de retour : la fiche aussi.
+        $upcoming = UpcomingSubscriptionDays::for($this->parent([
+            'round_trip' => true,
+            'return_time' => null,
+            'remaining_days' => 1,
+            'makeup_return_count' => 2,
+            'next_recurring_date' => '2026-12-28 01:00:00',
+        ]));
+
+        $this->assertSame([], $upcoming);
+    }
+
     public function test_un_abonnement_resilie_ou_annule_n_a_rien_a_venir(): void
     {
         $this->assertSame([], UpcomingSubscriptionDays::for($this->parent(['subscription_terminated_at' => '2026-12-22 10:00:00'])));

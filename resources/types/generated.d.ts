@@ -150,6 +150,7 @@ booking_number: string;
 pickup_at: string;
 status: App.Domains.Booking.Domain.Enums.BookingStatus;
 driver_name: string | null;
+trip_type: 'go' | 'return';
 };
 export type AdminBookingDetailData = {
 id: string;

@@ -32,7 +32,9 @@ final class UpcomingSubscriptionDays
 
         $circulation = $parent->circulation();
         $normal = max(0, (int) $parent->remaining_days - 1);
-        $makeup = max((int) $parent->makeup_go_count, (int) $parent->makeup_return_count);
+        // Sans heure de retour, la génération ne rattrape aucun retour dû : la fiche non plus.
+        $returnsDue = $parent->round_trip && $parent->return_time ? (int) $parent->makeup_return_count : 0;
+        $makeup = max((int) $parent->makeup_go_count, $returnsDue);
         // Le rang suit les dates déjà faites, comme la grille de la fiche : pendant les
         // rattrapages `remaining_days` reste à 1, et la formule seule redonnerait le même
         // numéro à chaque rattrapage.
