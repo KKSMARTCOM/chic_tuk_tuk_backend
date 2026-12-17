@@ -73,8 +73,9 @@ class PremierJourDeCirculationTest extends TestCase
 
         // Le message doit désigner le CHAMP fautif et dire quoi corriger.
         $reponse->assertJsonStructure(['errors' => ['pickup_date']]);
-        $this->assertStringContainsString(
-            'jours de circulation',
+        // Il nomme la cause ET les jours à choisir (2026-12-17).
+        $this->assertSame(
+            'La date de départ ne tombe pas un jour de circulation : choisissez un lundi, mardi, mercredi, jeudi ou vendredi.',
             $reponse->json('errors.pickup_date.0'),
             'Le message doit nommer la cause, pas renvoyer un « vérifiez votre trajet ».'
         );

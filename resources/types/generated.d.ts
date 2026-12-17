@@ -451,6 +451,7 @@ days: number;
 round_trip: boolean;
 return_time: string | null;
 week_days: App.Domains.Booking.Domain.Enums.WeekDays | null;
+circulation_days: number[] | null;
 special_requests: string | null;
 };
 export type CreatePublicBookingData = {
@@ -467,6 +468,7 @@ days: number;
 round_trip: boolean;
 return_time: string | null;
 week_days: App.Domains.Booking.Domain.Enums.WeekDays | null;
+circulation_days: number[] | null;
 special_requests: string | null;
 promo_code: string | null;
 terms_accepted: boolean;
@@ -606,6 +608,7 @@ days: number;
 round_trip: boolean;
 return_time: string | null;
 week_days: App.Domains.Booking.Domain.Enums.WeekDays | null;
+circulation_days: number[] | null;
 special_requests: string | null;
 };
 }

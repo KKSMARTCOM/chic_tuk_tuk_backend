@@ -3,9 +3,10 @@
 namespace App\Domains\Booking\Application\Data;
 
 use App\Domains\Booking\Domain\Enums\WeekDays;
+use App\Domains\Booking\Application\Data\Concerns\ValidatesCirculationDays;
 use App\Shared\Data\BaseData;
-use Carbon\Carbon;
 use Illuminate\Validation\Rule;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Illuminate\Validation\Validator;
 use Spatie\LaravelData\Support\Validation\ValidationContext;
 
@@ -24,6 +25,8 @@ use Spatie\LaravelData\Support\Validation\ValidationContext;
  */
 final class UpdateAdminBookingData extends BaseData
 {
+    use ValidatesCirculationDays;
+
     public function __construct(
         public ?string $clientName,
         public string $phone,
@@ -40,6 +43,8 @@ final class UpdateAdminBookingData extends BaseData
         public bool $roundTrip = false,
         public ?string $returnTime = null,
         public ?WeekDays $weekDays = null,
+        #[LiteralTypeScriptType('number[] | null')]
+        public ?array $circulationDays = null,
         public ?string $specialRequests = null,
     ) {}
 
@@ -61,6 +66,7 @@ final class UpdateAdminBookingData extends BaseData
             'round_trip' => ['nullable', 'boolean'],
             'return_time' => ['nullable', 'required_if:round_trip,true', 'date_format:H:i', 'after:pickup_time'],
             'week_days' => ['nullable', Rule::enum(WeekDays::class)],
+            ...self::circulationDaysRules(),
             'special_requests' => ['nullable', 'string', 'max:1000'],
         ];
     }
@@ -69,6 +75,7 @@ final class UpdateAdminBookingData extends BaseData
     public static function messages(): array
     {
         return [
+            ...self::circulationDaysMessages(),
             'from_location.required' => 'Veuillez sélectionner une ville de départ.',
             'to_location.required' => 'Veuillez sélectionner une ville de destination.',
             'return_time.required_if' => 'L\'heure de retour est requise pour les trajets aller-retour.',
@@ -83,34 +90,7 @@ final class UpdateAdminBookingData extends BaseData
         $validator->after(function (Validator $validator) {
             $input = $validator->getData();
 
-            if ((int) ($input['days'] ?? 1) > 1 && empty($input['week_days'])) {
-                $validator->errors()->add(
-                    'week_days',
-                    'Les jours de circulation sont requis pour une réservation sur plusieurs jours.',
-                );
-            }
-
-            if (
-                (int) ($input['days'] ?? 1) > 1
-                && ! empty($input['week_days'])
-                && ! empty($input['pickup_date'])
-            ) {
-                $jours = WeekDays::tryFrom($input['week_days']);
-
-                try {
-                    $depart = Carbon::parse($input['pickup_date']);
-                } catch (\Throwable) {
-                    return;
-                }
-
-                if ($jours && ! in_array($depart->dayOfWeek, $jours->daysOfWeek(), true)) {
-                    $validator->errors()->add(
-                        'pickup_date',
-                        'Le premier jour ne fait pas partie des jours de circulation choisis ('
-                        .$jours->label().'). Choisissez une autre date de départ.',
-                    );
-                }
-            }
+            self::checkCirculationDays($validator, $input);
         });
     }
 
@@ -137,7 +117,7 @@ final class UpdateAdminBookingData extends BaseData
             'days' => $this->days,
             'round_trip' => $this->roundTrip,
             'return_time' => $this->returnTime,
-            'week_days' => $this->weekDays?->value,
+            'circulation_days' => $this->resolvedCirculationDays(),
             'special_requests' => $this->specialRequests,
         ];
     }

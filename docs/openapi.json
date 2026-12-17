@@ -14811,6 +14811,15 @@
                             null
                         ]
                     },
+                    "circulation_days": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
                     "special_requests": {
                         "type": [
                             "string",
@@ -15113,6 +15122,15 @@
                             "lun_dim",
                             null
                         ]
+                    },
+                    "circulation_days": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "special_requests": {
                         "type": [
@@ -18199,6 +18217,15 @@
                             "lun_dim",
                             null
                         ]
+                    },
+                    "circulation_days": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
                     },
                     "special_requests": {
                         "type": [

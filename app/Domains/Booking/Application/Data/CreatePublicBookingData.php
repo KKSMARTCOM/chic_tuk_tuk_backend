@@ -3,9 +3,11 @@
 namespace App\Domains\Booking\Application\Data;
 
 use App\Domains\Booking\Domain\Enums\WeekDays;
+use App\Domains\Booking\Application\Data\Concerns\ValidatesCirculationDays;
 use App\Shared\Data\BaseData;
 use Carbon\Carbon;
 use Illuminate\Validation\Rule;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Illuminate\Validation\Validator;
 use Spatie\LaravelData\Support\Validation\ValidationContext;
 
@@ -19,6 +21,8 @@ use Spatie\LaravelData\Support\Validation\ValidationContext;
  */
 class CreatePublicBookingData extends BaseData
 {
+    use ValidatesCirculationDays;
+
     public function __construct(
         public string $fromLocation,
         public string $toLocation,
@@ -33,6 +37,8 @@ class CreatePublicBookingData extends BaseData
         public bool $roundTrip = false,
         public ?string $returnTime = null,
         public ?WeekDays $weekDays = null,
+        #[LiteralTypeScriptType('number[] | null')]
+        public ?array $circulationDays = null,
         public ?string $specialRequests = null,
         public ?string $promoCode = null,
         /** La case « J'ai lu les CGU » ; `accepted` la rend obligatoire (2026-09-29). */
@@ -56,6 +62,7 @@ class CreatePublicBookingData extends BaseData
             'return_time' => ['nullable', 'required_if:round_trip,true', 'date_format:H:i', 'after:pickup_time'],
             // L'obligation pour un abonnement est traitée dans withValidator().
             'week_days' => ['nullable', Rule::enum(WeekDays::class)],
+            ...self::circulationDaysRules(),
             'special_requests' => ['nullable', 'string', 'max:500'],
             'promo_code' => ['nullable', 'string', 'max:50'],
             'terms_accepted' => ['accepted'],
@@ -65,6 +72,7 @@ class CreatePublicBookingData extends BaseData
     public static function messages(): array
     {
         return [
+            ...self::circulationDaysMessages(),
             'from_location.required' => 'Veuillez sélectionner une ville de départ.',
             'to_location.required' => 'Veuillez sélectionner une ville de destination.',
             'from_lat.required' => 'Veuillez choisir une ville de départ dans la liste de suggestions.',
@@ -92,50 +100,8 @@ class CreatePublicBookingData extends BaseData
         $validator->after(function (Validator $validator) {
             $input = $validator->getData();
 
-            // Un abonnement (plusieurs jours) impose des jours de circulation.
-            if ((int) ($input['days'] ?? 1) > 1 && empty($input['week_days'])) {
-                $validator->errors()->add(
-                    'week_days',
-                    'Les jours de circulation sont requis pour une réservation sur plusieurs jours.',
-                );
-            }
-
-            // Et le PREMIER jour doit tomber dans ces jours de circulation.
-            //
-            // La règle existait déjà, dans SubscriptionCalendar::endDate() : elle levait une
-            // \Exception générique depuis `CreateBooking`, que le contrôleur public
-            // remplaçait par « La réservation n'a pas pu être enregistrée. Vérifiez
-            // votre trajet et réessayez. » — un message qui envoie sur une fausse piste.
-            // Signalé le 2026-09-18 par quelqu'un qui a dû ouvrir l'application Blade
-            // pour comprendre pourquoi sa réservation était refusée.
-            //
-            // La vérifier ICI la rend visible : elle ressort en 422 sur `pickup_date`,
-            // avec le champ fautif et la cause.
-            if (
-                (int) ($input['days'] ?? 1) > 1
-                && ! empty($input['week_days'])
-                && ! empty($input['pickup_date'])
-            ) {
-                $jours = WeekDays::tryFrom($input['week_days']);
-
-                try {
-                    $depart = Carbon::parse($input['pickup_date']);
-                } catch (\Throwable) {
-                    return; // format déjà signalé par les règles de base
-                }
-
-                // `daysOfWeek()` suit la convention Carbon — dimanche = 0, PAS l'ISO.
-                // C'est la même table que SubscriptionCalendar::endDate() : les deux doivent rester
-                // d'accord, sinon la validation laisserait passer ce que le service
-                // refuse ensuite.
-                if ($jours && ! in_array($depart->dayOfWeek, $jours->daysOfWeek(), true)) {
-                    $validator->errors()->add(
-                        'pickup_date',
-                        'Le premier jour ne fait pas partie des jours de circulation choisis ('
-                        .$jours->label().'). Choisissez une autre date de départ.',
-                    );
-                }
-            }
+            // Un abonnement impose des jours de circulation, et son premier jour doit en être un.
+            self::checkCirculationDays($validator, $input);
 
             // Anticipation minimale de 24 heures.
             if (empty($input['pickup_date']) || empty($input['pickup_time'])) {
@@ -173,7 +139,7 @@ class CreatePublicBookingData extends BaseData
             'days' => $this->days,
             'round_trip' => $this->roundTrip,
             'return_time' => $this->returnTime,
-            'week_days' => $this->weekDays?->value,
+            'circulation_days' => $this->resolvedCirculationDays(),
             'special_requests' => $this->specialRequests,
             'promo_code' => $this->promoCode,
         ];
