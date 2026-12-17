@@ -48,6 +48,11 @@ final class AssignedBookingData extends BaseData
         public ?string $subscriptionEndDate,
         #[TypeScriptType('?'.WeekDays::class)]
         public ?string $weekDays,
+        /** Les jours de circulation, dimanche = 0 … samedi = 6, rangés du lundi au dimanche. */
+        #[LiteralTypeScriptType('number[] | null')]
+        public ?array $circulationDays,
+        /** « Lun → Ven (5j/7) » pour un raccourci, sinon « Lun, Mar, Jeu, Ven (4j/7) ». */
+        public ?string $circulationDaysLabel,
         public ?int $days,
         public ?int $remainingDays,
         public ?string $parentClientName,
@@ -85,6 +90,8 @@ final class AssignedBookingData extends BaseData
             subscriptionLabel: $booking->subscription_label,
             subscriptionEndDate: $booking->subscription_end_date?->format('Y-m-d'),
             weekDays: $booking->week_days,
+            circulationDays: $booking->circulation_days,
+            circulationDaysLabel: $booking->circulation_days ? $booking->circulation()->label() : null,
             days: $booking->days,
             remainingDays: $booking->remaining_days,
             parentClientName: $parent

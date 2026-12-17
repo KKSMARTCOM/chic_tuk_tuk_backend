@@ -24,6 +24,14 @@
         "days": 5,
         "passengers": 1,
         "week_days": "lun_ven",
+        "circulation_days": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "circulation_days_label": "Lun → Ven (5j/7)",
         "special_requests": "Deux sacs",
         "tourist_circuit_name": null,
         "base_price": 3000,
@@ -47,6 +55,28 @@
         "subscription_end_date": "2026-12-11",
         "child_bookings_count": 0,
         "child_bookings": [],
+        "upcoming_days": [
+            {
+                "date": "2026-12-08",
+                "number": 2,
+                "is_makeup": false
+            },
+            {
+                "date": "2026-12-09",
+                "number": 3,
+                "is_makeup": false
+            },
+            {
+                "date": "2026-12-10",
+                "number": 4,
+                "is_makeup": false
+            },
+            {
+                "date": "2026-12-11",
+                "number": 5,
+                "is_makeup": false
+            }
+        ],
         "is_revoked": false,
         "revoked_at": null,
         "started_at": null,

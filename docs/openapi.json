@@ -9200,6 +9200,21 @@
                             "null"
                         ]
                     },
+                    "circulation_days": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "circulation_days_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "special_requests": {
                         "type": [
                             "string",
@@ -9309,6 +9324,12 @@
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/AdminBookingChildData"
+                        }
+                    },
+                    "upcoming_days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/UpcomingSubscriptionDayData"
                         }
                     },
                     "is_revoked": {
@@ -9426,6 +9447,7 @@
                     "remaining_days",
                     "child_bookings_count",
                     "child_bookings",
+                    "upcoming_days",
                     "is_revoked",
                     "created_at",
                     "updated_at",
@@ -14197,6 +14219,21 @@
                             "null"
                         ]
                     },
+                    "circulation_days": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "circulation_days_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "days": {
                         "type": [
                             "integer",
@@ -14327,6 +14364,21 @@
                         ]
                     },
                     "week_days": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "circulation_days": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "circulation_days_label": {
                         "type": [
                             "string",
                             "null"
@@ -17380,6 +17432,21 @@
                             "null"
                         ]
                     },
+                    "circulation_days": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "circulation_days_label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
                     "days": {
                         "type": "integer"
                     },
@@ -18154,6 +18221,26 @@
                     "count"
                 ],
                 "title": "UnreadAnnouncementsData"
+            },
+            "UpcomingSubscriptionDayData": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string"
+                    },
+                    "number": {
+                        "type": "integer"
+                    },
+                    "is_makeup": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "date",
+                    "number",
+                    "is_makeup"
+                ],
+                "title": "UpcomingSubscriptionDayData"
             },
             "UpdateAdminBookingData": {
                 "type": "object",

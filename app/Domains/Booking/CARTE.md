@@ -118,6 +118,14 @@ CLAUDE.md, « API v1 ». Le reste :
   déduit de la liste par le modèle à chaque enregistrement (`null` pour des jours à la carte), et gardé
   pour les écrans qui ne lisent que lui ; un chemin qui n'écrit que le code reçoit sa liste. La migration
   a repris la liste de toutes les réservations qui avaient un code.
+- L'API reçoit `circulation_days` (1 à 7 entiers distincts de 0 à 6), ou encore l'ancien `week_days`
+  (traduit ; la liste l'emporte si les deux arrivent) — `ValidatesCirculationDays`, partagé par la
+  réservation publique et la création et la modification admin. Un premier jour hors de la liste ressort
+  en 422 sur `pickup_date` en nommant les jours (« choisissez un lundi, mardi, jeudi ou vendredi »).
+  Elle rend `circulation_days`, `circulation_days_label` et `week_days` (nul pour des jours à la carte).
+- `upcoming_days` (fiche admin d'un parent) : les journées pas encore générées, date, numéro et
+  rattrapage — `UpcomingSubscriptionDays`, qui suit pas à pas `GenerateNextSubscriptionDay` (un test
+  les compare). Vide pour un abonnement annulé, expiré, résilié ou au bout de ses journées.
 - next_recurring_date = veille du jour J+1 à 1h
 - subscription_driver_id propagé depuis le parent sur tous les enfants
 - Révocation : is_revoked=true, subscription_driver_id=null sur la course révoquée uniquement

@@ -24,6 +24,14 @@
         "days": 5,
         "passengers": 1,
         "week_days": "lun_ven",
+        "circulation_days": [
+            1,
+            2,
+            3,
+            4,
+            5
+        ],
+        "circulation_days_label": "Lun → Ven (5j/7)",
         "special_requests": "Deux sacs",
         "tourist_circuit_name": null,
         "base_price": 3000,
@@ -55,6 +63,7 @@
                 "driver_name": null
             }
         ],
+        "upcoming_days": [],
         "is_revoked": false,
         "revoked_at": null,
         "started_at": null,

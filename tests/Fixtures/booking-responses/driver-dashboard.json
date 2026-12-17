@@ -27,6 +27,14 @@
                 "subscription_label": "Abonn. parent — CTT-LFM1LFM1",
                 "subscription_end_date": "2026-12-11",
                 "week_days": "lun_ven",
+                "circulation_days": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                ],
+                "circulation_days_label": "Lun → Ven (5j/7)",
                 "days": 5,
                 "remaining_days": 5,
                 "parent_client_name": null,

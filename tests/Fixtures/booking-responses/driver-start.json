@@ -17,6 +17,8 @@
         "subscription_label": "Course unique",
         "subscription_end_date": null,
         "week_days": null,
+        "circulation_days": null,
+        "circulation_days_label": null,
         "days": 1,
         "remaining_days": 1,
         "parent_client_name": null,

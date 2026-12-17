@@ -5,6 +5,7 @@ namespace App\Domains\Booking\Application\Data;
 use App\Domains\Booking\Domain\Enums\WeekDays;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Shared\Data\BaseData;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 final class PublicEnrollmentBookingData extends BaseData
@@ -19,6 +20,11 @@ final class PublicEnrollmentBookingData extends BaseData
         public ?string $returnTime,
         #[TypeScriptType('?'.WeekDays::class)]
         public ?string $weekDays,
+        /** Les jours de circulation, dimanche = 0 … samedi = 6, rangés du lundi au dimanche. */
+        #[LiteralTypeScriptType('number[] | null')]
+        public ?array $circulationDays,
+        /** « Lun → Ven (5j/7) » pour un raccourci, sinon « Lun, Mar, Jeu, Ven (4j/7) ». */
+        public ?string $circulationDaysLabel,
         public int $days,
         public ?string $specialRequests,
     ) {}
@@ -34,6 +40,8 @@ final class PublicEnrollmentBookingData extends BaseData
             roundTrip: (bool) $booking->round_trip,
             returnTime: $booking->return_time ? substr((string) $booking->return_time, 0, 5) : null,
             weekDays: $booking->week_days,
+            circulationDays: $booking->circulation_days,
+            circulationDaysLabel: $booking->circulation_days ? $booking->circulation()->label() : null,
             days: (int) ($booking->days ?? 1),
             specialRequests: $booking->special_requests,
         );
