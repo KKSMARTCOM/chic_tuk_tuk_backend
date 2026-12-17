@@ -2,6 +2,7 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
+use App\Domains\Booking\Domain\Rules\CirculationDays;
 use App\Domains\Booking\Domain\Rules\SubscriptionCalendar;
 use App\Domains\Booking\Domain\Rules\PriceCalculator;
 use App\Domains\Booking\Application\Notifications\BookingNotifications;
@@ -54,12 +55,17 @@ final class CreateBooking
         $totalPrice = $tripPrice * ($isRecurring ? $days : 1);
 
         // Calcul de la date du prochain passage du cron pour les courses récurrentes
-        $firstNextDay = SubscriptionCalendar::nextAllowedDay(Carbon::parse($data['pickup_date']), $data['week_days'] ?? 'lun_dim');
+        // La liste des jours ; l'ancien code (`week_days`) d'un écran pas encore mis à jour
+        // y est traduit.
+        $circulation = CirculationDays::from($data['circulation_days'] ?? $data['week_days'] ?? null);
+        $circulationDays = $isRecurring ? $circulation?->days() : null;
+
+        $firstNextDay = SubscriptionCalendar::nextAllowedDay(Carbon::parse($data['pickup_date']), $circulation);
         $nextRecurringDate = $isRecurring && $firstNextDay ? $firstNextDay->copy()->subDay()->setTime(1, 0) : null;
 
         $endDate = null;
-        if ($isRecurring && isset($data['week_days'])) {
-            $endDate = SubscriptionCalendar::endDate($data['pickup_date'], $days, $data['week_days']);
+        if ($isRecurring && $circulation) {
+            $endDate = SubscriptionCalendar::endDate($data['pickup_date'], $days, $circulation);
         }
 
         $booking = Booking::create([
@@ -73,7 +79,7 @@ final class CreateBooking
             'phone' => $data['phone'],
             'days' => $data['days'] ?? 1,
             'remaining_days' => $data['days'] ?? 1,
-            'week_days' => $data['week_days'] ?? null,
+            'circulation_days' => $circulationDays,
             'round_trip' => ! empty($data['round_trip']) ? 1 : 0,
             'return_time' => $isRound ? ($data['return_time'] ?? null) : null,
             'trip_type' => 'go',
@@ -138,7 +144,7 @@ final class CreateBooking
                 'phone' => $data['phone'],
                 'days' => $days,
                 'remaining_days' => $days,
-                'week_days' => $data['week_days'] ?? null,
+                'circulation_days' => $circulationDays,
                 'round_trip' => true,
                 'return_time' => null,
                 'trip_type' => 'return',

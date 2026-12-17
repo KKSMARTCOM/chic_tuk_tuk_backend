@@ -2,6 +2,7 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
+use App\Domains\Booking\Domain\Rules\CirculationDays;
 use App\Domains\Booking\Domain\Rules\SubscriptionCalendar;
 use App\Domains\Booking\Application\Data\UpdateAdminBookingData;
 use App\Domains\Booking\Domain\Rules\BookingLifecycle;
@@ -73,7 +74,10 @@ final class UpdateAdminBooking
             // Recalcul total si prix modifié manuellement ou trajet changé
             $isRound = (bool) ($data['round_trip'] ?? $booking->round_trip ?? false);
             $days = (int) ($data['days'] ?? $booking->days ?? 1);
-            $weekDays = $data['week_days'] ?? $booking->week_days ?? 'lun_dim';
+            // La liste des jours ; l'ancien code (`week_days`) d'un écran pas encore mis à jour
+            // y est traduit. Rien de fourni : on garde ceux de la réservation.
+            $sentDays = CirculationDays::from($data['circulation_days'] ?? $data['week_days'] ?? null);
+            $circulation = $sentDays ?? $booking->circulation();
 
             // Heures effectives (nouvelles si fournies, sinon celles déjà en base)
             $pickupTime = $data['pickup_time'] ?? $booking->pickup_time;
@@ -95,18 +99,19 @@ final class UpdateAdminBooking
 
             $daysChanged = isset($data['days']) && (int) $data['days'] !== (int) $booking->days;
             $dateChanged = isset($data['pickup_date']) && $data['pickup_date'] !== $booking->pickup_date->toDateString();
-            $weekChanged = isset($data['week_days']) && $data['week_days'] !== $booking->week_days;
+            // Comparées rangées : la même liste dans un autre ordre ne change rien.
+            $weekChanged = $sentDays !== null && ! $sentDays->equals($booking->circulation());
 
             if ($daysChanged || $dateChanged || $weekChanged) {
                 $isRecurring = ($days > 1);
                 $pickupDate = $data['pickup_date'] instanceof Carbon ? $data['pickup_date']->toDateString() : ($data['pickup_date'] ?? $booking->pickup_date->toDateString());
                 if ($isRecurring) {
                     // Prochain jour autorisé après J1 → heure du cron
-                    $firstNext = SubscriptionCalendar::nextAllowedDay(Carbon::parse($pickupDate), $weekDays);
+                    $firstNext = SubscriptionCalendar::nextAllowedDay(Carbon::parse($pickupDate), $circulation);
                     $nextRecurringDate = $firstNext?->copy()->subDay()->setTime(1, 0);
 
                     // Date de fin selon jours ouvrés
-                    $subscriptionEndDate = SubscriptionCalendar::endDate($pickupDate, $days, $weekDays);
+                    $subscriptionEndDate = SubscriptionCalendar::endDate($pickupDate, $days, $circulation);
                 } else {
                     $nextRecurringDate = null;
                     $subscriptionEndDate = null;
@@ -130,7 +135,7 @@ final class UpdateAdminBooking
                     'phone' => $data['phone'] ?? $booking->phone,
                     'days' => $days,
                     'remaining_days' => $days,
-                    'week_days' => $data['week_days'] ?? $booking->week_days,
+                    'circulation_days' => $sentDays?->days() ?? $booking->circulation_days,
                     'round_trip' => $isRound,
                     'return_time' => $isRound ? ($data['return_time'] ?? $booking->return_time) : null,
                     'pickup_date' => $data['pickup_date'] ?? $booking->pickup_date,
@@ -178,7 +183,7 @@ final class UpdateAdminBooking
                             'phone' => $data['phone'] ?? $booking->phone,
                             'days' => $days,
                             'remaining_days' => $days,
-                            'week_days' => $data['week_days'] ?? $booking->week_days,
+                            'circulation_days' => $sentDays?->days() ?? $booking->circulation_days,
                             'distance' => $distance,
                             'base_price' => $returnPrice,
                             'total_price' => $totalPrice,
@@ -200,7 +205,7 @@ final class UpdateAdminBooking
                             'phone' => $data['phone'] ?? $booking->phone,
                             'days' => $days,
                             'remaining_days' => $days,
-                            'week_days' => $weekDays,
+                            'circulation_days' => $circulation->days(),
                             'round_trip' => true,
                             'return_time' => null,
                             'trip_type' => 'return',
