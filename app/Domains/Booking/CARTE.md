@@ -90,7 +90,7 @@ CLAUDE.md, « API v1 ». Le reste :
 ### Le modèle Booking
 
 - Colonnes clés : is_recurring, parent_booking_id, subscription_driver_id,
-  trip_type (go/return), round_trip, return_time, week_days,
+  trip_type (go/return), round_trip, return_time, week_days, circulation_days,
   remaining_days, next_recurring_date, subscription_end_date,
   is_revoked, revoked_at, expired_at, status (pending/confirmed/in_progress/completed/cancelled/expired/missed ; `missed` : journée d'abonnement que personne n'a prise, rattrapée en fin d'abonnement)
 - Accessors : is_subscription_parent, is_subscription_child, is_simple_return,
@@ -110,7 +110,14 @@ CLAUDE.md, « API v1 ». Le reste :
 
 - Parent : is_recurring=true, whereNull(parent_booking_id)
 - Enfants : is_recurring=false, whereNotNull(parent_booking_id), parentBooking.is_recurring=true
-- Cron à 1h du matin (lun-dim selon week_days) : crée J+1 depuis le parent
+- Cron à 1h du matin, les jours de circulation de l'abonnement : crée J+1 depuis le parent
+- ⚠️ **Les jours de circulation sont une LISTE** (`circulation_days`, JSON, 2026-12-17) : dimanche = 0
+  … samedi = 6, rangés du lundi au dimanche, de un à sept jours (lun, mar, jeu, ven…). `CirculationDays`
+  porte la table, le raccourci et le libellé ; `Booking::circulation()` la rend (à défaut la liste du code,
+  à défaut tous les jours). `week_days` (`lun_ven`, `lun_sam`, `lun_dim`) n'est plus qu'un RACCOURCI,
+  déduit de la liste par le modèle à chaque enregistrement (`null` pour des jours à la carte), et gardé
+  pour les écrans qui ne lisent que lui ; un chemin qui n'écrit que le code reçoit sa liste. La migration
+  a repris la liste de toutes les réservations qui avaient un code.
 - next_recurring_date = veille du jour J+1 à 1h
 - subscription_driver_id propagé depuis le parent sur tous les enfants
 - Révocation : is_revoked=true, subscription_driver_id=null sur la course révoquée uniquement
