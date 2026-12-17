@@ -35,7 +35,7 @@ final class GenerateNextSubscriptionDay
             }
 
             // Créer la nouvelle course pour le jour suivant
-            $nextAllowedDay = $booking->next_recurring_date ? Carbon::parse($booking->next_recurring_date)->addDay()->startOfDay() : SubscriptionCalendar::nextAllowedDay(Carbon::parse($booking->pickup_date), $booking->week_days ?? 'lun_dim');
+            $nextAllowedDay = $booking->next_recurring_date ? Carbon::parse($booking->next_recurring_date)->addDay()->startOfDay() : SubscriptionCalendar::nextAllowedDay(Carbon::parse($booking->pickup_date), $booking->circulation());
             if (! $nextAllowedDay) {
                 return false;
             }
@@ -58,7 +58,7 @@ final class GenerateNextSubscriptionDay
             $moreToDo = $newRemaining > 1 || $goLeft > 0 || $returnLeft > 0;
 
             // Prochain passage du cron = jour suivant autorisé à 1h
-            $nextAllowedForCron = SubscriptionCalendar::nextAllowedDay($nextAllowedDay, $booking->week_days ?? 'lun_dim');
+            $nextAllowedForCron = SubscriptionCalendar::nextAllowedDay($nextAllowedDay, $booking->circulation());
             $nextRecurring = $moreToDo && $nextAllowedForCron ? $nextAllowedForCron->copy()->subDay()->setTime(1, 0) : null;
 
             $subDriverId = $booking->subscription_driver_id;
@@ -76,7 +76,7 @@ final class GenerateNextSubscriptionDay
                     'phone' => $booking->phone,
                     'days' => $booking->days,
                     'remaining_days' => $newRemaining,
-                    'week_days' => $booking->week_days,
+                    'circulation_days' => $booking->storedCirculationDays(),
                     'round_trip' => $booking->round_trip,
                     'return_time' => $booking->return_time,
                     'trip_type' => 'go',
@@ -121,7 +121,7 @@ final class GenerateNextSubscriptionDay
                     'phone' => $booking->phone,
                     'days' => $booking->days,
                     'remaining_days' => $newRemaining,
-                    'week_days' => $booking->week_days,
+                    'circulation_days' => $booking->storedCirculationDays(),
                     'round_trip' => true,
                     'return_time' => null,
                     'trip_type' => 'return',

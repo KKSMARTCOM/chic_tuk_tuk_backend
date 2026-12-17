@@ -90,7 +90,7 @@ CLAUDE.md, « API v1 ». Le reste :
 ### Le modèle Booking
 
 - Colonnes clés : is_recurring, parent_booking_id, subscription_driver_id,
-  trip_type (go/return), round_trip, return_time, week_days,
+  trip_type (go/return), round_trip, return_time, week_days, circulation_days,
   remaining_days, next_recurring_date, subscription_end_date,
   is_revoked, revoked_at, expired_at, status (pending/confirmed/in_progress/completed/cancelled/expired/missed ; `missed` : journée d'abonnement que personne n'a prise, rattrapée en fin d'abonnement)
 - Accessors : is_subscription_parent, is_subscription_child, is_simple_return,
@@ -110,7 +110,31 @@ CLAUDE.md, « API v1 ». Le reste :
 
 - Parent : is_recurring=true, whereNull(parent_booking_id)
 - Enfants : is_recurring=false, whereNotNull(parent_booking_id), parentBooking.is_recurring=true
-- Cron à 1h du matin (lun-dim selon week_days) : crée J+1 depuis le parent
+- Cron à 1h du matin, les jours de circulation de l'abonnement : crée J+1 depuis le parent
+- ⚠️ **Les jours de circulation sont une LISTE** (`circulation_days`, JSON, 2026-12-17) : dimanche = 0
+  … samedi = 6, rangés du lundi au dimanche, de un à sept jours (lun, mar, jeu, ven…). `CirculationDays`
+  porte la table, le raccourci et le libellé ; `Booking::circulation()` la rend (à défaut la liste du code,
+  à défaut tous les jours). `week_days` (`lun_ven`, `lun_sam`, `lun_dim`) n'est plus qu'un RACCOURCI,
+  déduit de la liste par le modèle à chaque enregistrement (`null` pour des jours à la carte), et gardé
+  pour les écrans qui ne lisent que lui ; un chemin qui n'écrit que le code reçoit sa liste. La migration
+  a repris la liste de toutes les réservations qui avaient un code.
+- ⚠️ **Recopier ou rendre une ligne passe par `storedCirculationDays()`**, jamais par la colonne brute :
+  une ligne écrite par l'image précédente pendant le déploiement (ou après un retour arrière) n'a que son
+  code, et la recopier avec une liste nulle effaçait aussi le code — la journée générée ou l'abonnement
+  recréé par une annulation circulait alors tous les jours.
+- ⚠️ **Pas de retour à l'image précédente après une réservation à la carte** : l'ancienne image ne lit que
+  `week_days`, nul pour des jours à la carte, et y retombe sur « tous les jours » ; ses modifications ne
+  touchent pas la liste, qui reprendrait le dessus au redéploiement. Les lister avant un retour :
+  `select booking_number from bookings where circulation_days is not null and week_days is null;`.
+- L'API reçoit `circulation_days` (1 à 7 entiers distincts de 0 à 6), ou encore l'ancien `week_days`
+  (traduit ; la liste l'emporte si les deux arrivent) — `ValidatesCirculationDays`, partagé par la
+  réservation publique et la création et la modification admin. Un premier jour hors de la liste ressort
+  en 422 sur `pickup_date` en nommant les jours (« choisissez un lundi, mardi, jeudi ou vendredi »).
+  Elle rend `circulation_days`, `circulation_days_label` et `week_days` (nul pour des jours à la carte).
+- `upcoming_days` (fiche admin d'un parent) : les journées pas encore générées, date, numéro et
+  rattrapage — `UpcomingSubscriptionDays`, qui suit pas à pas `GenerateNextSubscriptionDay` (un test
+  les compare). Le numéro part des dates déjà faites (parent et filles), comme la grille : pendant les
+  rattrapages `remaining_days` reste à 1. Vide pour un abonnement annulé, expiré, résilié ou au bout de ses journées.
 - next_recurring_date = veille du jour J+1 à 1h
 - subscription_driver_id propagé depuis le parent sur tous les enfants
 - Révocation : is_revoked=true, subscription_driver_id=null sur la course révoquée uniquement

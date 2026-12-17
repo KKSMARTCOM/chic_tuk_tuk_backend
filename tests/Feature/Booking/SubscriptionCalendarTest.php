@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Booking;
 
+use App\Domains\Booking\Domain\Rules\CirculationDays;
 use App\Domains\Booking\Domain\Rules\SubscriptionCalendar;
 use Carbon\Carbon;
 use Tests\TestCase;
@@ -38,5 +39,18 @@ class SubscriptionCalendarTest extends TestCase
     {
         $this->assertSame('2026-12-12', SubscriptionCalendar::nextAllowedDay(Carbon::parse('2026-12-11'), 'inconnu')->toDateString());
         $this->assertSame('2026-12-09', SubscriptionCalendar::endDate('2026-12-07', 3, 'inconnu')->toDateString());
+    }
+
+    public function test_des_jours_non_successifs_sautent_le_mercredi(): void
+    {
+        $days = CirculationDays::from([1, 2, 4, 5]);
+        // Lundi 21 décembre 2026, 6 journées : 21, 22, 24, 25, 28, 29.
+        $this->assertSame('2026-12-29', SubscriptionCalendar::endDate('2026-12-21', 6, $days)->toDateString());
+        $this->assertSame('2026-12-24', SubscriptionCalendar::nextAllowedDay(Carbon::parse('2026-12-22'), $days)->toDateString());
+    }
+
+    public function test_un_seul_jour_par_semaine(): void
+    {
+        $this->assertSame('2027-01-04', SubscriptionCalendar::endDate('2026-12-21', 3, CirculationDays::from([1]))->toDateString());
     }
 }

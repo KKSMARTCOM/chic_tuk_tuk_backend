@@ -6,6 +6,7 @@ use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Content\Domain\Models\Testimonial;
 use App\Domains\Content\Domain\Models\TouristCircuit;
 use App\Domains\Identity\Domain\Models\User;
+use App\Domains\Booking\Domain\Rules\CirculationDays;
 use App\Shared\Domain\HasUuid;
 use Carbon\Carbon;
 use Database\Factories\BookingFactory;
@@ -65,6 +66,7 @@ class Booking extends Model
 
         // Champs pour les trajets récurrents
         'week_days',
+        'circulation_days',
         'round_trip',
         'return_time',
         'trip_type',
@@ -98,6 +100,7 @@ class Booking extends Model
         'remaining_days' => 'integer',
         'makeup_go_count' => 'integer',
         'makeup_return_count' => 'integer',
+        'circulation_days' => 'array',
     ];
 
     // Génération du booking_number unique à la création d'une réservation
@@ -108,6 +111,41 @@ class Booking extends Model
         static::creating(function ($booking) {
             $booking->booking_number = 'CTT-' . strtoupper(Str::random(8));
         });
+
+        // La liste des jours est la vérité ; `week_days` en est déduit, pour les écrans qui ne
+        // lisent encore que lui. Un chemin qui n'écrit que le code reçoit sa liste.
+        static::saving(function (Booking $booking) {
+            if ($booking->isDirty('circulation_days')) {
+                $days = CirculationDays::from($booking->circulation_days);
+                $booking->circulation_days = $days?->days();
+                $booking->week_days = $days?->preset()?->value;
+            } elseif ($booking->isDirty('week_days')) {
+                $booking->circulation_days = CirculationDays::from($booking->week_days)?->days();
+            }
+        });
+    }
+
+    /**
+     * Les jours où l'abonnement circule : sa liste, à défaut celle de son code, à défaut tous
+     * les jours — comme le `?? 'lun_dim'` d'avant la liste.
+     */
+    public function circulation(): CirculationDays
+    {
+        return CirculationDays::from($this->circulation_days)
+            ?? CirculationDays::from($this->week_days)
+            ?? CirculationDays::everyDay();
+    }
+
+    /**
+     * La liste enregistrée, à défaut celle du code ; `null` sans l'un ni l'autre (course
+     * simple). Pour recopier une ligne ou la rendre : une ligne écrite par l'image précédente
+     * n'a que son code, et la recopier sans liste la ferait circuler tous les jours.
+     *
+     * @return list<int>|null
+     */
+    public function storedCirculationDays(): ?array
+    {
+        return (CirculationDays::from($this->circulation_days) ?? CirculationDays::from($this->week_days))?->days();
     }
     //*********** */
     // RELATIONS

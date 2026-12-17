@@ -6,9 +6,11 @@ use App\Domains\Booking\Application\Data\Concerns\DescribesBookingKind;
 use App\Domains\Booking\Application\Data\Concerns\MapsBookingSchedule;
 use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use App\Domains\Booking\Domain\Rules\PriceCalculator;
+use App\Domains\Booking\Domain\Rules\UpcomingSubscriptionDays;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Enums\BookingStatus;
 use App\Shared\Data\BaseData;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 use App\Domains\Booking\Domain\Enums\BookingKind;
 use App\Domains\Booking\Domain\Enums\WeekDays;
@@ -80,6 +82,11 @@ final class AdminBookingDetailData extends BaseData
         public int $passengers,
         #[TypeScriptType('?'.WeekDays::class)]
         public ?string $weekDays,
+        /** Les jours de circulation, dimanche = 0 … samedi = 6, rangés du lundi au dimanche. */
+        #[LiteralTypeScriptType('number[] | null')]
+        public ?array $circulationDays,
+        /** « Lun → Ven (5j/7) » pour un raccourci, sinon « Lun, Mar, Jeu, Ven (4j/7) ». */
+        public ?string $circulationDaysLabel,
         public ?string $specialRequests,
         public ?string $touristCircuitName,
 
@@ -122,6 +129,13 @@ final class AdminBookingDetailData extends BaseData
          * @var array<int, AdminBookingChildData>
          */
         public array $childBookings,
+        /**
+         * Les journées d'un abonnement parent pas encore générées, pour son calendrier (vide
+         * ailleurs) : celles que la génération créera, rattrapages compris.
+         *
+         * @var array<int, UpcomingSubscriptionDayData>
+         */
+        public array $upcomingDays,
         public bool $isRevoked,
         public ?string $revokedAt,
 
@@ -222,6 +236,8 @@ final class AdminBookingDetailData extends BaseData
             days: (int) ($booking->days ?? 1),
             passengers: (int) ($booking->passengers ?? 1),
             weekDays: $booking->week_days,
+            circulationDays: $booking->storedCirculationDays(),
+            circulationDaysLabel: $booking->storedCirculationDays() !== null ? $booking->circulation()->label() : null,
             specialRequests: $booking->special_requests,
             touristCircuitName: $booking->touristCircuit?->name,
 
@@ -253,6 +269,10 @@ final class AdminBookingDetailData extends BaseData
                     ->map(fn (Booking $child) => AdminBookingChildData::fromModel($child))
                     ->values()->all()
                 : [],
+            upcomingDays: array_map(
+                fn (array $day) => new UpcomingSubscriptionDayData($day['date'], $day['number'], $day['is_makeup']),
+                UpcomingSubscriptionDays::for($booking),
+            ),
             isRevoked: (bool) $booking->is_revoked,
             revokedAt: self::instant($booking->revoked_at),
 

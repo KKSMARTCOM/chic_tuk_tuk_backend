@@ -10,6 +10,14 @@
             "round_trip": false,
             "return_time": null,
             "week_days": "lun_ven",
+            "circulation_days": [
+                1,
+                2,
+                3,
+                4,
+                5
+            ],
+            "circulation_days_label": "Lun → Ven (5j/7)",
             "days": 5,
             "special_requests": null
         },

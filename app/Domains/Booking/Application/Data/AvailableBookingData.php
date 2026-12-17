@@ -7,6 +7,7 @@ use App\Domains\Booking\Domain\Models\Booking;
 use App\Shared\Data\BaseData;
 use App\Domains\Booking\Domain\Enums\TripType;
 use App\Domains\Booking\Domain\Enums\WeekDays;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 
 /**
@@ -44,6 +45,11 @@ final class AvailableBookingData extends BaseData
         /** `lun_ven` | `lun_sam` | `lun_dim` — une chaîne, pas une liste. */
         #[TypeScriptType('?'.WeekDays::class)]
         public ?string $weekDays,
+        /** Les jours de circulation, dimanche = 0 … samedi = 6, rangés du lundi au dimanche. */
+        #[LiteralTypeScriptType('number[] | null')]
+        public ?array $circulationDays,
+        /** « Lun → Ven (5j/7) » pour un raccourci, sinon « Lun, Mar, Jeu, Ven (4j/7) ». */
+        public ?string $circulationDaysLabel,
         public ?int $days,
         public ?int $remainingDays,
         /** Le seul nom de client visible avant acceptation. */
@@ -94,6 +100,8 @@ final class AvailableBookingData extends BaseData
             subscriptionLabel: $booking->subscription_label,
             subscriptionEndDate: $booking->subscription_end_date?->format('Y-m-d'),
             weekDays: $booking->week_days,
+            circulationDays: $booking->storedCirculationDays(),
+            circulationDaysLabel: $booking->storedCirculationDays() !== null ? $booking->circulation()->label() : null,
             days: $booking->days,
             remainingDays: $booking->remaining_days,
             parentClientName: self::nomDuClientParent($booking),

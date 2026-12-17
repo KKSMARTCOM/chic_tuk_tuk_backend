@@ -46,7 +46,7 @@ final class RecordMissedChild
             if (! $parent->next_recurring_date && $parent->remaining_days <= 1) {
                 $lastChildDate = Booking::where('parent_booking_id', $parent->id)->max('pickup_date');
                 $base = Carbon::parse(max($lastChildDate ?? $parent->pickup_date, now()->toDateString()));
-                $makeupDay = SubscriptionCalendar::nextAllowedDay($base, $parent->week_days ?? 'lun_dim');
+                $makeupDay = SubscriptionCalendar::nextAllowedDay($base, $parent->circulation());
 
                 if ($makeupDay) {
                     $parent->update(['next_recurring_date' => $makeupDay->copy()->subDay()->setTime(1, 0)]);

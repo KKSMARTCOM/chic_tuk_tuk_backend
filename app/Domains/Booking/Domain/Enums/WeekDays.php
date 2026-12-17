@@ -5,8 +5,9 @@ namespace App\Domains\Booking\Domain\Enums;
 use App\Shared\Enums\HasOptions;
 
 /**
- * Jours de circulation d'un abonnement — colonne `bookings.week_days`.
- * Les libellés sont ceux affichés dans le formulaire de réservation public.
+ * Les trois raccourcis des jours de circulation d'un abonnement — colonne `bookings.week_days`.
+ * Depuis le 2026-12-17, la vérité est la liste `bookings.circulation_days` (`CirculationDays`),
+ * qui lit ici les jours de chaque raccourci.
  */
 enum WeekDays: string
 {
@@ -29,7 +30,7 @@ enum WeekDays: string
      * Jours de circulation au format Carbon::dayOfWeek — dimanche = 0, PAS la
      * convention ISO où dimanche = 7.
      *
-     * C'est la convention que lit SubscriptionCalendar::nextAllowedDay() : la changer ici
+     * C'est la convention de `CirculationDays`, que lit le calendrier : la changer ici
      * décalerait silencieusement toutes les échéances d'abonnement.
      */
     public function daysOfWeek(): array
