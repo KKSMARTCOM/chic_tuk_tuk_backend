@@ -2,10 +2,17 @@
 
 namespace Tests\Feature\Booking;
 
+use App\Domains\Booking\Application\Actions\RenewSubscription;
+use App\Domains\Booking\Application\Data\CreateAdminBookingData;
 use App\Domains\Booking\Domain\Models\Booking;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
+use App\Domains\Booking\Domain\Models\SubscriptionEnrollmentPerson;
 use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use App\Domains\Notification\Application\PushSender;
+use App\Shared\Http\ApiException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\Feature\Booking\Concerns\BuildsSubscriptions;
 use Tests\TestCase;
 
@@ -22,6 +29,46 @@ class RenewSubscriptionTest extends TestCase
     {
         parent::setUp();
         $this->mock(PushSender::class)->shouldIgnoreMissing();
+        Http::fake([
+            'api.heigit.org/openrouteservice/*' => Http::response(['routes' => [['summary' => ['distance' => 12_000]]]], 200),
+        ]);
+    }
+
+    /** Le corps du formulaire : 10 journées du lundi au vendredi, à partir du lundi 5 octobre 2026. */
+    private function body(array $extra = []): array
+    {
+        return array_merge([
+            'client_name' => 'Awa Dossou', 'phone' => '+22997000000',
+            'from_location' => 'Cadjehoun', 'to_location' => 'Fidjrosse',
+            'from_lat' => 6.36, 'from_lng' => 2.38, 'to_lat' => 6.37, 'to_lng' => 2.35,
+            'pickup_date' => '2026-10-05', 'pickup_time' => '07:00', 'base_price' => 1500,
+            'days' => 10, 'circulation_days' => [1, 2, 3, 4, 5],
+        ], $extra);
+    }
+
+    private function renew(Booking $source, array $extra = []): Booking
+    {
+        return app(RenewSubscription::class)($source, CreateAdminBookingData::validateAndCreate($this->body($extra)));
+    }
+
+    /** L'inscription remplie de la source, avec deux enfants et une pièce sur le disque. */
+    private function submittedEnrollment(Booking $source): SubscriptionEnrollment
+    {
+        Storage::disk('local')->put('enrollments/source/piece.jpg', 'image');
+        $enrollment = SubscriptionEnrollment::create([
+            'booking_id' => $source->id, 'token' => SubscriptionEnrollment::newToken(), 'token_expires_at' => now()->addDays(30),
+            'client_name' => 'Awa Dossou', 'whatsapp' => '+22997000000', 'home_address' => 'Cadjehoun',
+            'kind' => 'school', 'school_name' => 'Collège Père Aupiais', 'commitments_accepted_at' => now(),
+            'id_document_type' => 'cni', 'id_document_path' => 'enrollments/source/piece.jpg', 'id_document_uploaded_at' => now(),
+            'submitted_at' => now()->subMonth(),
+        ]);
+        foreach ([1, 2] as $position) {
+            SubscriptionEnrollmentPerson::create([
+                'enrollment_id' => $enrollment->id, 'position' => $position, 'full_name' => "Enfant {$position}", 'age' => 9, 'school_class' => 'CM1',
+            ]);
+        }
+
+        return $enrollment;
     }
 
     /** Un abonnement de 3 jours dont les trois journées sont faites. */
@@ -87,5 +134,99 @@ class RenewSubscriptionTest extends TestCase
 
         $this->assertFalse(BookingLifecycle::canRenewSubscription($parent->refresh()));
         $this->assertSame($parent->id, $parent->renewal->renewedFrom->id);
+    }
+
+    // ----- L'action ------------------------------------------------------------
+
+    public function test_renewal_creates_a_linked_subscription(): void
+    {
+        $source = $this->finished();
+
+        $renewed = $this->renew($source);
+
+        $this->assertTrue($renewed->is_recurring);
+        $this->assertSame($source->id, $renewed->renewed_from_id);
+        $this->assertSame(10, $renewed->days);
+        $this->assertSame([1, 2, 3, 4, 5], $renewed->circulation_days);
+        $this->assertFalse(BookingLifecycle::canRenewSubscription($source->refresh()));
+    }
+
+    public function test_renewal_assigns_the_holder(): void
+    {
+        $source = $this->finished();
+
+        $renewed = $this->renew($source);
+
+        $this->assertSame($source->subscription_driver_id, $renewed->driver_id);
+        $this->assertSame($source->subscription_driver_id, $renewed->subscription_driver_id);
+        $this->assertSame('confirmed', $renewed->status);
+    }
+
+    public function test_renewal_without_an_assignable_holder_stays_without_driver(): void
+    {
+        $source = $this->finished();
+        $source->subscriptionDriver->user->update(['is_active' => false]);
+
+        $renewed = $this->renew($source);
+
+        $this->assertNull($renewed->driver_id);
+        $this->assertSame('pending', $renewed->status);
+        $this->assertSame($source->id, $renewed->renewed_from_id);
+    }
+
+    public function test_renewal_copies_a_submitted_enrollment(): void
+    {
+        Storage::fake('local');
+        $source = $this->finished();
+        $this->submittedEnrollment($source);
+
+        $copy = $this->renew($source)->enrollment;
+
+        $this->assertNotNull($copy->submitted_at);
+        $this->assertSame('Collège Père Aupiais', $copy->school_name);
+        $this->assertSame(['Enfant 1', 'Enfant 2'], $copy->people->pluck('full_name')->all());
+        $this->assertNotSame('enrollments/source/piece.jpg', $copy->id_document_path);
+        Storage::disk('local')->assertExists($copy->id_document_path);
+        Storage::disk('local')->assertExists('enrollments/source/piece.jpg');
+    }
+
+    public function test_renewal_without_the_id_document_copies_the_answers(): void
+    {
+        Storage::fake('local');
+        $source = $this->finished();
+        $this->submittedEnrollment($source)->update(['id_document_path' => null, 'id_document_purged_at' => now()]);
+
+        $copy = $this->renew($source)->enrollment;
+
+        $this->assertNotNull($copy->submitted_at);
+        $this->assertSame('Awa Dossou', $copy->client_name);
+        $this->assertNull($copy->id_document_path);
+        $this->assertNull($copy->id_document_purged_at);
+    }
+
+    public function test_renewal_of_an_unsubmitted_enrollment_leaves_it_empty(): void
+    {
+        $source = $this->finished();
+        SubscriptionEnrollment::create(['booking_id' => $source->id, 'token' => SubscriptionEnrollment::newToken(), 'token_expires_at' => now()->addDays(30)]);
+
+        $copy = $this->renew($source)->enrollment;
+
+        $this->assertNull($copy->submitted_at);
+        $this->assertNull($copy->client_name);
+    }
+
+    public function test_a_second_renewal_is_refused(): void
+    {
+        $source = $this->finished();
+        $this->renew($source);
+
+        try {
+            $this->renew($source->refresh());
+            $this->fail('Le second renouvellement aurait dû être refusé.');
+        } catch (ApiException $e) {
+            $this->assertSame(409, $e->status);
+            $this->assertSame('BOOKING_NOT_RENEWABLE', $e->errorCode);
+        }
+        $this->assertSame(1, Booking::where('renewed_from_id', $source->id)->count());
     }
 }
