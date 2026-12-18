@@ -129,6 +129,11 @@
             "id_document_purged_at": null,
             "corrected_at": null,
             "people": []
-        }
+        },
+        "can_renew": false,
+        "renewed_from_id": null,
+        "renewed_from_number": null,
+        "renewal_id": null,
+        "renewal_number": null
     }
 }

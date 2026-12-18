@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Cet abonnement ne peut plus être renouvelé.",
+        "code": "BOOKING_NOT_RENEWABLE"
+    }
+}

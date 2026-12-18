@@ -178,6 +178,17 @@ final class BookingJournal
         );
     }
 
+    /** Le sujet est le NOUVEL abonnement ; l'ancien se lit dans la phrase et les propriétés. */
+    public function subscriptionRenewed(Booking $source, Booking $renewed): void
+    {
+        $this->journal->record(
+            ActivityEvent::SubscriptionRenewed,
+            $renewed,
+            "a renouvelé l'abonnement {$source->booking_number} en {$renewed->booking_number}",
+            ['renewed_from_id' => $source->id],
+        );
+    }
+
     // ----- Les lieux populaires (2026-10-27) ------------------------------------------------
 
     public function popularPlaceAdded(PopularPlace $place): void

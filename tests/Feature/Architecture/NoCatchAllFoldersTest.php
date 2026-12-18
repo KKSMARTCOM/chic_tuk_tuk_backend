@@ -42,7 +42,7 @@ class NoCatchAllFoldersTest extends TestCase
     public function test_le_catalogue_des_evenements_n_a_pas_bouge(): void
     {
         $this->assertSame('Terme du glossaire ajouté', ActivityEvent::from('settings.glossary_term_created')->label());
-        $this->assertCount(120, ActivityEvent::cases());
+        $this->assertCount(121, ActivityEvent::cases());
     }
 
     public function test_l_alias_permission_mene_au_middleware_partage(): void

@@ -160,6 +160,11 @@
                 "group": "Réservations"
             },
             {
+                "value": "booking.renewed",
+                "label": "Abonnement renouvelé",
+                "group": "Réservations"
+            },
+            {
                 "value": "account.created",
                 "label": "Compte créé",
                 "group": "Comptes et rôles"

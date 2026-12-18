@@ -149,7 +149,7 @@ class ApiDocsSchemaTest extends TestCase
     {
         $operations = $this->operationsUnder($this->openApiDocument(), self::BOOKING_PREFIXES);
 
-        $this->assertCount(37, $operations, implode(', ', array_keys($operations)));
+        $this->assertCount(38, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
             $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
         }
@@ -176,6 +176,7 @@ class ApiDocsSchemaTest extends TestCase
             'admin-reopen' => ['post', '/admin/bookings/{bookingId}/reopen'],
             'admin-transfer-subscription' => ['post', '/admin/bookings/{bookingId}/transfer-subscription'],
             'admin-terminate-subscription' => ['post', '/admin/bookings/{bookingId}/terminate-subscription'],
+            'admin-renew' => ['post', '/admin/bookings/{bookingId}/renew'],
             'admin-enrollment-update' => ['put', '/admin/bookings/{bookingId}/enrollment'],
             'admin-enrollment-link' => ['post', '/admin/bookings/{bookingId}/enrollment/link'],
             'admin-pricing-show' => ['get', '/admin/settings/pricing'], 'admin-pricing-update' => ['put', '/admin/settings/pricing'],

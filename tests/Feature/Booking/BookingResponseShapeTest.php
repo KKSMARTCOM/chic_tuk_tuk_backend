@@ -140,6 +140,9 @@ class BookingResponseShapeTest extends TestCase
         $this->admin()->postJson("/api/v1/admin/bookings/{$subscription}/status", ['status' => 'in_progress'])->assertOk();
         $this->admin()->postJson("/api/v1/admin/bookings/{$subscription}/status", ['status' => 'completed'])->assertOk();
         $this->snapshot(self::DIR, 'admin-terminate-subscription', $this->admin()->postJson("/api/v1/admin/bookings/{$subscription}/terminate-subscription", ['cancellation_reason' => 'Fin demandée par le client']));
+        // Le renouvellement d'un abonnement achevé (2026-12-18), juste après sa résiliation.
+        $this->snapshot(self::DIR, 'admin-renew', $this->admin()->postJson("/api/v1/admin/bookings/{$subscription}/renew", $this->bookingPayload(['client_name' => 'Mme Houngbo', 'days' => 5, 'week_days' => 'lun_ven'])));
+        $this->snapshot(self::DIR, 'refus-admin-renew-renewed', $this->admin()->postJson("/api/v1/admin/bookings/{$subscription}/renew", $this->bookingPayload(['client_name' => 'Mme Houngbo', 'days' => 5, 'week_days' => 'lun_ven'])));
 
         $alive = $this->createAdminBooking(['client_name' => 'Encore vivante']);
         $this->snapshot(self::DIR, 'refus-admin-destroy-alive', $this->admin()->deleteJson("/api/v1/admin/bookings/{$alive}"));

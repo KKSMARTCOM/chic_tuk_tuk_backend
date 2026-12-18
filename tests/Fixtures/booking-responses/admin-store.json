@@ -72,6 +72,11 @@
         "can_edit": true,
         "can_transfer_subscription": false,
         "can_terminate_subscription": false,
-        "enrollment": null
+        "enrollment": null,
+        "can_renew": false,
+        "renewed_from_id": null,
+        "renewed_from_number": null,
+        "renewal_id": null,
+        "renewal_number": null
     }
 }

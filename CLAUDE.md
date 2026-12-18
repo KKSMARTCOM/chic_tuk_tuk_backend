@@ -476,6 +476,10 @@ Voir `app/Domains/Announcement/CARTE.md` (relance choisie, ajout, duplication, p
 
 Voir `app/Domains/Booking/CARTE.md`.
 
+## Le renouvellement d'un abonnement (2026-12-18)
+
+Voir `app/Domains/Booking/CARTE.md` (`RenewSubscription`, `renewed_from_id` unique, agent et inscription repris).
+
 ## La fin du contrat propriétaire aux cumuls (2026-10-12)
 
 Voir `app/Domains/Finance/CARTE.md`.

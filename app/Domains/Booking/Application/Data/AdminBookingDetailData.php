@@ -202,6 +202,14 @@ final class AdminBookingDetailData extends BaseData
         public bool $canTerminateSubscription,
         /** L'inscription d'un abonnement (2026-10-14) ; nulle hors parent d'abonnement. */
         public ?AdminEnrollmentData $enrollment = null,
+        /** Le renouvellement (2026-12-18) : `BookingLifecycle::canRenewSubscription()`. */
+        public bool $canRenew = false,
+        /** L'abonnement que celui-ci reconduit. */
+        public ?string $renewedFromId = null,
+        public ?string $renewedFromNumber = null,
+        /** L'abonnement qui reconduit celui-ci. */
+        public ?string $renewalId = null,
+        public ?string $renewalNumber = null,
     ) {}
 
     public static function fromModel(Booking $booking): self
@@ -297,6 +305,11 @@ final class AdminBookingDetailData extends BaseData
             canTransferSubscription: BookingLifecycle::canTransferSubscription($booking),
             canTerminateSubscription: BookingLifecycle::canTerminateSubscription($booking),
             enrollment: $booking->is_recurring && $booking->enrollment ? AdminEnrollmentData::fromModel($booking->enrollment) : null,
+            canRenew: BookingLifecycle::canRenewSubscription($booking),
+            renewedFromId: $booking->renewed_from_id,
+            renewedFromNumber: $booking->renewedFrom?->booking_number,
+            renewalId: $booking->renewal?->id,
+            renewalNumber: $booking->renewal?->booking_number,
         );
     }
 

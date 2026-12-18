@@ -31,6 +31,7 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | GET | `/admin/bookings/{booking}/enrollment/id-document` | `view-bookings` | (fichier de la pièce) |
 | POST | `/admin/bookings/quote` | `create-bookings` ou `edit-bookings` | `QuotePrice` |
 | POST | `/admin/bookings` | `create-bookings` | `CreateAdminBooking` |
+| POST | `/admin/bookings/{booking}/renew` | `create-bookings` | `RenewSubscription` |
 | PUT | `/admin/bookings/{booking}` | `edit-bookings` | `UpdateAdminBooking` |
 | POST | `/admin/bookings/{booking}/assign-driver` | `edit-bookings` | `AssignDriverToBooking` |
 | POST | `/admin/bookings/{booking}/remove-driver` | `edit-bookings` | `RemoveDriverFromBooking` |
@@ -232,6 +233,25 @@ voit les réponses (`enrollment` sur la fiche, `view-bookings`), les corrige et 
   la fiche admin le dit (`link_closed`) et refuse alors le renouvellement
   (`409 ENROLLMENT_BOOKING_CLOSED`). La LECTURE du lien est limitée à 300/min, l'envoi à
   30 : ouvert depuis WhatsApp, le lien est lu par le serveur du landing, une IP pour tous.
+
+### Le renouvellement d'un abonnement (2026-12-18)
+
+`POST /admin/bookings/{booking}/renew` reçoit le corps de la création (`CreateAdminBookingData`) et rend
+la fiche du NOUVEL abonnement (201). `BookingLifecycle::canRenewSubscription()` (`can_renew` sur la fiche) :
+parent `completed` ou `missed`, plus rien à générer ni à rattraper, aucune fille `pending|confirmed`, pas
+déjà renouvelé ; résilié compris, annulé ou expiré non. Sinon `409 BOOKING_NOT_RENEWABLE`.
+
+`RenewSubscription`, en une transaction, source verrouillée (`lockForUpdate`) : `CreateBooking`, puis
+`renewed_from_id` (colonne UNIQUE, `nullOnDelete` : supprimer le nouveau rend l'ancien renouvelable), puis
+l'agent titulaire par `AssignDriverToBooking` — un refus 404/409 (compte désactivé) laisse l'abonnement
+sans agent, sans échouer —, puis `CopyEnrollment` si l'ancienne inscription est remplie : réponses,
+personnes, et la pièce COPIÉE sous `enrollments/{nouvel id}/` (jamais partagée : chaque inscription a sa
+purge). Pièce purgée ou absente : les réponses seules. La fiche porte `renewed_from_id|number` et
+`renewal_id|number` ; le journal note `booking.renewed`, sujet = le nouvel abonnement.
+
+- ⚠️ `CreateBooking` et `AcceptBooking` notifient DANS la transaction du renouvellement. Le verrou sur la
+  source arrête un second clic avant toute création ; seule une panne imprévue ferait partir un push
+  pour un abonnement annulé par le retour en arrière.
 
 ### La recherche de lieux (2026-10-27)
 

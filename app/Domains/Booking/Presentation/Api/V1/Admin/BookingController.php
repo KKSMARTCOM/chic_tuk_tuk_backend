@@ -10,6 +10,7 @@ use App\Domains\Booking\Application\Actions\ListAdminBookings;
 use App\Domains\Booking\Application\Actions\ListAssignableDrivers;
 use App\Domains\Booking\Application\Actions\QuotePrice;
 use App\Domains\Booking\Application\Actions\RemoveDriverFromBooking;
+use App\Domains\Booking\Application\Actions\RenewSubscription;
 use App\Domains\Booking\Application\Actions\ReopenCompletedBooking;
 use App\Domains\Booking\Application\Actions\TerminateSubscription;
 use App\Domains\Booking\Application\Actions\TransferSubscription;
@@ -141,6 +142,30 @@ final class BookingController
         return $this->guard($request, 'la création d\'une réservation', 'Cette réservation n\'a pas pu être créée. Vérifiez le trajet et réessayez.', 'BOOKING_CREATE_FAILED', function () use ($data, $create) {
             $booking = $create($data);
             $this->journal->bookingCreated($booking);
+
+            return AdminBookingDetailData::fromModel(
+                $booking->load(['user', 'driver.user', 'parentBooking', 'childBookings.driver.user'])
+            )->created();
+        });
+    }
+
+    /**
+     * Renouveler un abonnement achevé.
+     *
+     * Crée un nouvel abonnement avec le corps de la création, relié à celui qu'il reconduit
+     * (`renewed_from_id`). L'agent titulaire de l'ancien lui est affecté s'il l'est encore ; sinon
+     * l'abonnement est créé sans agent (`driver_id` nul). Une inscription remplie est reprise, pièce
+     * d'identité comprise tant qu'elle n'a pas été effacée. Rend la fiche du NOUVEL abonnement.
+     *
+     * `409 BOOKING_NOT_RENEWABLE` : l'abonnement est en cours, annulé, ou déjà renouvelé.
+     */
+    #[Created]
+    public function renew(Request $request, string $bookingId, CreateAdminBookingData $data, RenewSubscription $renew): AdminBookingDetailData
+    {
+        return $this->guard($request, 'le renouvellement d\'un abonnement', 'Cet abonnement n\'a pas pu être renouvelé. Vérifiez le trajet et réessayez.', 'BOOKING_RENEW_FAILED', function () use ($bookingId, $data, $renew) {
+            $source = Booking::findOrFail($bookingId);
+            $booking = $renew($source, $data);
+            $this->journal->subscriptionRenewed($source, $booking);
 
             return AdminBookingDetailData::fromModel(
                 $booking->load(['user', 'driver.user', 'parentBooking', 'childBookings.driver.user'])

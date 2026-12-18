@@ -9,7 +9,12 @@ use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollmentPerson;
 use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use App\Domains\Notification\Application\PushSender;
+use App\Domains\Identity\Domain\Enums\Profil;
+use App\Domains\Identity\Domain\Models\User;
 use App\Shared\Http\ApiException;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+use Spatie\Permission\Models\Permission;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -228,5 +233,89 @@ class RenewSubscriptionTest extends TestCase
             $this->assertSame('BOOKING_NOT_RENEWABLE', $e->errorCode);
         }
         $this->assertSame(1, Booking::where('renewed_from_id', $source->id)->count());
+    }
+
+    // ----- La route ------------------------------------------------------------
+
+    private function asAdmin(array $permissions = ['view-bookings', 'create-bookings', 'edit-bookings', 'delete-bookings']): self
+    {
+        $user = User::factory()->profil(Profil::Admin)->create(['password' => Hash::make('bon-mot-de-passe')]);
+        foreach ($permissions as $permission) {
+            $user->givePermissionTo(Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']));
+        }
+        $token = $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'bon-mot-de-passe'])->json('token');
+        Auth::forgetGuards();
+
+        return $this->withHeader('Authorization', "Bearer {$token}");
+    }
+
+    public function test_the_route_renews_and_links_both_subscriptions(): void
+    {
+        $source = $this->finished();
+
+        $response = $this->asAdmin()->postJson("/api/v1/admin/bookings/{$source->id}/renew", $this->body())
+            ->assertCreated()
+            ->assertJsonPath('renewed_from_id', $source->id)
+            ->assertJsonPath('renewed_from_number', $source->booking_number)
+            ->assertJsonPath('can_renew', false);
+
+        $this->asAdmin()->getJson("/api/v1/admin/bookings/{$source->id}")
+            ->assertOk()
+            ->assertJsonPath('can_renew', false)
+            ->assertJsonPath('renewal_id', $response->json('id'))
+            ->assertJsonPath('renewal_number', $response->json('booking_number'));
+
+        $this->assertDatabaseHas('activity_log', ['event' => 'booking.renewed', 'subject_id' => $response->json('id')]);
+    }
+
+    public function test_the_detail_says_a_finished_subscription_is_renewable(): void
+    {
+        $source = $this->finished();
+
+        $this->asAdmin()->getJson("/api/v1/admin/bookings/{$source->id}")
+            ->assertOk()
+            ->assertJsonPath('can_renew', true)
+            ->assertJsonPath('renewal_id', null)
+            ->assertJsonPath('renewed_from_id', null);
+    }
+
+    public function test_the_route_needs_create_bookings(): void
+    {
+        $source = $this->finished();
+
+        $this->asAdmin(['view-bookings', 'edit-bookings'])->postJson("/api/v1/admin/bookings/{$source->id}/renew", $this->body())
+            ->assertForbidden();
+    }
+
+    public function test_a_running_subscription_is_refused_by_the_route(): void
+    {
+        $source = $this->finished(['remaining_days' => 5]);
+
+        $this->asAdmin()->postJson("/api/v1/admin/bookings/{$source->id}/renew", $this->body())
+            ->assertStatus(409)
+            ->assertJsonPath('code', 'BOOKING_NOT_RENEWABLE');
+    }
+
+    public function test_a_start_outside_the_circulation_days_is_refused(): void
+    {
+        $source = $this->finished();
+
+        // Le samedi 3 octobre 2026, hors du lundi → vendredi.
+        $this->asAdmin()->postJson("/api/v1/admin/bookings/{$source->id}/renew", $this->body(['pickup_date' => '2026-10-03']))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('pickup_date');
+    }
+
+    public function test_deleting_the_renewal_makes_the_subscription_renewable_again(): void
+    {
+        $source = $this->finished();
+        $renewed = $this->renew($source);
+        $renewed->update(['status' => 'cancelled']);
+
+        $this->asAdmin()->deleteJson("/api/v1/admin/bookings/{$renewed->id}")->assertSuccessful();
+
+        $this->asAdmin()->getJson("/api/v1/admin/bookings/{$source->id}")
+            ->assertJsonPath('can_renew', true)
+            ->assertJsonPath('renewal_number', null);
     }
 }
