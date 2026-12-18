@@ -8,6 +8,7 @@ use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Renouveler un abonnement achevé (2026-12-18) : un nouvel abonnement, créé comme toute
@@ -17,6 +18,7 @@ use Illuminate\Support\Facades\DB;
  * `409 BOOKING_NOT_RENEWABLE` si l'abonnement n'est plus renouvelable — déjà renouvelé, y compris
  * par un clic simultané, que l'index unique sur `renewed_from_id` arrête. Un agent titulaire qui
  * n'est plus affectable (compte désactivé) ne bloque pas : l'abonnement est créé sans agent.
+ * Un renouvellement d'un seul jour est refusé (422 sur `days`) : il créerait une course simple.
  */
 final class RenewSubscription
 {
@@ -28,6 +30,10 @@ final class RenewSubscription
 
     public function __invoke(Booking $source, CreateAdminBookingData $data): Booking
     {
+        if ($data->days < 2) {
+            throw ValidationException::withMessages(['days' => 'Un renouvellement est un abonnement : au moins 2 jours.']);
+        }
+
         return DB::transaction(function () use ($source, $data) {
             $source = Booking::lockForUpdate()->findOrFail($source->id);
 

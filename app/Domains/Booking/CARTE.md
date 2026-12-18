@@ -241,6 +241,8 @@ la fiche du NOUVEL abonnement (201). `BookingLifecycle::canRenewSubscription()` 
 parent `completed` ou `missed`, plus rien à générer ni à rattraper, aucune fille `pending|confirmed`, pas
 déjà renouvelé ; résilié compris, annulé ou expiré non. Sinon `409 BOOKING_NOT_RENEWABLE`.
 
+Un corps d'un seul jour est refusé (422 sur `days`) : il créerait une course simple.
+
 `RenewSubscription`, en une transaction, source verrouillée (`lockForUpdate`) : `CreateBooking`, puis
 `renewed_from_id` (colonne UNIQUE, `nullOnDelete` : supprimer le nouveau rend l'ancien renouvelable), puis
 l'agent titulaire par `AssignDriverToBooking` — un refus 404/409 (compte désactivé) laisse l'abonnement

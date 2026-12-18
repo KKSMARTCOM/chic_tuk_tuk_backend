@@ -8,16 +8,16 @@ use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollmentPerson;
 use App\Domains\Booking\Domain\Rules\BookingLifecycle;
-use App\Domains\Notification\Application\PushSender;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
+use App\Domains\Notification\Application\PushSender;
 use App\Shared\Http\ApiException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
-use Spatie\Permission\Models\Permission;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Permission\Models\Permission;
 use Tests\Feature\Booking\Concerns\BuildsSubscriptions;
 use Tests\TestCase;
 
@@ -317,5 +317,16 @@ class RenewSubscriptionTest extends TestCase
         $this->asAdmin()->getJson("/api/v1/admin/bookings/{$source->id}")
             ->assertJsonPath('can_renew', true)
             ->assertJsonPath('renewal_number', null);
+    }
+
+    public function test_a_renewal_of_a_single_day_is_refused(): void
+    {
+        $source = $this->finished();
+
+        $this->asAdmin()->postJson("/api/v1/admin/bookings/{$source->id}/renew", $this->body(['days' => 1]))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors('days');
+
+        $this->assertSame(0, Booking::where('renewed_from_id', $source->id)->count());
     }
 }
