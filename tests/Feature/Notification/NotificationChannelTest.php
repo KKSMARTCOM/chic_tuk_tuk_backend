@@ -6,6 +6,7 @@ use App\Domains\Notification\Application\NotificationChannel;
 use App\Domains\Notification\Application\PushSender;
 use App\Domains\Identity\Domain\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Mockery;
 use Tests\TestCase;
@@ -36,6 +37,37 @@ class NotificationChannelTest extends TestCase
         $this->app->instance(PushSender::class, $push);
 
         app(NotificationChannel::class)->vers(null, 'T', 'M', 'info', null);
+
+        $this->assertTrue(true);
+    }
+
+    /** Une notification part APRÈS la transaction : un retour en arrière n'envoie rien. */
+    public function test_une_transaction_annulee_n_envoie_rien(): void
+    {
+        $user = User::factory()->create();
+        $push = Mockery::mock(PushSender::class);
+        $push->shouldNotReceive('sendToUser');
+        $this->app->instance(PushSender::class, $push);
+
+        try {
+            DB::transaction(function () use ($user) {
+                app(NotificationChannel::class)->vers($user, 'T', 'M', 'info', null);
+                throw new \RuntimeException('panne après l’envoi');
+            });
+        } catch (\RuntimeException) {
+        }
+
+        $this->assertTrue(true);
+    }
+
+    public function test_une_transaction_validee_envoie_apres_coup(): void
+    {
+        $user = User::factory()->create();
+        $push = Mockery::mock(PushSender::class);
+        $push->shouldReceive('sendToUser')->once();
+        $this->app->instance(PushSender::class, $push);
+
+        DB::transaction(fn () => app(NotificationChannel::class)->vers($user, 'T', 'M', 'info', null));
 
         $this->assertTrue(true);
     }

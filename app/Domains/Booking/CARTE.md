@@ -31,7 +31,7 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | GET | `/admin/bookings/{booking}/enrollment/id-document` | `view-bookings` | (fichier de la pièce) |
 | POST | `/admin/bookings/quote` | `create-bookings` ou `edit-bookings` | `QuotePrice` |
 | POST | `/admin/bookings` | `create-bookings` | `CreateAdminBooking` |
-| POST | `/admin/bookings/{booking}/renew` | `create-bookings` | `RenewSubscription` |
+| POST | `/admin/bookings/{booking}/renew` | `create-bookings` et `edit-bookings` | `RenewSubscription` |
 | PUT | `/admin/bookings/{booking}` | `edit-bookings` | `UpdateAdminBooking` |
 | POST | `/admin/bookings/{booking}/assign-driver` | `edit-bookings` | `AssignDriverToBooking` |
 | POST | `/admin/bookings/{booking}/remove-driver` | `edit-bookings` | `RemoveDriverFromBooking` |
@@ -243,17 +243,16 @@ déjà renouvelé ; résilié compris, annulé ou expiré non. Sinon `409 BOOKIN
 
 Un corps d'un seul jour est refusé (422 sur `days`) : il créerait une course simple.
 
-`RenewSubscription`, en une transaction, source verrouillée (`lockForUpdate`) : `CreateBooking`, puis
+`RenewSubscription` mesure la distance AVANT de verrouiller la source (`CreateBooking` reprend une
+`distance` fournie), puis, en une transaction, source verrouillée (`lockForUpdate`) : `CreateBooking`, puis
 `renewed_from_id` (colonne UNIQUE, `nullOnDelete` : supprimer le nouveau rend l'ancien renouvelable), puis
 l'agent titulaire par `AssignDriverToBooking` — un refus 404/409 (compte désactivé) laisse l'abonnement
 sans agent, sans échouer —, puis `CopyEnrollment` si l'ancienne inscription est remplie : réponses,
 personnes, et la pièce COPIÉE sous `enrollments/{nouvel id}/` (jamais partagée : chaque inscription a sa
-purge). Pièce purgée ou absente : les réponses seules. La fiche porte `renewed_from_id|number` et
-`renewal_id|number` ; le journal note `booking.renewed`, sujet = le nouvel abonnement.
-
-- ⚠️ `CreateBooking` et `AcceptBooking` notifient DANS la transaction du renouvellement. Le verrou sur la
-  source arrête un second clic avant toute création ; seule une panne imprévue ferait partir un push
-  pour un abonnement annulé par le retour en arrière.
+purge), effacée si la transaction échoue ensuite. Pièce purgée ou absente : les réponses seules. La fiche
+porte `renewed_from_id|number` et `renewal_id|number` (cherchés pour un abonnement principal seulement) ;
+le journal note `booking.renewed`, sujet = le nouvel abonnement. Deux permissions : la route crée ET
+affecte un agent.
 
 ### La recherche de lieux (2026-10-27)
 

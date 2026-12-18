@@ -469,9 +469,10 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
 
         Route::post('/bookings', [BookingController::class, 'store'])
             ->middleware('permission:create-bookings')->name('bookings.store');
-        // Renouveler un abonnement achevé (2026-12-18) : une création, qui reprend l'agent et l'inscription.
+        // Renouveler un abonnement achevé (2026-12-18) : une création, qui AFFECTE aussi l'agent
+        // titulaire — d'où les deux permissions.
         Route::post('/bookings/{booking}/renew', [BookingController::class, 'renew'])
-            ->middleware('permission:create-bookings')->name('bookings.renew');
+            ->middleware(['permission:create-bookings', 'permission:edit-bookings'])->name('bookings.renew');
 
         Route::middleware('permission:edit-bookings')->group(function () {
             Route::put('/bookings/{booking}', [BookingController::class, 'update'])

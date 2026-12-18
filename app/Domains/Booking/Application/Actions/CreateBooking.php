@@ -24,8 +24,9 @@ final class CreateBooking
 
     public function __invoke(array $data)
     {
-        // Calcul de la distance
-        $distance = ($this->measureDistance)(
+        // Calcul de la distance, sauf si l'appelant l'a déjà mesurée (le renouvellement la mesure
+        // AVANT sa transaction, pour ne pas garder un verrou pendant l'appel à OpenRouteService).
+        $distance = $data['distance'] ?? ($this->measureDistance)(
             $data['from_lng'],
             $data['from_lat'],
             $data['to_lng'],

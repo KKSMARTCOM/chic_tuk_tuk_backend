@@ -653,7 +653,9 @@ front Nuxt n'est pas migré : une destination vers un écran inexistant est pire
 destination. Les chemins futurs sont en commentaire à chaque appel.
 
 ⚠️ **Les notifications partent APRÈS la transaction, jamais dedans.** Dedans, un push
-serait envoyé pour une opération qu'un `rollback` annulerait ensuite. Et `NotificationChannel`
+serait envoyé pour une opération qu'un `rollback` annulerait ensuite. `NotificationChannel::sansCasser`
+l'impose depuis le 2026-12-18 : tout envoi attend la fin de la transaction en cours (`DB::afterCommit`),
+et part aussitôt hors transaction. Et `NotificationChannel`
 n'échoue jamais bruyamment : une notification est un effet de bord, elle ne doit pas
 pouvoir empêcher d'accepter une course ou d'enregistrer un paiement. Les échecs vont au
 journal.

@@ -10,7 +10,8 @@ use Illuminate\Support\Facades\Storage;
  * Reprend une inscription remplie sur celle d'un abonnement renouvelé (2026-12-18) : les réponses,
  * les personnes et la pièce d'identité. La pièce est COPIÉE, pas partagée : chaque inscription a sa
  * propre conservation, et la purge de l'une ne doit pas effacer l'autre. Une pièce déjà purgée, ou
- * absente du disque, n'est pas reprise.
+ * absente du disque, n'est pas reprise. Rend le chemin de la pièce copiée, pour que l'appelant
+ * l'efface si sa transaction échoue ensuite : le disque ne suit pas un retour en arrière.
  */
 final class CopyEnrollment
 {
@@ -20,7 +21,7 @@ final class CopyEnrollment
         'id_document_type', 'id_document_other',
     ];
 
-    public function __invoke(SubscriptionEnrollment $from, SubscriptionEnrollment $to): void
+    public function __invoke(SubscriptionEnrollment $from, SubscriptionEnrollment $to, ?string &$copied = null): void
     {
         $to->fill($from->only(self::ANSWERS));
         $to->submitted_at = now();
@@ -29,6 +30,7 @@ final class CopyEnrollment
         if ($from->id_document_path && ! $from->id_document_purged_at && $disk->exists($from->id_document_path)) {
             $path = "enrollments/{$to->id}/".basename($from->id_document_path);
             $disk->copy($from->id_document_path, $path);
+            $copied = $path;
             $to->id_document_path = $path;
             $to->id_document_uploaded_at = now();
         }

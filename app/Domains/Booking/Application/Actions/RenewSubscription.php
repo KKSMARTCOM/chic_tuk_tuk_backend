@@ -8,6 +8,7 @@ use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use App\Shared\Http\ApiException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -26,6 +27,7 @@ final class RenewSubscription
         private readonly CreateBooking $createBooking,
         private readonly AssignDriverToBooking $assignDriver,
         private readonly CopyEnrollment $copyEnrollment,
+        private readonly MeasureRouteDistance $measureDistance,
     ) {}
 
     public function __invoke(Booking $source, CreateAdminBookingData $data): Booking
@@ -34,14 +36,37 @@ final class RenewSubscription
             throw ValidationException::withMessages(['days' => 'Un renouvellement est un abonnement : au moins 2 jours.']);
         }
 
-        return DB::transaction(function () use ($source, $data) {
+        // La distance se mesure AVANT de verrouiller la source : l'appel à OpenRouteService prend
+        // parfois quelques secondes.
+        $payload = $data->toServicePayload();
+        $distance = ($this->measureDistance)($payload['from_lng'], $payload['from_lat'], $payload['to_lng'], $payload['to_lat']);
+        if ($distance !== null) {
+            $payload['distance'] = $distance;
+        }
+
+        // La pièce copiée, à effacer si la transaction échoue après la copie.
+        $copied = null;
+
+        try {
+            return $this->renew($source, $payload, $copied);
+        } catch (\Throwable $e) {
+            if ($copied) {
+                Storage::disk('local')->delete($copied);
+            }
+            throw $e;
+        }
+    }
+
+    private function renew(Booking $source, array $payload, ?string &$copied): Booking
+    {
+        return DB::transaction(function () use ($source, $payload, &$copied) {
             $source = Booking::lockForUpdate()->findOrFail($source->id);
 
             if (! BookingLifecycle::canRenewSubscription($source)) {
                 throw $this->notRenewable();
             }
 
-            $renewed = ($this->createBooking)($data->toServicePayload());
+            $renewed = ($this->createBooking)($payload);
 
             try {
                 $renewed->update(['renewed_from_id' => $source->id]);
@@ -61,7 +86,7 @@ final class RenewSubscription
 
             $previous = $source->enrollment;
             if ($previous?->submitted_at && $renewed->enrollment) {
-                ($this->copyEnrollment)($previous, $renewed->enrollment);
+                ($this->copyEnrollment)($previous, $renewed->enrollment, $copied);
             }
 
             return $renewed->refresh();

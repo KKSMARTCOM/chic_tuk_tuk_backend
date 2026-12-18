@@ -207,6 +207,6 @@ final class BookingLifecycle
             && in_array($booking->status, ['completed', 'missed'], true)
             && ! self::isRunningSubscription($booking)
             && ! $booking->childBookings()->whereIn('status', ['pending', 'confirmed'])->exists()
-            && ! $booking->renewal()->exists();
+            && ! ($booking->relationLoaded('renewal') ? $booking->renewal !== null : $booking->renewal()->exists());
     }
 }

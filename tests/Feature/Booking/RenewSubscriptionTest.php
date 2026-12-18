@@ -2,7 +2,9 @@
 
 namespace Tests\Feature\Booking;
 
+use App\Domains\Booking\Application\Actions\CreateBooking;
 use App\Domains\Booking\Application\Actions\RenewSubscription;
+use App\Domains\Booking\Application\Data\AdminBookingDetailData;
 use App\Domains\Booking\Application\Data\CreateAdminBookingData;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Models\SubscriptionEnrollment;
@@ -14,6 +16,7 @@ use App\Domains\Notification\Application\PushSender;
 use App\Shared\Http\ApiException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
@@ -328,5 +331,66 @@ class RenewSubscriptionTest extends TestCase
             ->assertJsonValidationErrors('days');
 
         $this->assertSame(0, Booking::where('renewed_from_id', $source->id)->count());
+    }
+
+    // ----- Les finitions --------------------------------------------------------
+
+    public function test_the_route_also_needs_edit_bookings(): void
+    {
+        $source = $this->finished();
+
+        $this->asAdmin(['view-bookings', 'create-bookings'])->postJson("/api/v1/admin/bookings/{$source->id}/renew", $this->body())
+            ->assertForbidden();
+    }
+
+    /** La distance mesurée avant la transaction est reprise telle quelle : aucun appel de plus. */
+    public function test_a_measured_distance_is_not_measured_again(): void
+    {
+        Http::fake();
+
+        $booking = app(CreateBooking::class)([...CreateAdminBookingData::validateAndCreate($this->body(['days' => 1, 'circulation_days' => null]))->toServicePayload(), 'distance' => 7.5]);
+
+        Http::assertNothingSent();
+        $this->assertEquals(7.5, (float) $booking->distance);
+    }
+
+    public function test_a_failed_renewal_leaves_no_copied_id_document(): void
+    {
+        Storage::fake('local');
+        $source = $this->finished();
+        $this->submittedEnrollment($source);
+        SubscriptionEnrollmentPerson::creating(fn () => throw new \RuntimeException('panne'));
+
+        try {
+            $this->renew($source);
+            $this->fail('Le renouvellement aurait dû échouer.');
+        } catch (\RuntimeException) {
+        }
+
+        $this->assertSame(['enrollments/source/piece.jpg'], Storage::disk('local')->allFiles('enrollments'));
+        $this->assertSame(0, Booking::where('renewed_from_id', $source->id)->count());
+    }
+
+    /** Une course simple ne cherche ni renouvellement ni abonnement reconduit. */
+    public function test_a_single_ride_detail_does_not_look_for_renewals(): void
+    {
+        $ride = $this->makeParent(['status' => 'completed', 'is_recurring' => false, 'days' => 1, 'remaining_days' => 0, 'week_days' => null]);
+
+        DB::enableQueryLog();
+        AdminBookingDetailData::fromModel($ride);
+        $queries = collect(DB::getQueryLog())->pluck('query')->filter(fn ($q) => str_contains($q, 'renewed_from_id'));
+
+        $this->assertCount(0, $queries, $queries->implode("\n"));
+    }
+
+    public function test_a_subscription_detail_asks_for_its_renewal_once(): void
+    {
+        $source = $this->finished();
+
+        DB::enableQueryLog();
+        AdminBookingDetailData::fromModel($source);
+        $queries = collect(DB::getQueryLog())->pluck('query')->filter(fn ($q) => str_contains($q, '"renewed_from_id"'));
+
+        $this->assertCount(1, $queries, $queries->implode("\n"));
     }
 }

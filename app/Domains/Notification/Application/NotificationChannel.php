@@ -5,6 +5,7 @@ namespace App\Domains\Notification\Application;
 use App\Domains\Identity\Domain\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
@@ -65,14 +66,20 @@ final class NotificationChannel
      * L'échec part au journal, où il reste trouvable — le silence complet cacherait une
      * chaîne de notification cassée, ce qui est précisément arrivé pendant des mois avec
      * `FcmToken`.
+     *
+     * ⚠️ L'envoi attend la fin de la transaction en cours (`DB::afterCommit`, 2026-12-18) : une
+     * action annulée par un retour en arrière ne prévient personne. Hors transaction, il part
+     * aussitôt.
      */
     public function sansCasser(callable $envoi): void
     {
-        try {
-            $envoi();
-        } catch (\Throwable $e) {
-            Log::error('Notification non envoyée : '.$e->getMessage(), ['exception' => $e]);
-        }
+        DB::afterCommit(function () use ($envoi) {
+            try {
+                $envoi();
+            } catch (\Throwable $e) {
+                Log::error('Notification non envoyée : '.$e->getMessage(), ['exception' => $e]);
+            }
+        });
     }
 
     /** @return Collection<int, User> */

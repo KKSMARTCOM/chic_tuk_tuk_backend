@@ -1566,7 +1566,7 @@
         "/admin/bookings/{bookingId}/renew": {
             "post": {
                 "operationId": "v1.admin.bookings.renew",
-                "description": "Cr\u00e9e un nouvel abonnement avec le corps de la cr\u00e9ation, reli\u00e9 \u00e0 celui qu'il reconduit\n(`renewed_from_id`). L'agent titulaire de l'ancien lui est affect\u00e9 s'il l'est encore ; sinon\nl'abonnement est cr\u00e9\u00e9 sans agent (`driver_id` nul). Une inscription remplie est reprise, pi\u00e8ce\nd'identit\u00e9 comprise tant qu'elle n'a pas \u00e9t\u00e9 effac\u00e9e. Rend la fiche du NOUVEL abonnement.\n\n`409 BOOKING_NOT_RENEWABLE` : l'abonnement est en cours, annul\u00e9, ou d\u00e9j\u00e0 renouvel\u00e9.\n\n**Permission :** `create-bookings`",
+                "description": "Cr\u00e9e un nouvel abonnement avec le corps de la cr\u00e9ation, reli\u00e9 \u00e0 celui qu'il reconduit\n(`renewed_from_id`). L'agent titulaire de l'ancien lui est affect\u00e9 s'il l'est encore ; sinon\nl'abonnement est cr\u00e9\u00e9 sans agent (`driver_id` nul). Une inscription remplie est reprise, pi\u00e8ce\nd'identit\u00e9 comprise tant qu'elle n'a pas \u00e9t\u00e9 effac\u00e9e. Rend la fiche du NOUVEL abonnement.\n\n`409 BOOKING_NOT_RENEWABLE` : l'abonnement est en cours, annul\u00e9, ou d\u00e9j\u00e0 renouvel\u00e9.\n\n**Permission :** `create-bookings` ou `edit-bookings`",
                 "summary": "Renouveler un abonnement achev\u00e9",
                 "tags": [
                     "Booking \u2014 Admin"

@@ -218,6 +218,11 @@ final class AdminBookingDetailData extends BaseData
         // d'en-tête sur le zéro par défaut des deux colonnes.
         $settled = $booking->status === 'completed';
 
+        // Le renouvellement : cherché pour un abonnement principal seulement, et chargé AVANT la
+        // règle, qui le relit alors sans requête de plus.
+        $renewal = $booking->is_subscription_parent ? $booking->renewal : null;
+        $renewedFrom = $booking->renewed_from_id ? $booking->renewedFrom : null;
+
         return new self(
             id: $booking->id,
             bookingNumber: $booking->booking_number,
@@ -307,9 +312,9 @@ final class AdminBookingDetailData extends BaseData
             enrollment: $booking->is_recurring && $booking->enrollment ? AdminEnrollmentData::fromModel($booking->enrollment) : null,
             canRenew: BookingLifecycle::canRenewSubscription($booking),
             renewedFromId: $booking->renewed_from_id,
-            renewedFromNumber: $booking->renewedFrom?->booking_number,
-            renewalId: $booking->renewal?->id,
-            renewalNumber: $booking->renewal?->booking_number,
+            renewedFromNumber: $renewedFrom?->booking_number,
+            renewalId: $renewal?->id,
+            renewalNumber: $renewal?->booking_number,
         );
     }
 
