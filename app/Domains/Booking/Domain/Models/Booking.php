@@ -72,6 +72,7 @@ class Booking extends Model
         'trip_type',
         'trip_count',
         'subscription_driver_id',
+        'renewed_from_id',
         'is_revoked',
         'revoked_at',
         'revoked_by',
@@ -196,6 +197,18 @@ class Booking extends Model
     public function childBookings()
     {
         return $this->hasMany(Booking::class, 'parent_booking_id');
+    }
+
+    /** L'abonnement que celui-ci reconduit (2026-12-18). */
+    public function renewedFrom()
+    {
+        return $this->belongsTo(Booking::class, 'renewed_from_id');
+    }
+
+    /** L'abonnement qui reconduit celui-ci, s'il a été renouvelé. */
+    public function renewal()
+    {
+        return $this->hasOne(Booking::class, 'renewed_from_id');
     }
 
     // Relation agent abonnement

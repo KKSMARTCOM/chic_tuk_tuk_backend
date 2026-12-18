@@ -193,4 +193,20 @@ final class BookingLifecycle
         return self::isRunningSubscription($booking)
             && in_array($booking->status, ['completed', 'missed'], true);
     }
+
+    /**
+     * L'abonnement peut-il être RENOUVELÉ (2026-12-18) ?
+     *
+     * Un abonnement principal achevé : son premier jour est traité (fait ou non traité), il ne
+     * reste rien à générer ni à rattraper, aucune course fille n'attend, et il n'a pas déjà été
+     * renouvelé. Résilié compris ; annulé ou expiré, non.
+     */
+    public static function canRenewSubscription(Booking $booking): bool
+    {
+        return $booking->is_subscription_parent
+            && in_array($booking->status, ['completed', 'missed'], true)
+            && ! self::isRunningSubscription($booking)
+            && ! $booking->childBookings()->whereIn('status', ['pending', 'confirmed'])->exists()
+            && ! $booking->renewal()->exists();
+    }
 }
