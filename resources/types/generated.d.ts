@@ -973,7 +973,6 @@ immobilization_days: number;
 export type OwnerEarningsData = {
 from: string;
 to: string;
-granularity: 'day' | 'week' | 'month';
 statements_visible: boolean;
 first_start: string | null;
 vehicles: Array<App.Domains.Finance.Application.Data.OwnerEarningsVehicleData>;
@@ -1002,6 +1001,10 @@ outstanding: number | null;
 export type OwnerEarningsVehicleData = {
 id: string;
 vehicle_number: string;
+collected: number;
+net_validated: number | null;
+disbursed: number | null;
+outstanding: number | null;
 };
 export type OwnerPaymentListItemData = {
 id: string;

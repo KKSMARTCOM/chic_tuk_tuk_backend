@@ -4654,7 +4654,7 @@
         "/owner/earnings": {
             "get": {
                 "operationId": "v1.owner.earnings",
-                "description": "Seuls comptent les contrats du propri\u00e9taire, en cours ou sold\u00e9s. `collected` (paiements valid\u00e9s)\net `disbursed` (versements, \u00e0 leur date) sont d\u00e9coup\u00e9s en jours jusqu'\u00e0 31 jours, en tranches de\n7 jours jusqu'\u00e0 62, en mois au-del\u00e0 (`granularity`) ; chaque tranche porte un montant par v\u00e9hicule,\ndans l'ordre de `vehicles`. `net` donne le solde des fiches par mois touch\u00e9 : `null` pour un\nv\u00e9hicule sans fiche valid\u00e9e ce mois-l\u00e0, estimation pour le mois en cours. `net`, `disbursed` et les\ntotaux qui en d\u00e9pendent valent `null` tant que les fiches ne sont pas ouvertes aux propri\u00e9taires.\n`outstanding` est le reste \u00e0 verser \u00e0 ce jour, quelle que soit la p\u00e9riode.\n\n`422` : jour manquant ou mal \u00e9crit, p\u00e9riode \u00e0 l'envers, qui finit apr\u00e8s aujourd'hui (jour du\nB\u00e9nin) ou de plus de trois ans.\n\n**Permission :** `view-own-payments`",
+                "description": "Seuls comptent les contrats du propri\u00e9taire, en cours ou sold\u00e9s. `collected` (paiements valid\u00e9s)\net `disbursed` (versements, \u00e0 leur date) sont rendus jour par jour, quelle que soit la longueur ;\nchaque jour porte un montant par v\u00e9hicule, dans l'ordre de `vehicles`. Chaque v\u00e9hicule porte\naussi ses cumuls : `collected`, `net_validated`, `disbursed` sur la p\u00e9riode, `outstanding` \u00e0 ce jour. `net` donne le solde des fiches par mois touch\u00e9 : `null` pour un\nv\u00e9hicule sans fiche valid\u00e9e ce mois-l\u00e0, estimation pour le mois en cours. `net`, `disbursed` et les\ntotaux qui en d\u00e9pendent valent `null` tant que les fiches ne sont pas ouvertes aux propri\u00e9taires.\n`outstanding` est le reste \u00e0 verser \u00e0 ce jour, quelle que soit la p\u00e9riode.\n\n`422` : jour manquant ou mal \u00e9crit, p\u00e9riode \u00e0 l'envers, qui finit apr\u00e8s aujourd'hui (jour du\nB\u00e9nin) ou de plus de trois ans.\n\n**Permission :** `view-own-payments`",
                 "summary": "Ce que rapportent tous ses tricycles sur une p\u00e9riode",
                 "tags": [
                     "Finance \u2014 Propri\u00e9taire"
@@ -16694,14 +16694,6 @@
                     "to": {
                         "type": "string"
                     },
-                    "granularity": {
-                        "type": "string",
-                        "enum": [
-                            "day",
-                            "week",
-                            "month"
-                        ]
-                    },
                     "statements_visible": {
                         "type": "boolean"
                     },
@@ -16751,7 +16743,6 @@
                 "required": [
                     "from",
                     "to",
-                    "granularity",
                     "statements_visible",
                     "vehicles",
                     "collected",
@@ -16845,11 +16836,33 @@
                     },
                     "vehicle_number": {
                         "type": "string"
+                    },
+                    "collected": {
+                        "type": "number"
+                    },
+                    "net_validated": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "disbursed": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "outstanding": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
                     "id",
-                    "vehicle_number"
+                    "vehicle_number",
+                    "collected"
                 ],
                 "title": "OwnerEarningsVehicleData"
             },

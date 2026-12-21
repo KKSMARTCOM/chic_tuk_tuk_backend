@@ -5,53 +5,23 @@ namespace App\Domains\Finance\Domain\Rules;
 use Carbon\CarbonImmutable;
 
 /**
- * Le découpage d'une période de gains du propriétaire : en jours jusqu'à 31 jours, en
- * tranches de 7 jours jusqu'à 62 jours, en mois civils au-delà. Dates `Y-m-d`, bornes comprises.
+ * Le découpage d'une période de gains du propriétaire : un seau par jour, quelle que soit la
+ * longueur, pour que la courbe garde chaque pic. Dates `Y-m-d`, bornes comprises.
  */
 final class EarningsPeriod
 {
-    public const DAY_LIMIT = 31;
-
-    public const WEEK_LIMIT = 62;
-
     public static function length(string $from, string $to): int
     {
         return (int) CarbonImmutable::parse($from)->diffInDays(CarbonImmutable::parse($to)) + 1;
     }
 
-    public static function granularity(string $from, string $to): string
-    {
-        $days = self::length($from, $to);
-
-        return match (true) {
-            $days <= self::DAY_LIMIT => 'day',
-            $days <= self::WEEK_LIMIT => 'week',
-            default => 'month',
-        };
-    }
-
     /** @return list<array{start: string, end: string}> */
     public static function buckets(string $from, string $to): array
     {
-        $start = CarbonImmutable::parse($from);
         $end = CarbonImmutable::parse($to);
         $buckets = [];
-
-        switch (self::granularity($from, $to)) {
-            case 'day':
-                for ($d = $start; $d->lte($end); $d = $d->addDay()) {
-                    $buckets[] = ['start' => $d->toDateString(), 'end' => $d->toDateString()];
-                }
-                break;
-            case 'week':
-                for ($d = $start; $d->lte($end); $d = $d->addDays(7)) {
-                    $buckets[] = ['start' => $d->toDateString(), 'end' => $d->addDays(6)->min($end)->toDateString()];
-                }
-                break;
-            default:
-                for ($d = $start; $d->lte($end); $d = $d->startOfMonth()->addMonth()) {
-                    $buckets[] = ['start' => $d->toDateString(), 'end' => $d->endOfMonth()->min($end)->toDateString()];
-                }
+        for ($d = CarbonImmutable::parse($from); $d->lte($end); $d = $d->addDay()) {
+            $buckets[] = ['start' => $d->toDateString(), 'end' => $d->toDateString()];
         }
 
         return $buckets;

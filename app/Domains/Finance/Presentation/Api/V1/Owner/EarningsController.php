@@ -29,9 +29,9 @@ final class EarningsController
      * Ce que rapportent tous ses tricycles sur une période.
      *
      * Seuls comptent les contrats du propriétaire, en cours ou soldés. `collected` (paiements validés)
-     * et `disbursed` (versements, à leur date) sont découpés en jours jusqu'à 31 jours, en tranches de
-     * 7 jours jusqu'à 62, en mois au-delà (`granularity`) ; chaque tranche porte un montant par véhicule,
-     * dans l'ordre de `vehicles`. `net` donne le solde des fiches par mois touché : `null` pour un
+     * et `disbursed` (versements, à leur date) sont rendus jour par jour, quelle que soit la longueur ;
+     * chaque jour porte un montant par véhicule, dans l'ordre de `vehicles`. Chaque véhicule porte
+     * aussi ses cumuls : `collected`, `net_validated`, `disbursed` sur la période, `outstanding` à ce jour. `net` donne le solde des fiches par mois touché : `null` pour un
      * véhicule sans fiche validée ce mois-là, estimation pour le mois en cours. `net`, `disbursed` et les
      * totaux qui en dépendent valent `null` tant que les fiches ne sont pas ouvertes aux propriétaires.
      * `outstanding` est le reste à verser à ce jour, quelle que soit la période.

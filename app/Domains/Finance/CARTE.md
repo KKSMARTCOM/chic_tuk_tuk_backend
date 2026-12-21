@@ -427,7 +427,11 @@ enregistre ce que l'agence a versé au propriétaire, par contrat propriétaire,
   tableau dans l'ordre de `vehicles`.
 - **Encaissé** : paiements de contrat validés (`forOwner()`), par `payment_date`. **Versé** :
   versements enregistrés, par `paid_on` — à la date du versement, pas du mois versé. Les deux sont
-  découpés par `EarningsPeriod` : jours jusqu'à 31 jours, tranches de 7 jours jusqu'à 62, mois au-delà.
+  rendus JOUR PAR JOUR (`EarningsPeriod`), quelle que soit la longueur (2026-12-21 : la courbe garde
+  chaque pic) ; plus de champ `granularity`.
+- **Les cumuls de chaque véhicule** (2026-12-21) : `collected`, `net_validated`, `disbursed` (sa part
+  des totaux de la période) et `outstanding` (`BuildDisbursementSummary` sur SES contrats, à ce jour,
+  jamais négatif) ; fiches masquées : les trois derniers à `null`.
 - **Net** : par mois touché, lu dans `BuildMonthlyPayoutRecap` (chiffres figés des fiches validées,
   estimation du mois en cours), jamais recalculé ; `null` pour un véhicule dont le mois est en
   relecture. Charges et net validé comptent chaque mois touché EN ENTIER.

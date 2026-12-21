@@ -59,7 +59,7 @@ final class BuildOwnerEarnings
             : null;
 
         $months = EarningsPeriod::monthsTouched($from, $to);
-        [$net, $charges, $netValidated, $activity] = $this->fromRecaps($contracts, $months, $index);
+        [$net, $charges, $netValidated, $activity, $vehicleNet] = $this->fromRecaps($contracts, $months, $index);
 
         $disbursed = null;
         $outstanding = null;
@@ -76,13 +76,28 @@ final class BuildOwnerEarnings
             $outstanding = $contractIds->isEmpty() ? 0.0 : max(0.0, ($this->summary)($contractIds)->outstanding);
         }
 
+        $vehicleCollected = $this->perVehicle($collected, $index->count());
+        $vehicleDisbursed = $disbursed !== null ? $this->perVehicle($disbursed, $index->count()) : null;
+        $vehicleData = $vehicles->map(function ($vehicle, int $i) use ($contracts, $visible, $vehicleCollected, $vehicleDisbursed, $vehicleNet) {
+            $owned = $contracts->where('vehicle_id', $vehicle->id)->pluck('id');
+
+            return new OwnerEarningsVehicleData(
+                id: $vehicle->id,
+                vehicleNumber: (string) $vehicle->vehicle_number,
+                collected: round($vehicleCollected[$i], 2),
+                netValidated: $visible ? round($vehicleNet[$i], 2) : null,
+                disbursed: $vehicleDisbursed !== null ? round($vehicleDisbursed[$i], 2) : null,
+                // Le reste à verser de CE véhicule, à ce jour : le même calcul que le total.
+                outstanding: $visible ? round(max(0.0, ($this->summary)($owned)->outstanding), 2) : null,
+            );
+        })->all();
+
         return new OwnerEarningsData(
             from: $from,
             to: $to,
-            granularity: EarningsPeriod::granularity($from, $to),
             statementsVisible: $visible,
             firstStart: $firstStart,
-            vehicles: $vehicles->map(fn ($v) => new OwnerEarningsVehicleData($v->id, (string) $v->vehicle_number))->all(),
+            vehicles: $vehicleData,
             collected: $collected,
             disbursed: $disbursed,
             net: $visible ? $net : null,
@@ -149,11 +164,11 @@ final class BuildOwnerEarnings
     }
 
     /**
-     * Le net par mois, les charges et le net des fiches validées, et les jours d'activité,
-     * lus dans le récapitulatif de chaque contrat sur les mois touchés.
+     * Le net par mois, les charges et le net des fiches validées, les jours d'activité, et le
+     * net validé de chaque véhicule, lus dans le récapitulatif de chaque contrat sur les mois touchés.
      *
      * @param  list<string>  $months
-     * @return array{0: list<OwnerEarningsMonthData>, 1: float, 2: float, 3: OwnerEarningsActivityData}
+     * @return array{0: list<OwnerEarningsMonthData>, 1: float, 2: float, 3: OwnerEarningsActivityData, 4: list<float>}
      */
     private function fromRecaps(Collection $contracts, array $months, Collection $index): array
     {
@@ -163,6 +178,7 @@ final class BuildOwnerEarnings
         }
         $charges = 0.0;
         $validated = 0.0;
+        $validatedByVehicle = array_fill(0, $index->count(), 0.0);
         $counted = $leave = $immobilized = 0;
 
         foreach ($contracts as $contract) {
@@ -181,6 +197,7 @@ final class BuildOwnerEarnings
                 }
                 if ($payout->status === 'validated') {
                     $validated += (float) $payout->balanceDue;
+                    $validatedByVehicle[$vehicle] += (float) $payout->balanceDue;
                     $charges += (float) $payout->chargesDeducted;
                 }
                 $net[$payout->month]['estimate'] = $net[$payout->month]['estimate'] || $payout->status === 'current';
@@ -198,7 +215,25 @@ final class BuildOwnerEarnings
             );
         }
 
-        return [$list, $charges, $validated, new OwnerEarningsActivityData($counted, $leave, $immobilized)];
+        return [$list, $charges, $validated, new OwnerEarningsActivityData($counted, $leave, $immobilized), $validatedByVehicle];
+    }
+
+    /**
+     * Le total de chaque véhicule, par rang, sur tous les seaux.
+     *
+     * @param  list<EarningsBucketData>  $buckets
+     * @return list<float>
+     */
+    private function perVehicle(array $buckets, int $count): array
+    {
+        $totals = array_fill(0, $count, 0.0);
+        foreach ($buckets as $bucket) {
+            foreach ($bucket->amounts as $i => $amount) {
+                $totals[$i] += (float) $amount;
+            }
+        }
+
+        return $totals;
     }
 
     /** @param  list<EarningsBucketData>  $buckets */

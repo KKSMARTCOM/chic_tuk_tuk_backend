@@ -78,7 +78,8 @@ class OwnerEarningsApiTest extends TestCase
         $this->earnings('from=2026-12-01&to=2026-12-08')
             ->assertOk()
             ->assertJsonPath('vehicles.*.vehicle_number', ['T-0001', 'T-0002'])
-            ->assertJsonPath('granularity', 'day')
+            ->assertJsonPath('vehicles.0.collected', 8000)
+            ->assertJsonPath('vehicles.1.collected', 4000)
             ->assertJsonCount(8, 'collected')
             ->assertJsonPath('collected.0.amounts', [4000, 4000])
             ->assertJsonPath('collected.1.amounts', [4000, 0])
@@ -130,7 +131,6 @@ class OwnerEarningsApiTest extends TestCase
         ]);
 
         $response = $this->earnings('from=2026-10-01&to=2026-12-08')->assertOk()
-            ->assertJsonPath('granularity', 'month')
             ->assertJsonCount(3, 'net')
             ->assertJsonPath('net.0.month', '2026-10')
             ->assertJsonPath('net.0.amounts.0', 31210)
@@ -158,6 +158,79 @@ class OwnerEarningsApiTest extends TestCase
             ->assertJsonPath('totals.outstanding', 20000);
     }
 
+    public function test_les_paiements_valides_sont_rendus_jour_par_jour_meme_sur_un_an(): void
+    {
+        $contract = $this->contract('T-0001');
+        $this->pay($contract, '2026-03-10', 50_000);
+
+        $response = $this->earnings('from=2026-01-01&to=2026-12-08')->assertOk()
+            ->assertJsonCount(342, 'collected')
+            ->assertJsonPath('collected.0.start', '2026-01-01')
+            ->assertJsonPath('collected.0.end', '2026-01-01')
+            ->assertJsonPath('collected.68.start', '2026-03-10')
+            ->assertJsonPath('collected.68.amounts', [50000])
+            ->assertJsonPath('collected.69.amounts', [0]);
+
+        $this->assertArrayNotHasKey('granularity', $response->json());
+    }
+
+    public function test_chaque_vehicule_a_ses_cumuls_de_la_periode(): void
+    {
+        $first = $this->contract('T-0001', '2026-09-01');
+        $second = $this->contract('T-0002', '2026-09-01');
+        RemunerationStatement::factory()->for($first, 'contract')->validated()->create([
+            'month' => '2026-10-01', 'balance_due' => 31_210,
+            'figures' => ['revenue' => 40_210, 'recovered' => 0, 'deducted_total' => 9_000, 'balance_due' => 31_210],
+        ]);
+        $this->pay($first, '2026-12-01');
+        $this->pay($first, '2026-12-02');
+        $this->pay($second, '2026-12-01');
+        OwnerDisbursement::create(['vehicle_contract_id' => $first->id, 'paid_on' => '2026-10-06', 'amount' => 20_000, 'method' => 'mobile_money', 'status' => 'recorded']);
+
+        $this->earnings('from=2026-10-01&to=2026-12-08')->assertOk()
+            ->assertJsonPath('vehicles.0.collected', 8000)
+            ->assertJsonPath('vehicles.0.net_validated', 31210)
+            ->assertJsonPath('vehicles.0.disbursed', 20000)
+            ->assertJsonPath('vehicles.0.outstanding', 11210)
+            ->assertJsonPath('vehicles.1.collected', 4000)
+            ->assertJsonPath('vehicles.1.net_validated', 0)
+            ->assertJsonPath('vehicles.1.disbursed', 0)
+            ->assertJsonPath('vehicles.1.outstanding', 0);
+    }
+
+    public function test_le_reste_a_verser_d_un_vehicule_ne_descend_pas_sous_zero(): void
+    {
+        $contract = $this->contract('T-0001', '2026-09-01');
+        RemunerationStatement::factory()->for($contract, 'contract')->validated()->create([
+            'month' => '2026-10-01', 'balance_due' => 10_000,
+            'figures' => ['revenue' => 10_000, 'recovered' => 0, 'deducted_total' => 0, 'balance_due' => 10_000],
+        ]);
+        OwnerDisbursement::create(['vehicle_contract_id' => $contract->id, 'paid_on' => '2026-11-06', 'amount' => 15_000, 'method' => 'mobile_money', 'status' => 'recorded']);
+
+        $this->earnings('from=2026-10-01&to=2026-12-08')->assertOk()
+            ->assertJsonPath('vehicles.0.outstanding', 0);
+    }
+
+    public function test_un_vehicule_a_deux_contrats_additionne_les_deux(): void
+    {
+        $vehicle = Vehicle::factory()->create(['owner_id' => $this->owner->id, 'vehicle_number' => 'T-0001']);
+        $old = $this->contract('T-0001', '2026-01-05', status: 'completed', vehicle: $vehicle);
+        $new = $this->contract('T-0001', '2026-10-01', vehicle: $vehicle);
+        RemunerationStatement::factory()->for($old, 'contract')->validated()->create([
+            'month' => '2026-09-01', 'balance_due' => 5_000,
+            'figures' => ['revenue' => 5_000, 'recovered' => 0, 'deducted_total' => 0, 'balance_due' => 5_000],
+        ]);
+        RemunerationStatement::factory()->for($new, 'contract')->validated()->create([
+            'month' => '2026-10-01', 'balance_due' => 7_000,
+            'figures' => ['revenue' => 7_000, 'recovered' => 0, 'deducted_total' => 0, 'balance_due' => 7_000],
+        ]);
+
+        $this->earnings('from=2026-09-01&to=2026-12-08')->assertOk()
+            ->assertJsonCount(1, 'vehicles')
+            ->assertJsonPath('vehicles.0.net_validated', 12000)
+            ->assertJsonPath('vehicles.0.outstanding', 12000);
+    }
+
     public function test_fiches_fermees_ni_net_ni_verse(): void
     {
         config(['remuneration.owner_visible' => false]);
@@ -171,7 +244,11 @@ class OwnerEarningsApiTest extends TestCase
             ->assertJsonPath('totals.charges_deducted', null)
             ->assertJsonPath('totals.disbursed', null)
             ->assertJsonPath('totals.outstanding', null)
-            ->assertJsonPath('totals.collected', 4000);
+            ->assertJsonPath('totals.collected', 4000)
+            ->assertJsonPath('vehicles.0.collected', 4000)
+            ->assertJsonPath('vehicles.0.net_validated', null)
+            ->assertJsonPath('vehicles.0.disbursed', null)
+            ->assertJsonPath('vehicles.0.outstanding', null);
     }
 
     public function test_sans_vehicule_en_service_la_reponse_est_vide_et_valide(): void
