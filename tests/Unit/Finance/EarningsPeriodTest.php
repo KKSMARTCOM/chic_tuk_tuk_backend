@@ -7,19 +7,22 @@ use PHPUnit\Framework\TestCase;
 
 class EarningsPeriodTest extends TestCase
 {
-    public function test_un_seau_par_jour_quelle_que_soit_la_longueur(): void
+    public function test_les_mois_touches(): void
     {
-        $days = EarningsPeriod::buckets('2026-12-01', '2026-12-08');
-        $this->assertCount(8, $days);
-        $this->assertSame(['start' => '2026-12-08', 'end' => '2026-12-08'], $days[7]);
-
-        $year = EarningsPeriod::buckets('2026-01-01', '2026-12-08');
-        $this->assertCount(342, $year);
-        $this->assertSame(['start' => '2026-01-01', 'end' => '2026-01-01'], $year[0]);
-        $this->assertSame(['start' => '2026-12-08', 'end' => '2026-12-08'], $year[341]);
-
         $this->assertSame(['2026-10', '2026-11', '2026-12'], EarningsPeriod::monthsTouched('2026-10-15', '2026-12-08'));
         $this->assertSame(['2025-12', '2026-01'], EarningsPeriod::monthsTouched('2025-12-31', '2026-01-01'));
+    }
+
+    public function test_le_mois_d_avant_existe_si_un_contrat_courait_deja(): void
+    {
+        $this->assertSame('2026-09', EarningsPeriod::leadMonth('2026-10-01', '2026-01-05'));
+        $this->assertSame('2026-09', EarningsPeriod::leadMonth('2026-10-15', '2026-01-05'));
+        $this->assertSame('2026-09', EarningsPeriod::leadMonth('2026-10-01', '2026-09-30'));
+        $this->assertSame('2025-12', EarningsPeriod::leadMonth('2026-01-01', '2025-06-02'));
+        // Depuis le début : rien avant le premier contrat.
+        $this->assertNull(EarningsPeriod::leadMonth('2026-10-01', '2026-10-01'));
+        $this->assertNull(EarningsPeriod::leadMonth('2026-10-20', '2026-10-03'));
+        $this->assertNull(EarningsPeriod::leadMonth('2026-10-01', null));
     }
 
     public function test_la_periode_precedente(): void

@@ -28,9 +28,10 @@ final class EarningsController
     /**
      * Ce que rapportent tous ses tricycles sur une période.
      *
-     * Seuls comptent les contrats du propriétaire, en cours ou soldés. `collected` (paiements validés)
-     * est rendu jour par jour, quelle que soit la longueur ; chaque jour porte un montant par véhicule,
-     * dans l'ordre de `vehicles`. Chaque véhicule porte ses cumuls : `collected`, `net_validated` (fiches
+     * Seuls comptent les contrats du propriétaire, en cours ou soldés. `months` porte la courbe mois
+     * par mois — paiements validés, net (estimé pour le mois en cours ou en relecture) et versé, un
+     * montant par véhicule dans l'ordre de `vehicles` — et s'ouvre sur le mois d'avant la période
+     * (`lead`) quand un contrat courait déjà : ce mois-là ne compte dans aucun cumul. Chaque véhicule porte ses cumuls : `collected`, `net_validated` (fiches
      * validées des mois touchés), `net_estimate` (estimation des mois touchés encore sans fiche
      * validée : le mois en cours et ceux en relecture), `disbursed` sur la période, et `outstanding`,
      * le reste à verser à ce jour, jamais négatif. Les totaux en sont la somme. Tout ce qui dépend des

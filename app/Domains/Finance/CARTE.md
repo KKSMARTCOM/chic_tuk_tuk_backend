@@ -425,9 +425,13 @@ enregistre ce que l'agence a versé au propriétaire, par contrat propriétaire,
 - **Ses contrats seulement** (en cours ou soldés) : un véhicule qui a changé de mains ne montre pas
   l'argent de l'ancien propriétaire. Véhicules triés par immatriculation ; chaque montant est un
   tableau dans l'ordre de `vehicles`.
-- **Encaissé** (`collected`) : paiements de contrat validés (`forOwner()`), par `payment_date`, rendus
-  JOUR PAR JOUR (`EarningsPeriod`) quelle que soit la longueur (2026-12-21 : la courbe garde chaque
-  pic) ; plus de `granularity`, plus de versé jour par jour ni de net par mois dans la réponse.
+- **La courbe** (`months`, 2026-12-21) : un `OwnerEarningsMonthData` par mois touché, borné à la
+  période — `collected` (paiements de contrat validés, `forOwner()`, par `payment_date`), `net` (solde
+  dû des fiches validées, estimation du mois en cours ou d'un mois en relecture, `null` sans chiffre ;
+  `net_estimate` le signale) et `disbursed` (versements enregistrés, par `paid_on`). Elle s'ouvre sur le
+  mois d'avant la période, lu en entier (`lead`, `EarningsPeriod::leadMonth`), quand un contrat courait
+  déjà : il ne compte dans aucun cumul, et « Depuis le début » n'en a pas. Le jour par jour du matin du
+  21/12 a été abandonné : les paiements d'un même contrat ont tous le même montant, la courbe était plate.
 - **Les cumuls de chaque véhicule** (2026-12-21) : `collected`, `net_validated` (fiches validées des
   mois touchés, lues dans `BuildMonthlyPayoutRecap`, chaque mois EN ENTIER), `net_estimate` (mois
   touchés sans fiche validée : l'estimation du mois en cours du récapitulatif, et pour un mois clos en

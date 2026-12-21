@@ -81,9 +81,14 @@ class OwnerEarningsApiTest extends TestCase
             ->assertJsonPath('vehicles.*.vehicle_number', ['T-0001', 'T-0002'])
             ->assertJsonPath('vehicles.0.collected', 8000)
             ->assertJsonPath('vehicles.1.collected', 4000)
-            ->assertJsonCount(8, 'collected')
-            ->assertJsonPath('collected.0.amounts', [4000, 4000])
-            ->assertJsonPath('collected.1.amounts', [4000, 0])
+            // Le mois d'avant la période ouvre la courbe, sans compter dans les cumuls.
+            ->assertJsonCount(2, 'months')
+            ->assertJsonPath('months.0.month', '2026-11')
+            ->assertJsonPath('months.0.lead', true)
+            ->assertJsonPath('months.0.collected', [4000, 0])
+            ->assertJsonPath('months.1.month', '2026-12')
+            ->assertJsonPath('months.1.lead', false)
+            ->assertJsonPath('months.1.collected', [8000, 4000])
             ->assertJsonPath('totals.collected', 12000)
             ->assertJsonPath('totals.pending_count', 1)
             ->assertJsonPath('totals.pending_amount', 4000)
@@ -151,22 +156,29 @@ class OwnerEarningsApiTest extends TestCase
         $this->earnings('from=2026-10-01&to=2026-10-31')->assertOk()
             ->assertJsonPath('totals.disbursed', 80000)
             ->assertJsonPath('vehicles.0.disbursed', 80000)
-            ->assertJsonPath('totals.outstanding', 20000);
+            ->assertJsonPath('totals.outstanding', 20000)
+            ->assertJsonPath('months.0.month', '2026-09')
+            ->assertJsonPath('months.0.disbursed', [0])
+            ->assertJsonPath('months.1.disbursed', [80000]);
     }
 
-    public function test_les_paiements_valides_sont_rendus_jour_par_jour_meme_sur_un_an(): void
+    public function test_les_montants_sont_rendus_mois_par_mois_sans_mois_d_avant_au_debut(): void
     {
         $contract = $this->contract('T-0001');
         $this->pay($contract, '2026-03-10', 50_000);
+        $this->pay($contract, '2026-03-20', 10_000);
 
-        $response = $this->earnings('from=2026-01-01&to=2026-12-08')->assertOk()
-            ->assertJsonCount(342, 'collected')
-            ->assertJsonPath('collected.0.start', '2026-01-01')
-            ->assertJsonPath('collected.0.end', '2026-01-01')
-            ->assertJsonPath('collected.68.start', '2026-03-10')
-            ->assertJsonPath('collected.68.amounts', [50000])
-            ->assertJsonPath('collected.69.amounts', [0]);
+        $response = $this->earnings('from=2026-01-05&to=2026-12-08')->assertOk()
+            ->assertJsonCount(12, 'months')
+            ->assertJsonPath('months.0.month', '2026-01')
+            ->assertJsonPath('months.0.lead', false)
+            ->assertJsonPath('months.2.month', '2026-03')
+            ->assertJsonPath('months.2.collected', [60000])
+            // Avant les fiches : pas de net.
+            ->assertJsonPath('months.2.net', [null])
+            ->assertJsonPath('months.3.collected', [0]);
 
+        $this->assertArrayNotHasKey('collected', $response->json());
         $this->assertArrayNotHasKey('granularity', $response->json());
     }
 
@@ -264,23 +276,24 @@ class OwnerEarningsApiTest extends TestCase
         $this->assertGreaterThan(0, $december);
         $estimate = fn ($value) => abs((float) $value - ($november + $december)) < 0.01;
 
+        $near = fn (float $expected) => fn ($value) => abs((float) $value - $expected) < 0.01;
+
         $this->earnings('from=2026-10-01&to=2026-12-08')->assertOk()
             ->assertJsonPath('totals.net_validated', 31210)
             ->assertJsonPath('totals.net_estimate', $estimate)
-            ->assertJsonPath('vehicles.0.net_estimate', $estimate);
+            ->assertJsonPath('vehicles.0.net_estimate', $estimate)
+            ->assertJsonPath('months.0.month', '2026-09')
+            ->assertJsonPath('months.0.lead', true)
+            ->assertJsonPath('months.1.net', [31210])
+            ->assertJsonPath('months.1.net_estimate', false)
+            ->assertJsonPath('months.2.net.0', $near($november))
+            ->assertJsonPath('months.2.net_estimate', true)
+            ->assertJsonPath('months.3.net.0', $near($december))
+            ->assertJsonPath('months.3.net_estimate', true);
 
         // Un mois tout entier validé n'a rien d'estimé.
         $this->earnings('from=2026-10-01&to=2026-10-31')->assertOk()
             ->assertJsonPath('totals.net_estimate', 0);
-    }
-
-    public function test_la_reponse_ne_porte_plus_le_net_par_mois_ni_le_verse_par_jour(): void
-    {
-        $this->pay($this->contract('T-0001'), '2026-12-01');
-
-        $json = $this->earnings('from=2026-12-01&to=2026-12-08')->assertOk()->json();
-        $this->assertArrayNotHasKey('net', $json);
-        $this->assertArrayNotHasKey('disbursed', $json);
     }
 
     public function test_fiches_fermees_ni_net_ni_verse(): void
@@ -300,7 +313,10 @@ class OwnerEarningsApiTest extends TestCase
             ->assertJsonPath('vehicles.0.collected', 4000)
             ->assertJsonPath('vehicles.0.net_validated', null)
             ->assertJsonPath('vehicles.0.disbursed', null)
-            ->assertJsonPath('vehicles.0.outstanding', null);
+            ->assertJsonPath('vehicles.0.outstanding', null)
+            ->assertJsonPath('months.1.collected', [4000])
+            ->assertJsonPath('months.1.net', null)
+            ->assertJsonPath('months.1.disbursed', null);
     }
 
     public function test_sans_vehicule_en_service_la_reponse_est_vide_et_valide(): void

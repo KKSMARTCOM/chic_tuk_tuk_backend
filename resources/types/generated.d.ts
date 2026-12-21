@@ -912,11 +912,6 @@ amount: number;
 paid: number;
 balance_due: number;
 };
-export type EarningsBucketData = {
-start: string;
-end: string;
-amounts: Array<number>;
-};
 export type GenerateContractPaymentsData = {
 from: string;
 to: string;
@@ -976,9 +971,17 @@ to: string;
 statements_visible: boolean;
 first_start: string | null;
 vehicles: Array<App.Domains.Finance.Application.Data.OwnerEarningsVehicleData>;
-collected: Array<App.Domains.Finance.Application.Data.EarningsBucketData>;
+months: Array<App.Domains.Finance.Application.Data.OwnerEarningsMonthData>;
 totals: App.Domains.Finance.Application.Data.OwnerEarningsTotalsData;
 activity: App.Domains.Finance.Application.Data.OwnerEarningsActivityData;
+};
+export type OwnerEarningsMonthData = {
+month: string;
+lead: boolean;
+collected: Array<number>;
+net: Array<number | null> | null;
+net_estimate: boolean;
+disbursed: Array<number> | null;
 };
 export type OwnerEarningsTotalsData = {
 collected: number;

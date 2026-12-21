@@ -5,8 +5,8 @@ namespace App\Domains\Finance\Domain\Rules;
 use Carbon\CarbonImmutable;
 
 /**
- * Le découpage d'une période de gains du propriétaire : un seau par jour, quelle que soit la
- * longueur, pour que la courbe garde chaque pic. Dates `Y-m-d`, bornes comprises.
+ * Le découpage d'une période de gains du propriétaire : les mois qu'elle touche, et le mois qui
+ * la précède. Dates `Y-m-d`, bornes comprises.
  */
 final class EarningsPeriod
 {
@@ -15,16 +15,19 @@ final class EarningsPeriod
         return (int) CarbonImmutable::parse($from)->diffInDays(CarbonImmutable::parse($to)) + 1;
     }
 
-    /** @return list<array{start: string, end: string}> */
-    public static function buckets(string $from, string $to): array
+    /**
+     * Le mois `Y-m` qui précède celui de `from`, quand un contrat courait déjà ce mois-là : la
+     * courbe s'ouvre sur lui, sans qu'il compte dans les cumuls. `null` avant le premier contrat
+     * (« Depuis le début »).
+     */
+    public static function leadMonth(string $from, ?string $firstStart): ?string
     {
-        $end = CarbonImmutable::parse($to);
-        $buckets = [];
-        for ($d = CarbonImmutable::parse($from); $d->lte($end); $d = $d->addDay()) {
-            $buckets[] = ['start' => $d->toDateString(), 'end' => $d->toDateString()];
+        if ($firstStart === null) {
+            return null;
         }
+        $lead = CarbonImmutable::parse($from)->startOfMonth()->subMonth();
 
-        return $buckets;
+        return $firstStart <= $lead->endOfMonth()->toDateString() ? $lead->format('Y-m') : null;
     }
 
     /** @return list<string> les mois `Y-m` que la période touche, dans l'ordre. */
