@@ -29,12 +29,12 @@ final class EarningsController
      * Ce que rapportent tous ses tricycles sur une période.
      *
      * Seuls comptent les contrats du propriétaire, en cours ou soldés. `collected` (paiements validés)
-     * et `disbursed` (versements, à leur date) sont rendus jour par jour, quelle que soit la longueur ;
-     * chaque jour porte un montant par véhicule, dans l'ordre de `vehicles`. Chaque véhicule porte
-     * aussi ses cumuls : `collected`, `net_validated`, `disbursed` sur la période, `outstanding` à ce jour. `net` donne le solde des fiches par mois touché : `null` pour un
-     * véhicule sans fiche validée ce mois-là, estimation pour le mois en cours. `net`, `disbursed` et les
-     * totaux qui en dépendent valent `null` tant que les fiches ne sont pas ouvertes aux propriétaires.
-     * `outstanding` est le reste à verser à ce jour, quelle que soit la période.
+     * est rendu jour par jour, quelle que soit la longueur ; chaque jour porte un montant par véhicule,
+     * dans l'ordre de `vehicles`. Chaque véhicule porte ses cumuls : `collected`, `net_validated` (fiches
+     * validées des mois touchés), `net_estimate` (estimation des mois touchés encore sans fiche
+     * validée : le mois en cours et ceux en relecture), `disbursed` sur la période, et `outstanding`,
+     * le reste à verser à ce jour, jamais négatif. Les totaux en sont la somme. Tout ce qui dépend des
+     * fiches vaut `null` tant qu'elles ne sont pas ouvertes aux propriétaires.
      *
      * `422` : jour manquant ou mal écrit, période à l'envers, qui finit après aujourd'hui (jour du
      * Bénin) ou de plus de trois ans.

@@ -5,8 +5,8 @@ namespace App\Domains\Finance\Application\Data;
 use App\Shared\Data\BaseData;
 
 /**
- * Ce que rapportent tous les tricycles d'un propriétaire sur une période : l'encaissé et le
- * versé jour par jour, le net par mois de fiche.
+ * Ce que rapportent tous les tricycles d'un propriétaire sur une période : les paiements validés
+ * jour par jour, les cumuls de chaque véhicule et les totaux.
  */
 final class OwnerEarningsData extends BaseData
 {
@@ -20,10 +20,6 @@ final class OwnerEarningsData extends BaseData
         public array $vehicles,
         /** @var EarningsBucketData[] */
         public array $collected,
-        /** @var EarningsBucketData[]|null */
-        public ?array $disbursed,
-        /** @var OwnerEarningsMonthData[]|null */
-        public ?array $net,
         public OwnerEarningsTotalsData $totals,
         public OwnerEarningsActivityData $activity,
     ) {}

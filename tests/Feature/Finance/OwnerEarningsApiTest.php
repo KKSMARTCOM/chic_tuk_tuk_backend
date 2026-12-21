@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Finance;
 
+use App\Domains\Finance\Application\Actions\BuildStatementFigures;
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
@@ -108,7 +109,7 @@ class OwnerEarningsApiTest extends TestCase
             ->assertJsonPath('totals.net_validated', 0)
             ->assertJsonPath('totals.disbursed', 0)
             ->assertJsonPath('totals.outstanding', 0)
-            ->assertJsonPath('net.0.amounts', [null]);
+            ->assertJsonPath('vehicles.0.net_validated', 0);
     }
 
     public function test_pas_de_periode_precedente_avant_le_premier_contrat(): void
@@ -131,12 +132,7 @@ class OwnerEarningsApiTest extends TestCase
         ]);
 
         $response = $this->earnings('from=2026-10-01&to=2026-12-08')->assertOk()
-            ->assertJsonCount(3, 'net')
-            ->assertJsonPath('net.0.month', '2026-10')
-            ->assertJsonPath('net.0.amounts.0', 31210)
-            ->assertJsonPath('net.1.amounts.0', null)
-            ->assertJsonPath('net.1.in_review', true)
-            ->assertJsonPath('net.2.is_estimate', true)
+            ->assertJsonPath('vehicles.0.net_validated', 31210)
             ->assertJsonPath('totals.net_validated', 31210)
             ->assertJsonPath('totals.charges_deducted', 9000);
 
@@ -154,7 +150,7 @@ class OwnerEarningsApiTest extends TestCase
 
         $this->earnings('from=2026-10-01&to=2026-10-31')->assertOk()
             ->assertJsonPath('totals.disbursed', 80000)
-            ->assertJsonPath('disbursed.5.amounts', [80000])
+            ->assertJsonPath('vehicles.0.disbursed', 80000)
             ->assertJsonPath('totals.outstanding', 20000);
     }
 
@@ -249,6 +245,44 @@ class OwnerEarningsApiTest extends TestCase
             ->assertJsonPath('vehicles.0.outstanding', 12000);
     }
 
+    public function test_le_net_estime_compte_le_mois_en_cours_et_le_mois_en_relecture(): void
+    {
+        $contract = $this->contract('T-0001', '2026-09-01');
+        RemunerationStatement::factory()->for($contract, 'contract')->validated()->create([
+            'month' => '2026-10-01', 'balance_due' => 31_210,
+            'figures' => ['revenue' => 40_210, 'recovered' => 0, 'deducted_total' => 9_000, 'balance_due' => 31_210],
+        ]);
+        for ($day = Carbon::parse('2026-11-02'); $day->lte('2026-12-07'); $day = $day->addDay()) {
+            if ($day->isWeekday()) {
+                $this->pay($contract, $day->toDateString(), 6_000);
+            }
+        }
+        $figures = app(BuildStatementFigures::class);
+        $november = $figures($contract, '2026-11', ownerEstimate: true)->balanceDue;
+        $december = $figures($contract->fresh(), '2026-12', ownerEstimate: true)->balanceDue;
+        $this->assertGreaterThan(0, $november);
+        $this->assertGreaterThan(0, $december);
+        $estimate = fn ($value) => abs((float) $value - ($november + $december)) < 0.01;
+
+        $this->earnings('from=2026-10-01&to=2026-12-08')->assertOk()
+            ->assertJsonPath('totals.net_validated', 31210)
+            ->assertJsonPath('totals.net_estimate', $estimate)
+            ->assertJsonPath('vehicles.0.net_estimate', $estimate);
+
+        // Un mois tout entier validé n'a rien d'estimé.
+        $this->earnings('from=2026-10-01&to=2026-10-31')->assertOk()
+            ->assertJsonPath('totals.net_estimate', 0);
+    }
+
+    public function test_la_reponse_ne_porte_plus_le_net_par_mois_ni_le_verse_par_jour(): void
+    {
+        $this->pay($this->contract('T-0001'), '2026-12-01');
+
+        $json = $this->earnings('from=2026-12-01&to=2026-12-08')->assertOk()->json();
+        $this->assertArrayNotHasKey('net', $json);
+        $this->assertArrayNotHasKey('disbursed', $json);
+    }
+
     public function test_fiches_fermees_ni_net_ni_verse(): void
     {
         config(['remuneration.owner_visible' => false]);
@@ -256,8 +290,8 @@ class OwnerEarningsApiTest extends TestCase
 
         $this->earnings('from=2026-12-01&to=2026-12-08')->assertOk()
             ->assertJsonPath('statements_visible', false)
-            ->assertJsonPath('net', null)
-            ->assertJsonPath('disbursed', null)
+            ->assertJsonPath('totals.net_estimate', null)
+            ->assertJsonPath('vehicles.0.net_estimate', null)
             ->assertJsonPath('totals.net_validated', null)
             ->assertJsonPath('totals.charges_deducted', null)
             ->assertJsonPath('totals.disbursed', null)

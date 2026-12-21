@@ -425,19 +425,18 @@ enregistre ce que l'agence a versé au propriétaire, par contrat propriétaire,
 - **Ses contrats seulement** (en cours ou soldés) : un véhicule qui a changé de mains ne montre pas
   l'argent de l'ancien propriétaire. Véhicules triés par immatriculation ; chaque montant est un
   tableau dans l'ordre de `vehicles`.
-- **Encaissé** : paiements de contrat validés (`forOwner()`), par `payment_date`. **Versé** :
-  versements enregistrés, par `paid_on` — à la date du versement, pas du mois versé. Les deux sont
-  rendus JOUR PAR JOUR (`EarningsPeriod`), quelle que soit la longueur (2026-12-21 : la courbe garde
-  chaque pic) ; plus de champ `granularity`.
-- **Les cumuls de chaque véhicule** (2026-12-21) : `collected`, `net_validated`, `disbursed` (sa part
-  des totaux de la période) et `outstanding` (`BuildDisbursementSummary` sur SES contrats, à ce jour,
-  jamais négatif) ; fiches masquées : les trois derniers à `null`.
-- **Net** : par mois touché, lu dans `BuildMonthlyPayoutRecap` (chiffres figés des fiches validées,
-  estimation du mois en cours), jamais recalculé ; `null` pour un véhicule dont le mois est en
-  relecture. Charges et net validé comptent chaque mois touché EN ENTIER.
-- **`outstanding`** = somme des `outstanding` des véhicules (chacun `max(0, …)`, 2026-12-21 : un
-  véhicule trop versé ne retranche rien au dû des autres), à ce jour, quelle que soit la période. `collected_previous` (même longueur, juste avant) vaut `null` si elle commence avant le
-  premier contrat. Fiches masquées : net, versé, charges et dû à `null`.
+- **Encaissé** (`collected`) : paiements de contrat validés (`forOwner()`), par `payment_date`, rendus
+  JOUR PAR JOUR (`EarningsPeriod`) quelle que soit la longueur (2026-12-21 : la courbe garde chaque
+  pic) ; plus de `granularity`, plus de versé jour par jour ni de net par mois dans la réponse.
+- **Les cumuls de chaque véhicule** (2026-12-21) : `collected`, `net_validated` (fiches validées des
+  mois touchés, lues dans `BuildMonthlyPayoutRecap`, chaque mois EN ENTIER), `net_estimate` (mois
+  touchés sans fiche validée : l'estimation du mois en cours du récapitulatif, et pour un mois clos en
+  relecture `BuildStatementFigures(…, ownerEstimate: true)`, le même calcul — décidé le 2026-12-21 :
+  le tableau de bord affiche un « net estimé »), `disbursed` (versements enregistrés, par `paid_on`)
+  et `outstanding` (`BuildDisbursementSummary::perContract` sur SES contrats, à ce jour, jamais négatif).
+- **Les totaux** sont la somme des véhicules : un véhicule trop versé ne retranche rien au dû des
+  autres. `collected_previous` (même longueur, juste avant) vaut `null` si elle commence avant le
+  premier contrat. Fiches masquées : charges, net, estimé, versé et dû à `null`.
 - `422` : jour manquant ou mal écrit, période à l'envers, après aujourd'hui (jour du Bénin), plus de
   trois ans. Instantané `owner-earnings`.
 

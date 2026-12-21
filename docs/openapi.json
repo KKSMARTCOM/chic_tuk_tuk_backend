@@ -4654,7 +4654,7 @@
         "/owner/earnings": {
             "get": {
                 "operationId": "v1.owner.earnings",
-                "description": "Seuls comptent les contrats du propri\u00e9taire, en cours ou sold\u00e9s. `collected` (paiements valid\u00e9s)\net `disbursed` (versements, \u00e0 leur date) sont rendus jour par jour, quelle que soit la longueur ;\nchaque jour porte un montant par v\u00e9hicule, dans l'ordre de `vehicles`. Chaque v\u00e9hicule porte\naussi ses cumuls : `collected`, `net_validated`, `disbursed` sur la p\u00e9riode, `outstanding` \u00e0 ce jour. `net` donne le solde des fiches par mois touch\u00e9 : `null` pour un\nv\u00e9hicule sans fiche valid\u00e9e ce mois-l\u00e0, estimation pour le mois en cours. `net`, `disbursed` et les\ntotaux qui en d\u00e9pendent valent `null` tant que les fiches ne sont pas ouvertes aux propri\u00e9taires.\n`outstanding` est le reste \u00e0 verser \u00e0 ce jour, quelle que soit la p\u00e9riode.\n\n`422` : jour manquant ou mal \u00e9crit, p\u00e9riode \u00e0 l'envers, qui finit apr\u00e8s aujourd'hui (jour du\nB\u00e9nin) ou de plus de trois ans.\n\n**Permission :** `view-own-payments`",
+                "description": "Seuls comptent les contrats du propri\u00e9taire, en cours ou sold\u00e9s. `collected` (paiements valid\u00e9s)\nest rendu jour par jour, quelle que soit la longueur ; chaque jour porte un montant par v\u00e9hicule,\ndans l'ordre de `vehicles`. Chaque v\u00e9hicule porte ses cumuls : `collected`, `net_validated` (fiches\nvalid\u00e9es des mois touch\u00e9s), `net_estimate` (estimation des mois touch\u00e9s encore sans fiche\nvalid\u00e9e : le mois en cours et ceux en relecture), `disbursed` sur la p\u00e9riode, et `outstanding`,\nle reste \u00e0 verser \u00e0 ce jour, jamais n\u00e9gatif. Les totaux en sont la somme. Tout ce qui d\u00e9pend des\nfiches vaut `null` tant qu'elles ne sont pas ouvertes aux propri\u00e9taires.\n\n`422` : jour manquant ou mal \u00e9crit, p\u00e9riode \u00e0 l'envers, qui finit apr\u00e8s aujourd'hui (jour du\nB\u00e9nin) ou de plus de trois ans.\n\n**Permission :** `view-own-payments`",
                 "summary": "Ce que rapportent tous ses tricycles sur une p\u00e9riode",
                 "tags": [
                     "Finance \u2014 Propri\u00e9taire"
@@ -16715,24 +16715,6 @@
                             "$ref": "#/components/schemas/EarningsBucketData"
                         }
                     },
-                    "disbursed": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
-                        "items": {
-                            "$ref": "#/components/schemas/EarningsBucketData"
-                        }
-                    },
-                    "net": {
-                        "type": [
-                            "array",
-                            "null"
-                        ],
-                        "items": {
-                            "$ref": "#/components/schemas/OwnerEarningsMonthData"
-                        }
-                    },
                     "totals": {
                         "$ref": "#/components/schemas/OwnerEarningsTotalsData"
                     },
@@ -16750,33 +16732,6 @@
                     "activity"
                 ],
                 "title": "OwnerEarningsData"
-            },
-            "OwnerEarningsMonthData": {
-                "type": "object",
-                "properties": {
-                    "month": {
-                        "type": "string"
-                    },
-                    "amounts": {
-                        "type": "array",
-                        "items": {
-                            "type": "string"
-                        }
-                    },
-                    "is_estimate": {
-                        "type": "boolean"
-                    },
-                    "in_review": {
-                        "type": "boolean"
-                    }
-                },
-                "required": [
-                    "month",
-                    "amounts",
-                    "is_estimate",
-                    "in_review"
-                ],
-                "title": "OwnerEarningsMonthData"
             },
             "OwnerEarningsTotalsData": {
                 "type": "object",
@@ -16803,6 +16758,12 @@
                         ]
                     },
                     "net_validated": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "net_estimate": {
                         "type": [
                             "number",
                             "null"
@@ -16841,6 +16802,12 @@
                         "type": "number"
                     },
                     "net_validated": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "net_estimate": {
                         "type": [
                             "number",
                             "null"
