@@ -435,8 +435,8 @@ enregistre ce que l'agence a versé au propriétaire, par contrat propriétaire,
 - **Net** : par mois touché, lu dans `BuildMonthlyPayoutRecap` (chiffres figés des fiches validées,
   estimation du mois en cours), jamais recalculé ; `null` pour un véhicule dont le mois est en
   relecture. Charges et net validé comptent chaque mois touché EN ENTIER.
-- **`outstanding`** = `max(0, BuildDisbursementSummary->outstanding)`, à ce jour, quelle que soit la
-  période. `collected_previous` (même longueur, juste avant) vaut `null` si elle commence avant le
+- **`outstanding`** = somme des `outstanding` des véhicules (chacun `max(0, …)`, 2026-12-21 : un
+  véhicule trop versé ne retranche rien au dû des autres), à ce jour, quelle que soit la période. `collected_previous` (même longueur, juste avant) vaut `null` si elle commence avant le
   premier contrat. Fiches masquées : net, versé, charges et dû à `null`.
 - `422` : jour manquant ou mal écrit, période à l'envers, après aujourd'hui (jour du Bénin), plus de
   trois ans. Instantané `owner-earnings`.

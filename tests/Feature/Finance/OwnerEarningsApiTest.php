@@ -211,6 +211,24 @@ class OwnerEarningsApiTest extends TestCase
             ->assertJsonPath('vehicles.0.outstanding', 0);
     }
 
+    public function test_le_reste_a_verser_du_cadre_est_la_somme_de_celui_des_vehicules(): void
+    {
+        $over = $this->contract('T-0001', '2026-09-01');
+        $due = $this->contract('T-0002', '2026-09-01');
+        foreach ([[$over, 10_000], [$due, 20_000]] as [$contract, $net]) {
+            RemunerationStatement::factory()->for($contract, 'contract')->validated()->create([
+                'month' => '2026-10-01', 'balance_due' => $net,
+                'figures' => ['revenue' => $net, 'recovered' => 0, 'deducted_total' => 0, 'balance_due' => $net],
+            ]);
+        }
+        OwnerDisbursement::create(['vehicle_contract_id' => $over->id, 'paid_on' => '2026-11-06', 'amount' => 15_000, 'method' => 'mobile_money', 'status' => 'recorded']);
+
+        $this->earnings('from=2026-10-01&to=2026-12-08')->assertOk()
+            ->assertJsonPath('vehicles.0.outstanding', 0)
+            ->assertJsonPath('vehicles.1.outstanding', 20000)
+            ->assertJsonPath('totals.outstanding', 20000);
+    }
+
     public function test_un_vehicule_a_deux_contrats_additionne_les_deux(): void
     {
         $vehicle = Vehicle::factory()->create(['owner_id' => $this->owner->id, 'vehicle_number' => 'T-0001']);

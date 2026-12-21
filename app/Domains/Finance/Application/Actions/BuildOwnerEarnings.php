@@ -62,7 +62,6 @@ final class BuildOwnerEarnings
         [$net, $charges, $netValidated, $activity, $vehicleNet] = $this->fromRecaps($contracts, $months, $index);
 
         $disbursed = null;
-        $outstanding = null;
         if ($visible) {
             $disbursedDays = OwnerDisbursement::query()
                 ->join('vehicle_contracts', 'vehicle_contracts.id', '=', 'owner_disbursements.vehicle_contract_id')
@@ -73,7 +72,6 @@ final class BuildOwnerEarnings
                 ->selectRaw('vehicle_contracts.vehicle_id as vehicle_id, owner_disbursements.paid_on::date::text as day, sum(owner_disbursements.amount) as total')
                 ->toBase()->get();
             $disbursed = $this->fold($buckets, $disbursedDays, $index);
-            $outstanding = $contractIds->isEmpty() ? 0.0 : max(0.0, ($this->summary)($contractIds)->outstanding);
         }
 
         $vehicleCollected = $this->perVehicle($collected, $index->count());
@@ -91,6 +89,9 @@ final class BuildOwnerEarnings
                 outstanding: $visible ? round(max(0.0, ($this->summary)($owned)->outstanding), 2) : null,
             );
         })->all();
+        // Le reste à verser du cadre est la somme de celui des véhicules : un véhicule trop versé
+        // compte pour 0, il ne retranche rien au dû des autres.
+        $outstanding = $visible ? array_sum(array_map(fn (OwnerEarningsVehicleData $v) => (float) $v->outstanding, $vehicleData)) : null;
 
         return new OwnerEarningsData(
             from: $from,
