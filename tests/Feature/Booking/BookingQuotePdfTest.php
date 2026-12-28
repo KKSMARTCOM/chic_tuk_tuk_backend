@@ -114,6 +114,15 @@ class BookingQuotePdfTest extends TestCase
         $this->assertStringContainsString('Marché &lt;Dantokpa&gt; &amp; fils', $this->html(['from_location' => 'Marché <Dantokpa> & fils']));
     }
 
+    /** Un lien collé d'un bloc se coupe dans sa cellule, et les retours à la ligne restent. */
+    public function test_long_links_and_line_breaks_stay_in_the_cell(): void
+    {
+        preg_match('#table\.a td \{([^}]*)\}#', $this->html(), $cell);
+
+        $this->assertStringContainsString('overflow-wrap: break-word', $cell[1]);
+        $this->assertStringContainsString('white-space: pre-line', $cell[1]);
+    }
+
     public function test_it_renders_a_pdf(): void
     {
         $this->assertStringStartsWith('%PDF', app(BookingQuotePdf::class)->render(Booking::factory()->create(), now()));

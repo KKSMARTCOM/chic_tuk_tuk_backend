@@ -30,13 +30,7 @@ final class UpdateAdminBooking
 
     public function __invoke(Booking $booking, UpdateAdminBookingData $data): Booking
     {
-        if (! BookingLifecycle::canEdit($booking)) {
-            throw new ApiException(
-                409,
-                'BOOKING_NOT_EDITABLE',
-                'Seule une réservation en attente peut être modifiée.'
-            );
-        }
+        $this->assertEditable($booking);
 
         // Chemin COMPLET (sans `_partial`) : c'est lui qui recalcule distance et prix
         // quand le trajet change, et conserve le statut courant puisque `status` n'est
@@ -46,11 +40,24 @@ final class UpdateAdminBooking
         return $booking->refresh();
     }
 
+    private function assertEditable(Booking $booking): void
+    {
+        if (! BookingLifecycle::canEdit($booking)) {
+            throw new ApiException(
+                409,
+                'BOOKING_NOT_EDITABLE',
+                'Seule une réservation en attente peut être modifiée.'
+            );
+        }
+    }
+
     private function applyUpdate(Booking $booking, array $data)
     {
         return DB::transaction(function () use ($booking, $data) {
             // Attend un devis en cours de génération, pour l'effacer lui aussi.
             $booking = Booking::lockForUpdate()->findOrFail($booking->id);
+            // Acceptée ou annulée pendant l'attente : elle ne se modifie plus.
+            $this->assertEditable($booking);
 
             // La branche `_partial` (statut, retrait d'agent) a disparu avec le Blade le
             // 2026-09-27 : l'API passe par ChangeBookingStatus et RemoveDriverFromBooking.

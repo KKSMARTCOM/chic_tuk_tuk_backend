@@ -3,11 +3,14 @@
 namespace Tests\Feature\Booking;
 
 use App\Domains\Booking\Application\Actions\ExpireStaleBookings;
+use App\Domains\Booking\Application\Actions\UpdateAdminBooking;
+use App\Domains\Booking\Application\Data\UpdateAdminBookingData;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Notification\Application\PushSender;
 use App\Domains\Workforce\Domain\Models\Driver;
+use App\Shared\Http\ApiException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
@@ -239,5 +242,42 @@ class AwaitingClientTest extends TestCase
         $return = Booking::factory()->returnOf($driven)->completed($this->driver)->create();
         $this->asAdmin()->deleteJson("/api/v1/admin/bookings/{$driven->id}")->assertNoContent();
         $this->assertNotNull($return->fresh());
+    }
+
+    /** L'aller part à 07:00, le retour à 17:00 : une seule demande, qui expire d'un seul coup. */
+    public function test_the_return_expires_with_the_outbound_ride(): void
+    {
+        $id = $this->book($this->body(['round_trip' => true, 'return_time' => '17:00']));
+
+        $this->travelTo('2027-01-05 10:30:00');
+        $this->assertSame(2, app(ExpireStaleBookings::class)());
+
+        $this->assertSame(['expired', 'expired'], $this->statuses($id));
+        $this->assertSame(0, app(ExpireStaleBookings::class)());
+    }
+
+    public function test_deleting_removes_a_return_still_waiting(): void
+    {
+        $id = $this->book($this->body(['round_trip' => true, 'return_time' => '17:00']));
+        Booking::whereKey($id)->update(['status' => 'expired']);
+
+        $this->asAdmin()->deleteJson("/api/v1/admin/bookings/{$id}")->assertNoContent();
+
+        $this->assertSame([], $this->statuses($id));
+    }
+
+    /** Lue avant qu'un autre écran l'annule, la réservation ne se modifie plus. */
+    public function test_a_booking_changed_meanwhile_is_not_edited(): void
+    {
+        $booking = Booking::findOrFail($this->book($this->body()));
+        Booking::whereKey($booking->id)->update(['status' => 'cancelled']);
+
+        try {
+            app(UpdateAdminBooking::class)($booking, UpdateAdminBookingData::from($this->body(['base_price' => 9000])));
+            $this->fail('La modification aurait dû être refusée.');
+        } catch (ApiException $e) {
+            $this->assertStringContainsString('en attente', $e->getMessage());
+        }
+        $this->assertEquals(1500, $booking->fresh()->base_price);
     }
 }

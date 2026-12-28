@@ -19,10 +19,18 @@ final class ExpireStaleBookings
 
     public function __invoke(): int
     {
-        $expiredBookings = Booking::whereIn('status', ['pending', 'awaiting_client'])
+        $expiredBookings = Booking::query()
+            // Un retour que le client n'a pas confirmé expire avec son aller, plus bas.
+            ->where(fn ($q) => $q->where('status', 'pending')
+                ->orWhere(fn ($q) => $q->where('status', 'awaiting_client')->whereNull('parent_booking_id')))
             ->whereRaw('(pickup_date::date + pickup_time::time) < ?', [Carbon::now()->subHours(24)])
             ->whereNull('expired_at')
             ->get();
+
+        $unconfirmed = $expiredBookings->where('status', 'awaiting_client')->modelKeys();
+        $expiredBookings = $expiredBookings->concat(
+            Booking::whereIn('parent_booking_id', $unconfirmed)->where('status', 'awaiting_client')->get()
+        );
 
         foreach ($expiredBookings as $booking) {
             // Jamais confirmé par le client, le retour d'un abonnement n'est pas une journée manquée.

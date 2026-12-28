@@ -62,7 +62,7 @@ final class DeleteAdminBooking
         Booking::where('parent_booking_id', $booking->id)
             ->where('trip_type', 'return')
             ->whereNull('driver_id')
-            ->whereIn('status', ['cancelled', 'expired'])
+            ->whereIn('status', ['cancelled', 'expired', 'awaiting_client'])
             ->delete();
 
         $booking->delete();

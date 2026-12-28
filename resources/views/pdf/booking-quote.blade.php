@@ -4,9 +4,9 @@
 <style>
   @include('pdf.partials.styles')
   h1 { font-size: 17px; font-weight: 700; margin: 18px 0 14px; }
-  table.a { width: 100%; border-collapse: collapse; margin-top: 18px; }
-  table.a td { border: 1px solid #333; padding: 7px 8px; vertical-align: top; }
-  table.a td.label { width: 190px; }
+  table.a { width: 100%; border-collapse: collapse; margin-top: 18px; table-layout: fixed; }
+  table.a td { width: 70%; border: 1px solid #333; padding: 7px 8px; vertical-align: top; overflow-wrap: break-word; white-space: pre-line; }
+  table.a td.label { width: 30%; }
   table.a tr.strong td { font-weight: 700; background: #1e6e4a; color: #fff; }
 </style></head>
 <body>
