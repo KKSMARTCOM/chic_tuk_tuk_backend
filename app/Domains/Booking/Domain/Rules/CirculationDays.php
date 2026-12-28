@@ -98,9 +98,13 @@ final class CirculationDays
             return $preset->label();
         }
 
-        $abbreviations = array_map(fn (int $day) => self::ABBREVIATIONS[$day], $this->days);
+        return $this->shortNames().' ('.count($this->days).'j/7)';
+    }
 
-        return implode(', ', $abbreviations).' ('.count($this->days).'j/7)';
+    /** « Lun, Mar, Jeu, Ven » : tous les jours nommés, même pour un raccourci. */
+    public function shortNames(): string
+    {
+        return implode(', ', array_map(fn (int $day) => self::ABBREVIATIONS[$day], $this->days));
     }
 
     /** « lundi, mardi, jeudi ou vendredi » — pour dire quels jours choisir. */

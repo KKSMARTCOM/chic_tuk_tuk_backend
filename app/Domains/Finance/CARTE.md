@@ -14,7 +14,7 @@ Rangé et documenté le 2026-12-07.
 
 Règles sans effet de bord (`Domain/Rules`) : `ContractMonthCalculator`, `ContractMonthCalendar`,
 `ContractMonthFigures`, `MonthDays`, `ChargeLedger`, `StatementFigures`, `ContractTargets`,
-`ContractPaymentPlanner`, `PaymentPlan`, `PlannedDay`, `RemunerationBranding`, `EarningsPeriod`. Enums :
+`ContractPaymentPlanner`, `PaymentPlan`, `PlannedDay`, `EarningsPeriod`. Enums :
 `PaymentStatus`, `PaymentType`, `CommissionStatus`, `RemunerationStatementStatus`,
 `DisbursementMethod`. Hors des actions : `ContractPaymentAnomalies`, `RemunerationStatementPdf`,
 `StatementPdfFile`, la tâche en file `IssueRemunerationStatement`, les e-mails

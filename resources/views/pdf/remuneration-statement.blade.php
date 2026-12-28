@@ -4,15 +4,7 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <style>
-  @font-face { font-family: 'Montserrat'; font-weight: 400; src: url('{{ $fonts }}/Montserrat-Regular.ttf'); }
-  @font-face { font-family: 'Montserrat'; font-weight: 600; src: url('{{ $fonts }}/Montserrat-SemiBold.ttf'); }
-  @font-face { font-family: 'Montserrat'; font-weight: 700; src: url('{{ $fonts }}/Montserrat-Bold.ttf'); }
-  @page { margin: 28px 36px 90px 110px; }
-  body { font-family: 'Montserrat', sans-serif; font-size: 11px; color: #111; }
-  /* L'image fait 243 × 2500 : à 70 px de large, une copie couvre 720 px de haut, et la page
-     A4 en mesure 1 123. Deux copies empilées, pour ne pas étirer les lettres. */
-  .watermark { position: fixed; left: -100px; top: -28px; width: 70px; }
-  .watermark-next { top: 692px; }
+  @include('pdf.partials.styles')
   .draft { position: fixed; top: 380px; left: 40px; font-size: 90px; color: #f3caca; transform: rotate(-30deg); font-weight: 700; }
   h1 { font-size: 17px; font-weight: 700; margin: 18px 0 14px; }
   h2 { font-size: 12px; font-weight: 700; margin: 16px 0 8px; }
@@ -23,16 +15,9 @@
   table.a tr.strong td { font-weight: 700; }
   table.b td { padding: 4px 8px; vertical-align: middle; }
   table.b td.tile { background: #1e6e4a; color: #fff; font-weight: 700; text-align: center; width: 110px; height: 40px; }
-  /* ⚠️ dompdf place un bloc fixe d'après son HAUT : à -70 px, seule la première ligne tenait
-     dans la page et le reste tombait dessous (corrigé le 2026-10-02). Deux colonnes égales,
-     décalées vers la droite comme sur la fiche d'origine. */
-  .legal { position: fixed; bottom: -20px; left: 50px; width: 620px; font-size: 8.5px; color: #222; table-layout: fixed; border-collapse: collapse; }
-  .legal td { width: 310px; vertical-align: top; padding: 0; }
-  .legal td.left { padding-right: 12px; }
 </style></head>
 <body>
-  <img class="watermark" src="{{ $watermark }}" alt="">
-  <img class="watermark watermark-next" src="{{ $watermark }}" alt="">
+  @include('pdf.partials.watermark')
   @if ($draft)<div class="draft">BROUILLON</div>@endif
 
   <img src="{{ $logo }}" alt="KOKA" style="height: 56px">
@@ -102,10 +87,5 @@
   {{-- Ni cachet, ni signature, ni ligne « Le gérant » (2026-10-05) : la date seule. --}}
   <p style="margin-top: 24px">Fait à {{ config('remuneration.city') }}, le {{ $issuedOn->format('d/m/Y') }}</p>
 
-  {{-- Deux colonnes, comme la fiche d'origine : la société à gauche, le siège et les numéros à droite. --}}
-  @php($company = config('remuneration.company'))
-  <table class="legal"><tr>
-    <td class="left">@foreach (array_slice($company, 0, 3) as $line){{ $line }}<br>@endforeach</td>
-    <td>@foreach (array_slice($company, 3) as $line){{ $line }}<br>@endforeach</td>
-  </tr></table>
+  @include('pdf.partials.legal')
 </body></html>
