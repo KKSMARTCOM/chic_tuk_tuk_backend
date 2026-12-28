@@ -5,6 +5,7 @@ use App\Domains\Booking\Presentation\Api\V1\Admin\EnrollmentController as Bookin
 use App\Domains\Announcement\Presentation\Api\V1\Admin\AnnouncementController;
 use App\Domains\Audit\Presentation\Api\V1\Admin\ActivityLogController;
 use App\Domains\Booking\Presentation\Api\V1\Admin\BookingController;
+use App\Domains\Booking\Presentation\Api\V1\Admin\BookingQuoteController;
 use App\Domains\Booking\Presentation\Api\V1\Admin\DashboardController;
 use App\Domains\Booking\Presentation\Api\V1\Admin\PricingSettingsController;
 use App\Domains\Finance\Presentation\Api\V1\Admin\CommissionController;
@@ -459,6 +460,8 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
             Route::get('/bookings/{booking}', [BookingController::class, 'show'])->name('bookings.show');
             Route::get('/bookings/{booking}/enrollment/id-document', [BookingEnrollmentController::class, 'idDocument'])
                 ->name('bookings.enrollment.id-document');
+            Route::get('/bookings/{booking}/quote-document', [BookingQuoteController::class, 'show'])
+                ->name('bookings.quote-document.show');
         });
 
         // Le devis sert AUX DEUX formulaires, création et édition : n'importe laquelle
@@ -466,6 +469,10 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
         Route::post('/bookings/quote', [BookingController::class, 'quote'])
             ->middleware('permission:create-bookings,edit-bookings')
             ->name('bookings.quote');
+
+        // Le PDF du devis (2026-12-28), à ne pas confondre avec `bookings/quote`, le calcul du prix.
+        Route::post('/bookings/{booking}/quote-document', [BookingQuoteController::class, 'store'])
+            ->middleware('permission:create-bookings,edit-bookings')->name('bookings.quote-document.store');
 
         Route::post('/bookings', [BookingController::class, 'store'])
             ->middleware('permission:create-bookings')->name('bookings.store');

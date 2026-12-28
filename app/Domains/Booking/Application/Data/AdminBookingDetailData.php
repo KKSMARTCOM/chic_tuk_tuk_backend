@@ -10,6 +10,7 @@ use App\Domains\Booking\Domain\Rules\UpcomingSubscriptionDays;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Enums\BookingStatus;
 use App\Shared\Data\BaseData;
+use Illuminate\Support\Facades\Storage;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 use Spatie\TypeScriptTransformer\Attributes\TypeScriptType;
 use App\Domains\Booking\Domain\Enums\BookingKind;
@@ -210,6 +211,11 @@ final class AdminBookingDetailData extends BaseData
         /** L'abonnement qui reconduit celui-ci. */
         public ?string $renewalId = null,
         public ?string $renewalNumber = null,
+        /** Le devis (2026-12-28) : `none` jamais généré, `ready` à télécharger, `expired` effacé du serveur. */
+        #[LiteralTypeScriptType("'none' | 'ready' | 'expired'")]
+        public string $quoteState = 'none',
+        public ?string $quoteGeneratedAt = null,
+        public bool $canGenerateQuote = false,
     ) {}
 
     public static function fromModel(Booking $booking): self
@@ -315,7 +321,19 @@ final class AdminBookingDetailData extends BaseData
             renewedFromNumber: $renewedFrom?->booking_number,
             renewalId: $renewal?->id,
             renewalNumber: $renewal?->booking_number,
+            quoteState: self::quoteState($booking),
+            quoteGeneratedAt: self::instant($booking->quote_generated_at),
+            canGenerateQuote: BookingLifecycle::canGenerateQuote($booking),
         );
+    }
+
+    private static function quoteState(Booking $booking): string
+    {
+        return match (true) {
+            $booking->quote_generated_at === null => 'none',
+            $booking->quote_path && Storage::disk('local')->exists($booking->quote_path) => 'ready',
+            default => 'expired',
+        };
     }
 
     /** Où lire l'acceptation des CGU : la réservation, sinon celle dont elle découle. */

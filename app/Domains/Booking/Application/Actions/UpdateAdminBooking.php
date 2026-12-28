@@ -11,6 +11,7 @@ use App\Domains\Booking\Domain\Models\Booking;
 use App\Shared\Http\ApiException;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * Modifier le trajet et le prix d'une réservation EN ATTENTE — ex-Admin\BookingController::update().
@@ -48,6 +49,8 @@ final class UpdateAdminBooking
     private function applyUpdate(Booking $booking, array $data)
     {
         return DB::transaction(function () use ($booking, $data) {
+            // Attend un devis en cours de génération, pour l'effacer lui aussi.
+            $booking = Booking::lockForUpdate()->findOrFail($booking->id);
 
             // La branche `_partial` (statut, retrait d'agent) a disparu avec le Blade le
             // 2026-09-27 : l'API passe par ChangeBookingStatus et RemoveDriverFromBooking.
@@ -120,6 +123,7 @@ final class UpdateAdminBooking
 
             // Capturer AVANT la mise à jour
             $wasRoundTrip = (bool) $booking->round_trip;
+            $quotePath = $booking->quote_path;
 
             // Mise à jour
             $booking->update(
@@ -148,8 +152,14 @@ final class UpdateAdminBooking
                     'is_recurring' => $isRecurring,
                     'next_recurring_date' => $nextRecurringDate,
                     'subscription_end_date' => $subscriptionEndDate,
+                    // Un devis à l'ancien prix ne doit plus pouvoir partir au client.
+                    'quote_path' => null,
+                    'quote_generated_at' => null,
                 ]
             );
+            if ($quotePath) {
+                DB::afterCommit(fn () => Storage::disk('local')->delete($quotePath));
+            }
 
             // Cas désactivation aller-retour : était true, devient false
             if ($wasRoundTrip && ! $isRound) {

@@ -66,5 +66,9 @@ final class DeleteAdminBooking
             ->delete();
 
         $booking->delete();
+
+        if ($booking->quote_path) {
+            Storage::disk('local')->delete($booking->quote_path);
+        }
     }
 }

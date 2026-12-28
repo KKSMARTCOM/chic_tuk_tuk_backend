@@ -146,6 +146,16 @@ final class BookingLifecycle
     }
 
     /**
+     * Un DEVIS peut-il être généré (2026-12-28) ? Sur la réservation d'origine, dont le prix comprend
+     * le retour et toutes les journées, et tant qu'elle n'est ni annulée ni expirée.
+     */
+    public static function canGenerateQuote(Booking $booking): bool
+    {
+        return ! $booking->parent_booking_id
+            && ! in_array($booking->status, ['cancelled', 'expired'], true);
+    }
+
+    /**
      * L'abonnement a-t-il encore des courses à produire ?
      *
      * Repris de `$isActiveSubscription` dans `show.blade.php` (livré en production le
