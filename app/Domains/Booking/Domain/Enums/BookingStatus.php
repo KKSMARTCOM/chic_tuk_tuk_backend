@@ -23,6 +23,8 @@ enum BookingStatus: string
     case Expired    = 'expired';
     // Course enfant d'abonnement que personne n'a prise : rattrapée en fin d'abonnement.
     case Missed     = 'missed';
+    // Saisie pour un devis : cachée des agents jusqu'à l'accord du client (2026-12-28).
+    case AwaitingClient = 'awaiting_client';
 
     /** Libellés repris à l'identique des vues Blade (accord au féminin : « une course »). */
     public function label(): string
@@ -35,6 +37,7 @@ enum BookingStatus: string
             self::Cancelled  => 'Annulée',
             self::Expired    => 'Expirée',
             self::Missed     => 'Non traitée',
+            self::AwaitingClient => 'En attente du client',
         };
     }
 
@@ -52,6 +55,7 @@ enum BookingStatus: string
             self::Cancelled  => 'bg-red-100 text-red-800',
             self::Expired    => 'bg-gray-100 text-gray-800',
             self::Missed     => 'bg-orange-100 text-orange-800',
+            self::AwaitingClient => 'bg-purple-100 text-purple-800',
         };
     }
 

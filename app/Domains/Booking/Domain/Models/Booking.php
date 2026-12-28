@@ -78,6 +78,10 @@ class Booking extends Model
         'revoked_by',
         'client_name',
         'subscription_end_date',
+
+        // Le devis (2026-12-28)
+        'quote_path',
+        'quote_generated_at',
     ];
 
     protected $casts = [
@@ -102,6 +106,7 @@ class Booking extends Model
         'makeup_go_count' => 'integer',
         'makeup_return_count' => 'integer',
         'circulation_days' => 'array',
+        'quote_generated_at' => 'datetime',
     ];
 
     // Génération du booking_number unique à la création d'une réservation

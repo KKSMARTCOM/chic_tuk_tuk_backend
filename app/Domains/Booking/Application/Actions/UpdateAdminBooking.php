@@ -214,7 +214,7 @@ final class UpdateAdminBooking
                             'special_requests' => $data['special_requests'] ?? $booking->special_requests,
                             'base_price' => $returnPrice,
                             'total_price' => $totalPrice,
-                            'status' => 'pending',
+                            'status' => $booking->status,
                             'is_recurring' => false,
                             'parent_booking_id' => $booking->id,
                             'subscription_driver_id' => null,

@@ -2,6 +2,7 @@
 
 namespace App\Domains\Booking\Presentation\Api\V1\Admin;
 
+use App\Domains\Booking\Application\Actions\AcceptQuoteByClient;
 use App\Domains\Booking\Application\Actions\AssignDriverToBooking;
 use App\Domains\Booking\Application\Actions\ChangeBookingStatus;
 use App\Domains\Booking\Application\Actions\CreateAdminBooking;
@@ -59,7 +60,7 @@ final class BookingController
      *
      * `400 INVALID_LIST_QUERY` : un filtre, une valeur de filtre ou un tri hors liste.
      */
-    #[QueryParameter('filter[status]', 'Un statut : `pending`, `confirmed`, `in_progress`, `completed`, `cancelled`, `expired`, `missed`.', type: 'string')]
+    #[QueryParameter('filter[status]', 'Un statut : `pending`, `confirmed`, `in_progress`, `completed`, `cancelled`, `expired`, `missed`, `awaiting_client`.', type: 'string')]
     #[QueryParameter('filter[driver_id]', 'L\'agent qui a PRIS la course (une journée d\'abonnement seulement réservée n\'est pas la sienne).', type: 'string')]
     #[QueryParameter('filter[kind]', '`subscription` (parents et journées d\'abonnement) ou `single` (tout le reste, retours compris).', type: 'string')]
     #[QueryParameter('filter[enrollment]', 'Inscription d\'abonnement : `submitted` ou `missing`.', type: 'string')]
@@ -174,6 +175,26 @@ final class BookingController
     }
 
     /**
+     * Noter l'accord du client sur son devis.
+     *
+     * La réservation « En attente du client » et son retour passent « En attente » ; les agents et
+     * les administrateurs reçoivent la notification d'une nouvelle réservation.
+     *
+     * `409 BOOKING_NOT_AWAITING_CLIENT` : elle n'attend pas, ou plus, le client (ou c'est un trajet
+     * retour). `409 BOOKING_DATE_PASSED` : le départ est passé, à corriger d'abord.
+     */
+    public function clientAccepted(Request $request, string $bookingId, AcceptQuoteByClient $accept): AdminBookingDetailData
+    {
+        return $this->guard($request, 'l\'accord du client', 'L\'accord du client n\'a pas pu être enregistré.', 'BOOKING_CLIENT_ACCEPT_FAILED', function () use ($bookingId, $accept) {
+            $booking = $accept(Booking::findOrFail($bookingId))
+                ->load(['user', 'driver.user', 'parentBooking', 'childBookings.driver.user', 'enrollment.people']);
+            $this->journal->clientAccepted($booking);
+
+            return AdminBookingDetailData::fromModel($booking);
+        });
+    }
+
+    /**
      * Affecter un agent à une course.
      *
      * L'affectation passe par l'acceptation : la course devient « Confirmée » au nom de
@@ -215,7 +236,7 @@ final class BookingController
     }
 
     /**
-     * Modifier le trajet et le prix d'une réservation EN ATTENTE.
+     * Modifier le trajet et le prix d'une réservation EN ATTENTE (d'un agent ou du client).
      *
      * N'accepte aucun champ de statut : le statut se change par
      * `POST /admin/bookings/{bookingId}/status`.

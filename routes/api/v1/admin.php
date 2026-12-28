@@ -477,6 +477,9 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
         Route::middleware('permission:edit-bookings')->group(function () {
             Route::put('/bookings/{booking}', [BookingController::class, 'update'])
                 ->name('bookings.update');
+            // L'accord du client sur son devis (2026-12-28).
+            Route::post('/bookings/{booking}/client-accepted', [BookingController::class, 'clientAccepted'])
+                ->name('bookings.client-accepted');
             Route::post('/bookings/{booking}/assign-driver', [BookingController::class, 'assignDriver'])
                 ->name('bookings.assign-driver');
             Route::post('/bookings/{booking}/remove-driver', [BookingController::class, 'removeDriver'])

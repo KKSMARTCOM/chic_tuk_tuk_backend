@@ -123,7 +123,7 @@ final class CreateBooking
                 'discount' => $data['discount'] ?? 0,
                 'base_price' => $returnPrice,
                 'total_price' => $tripPrice,
-                'status' => 'pending',
+                'status' => $booking->status, // le retour attend le client comme l'aller
                 'is_recurring' => false,
                 'parent_booking_id' => $booking->id,
                 'subscription_driver_id' => null, // cachée jusqu'à acceptation de l'aller
@@ -154,7 +154,7 @@ final class CreateBooking
                 'special_requests' => $data['special_requests'] ?? null,
                 'base_price' => $returnPrice,
                 'total_price' => $totalPrice,
-                'status' => 'pending',
+                'status' => $booking->status, // le retour attend le client comme l'aller
                 'is_recurring' => false, // ne recrée pas
                 'parent_booking_id' => $booking->id,
                 'subscription_driver_id' => null, // caché de tous jusqu'à acceptation
@@ -174,7 +174,10 @@ final class CreateBooking
             app(CreateEnrollment::class)($booking);
         }
 
-        app(BookingNotifications::class)->bookingCreated($booking);
+        // En attente du client, personne n'est prévenu : l'accord s'en charge.
+        if ($booking->status !== 'awaiting_client') {
+            app(BookingNotifications::class)->bookingCreated($booking);
+        }
 
         return $booking;
     }

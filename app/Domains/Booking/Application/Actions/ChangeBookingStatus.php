@@ -140,6 +140,15 @@ final class ChangeBookingStatus
                 'cancellation_reason' => $reason ?: $booking->cancellation_reason,
             ]);
 
+            // Un retour qui attendait encore le client n'a plus de raison d'attendre.
+            Booking::where('parent_booking_id', $booking->id)
+                ->where('status', 'awaiting_client')
+                ->update([
+                    'status' => 'cancelled',
+                    'cancelled_at' => now(),
+                    'cancellation_reason' => $reason,
+                ]);
+
             if ($booking->is_subscription_parent) {
                 Booking::where('parent_booking_id', $booking->id)
                     ->whereIn('status', ['pending', 'confirmed'])

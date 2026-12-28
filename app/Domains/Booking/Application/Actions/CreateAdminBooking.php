@@ -18,6 +18,11 @@ final class CreateAdminBooking
 
     public function __invoke(CreateAdminBookingData $data): Booking
     {
-        return ($this->createBooking)($data->toServicePayload());
+        $payload = $data->toServicePayload();
+        if ($data->awaitingClient) {
+            $payload['status'] = 'awaiting_client';
+        }
+
+        return ($this->createBooking)($payload);
     }
 }

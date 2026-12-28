@@ -41,6 +41,9 @@ enum ActivityEvent: string
     case SubscriptionTransferred = 'booking.subscription_transferred';
     case SubscriptionTerminated = 'booking.subscription_terminated';
     case SubscriptionRenewed = 'booking.renewed';
+    case BookingClientAccepted = 'booking.client_accepted';
+    case BookingQuoteGenerated = 'booking.quote_generated';
+    case BookingQuotesPurged = 'booking.quotes_purged';
 
     // Comptes (propriétaires, agents, administrateurs) et rôles
     case AccountCreated = 'account.created';
@@ -183,6 +186,9 @@ enum ActivityEvent: string
             self::SubscriptionTransferred => 'Abonnement transféré',
             self::SubscriptionTerminated => 'Abonnement résilié',
             self::SubscriptionRenewed => 'Abonnement renouvelé',
+            self::BookingClientAccepted => 'Accord du client',
+            self::BookingQuoteGenerated => 'Devis généré',
+            self::BookingQuotesPurged => 'Devis effacés',
             self::AccountCreated => 'Compte créé',
             self::AccountUpdated => 'Compte modifié',
             self::AccountStatusChanged => 'Compte activé ou désactivé',

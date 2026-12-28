@@ -47,6 +47,8 @@ final class BookingLifecycle
      * fait les deux d'un coup.
      */
     private const TRANSITIONS = [
+        // L'accord du client passe par `AcceptQuoteByClient`, qui notifie les agents.
+        'awaiting_client' => ['cancelled'],
         'pending' => ['confirmed', 'cancelled'],
         'confirmed' => ['in_progress', 'cancelled'],
         'in_progress' => ['completed'],
@@ -114,7 +116,7 @@ final class BookingLifecycle
      */
     public static function canEdit(Booking $booking): bool
     {
-        return $booking->status === 'pending';
+        return in_array($booking->status, ['pending', 'awaiting_client'], true);
     }
 
     /**

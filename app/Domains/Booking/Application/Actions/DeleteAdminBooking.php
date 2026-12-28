@@ -57,6 +57,14 @@ final class DeleteAdminBooking
             Storage::disk('local')->deleteDirectory("enrollments/{$enrollment->id}");
         }
 
+        // `parent_booking_id` n'a pas de clé étrangère : un retour que personne n'a pris resterait
+        // seul dans la liste.
+        Booking::where('parent_booking_id', $booking->id)
+            ->where('trip_type', 'return')
+            ->whereNull('driver_id')
+            ->whereIn('status', ['cancelled', 'expired'])
+            ->delete();
+
         $booking->delete();
     }
 }

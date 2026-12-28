@@ -19,13 +19,14 @@ final class ExpireStaleBookings
 
     public function __invoke(): int
     {
-        $expiredBookings = Booking::where('status', 'pending')
+        $expiredBookings = Booking::whereIn('status', ['pending', 'awaiting_client'])
             ->whereRaw('(pickup_date::date + pickup_time::time) < ?', [Carbon::now()->subHours(24)])
             ->whereNull('expired_at')
             ->get();
 
         foreach ($expiredBookings as $booking) {
-            if ($booking->is_subscription_child) {
+            // Jamais confirmé par le client, le retour d'un abonnement n'est pas une journée manquée.
+            if ($booking->status === 'pending' && $booking->is_subscription_child) {
                 ($this->recordMissedChild)($booking->id);
 
                 continue;

@@ -47,6 +47,8 @@ final class CreateAdminBookingData extends BaseData
         #[LiteralTypeScriptType('number[] | null')]
         public ?array $circulationDays = null,
         public ?string $specialRequests = null,
+        /** Le client attend son devis : la réservation reste cachée des agents. Sans effet sur un renouvellement. */
+        public bool $awaitingClient = false,
     ) {}
 
     public static function rules(ValidationContext $context): array
@@ -69,6 +71,7 @@ final class CreateAdminBookingData extends BaseData
             'week_days' => ['nullable', Rule::enum(WeekDays::class)],
             ...self::circulationDaysRules(),
             'special_requests' => ['nullable', 'string', 'max:1000'],
+            'awaiting_client' => ['nullable', 'boolean'],
         ];
     }
 

@@ -189,6 +189,21 @@ final class BookingJournal
         );
     }
 
+    public function clientAccepted(Booking $booking): void
+    {
+        $this->journal->record(ActivityEvent::BookingClientAccepted, $booking, "a noté l'accord du client pour la réservation {$booking->booking_number}");
+    }
+
+    public function quoteGenerated(Booking $booking): void
+    {
+        $this->journal->record(ActivityEvent::BookingQuoteGenerated, $booking, "a généré le devis de la réservation {$booking->booking_number}");
+    }
+
+    public function quotesPurged(int $count): void
+    {
+        $this->journal->record(ActivityEvent::BookingQuotesPurged, null, "a effacé {$count} devis de réservations terminées");
+    }
+
     // ----- Les lieux populaires (2026-10-27) ------------------------------------------------
 
     public function popularPlaceAdded(PopularPlace $place): void
