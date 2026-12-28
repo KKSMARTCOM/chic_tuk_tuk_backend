@@ -165,6 +165,21 @@
                 "group": "Réservations"
             },
             {
+                "value": "booking.client_accepted",
+                "label": "Accord du client",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.quote_generated",
+                "label": "Devis généré",
+                "group": "Réservations"
+            },
+            {
+                "value": "booking.quotes_purged",
+                "label": "Devis effacés",
+                "group": "Réservations"
+            },
+            {
                 "value": "account.created",
                 "label": "Compte créé",
                 "group": "Comptes et rôles"

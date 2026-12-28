@@ -149,7 +149,7 @@ class ApiDocsSchemaTest extends TestCase
     {
         $operations = $this->operationsUnder($this->openApiDocument(), self::BOOKING_PREFIXES);
 
-        $this->assertCount(38, $operations, implode(', ', array_keys($operations)));
+        $this->assertCount(41, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
             $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
         }
