@@ -56,7 +56,7 @@ class BookingQuoteApiTest extends TestCase
             ->assertJsonPath('quote_state', 'ready')
             ->assertJsonPath('quote_generated_at', '2026-12-28T09:42:00+00:00');
 
-        Storage::disk('local')->assertExists("quotes/{$booking->id}.pdf");
+        Storage::disk('local')->assertExists($booking->refresh()->quote_path);
         $file = $this->get($this->url($booking))->assertOk()->assertHeader('Content-Type', 'application/pdf');
         $this->assertStringContainsString("devis-{$booking->booking_number}.pdf", $file->headers->get('Content-Disposition'));
         $this->assertStringStartsWith('%PDF', $file->getContent());
@@ -66,10 +66,13 @@ class BookingQuoteApiTest extends TestCase
     public function test_generating_again_replaces_the_date(): void
     {
         $booking = $this->quoted();
+        $first = $booking->quote_path;
         $this->travel(2)->days();
 
         $this->asAdmin()->postJson($this->url($booking))->assertOk()->assertJsonPath('quote_generated_at', '2026-12-30T09:42:00+00:00');
-        $this->assertCount(1, Storage::disk('local')->allFiles('quotes'));
+        // Un nom neuf à chaque fois : effacer l'ancien ne peut pas emporter le nouveau.
+        $this->assertNotSame($first, $booking->refresh()->quote_path);
+        $this->assertSame([$booking->quote_path], Storage::disk('local')->allFiles('quotes'));
     }
 
     public function test_a_missing_quote_and_an_erased_one_are_told_apart(): void

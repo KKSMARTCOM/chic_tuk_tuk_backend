@@ -5,6 +5,7 @@ namespace App\Domains\Booking\Application\Actions;
 use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Shared\Http\ApiException;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -33,12 +34,13 @@ final class DeleteAdminBooking
 
         // La suppression elle-même : ex-`BookingService::delete()`, déplacée ici sans
         // changement le 2026-09-27.
-        $this->deleteBooking($booking->id);
+        DB::transaction(fn () => $this->deleteBooking($booking->id));
     }
 
     private function deleteBooking(string $bookingId)
     {
-        $booking = Booking::findOrFail($bookingId);
+        // Attend un devis en cours de génération, pour effacer son fichier aussi.
+        $booking = Booking::lockForUpdate()->findOrFail($bookingId);
 
         if (! $booking) {
             throw new \Exception('La course demandée est introuvable.');
@@ -68,7 +70,7 @@ final class DeleteAdminBooking
         $booking->delete();
 
         if ($booking->quote_path) {
-            Storage::disk('local')->delete($booking->quote_path);
+            DB::afterCommit(fn () => Storage::disk('local')->delete($booking->quote_path));
         }
     }
 }

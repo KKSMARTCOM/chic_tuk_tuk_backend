@@ -3,6 +3,7 @@
 namespace App\Domains\Booking\Application\Data;
 
 use App\Domains\Booking\Domain\Enums\WeekDays;
+use App\Domains\Booking\Application\Data\Concerns\DropsEmptyDefaults;
 use App\Domains\Booking\Application\Data\Concerns\ValidatesCirculationDays;
 use App\Shared\Data\BaseData;
 use Illuminate\Validation\Rule;
@@ -26,7 +27,7 @@ use Spatie\LaravelData\Support\Validation\ValidationContext;
  */
 final class CreateAdminBookingData extends BaseData
 {
-    use ValidatesCirculationDays;
+    use DropsEmptyDefaults, ValidatesCirculationDays;
 
     public function __construct(
         public ?string $clientName,

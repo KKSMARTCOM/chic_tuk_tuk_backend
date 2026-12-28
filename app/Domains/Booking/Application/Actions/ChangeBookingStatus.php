@@ -56,6 +56,25 @@ final class ChangeBookingStatus
             throw new ApiException(422, 'BOOKING_STATUS_INVALID', 'Le statut sélectionné est invalide.');
         }
 
+        return DB::transaction(function () use ($booking, $status, $reason) {
+            $current = Booking::lockForUpdate()->findOrFail($booking->id);
+
+            // Le client a accepté, un agent a pris la course… pendant qu'on décidait : ce qui était
+            // vrai à la lecture ne l'est plus.
+            if ($current->status !== $booking->status) {
+                throw new ApiException(
+                    409,
+                    'BOOKING_STATUS_CHANGED',
+                    'Cette réservation vient de changer. Rechargez la page avant de réessayer.'
+                );
+            }
+
+            return $this->apply($current, $status, $reason);
+        });
+    }
+
+    private function apply(Booking $booking, string $status, ?string $reason): Booking
+    {
         if (BookingLifecycle::isTerminal($booking->status)) {
             throw new ApiException(
                 409,

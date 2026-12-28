@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Booking;
 
+use App\Domains\Booking\Application\Actions\ChangeBookingStatus;
 use App\Domains\Booking\Application\Actions\ExpireStaleBookings;
 use App\Domains\Booking\Application\Actions\UpdateAdminBooking;
 use App\Domains\Booking\Application\Data\UpdateAdminBookingData;
@@ -279,5 +280,72 @@ class AwaitingClientTest extends TestCase
             $this->assertStringContainsString('en attente', $e->getMessage());
         }
         $this->assertEquals(1500, $booking->fresh()->base_price);
+    }
+
+    /** Le client accepte pendant qu'un autre écran annule : on ne laisse pas un retour seul aux agents. */
+    public function test_cancelling_a_booking_changed_meanwhile_is_refused(): void
+    {
+        $id = $this->book($this->body(['round_trip' => true, 'return_time' => '17:00']));
+        $seen = Booking::findOrFail($id);
+        $this->asAdmin()->postJson("/api/v1/admin/bookings/{$id}/client-accepted")->assertOk();
+
+        try {
+            app(ChangeBookingStatus::class)($seen, 'cancelled');
+            $this->fail("L'annulation aurait dû être refusée.");
+        } catch (ApiException $e) {
+            $this->assertStringContainsString('vient de changer', $e->getMessage());
+        }
+        $this->assertSame(['pending', 'pending'], $this->statuses($id));
+    }
+
+    /** L'appel à la carte peut durer : il ne doit pas bloquer l'agent qui accepte. */
+    public function test_the_route_is_measured_before_locking(): void
+    {
+        $booking = Booking::findOrFail($this->book($this->body()));
+        $outside = DB::transactionLevel();
+        $levels = [];
+        Http::swap(new \Illuminate\Http\Client\Factory);
+        Http::fake(function () use (&$levels) {
+            $levels[] = DB::transactionLevel();
+
+            return Http::response(['routes' => [['summary' => ['distance' => 20_000]]]]);
+        });
+
+        app(UpdateAdminBooking::class)($booking, UpdateAdminBookingData::from($this->body(['to_lng' => 2.41])));
+
+        $this->assertSame([$outside], $levels);
+        $this->assertEquals(20, $booking->fresh()->distance);
+    }
+
+    public function test_empty_values_take_their_default(): void
+    {
+        $empty = ['awaiting_client' => null, 'days' => null, 'round_trip' => null];
+        $id = $this->book($this->body($empty));
+        $this->assertSame(['pending'], $this->statuses($id));
+
+        $this->asAdmin()->putJson("/api/v1/admin/bookings/{$id}", $this->body($empty))->assertOk()->assertJsonPath('days', 1);
+    }
+
+    public function test_the_instructions_can_be_removed(): void
+    {
+        $id = $this->book($this->body(['round_trip' => true, 'return_time' => '17:00', 'special_requests' => 'Sonner deux fois']));
+
+        $this->asAdmin()->putJson("/api/v1/admin/bookings/{$id}", $this->body(['round_trip' => true, 'return_time' => '17:00', 'special_requests' => null]))->assertOk();
+
+        $this->assertSame([null, null], Booking::whereKey($id)->orWhere('parent_booking_id', $id)->pluck('special_requests')->all());
+    }
+
+    /** Tout abonnement a son dossier d'inscription, même né d'une course simple. */
+    public function test_a_single_ride_turned_into_a_subscription_gets_its_enrollment(): void
+    {
+        $id = $this->book($this->body());
+        $this->assertNull(Booking::findOrFail($id)->enrollment);
+
+        $this->asAdmin()->putJson("/api/v1/admin/bookings/{$id}", $this->subscription())->assertOk();
+        $token = Booking::findOrFail($id)->enrollment?->token;
+        $this->assertNotNull($token);
+
+        $this->asAdmin()->putJson("/api/v1/admin/bookings/{$id}", $this->subscription(['days' => 10]))->assertOk();
+        $this->assertSame($token, Booking::findOrFail($id)->enrollment->token);
     }
 }

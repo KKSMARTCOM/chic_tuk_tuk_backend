@@ -262,7 +262,7 @@ final class BookingController
      * ou accepté annule ses journées.
      *
      * `422 VALIDATION_FAILED` sur `status` hors de cette liste, `409 BOOKING_STATUS_FINAL`,
-     * `409 BOOKING_TRANSITION_REFUSED`, `409 BOOKING_NO_DRIVER`, `409 BOOKING_NOT_CANCELLABLE`,
+     * `409 BOOKING_STATUS_CHANGED` (modifiée entre-temps), `409 BOOKING_TRANSITION_REFUSED`, `409 BOOKING_NO_DRIVER`, `409 BOOKING_NOT_CANCELLABLE`,
      * `409 BOOKING_NOT_COMPLETABLE`.
      */
     public function changeStatus(Request $request, string $bookingId, ChangeBookingStatusData $data, ChangeBookingStatus $change): AdminBookingDetailData

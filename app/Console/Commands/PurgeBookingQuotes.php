@@ -42,8 +42,8 @@ class PurgeBookingQuotes extends Command
                 if (! $disk->delete($booking->quote_path) && $disk->exists($booking->quote_path)) {
                     return;
                 }
-                $booking->update(['quote_path' => null]);
-                $count++;
+                // Régénéré entre-temps, le nouveau fichier garde sa place.
+                $count += Booking::whereKey($booking->id)->where('quote_path', $booking->quote_path)->update(['quote_path' => null]);
             });
 
         if ($count > 0) {

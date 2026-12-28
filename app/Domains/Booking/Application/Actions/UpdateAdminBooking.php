@@ -26,6 +26,7 @@ final class UpdateAdminBooking
     public function __construct(
         private readonly PriceCalculator $pricingService,
         private readonly MeasureRouteDistance $measureDistance,
+        private readonly CreateEnrollment $createEnrollment,
     ) {}
 
     public function __invoke(Booking $booking, UpdateAdminBookingData $data): Booking
@@ -51,9 +52,24 @@ final class UpdateAdminBooking
         }
     }
 
+    private function routeChanged(Booking $booking, array $data): bool
+    {
+        return (isset($data['from_lng']) && (float) $data['from_lng'] !== (float) $booking->from_lng)
+            || (isset($data['to_lng']) && (float) $data['to_lng'] !== (float) $booking->to_lng);
+    }
+
+    private function measure(array $data): float
+    {
+        return ($this->measureDistance)($data['from_lng'], $data['from_lat'], $data['to_lng'], $data['to_lat']);
+    }
+
     private function applyUpdate(Booking $booking, array $data)
     {
-        return DB::transaction(function () use ($booking, $data) {
+        // La distance se mesure AVANT de verrouiller la ligne : l'appel prend parfois quelques
+        // secondes, et l'agent qui accepte au même moment attendrait.
+        $measured = $this->routeChanged($booking, $data) ? $this->measure($data) : null;
+
+        return DB::transaction(function () use ($booking, $data, $measured) {
             // Attend un devis en cours de génération, pour l'effacer lui aussi.
             $booking = Booking::lockForUpdate()->findOrFail($booking->id);
             // Acceptée ou annulée pendant l'attente : elle ne se modifie plus.
@@ -66,16 +82,9 @@ final class UpdateAdminBooking
             $distance = $booking->distance;
             $basePrice = $booking->base_price;
 
-            $fromChanged = isset($data['from_lng']) && (float) $data['from_lng'] !== (float) $booking->from_lng;
-            $toChanged = isset($data['to_lng']) && (float) $data['to_lng'] !== (float) $booking->to_lng;
-
-            if ($fromChanged || $toChanged) {
-                $distance = ($this->measureDistance)($data['from_lng'], $data['from_lat'], $data['to_lng'], $data['to_lat']);
-
-                if ($distance === null) {
-                    throw new \Exception('Erreur lors du calcul de l\'itinéraire.');
-                }
-
+            if ($this->routeChanged($booking, $data)) {
+                // Le trajet a changé entre la lecture et le verrou : rare, on mesure ici.
+                $distance = $measured ?? $this->measure($data);
                 $basePrice = $this->pricingService->getPrice($distance);
             } elseif (isset($data['base_price'])) {
                 $basePrice = (float) $data['base_price'];
@@ -128,6 +137,9 @@ final class UpdateAdminBooking
                 }
             }
 
+            // Vidées à l'écran, les instructions s'effacent ; absentes, elles restent.
+            $specialRequests = array_key_exists('special_requests', $data) ? $data['special_requests'] : $booking->special_requests;
+
             // Capturer AVANT la mise à jour
             $wasRoundTrip = (bool) $booking->round_trip;
             $quotePath = $booking->quote_path;
@@ -152,7 +164,7 @@ final class UpdateAdminBooking
                     'pickup_date' => $data['pickup_date'] ?? $booking->pickup_date,
                     'pickup_time' => $data['pickup_time'] ?? $booking->pickup_time,
                     'status' => $data['status'] ?? $booking->status,
-                    'special_requests' => $data['special_requests'] ?? $booking->special_requests,
+                    'special_requests' => $specialRequests,
                     'distance' => $distance,
                     'base_price' => $goPrice,
                     'total_price' => $totalPrice,
@@ -166,6 +178,11 @@ final class UpdateAdminBooking
             );
             if ($quotePath) {
                 DB::afterCommit(fn () => Storage::disk('local')->delete($quotePath));
+            }
+
+            // Une course simple devenue abonnement a, elle aussi, son dossier d'inscription.
+            if ($isRecurring) {
+                ($this->createEnrollment)($booking);
             }
 
             // Cas désactivation aller-retour : était true, devient false
@@ -204,7 +221,7 @@ final class UpdateAdminBooking
                             'distance' => $distance,
                             'base_price' => $returnPrice,
                             'total_price' => $totalPrice,
-                            'special_requests' => $data['special_requests'] ?? $booking->special_requests,
+                            'special_requests' => $specialRequests,
                             'client_name' => $data['client_name'] ?? $booking->client_name,
                             'subscription_end_date' => $subscriptionEndDate,
                             'round_trip' => true,
@@ -228,7 +245,7 @@ final class UpdateAdminBooking
                             'trip_type' => 'return',
                             'pickup_date' => $data['pickup_date'] ?? $booking->pickup_date,
                             'pickup_time' => $data['return_time'],
-                            'special_requests' => $data['special_requests'] ?? $booking->special_requests,
+                            'special_requests' => $specialRequests,
                             'base_price' => $returnPrice,
                             'total_price' => $totalPrice,
                             'status' => $booking->status,

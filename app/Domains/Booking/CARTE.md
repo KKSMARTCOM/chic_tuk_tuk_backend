@@ -270,7 +270,7 @@ affecte un agent.
 - **Le devis** (`BookingQuotePdf`, `QuoteLines`, gabarit `pdf/booking-quote`) partage logo, filigrane,
   police et pied de page avec la fiche de rémunération (`Shared/Pdf/BrandedPdf`, `pdf/partials`). Prix
   ENREGISTRÉS, jamais recalculés ; ⚠️ ni distance, ni commission, ni agent : il part au client.
-- Un fichier par réservation, `quotes/{id}.pdf` (disque privé). `quote_generated_at` nul : jamais généré ;
+- Un fichier par réservation, `quotes/{id}-{aléa}.pdf` (disque privé), nom neuf à chaque génération. `quote_generated_at` nul : jamais généré ;
   posé sans fichier : effacé (`410 QUOTE_EXPIRED`, à générer à nouveau). Modifier la réservation l'efface
   et remet à « jamais généré » ; la supprimer aussi. `app:purge-booking-quotes` (03:35) l'efface 3 mois
   après `BookingEnd`, sauf abonnement renouvelé.
