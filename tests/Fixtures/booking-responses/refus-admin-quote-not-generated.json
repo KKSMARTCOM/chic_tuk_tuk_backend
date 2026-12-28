@@ -1,0 +1,7 @@
+{
+    "status": 404,
+    "body": {
+        "message": "Aucun devis n'a été généré pour cette réservation.",
+        "code": "QUOTE_NOT_GENERATED"
+    }
+}

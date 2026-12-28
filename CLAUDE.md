@@ -525,6 +525,7 @@ Laravel 11+ sans Kernel.php : le scheduler est déclaré directement dans `boots
 | `app:generate-remuneration-statements` | le 1er du mois à 02:00 |
 | `app:purge-remuneration-pdfs`   | tous les jours à 03:00        |
 | `app:purge-enrollment-id-documents` | tous les jours à 03:30 |
+| `app:purge-booking-quotes` | tous les jours à 03:35 |
 | `app:purge-notifications`        | tous les jours à 03:45        |
 | `app:purge-expired-cache`        | tous les jours à 04:00        |
 

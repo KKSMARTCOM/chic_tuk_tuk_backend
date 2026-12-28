@@ -139,6 +139,9 @@
         "renewed_from_id": null,
         "renewed_from_number": null,
         "renewal_id": null,
-        "renewal_number": null
+        "renewal_number": null,
+        "quote_state": "none",
+        "quote_generated_at": null,
+        "can_generate_quote": true
     }
 }

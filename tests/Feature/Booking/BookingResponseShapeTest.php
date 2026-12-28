@@ -21,7 +21,7 @@ use Tests\Concerns\AssertsResponseSnapshots;
 use Tests\TestCase;
 
 /**
- * Le JSON des 37 routes de Booking ne bouge pas d'un octet pendant le rangement (2026-12).
+ * Le JSON des routes de Booking ne bouge pas d'un octet pendant le rangement (2026-12).
  *
  * Instantanés pris sur le code d'AVANT le rangement : `tests/Fixtures/booking-responses`,
  * statut compris. Horloge fixée au lundi 7 décembre 2026 à 8 h, appels réseau faussés, et
@@ -147,6 +147,19 @@ class BookingResponseShapeTest extends TestCase
         $alive = $this->createAdminBooking(['client_name' => 'Encore vivante']);
         $this->snapshot(self::DIR, 'refus-admin-destroy-alive', $this->admin()->deleteJson("/api/v1/admin/bookings/{$alive}"));
         $this->admin()->deleteJson("/api/v1/admin/bookings/{$id}")->assertNoContent(); // la course annulée plus haut
+    }
+
+    /** L'attente du client et le devis (2026-12-28). */
+    public function test_admin_devis(): void
+    {
+        $store = $this->admin()->postJson('/api/v1/admin/bookings', $this->bookingPayload(['client_name' => 'Mme Devis', 'awaiting_client' => true]));
+        $this->snapshot(self::DIR, 'admin-store-awaiting-client', $store);
+        $id = $store->json('id');
+
+        $this->snapshot(self::DIR, 'refus-admin-quote-not-generated', $this->admin()->getJson("/api/v1/admin/bookings/{$id}/quote-document"));
+        $this->snapshot(self::DIR, 'admin-quote-document', $this->admin()->postJson("/api/v1/admin/bookings/{$id}/quote-document"));
+        $this->snapshot(self::DIR, 'admin-client-accepted', $this->admin()->postJson("/api/v1/admin/bookings/{$id}/client-accepted"));
+        $this->snapshot(self::DIR, 'refus-admin-client-accepted', $this->admin()->postJson("/api/v1/admin/bookings/{$id}/client-accepted"));
     }
 
     public function test_admin_inscription(): void

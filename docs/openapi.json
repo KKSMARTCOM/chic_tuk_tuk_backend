@@ -1245,7 +1245,7 @@
                     {
                         "name": "filter[status]",
                         "in": "query",
-                        "description": "Un statut : `pending`, `confirmed`, `in_progress`, `completed`, `cancelled`, `expired`, `missed`.",
+                        "description": "Un statut : `pending`, `confirmed`, `in_progress`, `completed`, `cancelled`, `expired`, `missed`, `awaiting_client`.",
                         "schema": {
                             "type": "string"
                         }
@@ -1425,7 +1425,7 @@
             "put": {
                 "operationId": "v1.admin.bookings.update",
                 "description": "N'accepte aucun champ de statut : le statut se change par\n`POST /admin/bookings/{bookingId}/status`.\n\n`409 BOOKING_NOT_EDITABLE` : la r\u00e9servation n'est plus en attente.\n\n**Permission :** `edit-bookings`",
-                "summary": "Modifier le trajet et le prix d'une r\u00e9servation EN ATTENTE",
+                "summary": "Modifier le trajet et le prix d'une r\u00e9servation EN ATTENTE (d'un agent ou du client)",
                 "tags": [
                     "Booking \u2014 Admin"
                 ],
@@ -1528,6 +1528,75 @@
                 }
             }
         },
+        "/admin/bookings/{bookingId}/quote-document": {
+            "get": {
+                "operationId": "v1.admin.bookings.quote-document.show",
+                "description": "`404 QUOTE_NOT_GENERATED` : jamais g\u00e9n\u00e9r\u00e9, ou effac\u00e9 par une modification.\n`410 QUOTE_EXPIRED` : effac\u00e9 3 mois apr\u00e8s la fin de la r\u00e9servation ; le g\u00e9n\u00e9rer \u00e0 nouveau.\n\n**Permission :** `view-bookings`",
+                "summary": "Le PDF du devis d'une r\u00e9servation",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Le fichier.",
+                        "content": {
+                            "application/pdf": {
+                                "schema": {
+                                    "type": "string",
+                                    "format": "binary"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            },
+            "post": {
+                "operationId": "v1.admin.bookings.quote-document.store",
+                "description": "Le devis porte les prix enregistr\u00e9s et la date de sa g\u00e9n\u00e9ration. Modifier la r\u00e9servation\nl'efface. Rend la fiche de la r\u00e9servation.\n\n`409 QUOTE_NOT_AVAILABLE` : trajet retour, journ\u00e9e d'abonnement, r\u00e9servation annul\u00e9e ou\nexpir\u00e9e.\n\n**Permission :** `create-bookings` ou `edit-bookings`",
+                "summary": "G\u00e9n\u00e9rer le devis d'une r\u00e9servation, ou le refaire",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/bookings/quote": {
             "post": {
                 "operationId": "v1.admin.bookings.quote",
@@ -1593,6 +1662,41 @@
                 },
                 "responses": {
                     "201": {
+                        "description": "`AdminBookingDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminBookingDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/bookings/{bookingId}/client-accepted": {
+            "post": {
+                "operationId": "v1.admin.bookings.client-accepted",
+                "description": "La r\u00e9servation \u00ab En attente du client \u00bb et son retour passent \u00ab En attente \u00bb ; les agents et\nles administrateurs re\u00e7oivent la notification d'une nouvelle r\u00e9servation.\n\n`409 BOOKING_NOT_AWAITING_CLIENT` : elle n'attend pas, ou plus, le client (ou c'est un trajet\nretour). `409 BOOKING_DATE_PASSED` : le d\u00e9part est pass\u00e9, \u00e0 corriger d'abord.\n\n**Permission :** `edit-bookings`",
+                "summary": "Noter l'accord du client sur son devis",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "bookingId",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
                         "description": "`AdminBookingDetailData`",
                         "content": {
                             "application/json": {
@@ -9502,6 +9606,23 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "quote_state": {
+                        "type": "string",
+                        "enum": [
+                            "none",
+                            "ready",
+                            "expired"
+                        ]
+                    },
+                    "quote_generated_at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "can_generate_quote": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -14957,6 +15078,9 @@
                             "string",
                             "null"
                         ]
+                    },
+                    "awaiting_client": {
+                        "type": "boolean"
                     }
                 },
                 "required": [
@@ -17419,7 +17543,8 @@
                             "completed",
                             "cancelled",
                             "expired",
-                            "missed"
+                            "missed",
+                            "awaiting_client"
                         ]
                     },
                     "status_label": {

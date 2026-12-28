@@ -15,6 +15,7 @@ journée), inscription d'un abonnement, recherche de lieux. Rangé et documenté
 
 Règles sans effet de bord (`Domain/Rules`) : `BookingLifecycle`, `PriceCalculator`,
 `SubscriptionCalendar` (fin d'abonnement, prochain jour permis — ex-`utils.php`),
+`BookingEnd` (fin d'une réservation, pour les purges), `QuoteLines` (lignes du devis),
 `EnrollmentAccess`, `OsmPlaceFilter`, `PlaceText`, `Terms`. Enums : `BookingStatus`,
 `BookingKind`, `TripType`, `WeekDays`.
 
@@ -32,6 +33,9 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | POST | `/admin/bookings/quote` | `create-bookings` ou `edit-bookings` | `QuotePrice` |
 | POST | `/admin/bookings` | `create-bookings` | `CreateAdminBooking` |
 | POST | `/admin/bookings/{booking}/renew` | `create-bookings` et `edit-bookings` | `RenewSubscription` |
+| GET | `/admin/bookings/{booking}/quote-document` | `view-bookings` | `ReadBookingQuote` (fichier) |
+| POST | `/admin/bookings/{booking}/quote-document` | `create-bookings` ou `edit-bookings` | `GenerateBookingQuote` |
+| POST | `/admin/bookings/{booking}/client-accepted` | `edit-bookings` | `AcceptQuoteByClient` |
 | PUT | `/admin/bookings/{booking}` | `edit-bookings` | `UpdateAdminBooking` |
 | POST | `/admin/bookings/{booking}/assign-driver` | `edit-bookings` | `AssignDriverToBooking` |
 | POST | `/admin/bookings/{booking}/remove-driver` | `edit-bookings` | `RemoveDriverFromBooking` |
@@ -79,7 +83,7 @@ La doc OpenAPI (`/docs/api`, sections « Booking — Admin », « Booking — Ag
 
 Tâches planifiées : `app:expire-bookings` (`ExpireStaleBookings`),
 `app:process-recurring-bookings` (`GenerateDueSubscriptionDays`),
-`app:recover-missed-subscription-bookings`, `app:purge-enrollment-id-documents` — horaires
+`app:recover-missed-subscription-bookings`, `app:purge-enrollment-id-documents`, `app:purge-booking-quotes` — horaires
 dans CLAUDE.md, « Scheduler ».
 
 ## Règles et pièges
@@ -93,7 +97,7 @@ CLAUDE.md, « API v1 ». Le reste :
 - Colonnes clés : is_recurring, parent_booking_id, subscription_driver_id,
   trip_type (go/return), round_trip, return_time, week_days, circulation_days,
   remaining_days, next_recurring_date, subscription_end_date,
-  is_revoked, revoked_at, expired_at, status (pending/confirmed/in_progress/completed/cancelled/expired/missed ; `missed` : journée d'abonnement que personne n'a prise, rattrapée en fin d'abonnement)
+  is_revoked, revoked_at, expired_at, status (awaiting_client/pending/confirmed/in_progress/completed/cancelled/expired/missed ; `missed` : journée d'abonnement que personne n'a prise, rattrapée en fin d'abonnement)
 - Accessors : is_subscription_parent, is_subscription_child, is_simple_return,
   subscription_label, subscription_index, commission_preview, driver_earning_preview
 - Méthode : isVisibleToDriver(driverId)
@@ -254,6 +258,24 @@ porte `renewed_from_id|number` et `renewal_id|number` (cherchés pour un abonnem
 le journal note `booking.renewed`, sujet = le nouvel abonnement. Deux permissions : la route crée ET
 affecte un agent.
 
+### Le devis et l'attente du client (2026-12-28)
+
+- **`awaiting_client`** (« En attente du client ») : `awaiting_client: true` à la création admin. L'aller ET
+  son retour le portent ; aucun agent ne les voit, personne n'est notifié. `AcceptQuoteByClient` les passe
+  `pending` et notifie une fois (`409 BOOKING_NOT_AWAITING_CLIENT`, `409 BOOKING_DATE_PASSED`, heure du
+  Bénin). On peut modifier, annuler (le retour suit), pas affecter. Sans réponse, les deux expirent 24 h
+  après le départ, sans rattrapage. Un renouvellement ignore le champ.
+- ⚠️ **Avant un retour à l'image précédente**, accepter ou annuler ces réservations : elle ne connaît pas le
+  statut. Les lister : `select booking_number from bookings where status = 'awaiting_client';`.
+- **Le devis** (`BookingQuotePdf`, `QuoteLines`, gabarit `pdf/booking-quote`) partage logo, filigrane,
+  police et pied de page avec la fiche de rémunération (`Shared/Pdf/BrandedPdf`, `pdf/partials`). Prix
+  ENREGISTRÉS, jamais recalculés ; ⚠️ ni distance, ni commission, ni agent : il part au client.
+- Un fichier par réservation, `quotes/{id}.pdf` (disque privé). `quote_generated_at` nul : jamais généré ;
+  posé sans fichier : effacé (`410 QUOTE_EXPIRED`, à générer à nouveau). Modifier la réservation l'efface
+  et remet à « jamais généré » ; la supprimer aussi. `app:purge-booking-quotes` (03:35) l'efface 3 mois
+  après `BookingEnd`, sauf abonnement renouvelé.
+- Supprimer une réservation emporte aussi son retour annulé ou expiré que personne n'a pris.
+
 ### La recherche de lieux (2026-10-27)
 
 Les fronts n'interrogent plus aucun
@@ -303,7 +325,7 @@ l'`attribution` OpenStreetMap. Sous 2 caractères : liste vide sans appel ; plus
 ## Ce qu'il trace, qui il prévient
 
 - `Application/Journal/BookingJournal` : réservations créées (admin, en ligne), modifiées,
-  supprimées, agent affecté ou retiré, statut changé, course rouverte, acceptée, démarrée,
+  supprimées, accord du client, devis généré ou effacé, agent affecté ou retiré, statut changé, course rouverte, acceptée, démarrée,
   terminée, annulée, expirée (au nom du « Système »), journée rendue, abonnement transféré ou
   résilié ; inscription envoyée, corrigée, lien renouvelé, pièces purgées ; lieux populaires
   ajoutés, modifiés, retirés ; tarifs changés (les seules valeurs changées). Codes

@@ -134,6 +134,9 @@
         "renewed_from_id": "<uuid>",
         "renewed_from_number": "CTT-LFM2LFM2",
         "renewal_id": null,
-        "renewal_number": null
+        "renewal_number": null,
+        "quote_state": "none",
+        "quote_generated_at": null,
+        "can_generate_quote": true
     }
 }

@@ -1,0 +1,7 @@
+{
+    "status": 409,
+    "body": {
+        "message": "Cette réservation n'attend pas l'accord du client.",
+        "code": "BOOKING_NOT_AWAITING_CLIENT"
+    }
+}
