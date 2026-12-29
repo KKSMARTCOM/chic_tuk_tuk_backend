@@ -86,7 +86,7 @@ class BookingQuotePdfTest extends TestCase
     {
         $html = $this->html();
 
-        foreach (['DEVIS RÉSERVATION CHIC TUK-TUK', 'CTT-', 'Awa Dossou', '+22997000000', 'KOKA MOBILITY SARL', 'Fait à Cotonou, le 28/12/2026 à 10:42'] as $text) {
+        foreach (['DEVIS RÉSERVATION CHIC TUK TUK', 'CTT-', 'Awa Dossou', '+22997000000', 'KOKA MOBILITY SARL', 'Fait à Cotonou, le 28/12/2026 à 10:42'] as $text) {
             $this->assertStringContainsString($text, $html);
         }
         $this->assertStringNotContainsString('Projet :', $html);

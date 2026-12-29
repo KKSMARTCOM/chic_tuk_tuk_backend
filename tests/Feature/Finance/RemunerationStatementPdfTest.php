@@ -33,6 +33,7 @@ class RemunerationStatementPdfTest extends TestCase
         $html = app(RemunerationStatementPdf::class)->html($this->figures(), 'FR-2026-10-001', false, Carbon::parse('2026-11-03'));
 
         $this->assertStringContainsString('FICHE DE RÉMUNÉRATION PROPRIÉTAIRE TUK TUK', $html);
+        $this->assertStringContainsString('<b>Projet :</b> Chic Tuk Tuk', $html);
         $this->assertStringContainsString('OCTOBRE 2026', $html);
         $this->assertStringContainsString('FR-2026-10-001', $html);
         $this->assertStringContainsString('Fait à Cotonou, le 03/11/2026', $html);

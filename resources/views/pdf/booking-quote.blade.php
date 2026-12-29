@@ -26,7 +26,7 @@
   @include('pdf.partials.watermark')
 
   <img src="{{ $logo }}" alt="KOKA" style="height: 56px">
-  <h1>DEVIS RÉSERVATION CHIC TUK-TUK</h1>
+  <h1>DEVIS RÉSERVATION CHIC TUK TUK</h1>
   <div>
     <b>N° :</b> {{ $number }}
     @if ($clientName)<br><b>Client :</b> {{ $clientName }}@endif

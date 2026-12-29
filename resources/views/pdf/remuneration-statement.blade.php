@@ -23,7 +23,7 @@
   <img src="{{ $logo }}" alt="KOKA" style="height: 56px">
   <h1>FICHE DE RÉMUNÉRATION PROPRIÉTAIRE TUK TUK</h1>
   <div>
-    <b>Projet :</b> Chic Tuk-Tuk<br>
+    <b>Projet :</b> Chic Tuk Tuk<br>
     <b>Propriétaire Tuk Tuk :</b> {{ $f->ownerName }}<br>
     <b>Date de démarrage :</b> {{ \Carbon\Carbon::parse($f->startDate)->format('d/m/Y') }}
     @if ($number)<br><b>N° :</b> {{ $number }}@endif
