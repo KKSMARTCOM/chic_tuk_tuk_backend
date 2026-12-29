@@ -3,6 +3,7 @@
 namespace App\Domains\Booking\Application;
 
 use App\Domains\Booking\Domain\Models\Booking;
+use App\Domains\Booking\Domain\Rules\QuoteCalendar;
 use App\Domains\Booking\Domain\Rules\QuoteLines;
 use App\Shared\Pdf\BrandedPdf;
 use Carbon\Carbon;
@@ -24,6 +25,7 @@ final class BookingQuotePdf
             'clientName' => in_array($name = $booking->client_name ?? $booking->user?->name, ['Client', ''], true) ? null : $name,
             'phone' => $booking->phone ?? $booking->user?->phone,
             'lines' => QuoteLines::for($booking),
+            'calendar' => QuoteCalendar::for($booking),
             'issuedAt' => $issuedAt->copy()->timezone('Africa/Porto-Novo'),
         ])->render();
     }

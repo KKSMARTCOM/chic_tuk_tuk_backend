@@ -4,6 +4,7 @@ namespace Tests\Feature\Booking;
 
 use App\Domains\Booking\Application\BookingQuotePdf;
 use App\Domains\Booking\Domain\Models\Booking;
+use App\Domains\Booking\Domain\Rules\QuoteCalendar;
 use App\Domains\Workforce\Domain\Models\Driver;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -126,5 +127,70 @@ class BookingQuotePdfTest extends TestCase
     public function test_it_renders_a_pdf(): void
     {
         $this->assertStringStartsWith('%PDF', app(BookingQuotePdf::class)->render(Booking::factory()->create(), now()));
+    }
+
+    /** Les journées du calendrier, « date => libellé ». */
+    private function days(array $attributes = []): array
+    {
+        $booking = Booking::factory()->make($this->subscription($attributes) + ['pickup_date' => '2027-01-04', 'pickup_time' => '07:00']);
+        $days = [];
+        foreach (QuoteCalendar::for($booking)['months'] as $month) {
+            foreach (array_merge(...$month['weeks']) as $cell) {
+                if ($cell['label'] ?? null) {
+                    $days[$cell['date']] = $cell['label'];
+                }
+            }
+        }
+
+        return $days;
+    }
+
+    public function test_the_calendar_lists_every_day_of_the_subscription(): void
+    {
+        $days = $this->days();
+
+        $this->assertCount(20, $days);
+        $this->assertSame('J1', $days['2027-01-04']);
+        $this->assertSame('J2', $days['2027-01-05']);
+        $this->assertArrayNotHasKey('2027-01-06', $days);
+        $this->assertSame('J3', $days['2027-01-07']);
+        $this->assertSame('2027-02-05', array_key_last($days));
+        $this->assertSame('J20', $days['2027-02-05']);
+    }
+
+    /** La période imprimée en première page s'allonge avec les rattrapages : le calendrier la suit. */
+    public function test_the_calendar_runs_to_the_recorded_end(): void
+    {
+        $days = $this->days(['subscription_end_date' => '2027-02-08']);
+
+        $this->assertSame('J20', $days['2027-02-05']);
+        $this->assertSame('Rattr.', $days['2027-02-08']);
+    }
+
+    public function test_months_start_on_monday_and_are_complete(): void
+    {
+        $month = QuoteCalendar::for(Booking::factory()->make($this->subscription() + ['pickup_date' => '2027-01-04']))['months'][0];
+
+        $this->assertSame('Janvier 2027', $month['name']);
+        $this->assertSame([null, null, null, null, 1, 2, 3], array_map(fn ($cell) => $cell['day'] ?? null, $month['weeks'][0]));
+        $this->assertSame(31, count(array_filter(array_merge(...$month['weeks']))));
+    }
+
+    public function test_the_calendar_has_its_own_page(): void
+    {
+        $html = $this->html($this->subscription());
+
+        $this->assertStringContainsString('CALENDRIER ESTIMÉ', $html);
+        $this->assertStringContainsString('20 journées, du 04/01/2027 au 05/02/2027', $html);
+        $this->assertStringContainsString('Janvier 2027', $html);
+        $this->assertStringContainsString('Février 2027', $html);
+        $this->assertSame(1, substr_count($html, 'class="calendar-page"'));
+        // Six mois par page : un an tient sur deux.
+        $this->assertSame(2, substr_count($this->html($this->subscription(['days' => 200, 'subscription_end_date' => '2027-12-17'])), 'class="calendar-page"'));
+    }
+
+    public function test_a_single_ride_has_no_calendar(): void
+    {
+        $this->assertStringNotContainsString('CALENDRIER', $this->html());
     }
 }

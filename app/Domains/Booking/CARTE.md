@@ -15,7 +15,7 @@ journée), inscription d'un abonnement, recherche de lieux. Rangé et documenté
 
 Règles sans effet de bord (`Domain/Rules`) : `BookingLifecycle`, `PriceCalculator`,
 `SubscriptionCalendar` (fin d'abonnement, prochain jour permis — ex-`utils.php`),
-`BookingEnd` (fin d'une réservation, pour les purges), `QuoteLines` (lignes du devis),
+`BookingEnd` (fin d'une réservation, pour les purges), `QuoteLines` (lignes du devis), `QuoteCalendar` (son calendrier estimé),
 `EnrollmentAccess`, `OsmPlaceFilter`, `PlaceText`, `Terms`. Enums : `BookingStatus`,
 `BookingKind`, `TripType`, `WeekDays`.
 
@@ -270,6 +270,8 @@ affecte un agent.
 - **Le devis** (`BookingQuotePdf`, `QuoteLines`, gabarit `pdf/booking-quote`) partage logo, filigrane,
   police et pied de page avec la fiche de rémunération (`Shared/Pdf/BrandedPdf`, `pdf/partials`). Prix
   ENREGISTRÉS, jamais recalculés ; ⚠️ ni distance, ni commission, ni agent : il part au client.
+- **Le calendrier estimé** (`QuoteCalendar`) suit sur une page à part, abonnements seulement : mois par
+  mois, six par page, jusqu'à la date de fin enregistrée.
 - Un fichier par réservation, `quotes/{id}-{aléa}.pdf` (disque privé), nom neuf à chaque génération. `quote_generated_at` nul : jamais généré ;
   posé sans fichier : effacé (`410 QUOTE_EXPIRED`, à générer à nouveau). Modifier la réservation l'efface
   et remet à « jamais généré » ; la supprimer aussi. `app:purge-booking-quotes` (03:35) l'efface 3 mois
