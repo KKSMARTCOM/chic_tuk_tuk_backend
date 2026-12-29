@@ -6,7 +6,7 @@ use App\Domains\Booking\Domain\Models\Booking;
 use Carbon\CarbonImmutable;
 
 /**
- * Le calendrier estimé d'un abonnement, joint à son devis (2026-12-29) : ses journées mois par
+ * Le calendrier de passage d'un abonnement, joint à son devis (2026-12-29) : ses journées mois par
  * mois, en semaines du lundi au dimanche.
  *
  * Il va jusqu'à la date de fin ENREGISTRÉE, celle qu'annonce le devis : allongée par des

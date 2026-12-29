@@ -180,7 +180,7 @@ class BookingQuotePdfTest extends TestCase
     {
         $html = $this->html($this->subscription());
 
-        $this->assertStringContainsString('CALENDRIER ESTIMÉ', $html);
+        $this->assertStringContainsString('CALENDRIER DE PASSAGE', $html);
         $this->assertStringContainsString('20 journées, du 04/01/2027 au 05/02/2027', $html);
         $this->assertStringContainsString('Janvier 2027', $html);
         $this->assertStringContainsString('Février 2027', $html);

@@ -1,5 +1,5 @@
 {{-- Le devis d'une réservation : l'habillage de la fiche de rémunération, les lignes de QuoteLines,
-     puis pour un abonnement son calendrier estimé (QuoteCalendar) sur une page à part. --}}
+     puis pour un abonnement son calendrier de passage (QuoteCalendar) sur une page à part. --}}
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <style>
@@ -45,7 +45,7 @@
     @foreach (array_chunk($calendar['months'], 6) as $months)
       <div class="calendar-page">
         <img src="{{ $logo }}" alt="KOKA" style="height: 56px">
-        <h1>CALENDRIER ESTIMÉ</h1>
+        <h1>CALENDRIER DE PASSAGE</h1>
         <p><b>N° :</b> {{ $number }}<br>{{ $calendar['summary'] }}</p>
 
         <table class="months"><tbody>
