@@ -43,4 +43,18 @@ final class RequestedPeriod
 
         return $period;
     }
+
+    /** La période à comparer, `previous_from` et `previous_to` : les deux, ou aucune. */
+    public static function previous(Request $request): ?Period
+    {
+        $data = Validator::make($request->query(), [
+            'previous_from' => ['nullable', 'required_with:previous_to', 'string', 'date_format:Y-m-d'],
+            'previous_to' => ['nullable', 'required_with:previous_from', 'string', 'date_format:Y-m-d', 'after_or_equal:previous_from'],
+        ], [
+            'previous_from.*' => 'Choisissez le premier jour de la période d\'avant.',
+            'previous_to.*' => 'Choisissez le dernier jour de la période d\'avant.',
+        ])->validate();
+
+        return isset($data['previous_from'], $data['previous_to']) ? new Period($data['previous_from'], $data['previous_to']) : null;
+    }
 }

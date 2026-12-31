@@ -14,8 +14,8 @@ Rangé et documenté le 2026-12-07.
 
 Règles sans effet de bord (`Domain/Rules`) : `ContractMonthCalculator`, `ContractMonthCalendar`,
 `ContractMonthFigures`, `MonthDays`, `ChargeLedger`, `StatementFigures`, `ContractTargets`,
-`ContractPaymentPlanner`, `PaymentPlan`, `PlannedDay`, `EarningsPeriod`. Enums :
-`PaymentStatus`, `PaymentType`, `CommissionStatus`, `RemunerationStatementStatus`,
+`ContractPaymentPlanner`, `PaymentPlan`, `PlannedDay`, `EarningsPeriod`, `CollectionDate`,
+`MonthSpan`. Enums : `FinanceMeasure`, `FinanceSeries`, `PaymentStatus`, `PaymentType`, `CommissionStatus`, `RemunerationStatementStatus`,
 `DisbursementMethod`. Hors des actions : `ContractPaymentAnomalies`, `RemunerationStatementPdf`,
 `StatementPdfFile`, la tâche en file `IssueRemunerationStatement`, les e-mails
 `RemunerationStatementMail` et `DisbursementMail`.
@@ -41,6 +41,7 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | DELETE | `/admin/payments/cancelled` | `purge-payments` | `PurgeCancelledPayments` |
 | POST | `/admin/driver-contracts/{id}/payments/preview` | `create-payments` | `PlanDriverContractPayments` |
 | POST | `/admin/driver-contracts/{id}/payments/generate` | `create-payments` | `GenerateDriverContractPayments` |
+| GET | `/admin/dashboard/finance` | `view-dashboard`, puis chaque montant la sienne (`FinanceMeasure::allowedFor`) | `BuildFinanceOverview` |
 | GET | `/admin/commissions` | `view-commissions` | `ListCommissions` |
 | GET | `/admin/commissions/{commission}` | `view-commissions` | (fiche, `AdminCommissionData`) |
 | POST | `/admin/commissions/{commission}/cancel` | `delete-commissions` | `CancelCommission` |

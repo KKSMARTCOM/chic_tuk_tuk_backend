@@ -33,7 +33,7 @@ class ApiDocsSchemaTest extends TestCase
     private const FINANCE_PREFIXES = [
         '/admin/payments', '/admin/commissions', '/admin/remuneration-statements', '/admin/disbursements',
         '/admin/vehicle-contracts/{contractId}/disbursements', '/admin/driver-contracts/{id}/payments',
-        '/driver/finance', '/owner/statements', '/owner/vehicles/{id}/statements', '/owner/vehicles/{id}/disbursements',
+        '/admin/dashboard/finance', '/driver/finance', '/owner/statements', '/owner/vehicles/{id}/statements', '/owner/vehicles/{id}/disbursements',
         '/owner/disbursements', '/owner/earnings',
     ];
 
@@ -147,7 +147,7 @@ class ApiDocsSchemaTest extends TestCase
 
     public function test_chaque_route_de_booking_est_documentee(): void
     {
-        $operations = $this->operationsUnder($this->openApiDocument(), self::BOOKING_PREFIXES);
+        $operations = $this->bookingOperations($this->openApiDocument());
 
         $this->assertCount(41, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
@@ -418,7 +418,7 @@ class ApiDocsSchemaTest extends TestCase
     {
         $operations = $this->operationsUnder($this->openApiDocument(), self::FINANCE_PREFIXES);
 
-        $this->assertCount(40, $operations, implode(', ', array_keys($operations)));
+        $this->assertCount(41, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
             $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
             $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");
@@ -463,6 +463,14 @@ class ApiDocsSchemaTest extends TestCase
             'owner-statements' => ['get', '/owner/vehicles/{id}/statements'],
             'owner-disbursements' => ['get', '/owner/vehicles/{id}/disbursements'],
             'owner-earnings' => ['get', '/owner/earnings'],
+        ]);
+    }
+
+    /** Chaque bloc du tableau de bord porte les clés de la réponse réelle, figée par le test de son domaine. */
+    public function test_le_schema_documente_de_chaque_bloc_du_tableau_de_bord_a_les_cles_servies(): void
+    {
+        $this->assertDocumentedKeysMatchSnapshots('dashboard-responses', [
+            'finance' => ['get', '/admin/dashboard/finance'],
         ]);
     }
 
@@ -1113,6 +1121,22 @@ class ApiDocsSchemaTest extends TestCase
         return array_filter(
             $this->operationsUnder($doc, self::FLEET_PREFIXES),
             fn (string $name) => ! preg_match('#/(disbursements|statements)(/|$)#', $name),
+            ARRAY_FILTER_USE_KEY,
+        );
+    }
+
+    /**
+     * Les opérations de Booking : ses préfixes, moins les blocs du tableau de bord tenus par
+     * Finance, Fleet et Workforce.
+     *
+     * @param  array<string, mixed>  $doc
+     * @return array<string, array<string, mixed>>
+     */
+    private function bookingOperations(array $doc): array
+    {
+        return array_filter(
+            $this->operationsUnder($doc, self::BOOKING_PREFIXES),
+            fn (string $name) => ! preg_match('#/admin/dashboard/(finance|vehicles|drivers)(/|$)#', $name),
             ARRAY_FILTER_USE_KEY,
         );
     }

@@ -10,6 +10,7 @@ use App\Domains\Booking\Presentation\Api\V1\Admin\DashboardController;
 use App\Domains\Booking\Presentation\Api\V1\Admin\PricingSettingsController;
 use App\Domains\Finance\Presentation\Api\V1\Admin\CommissionController;
 use App\Domains\Finance\Presentation\Api\V1\Admin\DisbursementController;
+use App\Domains\Finance\Presentation\Api\V1\Admin\FinanceDashboardController;
 use App\Domains\Finance\Presentation\Api\V1\Admin\ContractPaymentGenerationController;
 use App\Domains\Finance\Presentation\Api\V1\Admin\PaymentController;
 use App\Domains\Finance\Presentation\Api\V1\Admin\RemunerationStatementController;
@@ -62,6 +63,17 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
         Route::get('/dashboard', DashboardController::class)
             ->middleware('permission:view-dashboard')
             ->name('dashboard');
+
+        /*
+         * Les blocs du tableau de bord : une lecture chacun, dans le domaine qui tient la donnée.
+         *
+         * ⚠️ Deux droits à la fois, donc deux `permission:` : dans un seul, la virgule veut dire OU.
+         * Un bloc qui mêle plusieurs droits ne porte ici que `view-dashboard` et ne rend que ce que
+         * l'administrateur peut voir.
+         */
+        Route::middleware('permission:view-dashboard')->prefix('dashboard')->name('dashboard.')->group(function () {
+            Route::get('/finance', [FinanceDashboardController::class, 'index'])->name('finance');
+        });
 
         /*
          * Les agents — ex-Admin\DriverController.

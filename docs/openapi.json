@@ -44,13 +44,13 @@
             "name": "Booking \u2014 Admin"
         },
         {
+            "name": "Finance \u2014 Admin"
+        },
+        {
             "name": "Workforce \u2014 Admin"
         },
         {
             "name": "Fleet \u2014 Admin"
-        },
-        {
-            "name": "Finance \u2014 Admin"
         },
         {
             "name": "Announcement \u2014 Admin"
@@ -3032,6 +3032,69 @@
                                     "items": {
                                         "$ref": "#/components/schemas/OwnerGlossaryTermData"
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/dashboard/finance": {
+            "get": {
+                "operationId": "v1.admin.dashboard.finance",
+                "description": "Paiements de contrat encaiss\u00e9s, commissions encaiss\u00e9es, prix des courses termin\u00e9es et\nversements aux propri\u00e9taires, chacun avec sa courbe : un point par jour jusqu'\u00e0 45 jours, par\nsemaine au-del\u00e0. Les versements se lisent toujours par mois entiers. Un paiement d\u00fb avant le\n1er octobre 2026 compte au jour d\u00fb, faute de date d'encaissement fiable.\n\nSeuls les montants que l'administrateur a le droit de voir sont rendus ; celui des courses\ndemande `view-bookings` et l'une des permissions d'argent.\n\nSans `from`, la p\u00e9riode part du premier jour d'activit\u00e9 (`first_day`). `previous` vaut `null`\nsans p\u00e9riode d'avant, ou si elle commence avant ce premier jour.\n\n`422` : jour mal \u00e9crit, p\u00e9riode \u00e0 l'envers ou de plus de dix ans, une seule des deux dates\nd'avant.\n\n**Permission :** `view-dashboard`",
+                "summary": "Les montants du tableau de bord sur une p\u00e9riode",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "Premier jour, `Y-m-d`. Sans lui, depuis le d\u00e9but.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-01"
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "description": "Dernier jour, `Y-m-d`. Par d\u00e9faut aujourd'hui, et jamais apr\u00e8s.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-28"
+                    },
+                    {
+                        "name": "previous_from",
+                        "in": "query",
+                        "description": "Premier jour de la p\u00e9riode d'avant, `Y-m-d`.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-11-01"
+                    },
+                    {
+                        "name": "previous_to",
+                        "in": "query",
+                        "description": "Dernier jour de la p\u00e9riode d'avant, `Y-m-d`.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-11-28"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminFinanceOverviewData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminFinanceOverviewData"
                                 }
                             }
                         }
@@ -11243,6 +11306,72 @@
                 ],
                 "title": "AdminEnrollmentData"
             },
+            "AdminFinanceMeasureData": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string",
+                        "enum": [
+                            "contract_payments",
+                            "commissions",
+                            "rides",
+                            "disbursements"
+                        ]
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "previous": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "granularity": {
+                        "type": "string"
+                    },
+                    "points": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FinancePointData"
+                        }
+                    }
+                },
+                "required": [
+                    "key",
+                    "total",
+                    "granularity",
+                    "points"
+                ],
+                "title": "AdminFinanceMeasureData"
+            },
+            "AdminFinanceOverviewData": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "first_day": {
+                        "type": "string"
+                    },
+                    "measures": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminFinanceMeasureData"
+                        }
+                    }
+                },
+                "required": [
+                    "from",
+                    "to",
+                    "first_day",
+                    "measures"
+                ],
+                "title": "AdminFinanceOverviewData"
+            },
             "AdminGlossaryData": {
                 "type": "object",
                 "properties": {
@@ -16027,6 +16156,26 @@
                     "full_name"
                 ],
                 "title": "EnrollmentPersonData"
+            },
+            "FinancePointData": {
+                "type": "object",
+                "properties": {
+                    "start": {
+                        "type": "string"
+                    },
+                    "end": {
+                        "type": "string"
+                    },
+                    "amount": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "start",
+                    "end",
+                    "amount"
+                ],
+                "title": "FinancePointData"
             },
             "ForgotPasswordData": {
                 "type": "object",
