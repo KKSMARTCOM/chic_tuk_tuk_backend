@@ -6,6 +6,7 @@ use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Rules\BookingLifecycle;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Finance\Domain\Models\RemunerationStatement;
+use App\Domains\Fleet\Application\Actions\AssignInternalDriver;
 use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Fleet\Domain\Models\VehiclePause;
@@ -148,6 +149,18 @@ class DashboardTodoApiTest extends TestCase
         DriverContract::factory()->forVehicleContract($contract)->provisional()->create(['driver_id' => $this->driver('Suivant')->id, 'start_date' => '2027-01-04']);
 
         $this->assertSame([], $this->read());
+    }
+
+    /** Un agent le conduit déjà en interne : il n'y a personne à chercher, tant que cela dure. */
+    public function test_un_vehicule_repris_en_interne_n_y_est_pas(): void
+    {
+        $contract = $this->immobilized('T-0042', '2026-12-23');
+        $assignment = app(AssignInternalDriver::class)($contract, $this->driver('En interne'), '2026-12-28', null, null);
+
+        $this->assertSame([], $this->read());
+
+        $assignment->update(['end_date' => '2026-12-30']);
+        $this->assertSame(['T-0042'], array_column($this->read(), 'label'));
     }
 
     public function test_un_vehicule_en_panne_ou_dont_le_contrat_est_fini_n_y_est_pas(): void

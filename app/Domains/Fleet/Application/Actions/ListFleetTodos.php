@@ -29,8 +29,9 @@ final class ListFleetTodos
     {
         return VehiclePause::query()->with('vehicle:id,vehicle_number')
             ->whereNull('end_date')->where('reason_type', 'agent_change')->where('start_date', '<=', BeninDate::today())
-            // Un agent déjà prévu : il n'y a plus qu'à attendre son début.
-            ->whereHas('vehicleContract', fn ($contract) => $contract->where('status', 'active')->whereDoesntHave('provisionalDriverContract'))
+            // Un agent déjà prévu, ou un agent qui le conduit en interne : il n'y a personne à chercher.
+            ->whereHas('vehicleContract', fn ($contract) => $contract->where('status', 'active')
+                ->whereDoesntHave('provisionalDriverContract')->whereDoesntHave('activeInternalAssignment'))
             ->orderBy('start_date')->orderBy('id')->get()
             ->map(fn (VehiclePause $pause) => new DashboardTodoData('vehicle_immobilized', 'medium',
                 targetId: $pause->vehicle_id,
