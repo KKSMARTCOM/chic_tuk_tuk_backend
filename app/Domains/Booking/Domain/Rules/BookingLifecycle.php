@@ -232,7 +232,26 @@ final class BookingLifecycle
         return $booking->is_subscription_parent
             && in_array($booking->status, ['completed', 'missed'], true)
             && ! self::isRunningSubscription($booking)
-            && ! $booking->childBookings()->whereIn('status', ['pending', 'confirmed'])->exists()
+            && ! self::hasOpenDays($booking)
             && ! ($booking->relationLoaded('renewal') ? $booking->renewal !== null : $booking->renewal()->exists());
+    }
+
+    /** Une journée de l'abonnement attend encore d'être faite. */
+    private static function hasOpenDays(Booking $booking): bool
+    {
+        return array_key_exists('has_open_days', $booking->getAttributes())
+            ? (bool) $booking->getAttribute('has_open_days')
+            : $booking->childBookings()->whereIn('status', ['pending', 'confirmed'])->exists();
+    }
+
+    /**
+     * De quoi charger d'avance les journées ouvertes d'une liste d'abonnements
+     * (`withExists(BookingLifecycle::openDays())`), pour ne pas les demander ligne par ligne.
+     *
+     * @return array<string, \Closure>
+     */
+    public static function openDays(): array
+    {
+        return ['childBookings as has_open_days' => fn (Builder $day) => $day->whereIn('status', ['pending', 'confirmed'])];
     }
 }

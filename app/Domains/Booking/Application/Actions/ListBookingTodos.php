@@ -35,7 +35,7 @@ final class ListBookingTodos
     /** @return list<DashboardTodoData> */
     private function unassigned(): array
     {
-        $waiting = BookingLifecycle::assignable(Booking::query())->whereDate('pickup_date', '<=', BeninDate::tomorrow());
+        $waiting = BookingLifecycle::assignable(Booking::query())->where('pickup_date', '<=', BeninDate::tomorrow());
         // Une de plus que montré : elle dit si le reste est urgent.
         $next = (clone $waiting)->with('user:id,name')
             ->orderByRaw('(pickup_date::date + pickup_time::time)')->orderBy('id')

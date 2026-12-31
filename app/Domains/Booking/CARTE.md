@@ -27,6 +27,8 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | --- | --- | --- | --- |
 | GET | `/admin/dashboard` | `view-dashboard` | `BuildAdminDashboard` |
 | GET | `/admin/dashboard/todo` | `view-dashboard` (puis celles de chaque dossier) | `BuildDashboardTodo` |
+| GET | `/admin/dashboard/bookings` | `view-dashboard` et `view-bookings` | `ListDayBookings` |
+| GET | `/admin/dashboard/subscriptions` | `view-dashboard` et `view-bookings` | `ListRenewableSubscriptions` |
 | GET | `/admin/bookings` | `view-bookings` | `ListAdminBookings` |
 | GET | `/admin/bookings/assignable-drivers` | `view-bookings` | `ListAssignableDrivers` |
 | GET | `/admin/bookings/{booking}` | `view-bookings` | (dossier, `AdminBookingDetailData`) |

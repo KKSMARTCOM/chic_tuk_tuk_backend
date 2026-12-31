@@ -985,6 +985,76 @@
                 }
             }
         },
+        "/admin/dashboard/bookings": {
+            "get": {
+                "operationId": "v1.admin.dashboard.bookings",
+                "description": "Par heure de d\u00e9part, sans les courses annul\u00e9es ni expir\u00e9es. `can_assign` dit si la course attend\nun agent et si l'administrateur peut l'affecter (`edit-bookings`) ; une journ\u00e9e d'abonnement\nrevient \u00e0 son titulaire et ne s'affecte pas. `driver.id` vaut `null` sans `view-drivers`.\n\nLe jour est celui du B\u00e9nin. 422 pour un autre jour qu'aujourd'hui ou demain.\n\n**Permission :** `view-dashboard` ou `view-bookings`",
+                "summary": "Les d\u00e9parts d'un jour",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "day",
+                        "in": "query",
+                        "description": "`today` (par d\u00e9faut) ou `tomorrow`.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "tomorrow"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AdminDayBookingData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/dashboard/subscriptions": {
+            "get": {
+                "operationId": "v1.admin.dashboard.subscriptions",
+                "description": "Ceux \u00e0 qui il reste dix jours ou moins, et ceux finis depuis moins de 14 jours sans avoir \u00e9t\u00e9\nrenouvel\u00e9s : les finis d'abord, puis par jours restants. Ni les r\u00e9sili\u00e9s, ni ceux dont le premier\njour n'est pas pass\u00e9. `can_renew` : l'abonnement est fini, et l'administrateur a `create-bookings`\net `edit-bookings`.\n\n**Permission :** `view-dashboard` ou `view-bookings`",
+                "summary": "Les abonnements \u00e0 renouveler",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AdminRenewableSubscriptionData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/settings/pricing": {
             "get": {
                 "operationId": "v1.admin.settings.pricing.show",
@@ -10340,6 +10410,63 @@
                 ],
                 "title": "AdminDashboardVehicleDayData"
             },
+            "AdminDayBookingData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "pickup_at": {
+                        "type": "string",
+                        "description": "Heure murale du B\u00e9nin (UTC+1), en ISO 8601 sans d\u00e9calage (`2026-10-05T08:00:00`) : ce n'est pas un instant. Lue en UTC, elle glisserait d'une heure."
+                    },
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "client": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/NamedLinkData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "status": {
+                        "type": "string"
+                    },
+                    "subscription": {
+                        "type": "boolean"
+                    },
+                    "can_assign": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "booking_number",
+                    "pickup_at",
+                    "from",
+                    "to",
+                    "status",
+                    "subscription",
+                    "can_assign"
+                ],
+                "title": "AdminDayBookingData"
+            },
             "AdminDisbursementData": {
                 "type": "object",
                 "properties": {
@@ -13406,6 +13533,42 @@
                     "pagination"
                 ],
                 "title": "AdminRemunerationStatementPageData"
+            },
+            "AdminRenewableSubscriptionData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "booking_number": {
+                        "type": "string"
+                    },
+                    "client": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "remaining_days": {
+                        "type": "integer"
+                    },
+                    "ended_on": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "can_renew": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "id",
+                    "booking_number",
+                    "remaining_days",
+                    "can_renew"
+                ],
+                "title": "AdminRenewableSubscriptionData"
             },
             "AdminRoleDetailData": {
                 "type": "object",
@@ -19952,25 +20115,6 @@
                     }
                 }
             },
-            "ModelNotFoundException": {
-                "description": "Not found",
-                "content": {
-                    "application/json": {
-                        "schema": {
-                            "type": "object",
-                            "properties": {
-                                "message": {
-                                    "type": "string",
-                                    "description": "Error overview."
-                                }
-                            },
-                            "required": [
-                                "message"
-                            ]
-                        }
-                    }
-                }
-            },
             "ValidationException": {
                 "description": "Validation error",
                 "content": {
@@ -19996,6 +20140,25 @@
                             "required": [
                                 "message",
                                 "errors"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ModelNotFoundException": {
+                "description": "Not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
                             ]
                         }
                     }

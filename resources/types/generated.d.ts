@@ -278,6 +278,18 @@ cancelled_today: number;
 recent_pending: Array<App.Domains.Booking.Application.Data.AdminRecentBookingData>;
 top_drivers: Array<App.Domains.Booking.Application.Data.DriverRevenueData>;
 };
+export type AdminDayBookingData = {
+id: string;
+booking_number: string;
+pickup_at: string;
+from: string;
+to: string;
+client: string | null;
+driver: App.Shared.Data.NamedLinkData | null;
+status: App.Domains.Booking.Domain.Enums.BookingStatus;
+subscription: boolean;
+can_assign: boolean;
+};
 export type AdminEnrollmentData = {
 id: string;
 status: 'missing' | 'submitted';
@@ -328,6 +340,14 @@ pickup_at: string;
 total_price: number;
 driver_name: string | null;
 created_at: string;
+};
+export type AdminRenewableSubscriptionData = {
+id: string;
+booking_number: string;
+client: string | null;
+remaining_days: number;
+ended_on: string | null;
+can_renew: boolean;
 };
 export type AssignDriverData = {
 driver_id: string;

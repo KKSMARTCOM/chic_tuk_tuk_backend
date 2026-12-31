@@ -1,0 +1,44 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "booking_number": "<booking_number>",
+            "pickup_at": "<date>",
+            "from": "Akpakpa",
+            "to": "Ganhi",
+            "client": "Cliente S",
+            "driver": {
+                "id": "<uuid>",
+                "name": "Agent Un"
+            },
+            "status": "completed",
+            "subscription": false,
+            "can_assign": false
+        },
+        {
+            "id": "<uuid>",
+            "booking_number": "<booking_number>",
+            "pickup_at": "<date>",
+            "from": "Akpakpa",
+            "to": "Ganhi",
+            "client": "Abonnée",
+            "driver": null,
+            "status": "pending",
+            "subscription": true,
+            "can_assign": false
+        },
+        {
+            "id": "<uuid>",
+            "booking_number": "<booking_number>",
+            "pickup_at": "<date>",
+            "from": "Akpakpa",
+            "to": "Ganhi",
+            "client": "Cliente S",
+            "driver": null,
+            "status": "pending",
+            "subscription": false,
+            "can_assign": true
+        }
+    ]
+}

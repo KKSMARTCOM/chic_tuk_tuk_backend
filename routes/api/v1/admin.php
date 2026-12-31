@@ -76,6 +76,10 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
         Route::middleware('permission:view-dashboard')->prefix('dashboard')->name('dashboard.')->group(function () {
             Route::get('/todo', [BookingDashboardController::class, 'todo'])->name('todo');
             Route::get('/vehicles', VehicleDashboardController::class)->middleware('permission:view-vehicles')->name('vehicles');
+            Route::middleware('permission:view-bookings')->controller(BookingDashboardController::class)->group(function () {
+                Route::get('/bookings', 'bookings')->name('bookings');
+                Route::get('/subscriptions', 'subscriptions')->name('subscriptions');
+            });
             Route::get('/finance', [FinanceDashboardController::class, 'index'])->name('finance');
             Route::get('/finance/{measure}', [FinanceDashboardController::class, 'show'])->name('finance.show');
         });

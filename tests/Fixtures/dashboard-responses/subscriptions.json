@@ -1,0 +1,45 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "booking_number": "<booking_number>",
+            "client": "Fini",
+            "remaining_days": 0,
+            "ended_on": "2026-12-29",
+            "can_renew": true
+        },
+        {
+            "id": "<uuid>",
+            "booking_number": "<booking_number>",
+            "client": "Fini avant",
+            "remaining_days": 0,
+            "ended_on": "2026-12-24",
+            "can_renew": true
+        },
+        {
+            "id": "<uuid>",
+            "booking_number": "<booking_number>",
+            "client": "Dernier jour",
+            "remaining_days": 1,
+            "ended_on": null,
+            "can_renew": false
+        },
+        {
+            "id": "<uuid>",
+            "booking_number": "<booking_number>",
+            "client": "Huit jours",
+            "remaining_days": 8,
+            "ended_on": null,
+            "can_renew": false
+        },
+        {
+            "id": "<uuid>",
+            "booking_number": "<booking_number>",
+            "client": "Dix jours",
+            "remaining_days": 10,
+            "ended_on": null,
+            "can_renew": false
+        }
+    ]
+}
