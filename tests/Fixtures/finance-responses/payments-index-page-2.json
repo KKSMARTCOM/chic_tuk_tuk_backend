@@ -195,6 +195,53 @@
                     }
                 ]
             }
+        ],
+        "counts": {
+            "all": 46,
+            "pending": 3,
+            "completed": 43,
+            "cancelled": 1
+        },
+        "total": {
+            "count": 46,
+            "amount": 230000
+        },
+        "days": [
+            {
+                "date": "2026-11-26",
+                "count": 1,
+                "amount": 5000,
+                "unassigned": null,
+                "pending": 0
+            },
+            {
+                "date": "2026-11-25",
+                "count": 1,
+                "amount": 5000,
+                "unassigned": null,
+                "pending": 0
+            },
+            {
+                "date": "2026-11-24",
+                "count": 1,
+                "amount": 5000,
+                "unassigned": null,
+                "pending": 0
+            },
+            {
+                "date": "2026-11-23",
+                "count": 1,
+                "amount": 5000,
+                "unassigned": null,
+                "pending": 0
+            },
+            {
+                "date": "2026-11-20",
+                "count": 1,
+                "amount": 5000,
+                "unassigned": null,
+                "pending": 0
+            }
         ]
     }
 }

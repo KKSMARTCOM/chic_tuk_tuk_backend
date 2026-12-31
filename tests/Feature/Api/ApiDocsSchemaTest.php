@@ -588,7 +588,7 @@ class ApiDocsSchemaTest extends TestCase
 
         foreach ($lists as $path => $action) {
             $source = (string) file_get_contents(app_path("Domains/Finance/Application/Actions/{$action}.php"));
-            preg_match_all("/(?:exact|callback)\\('([a-z_]+)'/", $source, $matches);
+            preg_match_all("/(?:ListQuery::(?:exact|uuid|date|boolean)|AllowedFilter::callback)\\('([a-z_]+)'/", $source, $matches);
             $filters = array_map(fn (string $name) => "filter[{$name}]", $matches[1]);
             if (str_contains($source, 'ListQuery::search(')) {
                 $filters[] = 'filter[search]';

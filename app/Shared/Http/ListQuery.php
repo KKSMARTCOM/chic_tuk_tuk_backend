@@ -166,14 +166,15 @@ final class ListQuery
      * ou sur aucune.
      *
      * @param  array<string, mixed>  $params
+     * @param  int|null  $total  le nombre de lignes, si l'appelant l'a déjà compté
      */
-    public static function paginate(Builder|QueryBuilder $query, array $params): LengthAwarePaginator
+    public static function paginate(Builder|QueryBuilder $query, array $params, ?int $total = null): LengthAwarePaginator
     {
         $perPage = max(1, min((int) ($params['per_page'] ?? self::PER_PAGE), self::MAX_PER_PAGE));
         $page = max(1, (int) ($params['page'] ?? 1));
 
         return $query
             ->orderBy($query->getModel()->getQualifiedKeyName())
-            ->paginate($perPage, ['*'], 'page', $page);
+            ->paginate($perPage, ['*'], 'page', $page, $total);
     }
 }

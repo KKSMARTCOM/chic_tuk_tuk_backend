@@ -868,8 +868,11 @@ contracts: Array<App.Domains.Finance.Application.Data.AdminPaymentDriverContract
 export type AdminPaymentPageData = {
 payments: Array<App.Domains.Finance.Application.Data.AdminPaymentData>;
 pagination: App.Shared.Data.PaginationData;
-stats: App.Domains.Finance.Application.Data.AdminPaymentStatsData;
+stats: App.Domains.Finance.Application.Data.AdminPaymentStatsData | null;
 drivers: Array<App.Domains.Finance.Application.Data.AdminPaymentDriverOptionData>;
+counts: { [key: string]: number };
+total: App.Shared.Data.ListTotalData;
+days: Array<App.Shared.Data.ListDayData>;
 };
 export type AdminPaymentStatsData = {
 total_paid: number;
@@ -2418,6 +2421,10 @@ count: number;
 amount: number | null;
 unassigned: number | null;
 pending: number | null;
+};
+export type ListTotalData = {
+count: number;
+amount: number;
 };
 export type MessageData = {
 message: string;

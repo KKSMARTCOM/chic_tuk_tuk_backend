@@ -117,6 +117,29 @@ class VehicleContract extends Model
         return $this->hasMany(RemunerationStatement::class);
     }
 
+    /**
+     * Lit en une requête la date de la dernière fiche validée de plusieurs contrats, pour une liste
+     * qui la demanderait ligne par ligne. Seuls les contrats qui ont une fin en ont besoin.
+     *
+     * @param  iterable<self|null>  $contracts
+     */
+    public static function loadFinalStatementDates(iterable $contracts): void
+    {
+        $ended = collect($contracts)->filter(fn (?self $contract) => $contract?->end_date && ! $contract->finalStatementIssuedOnLoaded);
+        if ($ended->isEmpty()) {
+            return;
+        }
+
+        $dates = RemunerationStatement::query()->where('status', 'validated')->whereIn('vehicle_contract_id', $ended->pluck('id')->unique())
+            ->groupBy('vehicle_contract_id')
+            ->selectRaw('vehicle_contract_id, MAX(COALESCE(issued_on, validated_at::date)) AS final')->toBase()->pluck('final', 'vehicle_contract_id');
+        foreach ($ended as $contract) {
+            $date = $dates[$contract->id] ?? null;
+            $contract->finalStatementIssuedOn = $date ? \Carbon\Carbon::parse($date)->startOfDay() : null;
+            $contract->finalStatementIssuedOnLoaded = true;
+        }
+    }
+
     // Montant total déjà payé
     /** Retenue par instance : une liste de paiements partage le même contrat chargé. */
     private ?\Carbon\CarbonInterface $finalStatementIssuedOn = null;

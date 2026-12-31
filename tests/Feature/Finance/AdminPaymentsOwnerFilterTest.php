@@ -37,7 +37,9 @@ class AdminPaymentsOwnerFilterTest extends TestCase
     private function api(): self
     {
         $user = User::factory()->profil(Profil::Admin)->create(['password' => Hash::make('bon-mot-de-passe')]);
-        $user->givePermissionTo(Permission::firstOrCreate(['name' => 'view-payments', 'guard_name' => 'web']));
+        foreach (['view-payments', 'view-owners'] as $permission) {
+            $user->givePermissionTo(Permission::firstOrCreate(['name' => $permission, 'guard_name' => 'web']));
+        }
         $token = $this->postJson('/api/v1/auth/login', ['email' => $user->email, 'password' => 'bon-mot-de-passe'])->json('token');
         Auth::forgetGuards();
 

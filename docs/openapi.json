@@ -3935,7 +3935,7 @@
         "/admin/payments": {
             "get": {
                 "operationId": "v1.admin.payments.index",
-                "description": "Pagin\u00e9e et tri\u00e9e par l'API. Les compteurs (`stats`) portent sur toute la table, quels que soient les filtres.\nLes paiements annul\u00e9s sont masqu\u00e9s tant que `filter[status]` n'est pas donn\u00e9.\n`payment_date` est un jour du B\u00e9nin, sans heure.\n\n`400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste.\n\n**Permission :** `view-payments`",
+                "description": "Pagin\u00e9e et tri\u00e9e par l'API. `counts` donne le nombre de paiements de chaque statut (`all` : tous\nsauf les annul\u00e9s) ; il suit la recherche et les autres filtres, jamais le statut choisi. `total`\nporte sur tout ce qui est filtr\u00e9, et `days` sur les jours de la page, entiers ; `days` est vide\nquand la liste n'est pas tri\u00e9e par date.\nLes cartes (`stats`) portent sur toute la table, quels que soient les filtres.\nLes paiements annul\u00e9s sont masqu\u00e9s tant que `filter[status]` n'est pas donn\u00e9.\n`payment_date` est un jour du B\u00e9nin, sans heure.\n\n`400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste. `403 FORBIDDEN` : `filter[owner_id]`\nsans la permission `view-owners`.\n\n**Permission :** `view-payments`",
                 "summary": "La liste des paiements",
                 "tags": [
                     "Finance \u2014 Admin"
@@ -3968,7 +3968,7 @@
                     {
                         "name": "filter[search]",
                         "in": "query",
-                        "description": "Contenu dans le nom de l'agent ou la r\u00e9f\u00e9rence, sans casse.",
+                        "description": "Contenu dans le nom de l'agent, le v\u00e9hicule ou la r\u00e9f\u00e9rence, sans casse.",
                         "schema": {
                             "type": "string"
                         }
@@ -3992,7 +3992,7 @@
                     {
                         "name": "filter[owner_id]",
                         "in": "query",
-                        "description": "Les paiements de contrat qui reviennent \u00e0 ce propri\u00e9taire, sans ceux qui reviennent \u00e0 l'agence.",
+                        "description": "Les paiements de contrat qui reviennent \u00e0 ce propri\u00e9taire, sans ceux qui reviennent \u00e0 l'agence. Demande aussi `view-owners`.",
                         "schema": {
                             "type": "string"
                         }
@@ -4008,7 +4008,7 @@
                     {
                         "name": "sort",
                         "in": "query",
-                        "description": "Un de `amount`, `payment_date`, `created_at` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-payment_date`, puis `-created_at`.",
+                        "description": "Un de `amount`, `payment_date`, `created_at`, `driver_name` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-payment_date`, puis `-created_at`.",
                         "schema": {
                             "type": "string",
                             "default": "-payment_date"
@@ -4030,6 +4030,14 @@
                         "schema": {
                             "type": "integer",
                             "default": 25
+                        }
+                    },
+                    {
+                        "name": "compact",
+                        "in": "query",
+                        "description": "`1` : sans les cartes ni la liste des agents (`stats` nul, `drivers` vide), que donne `/admin/filter-options/drivers`.",
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 ],
@@ -13460,20 +13468,44 @@
                         "$ref": "#/components/schemas/PaginationData"
                     },
                     "stats": {
-                        "$ref": "#/components/schemas/AdminPaymentStatsData"
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminPaymentStatsData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
                     },
                     "drivers": {
                         "type": "array",
                         "items": {
                             "$ref": "#/components/schemas/AdminPaymentDriverOptionData"
                         }
+                    },
+                    "counts": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "total": {
+                        "$ref": "#/components/schemas/ListTotalData"
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ListDayData"
+                        }
                     }
                 },
                 "required": [
                     "payments",
                     "pagination",
-                    "stats",
-                    "drivers"
+                    "drivers",
+                    "counts",
+                    "total",
+                    "days"
                 ],
                 "title": "AdminPaymentPageData"
             },
@@ -17443,6 +17475,22 @@
                     "count"
                 ],
                 "title": "ListDayData"
+            },
+            "ListTotalData": {
+                "type": "object",
+                "properties": {
+                    "count": {
+                        "type": "integer"
+                    },
+                    "amount": {
+                        "type": "number"
+                    }
+                },
+                "required": [
+                    "count",
+                    "amount"
+                ],
+                "title": "ListTotalData"
             },
             "LoginData": {
                 "type": "object",

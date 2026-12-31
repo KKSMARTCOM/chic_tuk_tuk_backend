@@ -59,27 +59,33 @@ final class PaymentController
     /**
      * La liste des paiements.
      *
-     * Paginée et triée par l'API. Les compteurs (`stats`) portent sur toute la table, quels que soient les filtres.
+     * Paginée et triée par l'API. `counts` donne le nombre de paiements de chaque statut (`all` : tous
+     * sauf les annulés) ; il suit la recherche et les autres filtres, jamais le statut choisi. `total`
+     * porte sur tout ce qui est filtré, et `days` sur les jours de la page, entiers ; `days` est vide
+     * quand la liste n'est pas triée par date.
+     * Les cartes (`stats`) portent sur toute la table, quels que soient les filtres.
      * Les paiements annulés sont masqués tant que `filter[status]` n'est pas donné.
      * `payment_date` est un jour du Bénin, sans heure.
      *
-     * `400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste.
+     * `400 INVALID_LIST_QUERY` : un filtre ou un tri hors liste. `403 FORBIDDEN` : `filter[owner_id]`
+     * sans la permission `view-owners`.
      */
     #[QueryParameter('filter[driver_id]', 'L\'agent (identifiant de l\'agent, pas de son compte).', type: 'string')]
     #[QueryParameter('filter[status]', 'Un statut : `pending`, `completed`, `cancelled`, `failed`. Sans lui, les annulés sont masqués.', type: 'string')]
     #[QueryParameter('filter[payment_type]', 'Un type : `commission`, `contract`, `subscription_revenue`.', type: 'string')]
-    #[QueryParameter('filter[search]', 'Contenu dans le nom de l\'agent ou la référence, sans casse.', type: 'string')]
+    #[QueryParameter('filter[search]', 'Contenu dans le nom de l\'agent, le véhicule ou la référence, sans casse.', type: 'string')]
     #[QueryParameter('filter[date_from]', 'Paiements datés de ce jour ou après (`AAAA-MM-JJ`).', type: 'string')]
     #[QueryParameter('filter[date_to]', 'Paiements datés de ce jour ou avant (`AAAA-MM-JJ`).', type: 'string')]
-    #[QueryParameter('filter[owner_id]', 'Les paiements de contrat qui reviennent à ce propriétaire, sans ceux qui reviennent à l\'agence.', type: 'string')]
+    #[QueryParameter('filter[owner_id]', 'Les paiements de contrat qui reviennent à ce propriétaire, sans ceux qui reviennent à l\'agence. Demande aussi `view-owners`.', type: 'string')]
     #[QueryParameter('filter[anomaly]', 'Une anomalie à nettoyer : `no_month`, `no_contract`, `stopped_day`, `duplicate`, `pending_past`.', type: 'string')]
-    #[QueryParameter('sort', 'Un de `amount`, `payment_date`, `created_at` ; `-` devant pour l\'ordre décroissant. Par défaut `-payment_date`, puis `-created_at`.', type: 'string', default: '-payment_date')]
+    #[QueryParameter('sort', 'Un de `amount`, `payment_date`, `created_at`, `driver_name` ; `-` devant pour l\'ordre décroissant. Par défaut `-payment_date`, puis `-created_at`.', type: 'string', default: '-payment_date')]
     #[QueryParameter('page', 'Numéro de page.', type: 'int', default: 1)]
     #[QueryParameter('per_page', 'Paiements par page, au plus 100.', type: 'int', default: 25)]
+    #[QueryParameter('compact', '`1` : sans les cartes ni la liste des agents (`stats` nul, `drivers` vide), que donne `/admin/filter-options/drivers`.', type: 'string')]
     public function index(Request $request, ListPayments $list): AdminPaymentPageData
     {
         return $this->guard($request, 'la liste des paiements', 'La liste des paiements n\'a pas pu être chargée. Réessayez.', 'ADMIN_PAYMENTS_FAILED',
-            fn () => $list($request->query()));
+            fn () => $list($request->user(), $request->query()));
     }
 
     /**
