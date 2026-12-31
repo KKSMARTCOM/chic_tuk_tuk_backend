@@ -2,9 +2,13 @@
 
 namespace App\Domains\Finance\Presentation\Api\V1\Admin;
 
+use App\Domains\Finance\Application\Actions\BuildFinanceDetail;
 use App\Domains\Finance\Application\Actions\BuildFinanceOverview;
 use App\Domains\Finance\Application\Actions\FindFirstActivityDay;
+use App\Domains\Finance\Application\Data\AdminFinanceDetailData;
 use App\Domains\Finance\Application\Data\AdminFinanceOverviewData;
+use App\Domains\Finance\Domain\Enums\FinanceMeasure;
+use App\Shared\Http\ApiException;
 use App\Shared\Http\GuardsInternalFailures;
 use App\Shared\Http\RequestedPeriod;
 use Dedoc\Scramble\Attributes\Group;
@@ -47,6 +51,32 @@ final class FinanceDashboardController
                 $firstDay = $findFirstDay();
 
                 return $build($request->user(), RequestedPeriod::from($request, fn () => $firstDay), RequestedPeriod::previous($request), $firstDay);
+            });
+    }
+
+    /**
+     * Le détail d'un montant du tableau de bord.
+     *
+     * `views` porte ce à quoi le montant se compare, aux mêmes points que lui : paiements en attente
+     * au jour dû (`pending`), commissions générées au jour où la course finit (`generated`), courses
+     * simples et d'abonnement (`simple`, `subscription`), revenu net des fiches validées du mois
+     * d'avant (`net`). `remaining` est ce qui reste à encaisser, dû ou à verser à ce jour, égal à la
+     * somme des lignes ; un trop-payé y compte pour zéro. `timeline` couvre toute la durée d'activité.
+     *
+     * `403` : montant non permis. `404` : montant inconnu. `422` : période impossible.
+     */
+    #[QueryParameter('from', 'Premier jour, `Y-m-d`. Sans lui, depuis le début.', type: 'string', example: '2026-12-01')]
+    #[QueryParameter('to', 'Dernier jour, `Y-m-d`. Par défaut aujourd\'hui, et jamais après.', type: 'string', example: '2026-12-28')]
+    public function show(Request $request, FinanceMeasure $measure, BuildFinanceDetail $build, FindFirstActivityDay $findFirstDay): AdminFinanceDetailData
+    {
+        return $this->guard($request, 'la lecture d\'un montant du tableau de bord', 'Ce montant n\'a pas pu être chargé. Réessayez.', 'ADMIN_DASHBOARD_FINANCE_DETAIL_FAILED',
+            function () use ($request, $measure, $build, $findFirstDay) {
+                if (! $measure->allowedFor($request->user())) {
+                    throw new ApiException(403, 'FORBIDDEN', 'Vous n\'avez pas accès à ce montant.');
+                }
+                $firstDay = $findFirstDay();
+
+                return $build($request->user(), $measure, RequestedPeriod::from($request, fn () => $firstDay), $firstDay);
             });
     }
 }

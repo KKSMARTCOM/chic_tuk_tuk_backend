@@ -41,6 +41,22 @@ enum FinanceMeasure: string
         };
     }
 
+    /**
+     * Ce qu'on compare au montant : ce qui était à encaisser, ce qui a été généré, d'où viennent
+     * les courses, ce qui était à verser.
+     *
+     * @return array<string, FinanceSeries> par clé de la réponse
+     */
+    public function views(): array
+    {
+        return match ($this) {
+            self::ContractPayments => ['pending' => FinanceSeries::PendingContractPayments],
+            self::Commissions => ['generated' => FinanceSeries::GeneratedCommissions],
+            self::Rides => ['simple' => FinanceSeries::SimpleRides, 'subscription' => FinanceSeries::SubscriptionRides],
+            self::Disbursements => ['net' => FinanceSeries::NetStatements],
+        };
+    }
+
     /** Les versements suivent les fiches de rémunération : ils ne se lisent que par mois entiers. */
     public function isMonthly(): bool
     {

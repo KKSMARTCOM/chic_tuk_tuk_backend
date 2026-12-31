@@ -3105,6 +3105,63 @@
                 }
             }
         },
+        "/admin/dashboard/finance/{measure}": {
+            "get": {
+                "operationId": "v1.admin.dashboard.finance.show",
+                "description": "`views` porte ce \u00e0 quoi le montant se compare, aux m\u00eames points que lui : paiements en attente\nau jour d\u00fb (`pending`), commissions g\u00e9n\u00e9r\u00e9es au jour o\u00f9 la course finit (`generated`), courses\nsimples et d'abonnement (`simple`, `subscription`), revenu net des fiches valid\u00e9es du mois\nd'avant (`net`). `remaining` est ce qui reste \u00e0 encaisser, d\u00fb ou \u00e0 verser \u00e0 ce jour, \u00e9gal \u00e0 la\nsomme des lignes ; un trop-pay\u00e9 y compte pour z\u00e9ro. `timeline` couvre toute la dur\u00e9e d'activit\u00e9.\n\n`403` : montant non permis. `404` : montant inconnu. `422` : p\u00e9riode impossible.\n\n**Permission :** `view-dashboard`",
+                "summary": "Le d\u00e9tail d'un montant du tableau de bord",
+                "tags": [
+                    "Finance \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "measure",
+                        "in": "path",
+                        "required": true,
+                        "description": "The measure ID",
+                        "schema": {
+                            "$ref": "#/components/schemas/FinanceMeasure"
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "Premier jour, `Y-m-d`. Sans lui, depuis le d\u00e9but.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-01"
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "description": "Dernier jour, `Y-m-d`. Par d\u00e9faut aujourd'hui, et jamais apr\u00e8s.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-28"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminFinanceDetailData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminFinanceDetailData"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/ModelNotFoundException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/vehicle-contracts/{contractId}/disbursements": {
             "get": {
                 "operationId": "v1.admin.vehicle-contracts.disbursements.index",
@@ -11306,6 +11363,106 @@
                 ],
                 "title": "AdminEnrollmentData"
             },
+            "AdminFinanceDetailData": {
+                "type": "object",
+                "properties": {
+                    "measure": {
+                        "type": "string",
+                        "enum": [
+                            "contract_payments",
+                            "commissions",
+                            "rides",
+                            "disbursements"
+                        ]
+                    },
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "views": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminFinanceViewData"
+                        }
+                    },
+                    "remaining": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "timeline": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FinancePointData"
+                        }
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminFinanceLineData"
+                        }
+                    }
+                },
+                "required": [
+                    "measure",
+                    "from",
+                    "to",
+                    "views",
+                    "timeline",
+                    "lines"
+                ],
+                "title": "AdminFinanceDetailData"
+            },
+            "AdminFinanceLineData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "vehicles": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "amount": {
+                        "type": "number"
+                    },
+                    "due": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "contract_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "name",
+                    "vehicles",
+                    "amount"
+                ],
+                "title": "AdminFinanceLineData"
+            },
             "AdminFinanceMeasureData": {
                 "type": "object",
                 "properties": {
@@ -11371,6 +11528,29 @@
                     "measures"
                 ],
                 "title": "AdminFinanceOverviewData"
+            },
+            "AdminFinanceViewData": {
+                "type": "object",
+                "properties": {
+                    "key": {
+                        "type": "string"
+                    },
+                    "total": {
+                        "type": "number"
+                    },
+                    "points": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FinancePointData"
+                        }
+                    }
+                },
+                "required": [
+                    "key",
+                    "total",
+                    "points"
+                ],
+                "title": "AdminFinanceViewData"
             },
             "AdminGlossaryData": {
                 "type": "object",
@@ -16157,6 +16337,17 @@
                 ],
                 "title": "EnrollmentPersonData"
             },
+            "FinanceMeasure": {
+                "type": "string",
+                "description": "Les quatre montants du tableau de bord, dans l'ordre de l'\u00e9cran, et qui peut les lire.\n",
+                "enum": [
+                    "contract_payments",
+                    "commissions",
+                    "rides",
+                    "disbursements"
+                ],
+                "title": "FinanceMeasure"
+            },
             "FinancePointData": {
                 "type": "object",
                 "properties": {
@@ -19426,6 +19617,25 @@
         "responses": {
             "AuthenticationException": {
                 "description": "Unauthenticated",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": "string",
+                                    "description": "Error overview."
+                                }
+                            },
+                            "required": [
+                                "message"
+                            ]
+                        }
+                    }
+                }
+            },
+            "ModelNotFoundException": {
+                "description": "Not found",
                 "content": {
                     "application/json": {
                         "schema": {

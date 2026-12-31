@@ -73,6 +73,7 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
          */
         Route::middleware('permission:view-dashboard')->prefix('dashboard')->name('dashboard.')->group(function () {
             Route::get('/finance', [FinanceDashboardController::class, 'index'])->name('finance');
+            Route::get('/finance/{measure}', [FinanceDashboardController::class, 'show'])->name('finance.show');
         });
 
         /*

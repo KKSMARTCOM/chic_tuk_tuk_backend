@@ -418,7 +418,7 @@ class ApiDocsSchemaTest extends TestCase
     {
         $operations = $this->operationsUnder($this->openApiDocument(), self::FINANCE_PREFIXES);
 
-        $this->assertCount(41, $operations, implode(', ', array_keys($operations)));
+        $this->assertCount(42, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
             $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
             $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");
@@ -471,6 +471,7 @@ class ApiDocsSchemaTest extends TestCase
     {
         $this->assertDocumentedKeysMatchSnapshots('dashboard-responses', [
             'finance' => ['get', '/admin/dashboard/finance'],
+            'finance-detail' => ['get', '/admin/dashboard/finance/{measure}'],
         ]);
     }
 
@@ -1157,13 +1158,21 @@ class ApiDocsSchemaTest extends TestCase
         );
     }
 
+    /**
+     * Le document, construit une fois par liste de domaines publiés : aucun test ne le change, et
+     * chaque construction prend plusieurs secondes.
+     *
+     * @var array<string, array<string, mixed>>
+     */
+    private static array $documents = [];
+
     /** @return array<string, mixed> */
     private function openApiDocument(): array
     {
         $config = Scramble::getGeneratorConfig('default');
 
         // Aller-retour JSON : le document tel qu'un client le lit (objets vides compris).
-        return json_decode(json_encode(app(Generator::class)->generate($config)->spec($config->openApiVersion())), true);
+        return self::$documents[implode(',', config('api-docs.domains'))] ??= json_decode(json_encode(app(Generator::class)->generate($config)->spec($config->openApiVersion())), true);
     }
 
     /**

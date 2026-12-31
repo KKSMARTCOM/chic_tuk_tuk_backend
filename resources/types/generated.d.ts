@@ -735,6 +735,24 @@ paid: number;
 balance: number;
 unallocated_paid: number;
 };
+export type AdminFinanceDetailData = {
+measure: App.Domains.Finance.Domain.Enums.FinanceMeasure;
+from: string;
+to: string;
+views: Array<App.Domains.Finance.Application.Data.AdminFinanceViewData>;
+remaining: number | null;
+timeline: Array<App.Domains.Finance.Application.Data.FinancePointData>;
+lines: Array<App.Domains.Finance.Application.Data.AdminFinanceLineData>;
+};
+export type AdminFinanceLineData = {
+id: string | null;
+name: string;
+vehicles: Array<string>;
+count: number | null;
+amount: number;
+due: number | null;
+contract_id: string | null;
+};
 export type AdminFinanceMeasureData = {
 key: App.Domains.Finance.Domain.Enums.FinanceMeasure;
 total: number;
@@ -747,6 +765,11 @@ from: string;
 to: string;
 first_day: string;
 measures: Array<App.Domains.Finance.Application.Data.AdminFinanceMeasureData>;
+};
+export type AdminFinanceViewData = {
+key: string;
+total: number;
+points: Array<App.Domains.Finance.Application.Data.FinancePointData>;
 };
 export type AdminPaymentData = {
 id: string;

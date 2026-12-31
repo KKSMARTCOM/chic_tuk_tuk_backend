@@ -42,6 +42,7 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | POST | `/admin/driver-contracts/{id}/payments/preview` | `create-payments` | `PlanDriverContractPayments` |
 | POST | `/admin/driver-contracts/{id}/payments/generate` | `create-payments` | `GenerateDriverContractPayments` |
 | GET | `/admin/dashboard/finance` | `view-dashboard`, puis chaque montant la sienne (`FinanceMeasure::allowedFor`) | `BuildFinanceOverview` |
+| GET | `/admin/dashboard/finance/{measure}` | `view-dashboard`, puis celle du montant | `BuildFinanceDetail` |
 | GET | `/admin/commissions` | `view-commissions` | `ListCommissions` |
 | GET | `/admin/commissions/{commission}` | `view-commissions` | (fiche, `AdminCommissionData`) |
 | POST | `/admin/commissions/{commission}/cancel` | `delete-commissions` | `CancelCommission` |
@@ -93,6 +94,10 @@ dans CLAUDE.md (« Commandes artisan », « Scheduler »). Le reste :
 
 ### Le modèle Payment
 
+- Tableau de bord : ce que compte chaque montant et à quelle date s'écrit dans `ReadFinanceSeries` seul ;
+  le jour d'encaissement est `CollectionDate` (un paiement dû avant octobre 2026 se lit au jour dû : la
+  reprise avait mis partout la date de dernière modification). `ListDriverBalances` donne ce que doivent
+  tous les agents, au même calcul que `BuildDriverSituation` ; un trop-payé y compte pour zéro.
 - Colonnes : driver_id, vehicle_contract_id, driver_contract_id,
   payment_month, payment_type (commission/contract/bonus/other), net_amount, amount,
   status (pending/completed/cancelled/failed)

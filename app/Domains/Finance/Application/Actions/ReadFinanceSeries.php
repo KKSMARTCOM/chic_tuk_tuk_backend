@@ -5,9 +5,12 @@ namespace App\Domains\Finance\Application\Actions;
 use App\Domains\Booking\Domain\Models\Booking;
 use App\Domains\Booking\Domain\Rules\CompletionDate;
 use App\Domains\Finance\Domain\Enums\FinanceSeries;
+use App\Domains\Finance\Domain\Models\Commission;
 use App\Domains\Finance\Domain\Models\OwnerDisbursement;
 use App\Domains\Finance\Domain\Models\Payment;
+use App\Domains\Finance\Domain\Models\RemunerationStatement;
 use App\Domains\Finance\Domain\Rules\CollectionDate;
+use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Query\Builder;
 
 /**
@@ -40,17 +43,39 @@ final class ReadFinanceSeries
         return match ($series) {
             FinanceSeries::ContractPayments => [$this->payments('contract'), CollectionDate::sql(), 'payments.amount'],
             FinanceSeries::PaidCommissions => [$this->payments('commission'), CollectionDate::sql(), 'payments.amount'],
-            FinanceSeries::Rides => [
-                Booking::query()->where('bookings.status', 'completed')->toBase(), CompletionDate::sql(), 'bookings.base_price',
+            FinanceSeries::PendingContractPayments => [$this->payments('contract', 'pending'), 'payments.payment_date', 'payments.amount'],
+            FinanceSeries::GeneratedCommissions => [
+                Commission::query()->where('commissions.status', 'active')->join('bookings', 'bookings.id', '=', 'commissions.booking_id')->toBase(),
+                CompletionDate::sql(), 'commissions.amount',
             ],
+            FinanceSeries::Rides => [$this->rides()->toBase(), CompletionDate::sql(), 'bookings.base_price'],
+            FinanceSeries::SimpleRides => [$this->rides()->whereNot(self::ofSubscription(...))->toBase(), CompletionDate::sql(), 'bookings.base_price'],
+            FinanceSeries::SubscriptionRides => [$this->rides()->where(self::ofSubscription(...))->toBase(), CompletionDate::sql(), 'bookings.base_price'],
             FinanceSeries::Disbursements => [
                 OwnerDisbursement::query()->where('status', 'recorded')->toBase(), 'owner_disbursements.paid_on', 'owner_disbursements.amount',
+            ],
+            FinanceSeries::NetStatements => [
+                RemunerationStatement::query()->where('status', 'validated')->toBase(),
+                "(remuneration_statements.month + interval '1 month')::date", 'remuneration_statements.balance_due',
             ],
         };
     }
 
-    private function payments(string $type): Builder
+    private function payments(string $type, string $status = 'completed'): Builder
     {
-        return Payment::query()->where('payment_type', $type)->where('status', 'completed')->toBase();
+        return Payment::query()->where('payment_type', $type)->where('status', $status)->toBase();
+    }
+
+    /** @return EloquentBuilder<Booking> */
+    private function rides(): EloquentBuilder
+    {
+        return Booking::query()->where('bookings.status', 'completed');
+    }
+
+    /** ⚠️ Avoir une course parente ne suffit pas : le retour d'une course simple en a une aussi. */
+    private static function ofSubscription(EloquentBuilder $query): void
+    {
+        $query->where('is_recurring', true)
+            ->orWhereHas('parentBooking', fn (EloquentBuilder $parent) => $parent->where('is_recurring', true));
     }
 }
