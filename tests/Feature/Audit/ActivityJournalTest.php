@@ -253,6 +253,11 @@ class ActivityJournalTest extends TestCase
         $auth = $this->as($token)->getJson('/api/v1/admin/activity-log?filter[event]=auth.')->assertOk();
         $this->assertSame(['auth.login'], array_values(array_unique(array_column($auth->json('entries'), 'event'))));
 
+        // Sans les connexions, pour l'activité du tableau de bord ; `0` ne filtre rien.
+        $withoutLogins = $this->as($token)->getJson('/api/v1/admin/activity-log?filter[without_logins]=1')->assertOk();
+        $this->assertSame(['booking.driver_assigned'], array_column($withoutLogins->json('entries'), 'event'));
+        $this->assertSame($all->json('pagination.total'), $this->as($token)->getJson('/api/v1/admin/activity-log?filter[without_logins]=0')->assertOk()->json('pagination.total'));
+
         // Par recherche dans la phrase.
         $search = $this->as($token)->getJson("/api/v1/admin/activity-log?filter[search]={$booking->booking_number}")->assertOk();
         $this->assertSame(1, $search->json('pagination.total'));

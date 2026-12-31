@@ -18,7 +18,8 @@ use Spatie\QueryBuilder\QueryBuilder;
  * Le journal d'activité, du plus récent au plus ancien, selon la convention des listes
  * de l'administration (`ListQuery`).
  *
- * Filtres : `event` (un code, ou un préfixe de groupe comme `booking.`), `causer_id`
+ * Filtres : `event` (un code, ou un préfixe de groupe comme `booking.`), `without_logins`
+ * (écarte tout le groupe `auth.`), `causer_id`
  * (tout ce qu'a fait une personne), `subject_id` (tout ce qui est arrivé à un objet),
  * `from` et `to` (dates, bornes incluses), `search` (dans la phrase et l'auteur).
  */
@@ -56,6 +57,7 @@ final class ListActivityLog
                         ? $q->where('event', 'like', $value.'%')
                         : $q->where('event', $value);
                 }),
+                ListQuery::boolean('without_logins', fn (Builder $q, bool $without) => $without ? $q->where('event', 'not like', 'auth.%') : $q),
                 ListQuery::exact('causer_id'),
                 ListQuery::exact('subject_id'),
                 AllowedFilter::callback('from', fn (Builder $q, $value) => $this->date($value)

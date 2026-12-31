@@ -34,7 +34,7 @@ Transféré du CLAUDE.md (« Le journal d'activité (2026-09-29) ») :
 Qui a fait quoi : `spatie/laravel-activitylog`, table `activity_log` (migration fusionnée et
 passée en UUID — le paquet publie des morphs entiers). Lecture par
 `GET /admin/activity-log` (`view-activity-log`, l'administrateur seul), filtres `event`
-(un code, ou un préfixe de groupe comme `booking.`), `causer_id`, `subject_id`, `from`,
+(un code, ou un préfixe de groupe comme `booking.`), `without_logins` (sans le groupe `auth.`, pour le tableau de bord), `causer_id`, `subject_id`, `from`,
 `to`, `search`. Purge nocturne des lignes de plus de 12 mois (`activitylog:clean`, 02:00).
 
 **Tout passe par le journal de son domaine, sur `App\Domains\Audit\Application\ActivityJournal`**, une méthode par
