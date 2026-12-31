@@ -13,6 +13,7 @@ use App\Domains\Fleet\Domain\Models\Vehicle;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Identity\Domain\Enums\Profil;
 use App\Domains\Identity\Domain\Models\User;
+use App\Domains\Workforce\Application\Actions\DeleteDriver;
 use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Workforce\Domain\Models\DriverContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -152,6 +153,22 @@ class FinanceDashboardDetailApiTest extends TestCase
         $this->assertEquals(['simple' => 2200, 'subscription' => 14000], $views->all());
         $detail->assertJsonPath('remaining', null)
             ->assertJsonPath('lines.0.count', 5)->assertJsonPath('lines.0.amount', 16200)->assertJsonPath('lines.0.due', null);
+    }
+
+    public function test_les_courses_d_un_agent_supprime_gardent_leur_ligne(): void
+    {
+        [$driver] = $this->driverOnContract('Agent Test A', 'T-0001');
+        [$gone] = $this->driverOnContract('Agent Test B', 'T-0002');
+        Booking::factory()->completed($driver)->create(['completed_at' => '2026-12-10 09:00:00', 'base_price' => 5000]);
+        Booking::factory()->completed($gone)->count(2)->create(['completed_at' => '2026-12-11 09:00:00', 'base_price' => 4000]);
+        app(DeleteDriver::class)($gone);
+
+        $lines = collect($this->detail('rides', '?from=2026-12-01')->json('lines'));
+
+        $this->assertEquals([['Agent supprimé', null, 2, 8000], ['Agent Test A', $driver->id, 1, 5000]],
+            $lines->map(fn (array $line) => [$line['name'], $line['id'], $line['count'], $line['amount']])->all());
+        $total = collect($this->getAs($this->adminToken(self::ALL), self::PATH.'?from=2026-12-01')->json('measures'))->firstWhere('key', 'rides')['total'];
+        $this->assertEquals($total, $lines->sum('amount'));
     }
 
     // ----- Versements ----------------------------------------------------------

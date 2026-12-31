@@ -12,10 +12,15 @@ use Illuminate\Support\Collection;
 /** Ce que chaque agent a fait et payé sur une période, tous agents confondus. */
 final class SumDriverPeriod
 {
-    /** @return Collection<string, object{rides: int, total: string}> courses terminées et leur prix, par agent */
+    /**
+     * Les courses terminées et leur prix, par agent. La clé vide porte celles d'un agent supprimé
+     * depuis : la course reste, sans lui.
+     *
+     * @return Collection<string, object{rides: int, total: string}>
+     */
     public function rides(Period $period): Collection
     {
-        return Booking::query()->where('status', 'completed')->whereNotNull('driver_id')
+        return Booking::query()->where('status', 'completed')
             ->whereRaw(CompletionDate::sql().' BETWEEN ? AND ?', [$period->from, $period->to])
             ->groupBy('driver_id')->selectRaw('driver_id, count(*) as rides, sum(base_price) as total')
             ->toBase()->get()->keyBy('driver_id');

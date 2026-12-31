@@ -98,6 +98,8 @@ dans CLAUDE.md (« Commandes artisan », « Scheduler »). Le reste :
   le jour d'encaissement est `CollectionDate` (un paiement dû avant octobre 2026 se lit au jour dû : la
   reprise avait mis partout la date de dernière modification). `ListDriverBalances` donne ce que doivent
   tous les agents, au même calcul que `BuildDriverSituation` ; un trop-payé y compte pour zéro.
+- ⚠️ Une course terminée survit à son agent supprimé (`driver_id` vidé) : la liste des courses lui garde une
+  ligne « Agent supprimé », sans quoi elle ne ferait plus le total.
 - Colonnes : driver_id, vehicle_contract_id, driver_contract_id,
   payment_month, payment_type (commission/contract/bonus/other), net_amount, amount,
   status (pending/completed/cancelled/failed)

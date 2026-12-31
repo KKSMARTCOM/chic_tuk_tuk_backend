@@ -51,12 +51,21 @@ final class ListFinanceLines
         return $this->perDriver($viewer, $ids, fn (string $id) => [null, (float) ($paid[$id] ?? 0), $balances[$id]->commissionsDue ?? 0.0]);
     }
 
-    /** @return list<AdminFinanceLineData> */
+    /**
+     * Les courses d'un agent supprimé gardent une ligne : elles comptent dans le total.
+     *
+     * @return list<AdminFinanceLineData>
+     */
     private function rides(User $viewer, Period $period): array
     {
         $rides = $this->sums->rides($period);
 
-        return $this->perDriver($viewer, $rides->keys(), fn (string $id) => [(int) $rides[$id]->rides, (float) $rides[$id]->total, null]);
+        $lines = collect($this->perDriver($viewer, $rides->keys()->filter(), fn (string $id) => [(int) $rides[$id]->rides, (float) $rides[$id]->total, null]));
+        if ($gone = $rides->get('')) {
+            $lines->push(new AdminFinanceLineData(id: null, name: 'Agent supprimé', vehicles: [], count: (int) $gone->rides, amount: round((float) $gone->total, 2)));
+        }
+
+        return $lines->sortByDesc('amount')->values()->all();
     }
 
     /**
