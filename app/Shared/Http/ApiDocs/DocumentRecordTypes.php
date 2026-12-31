@@ -5,16 +5,19 @@ namespace App\Shared\Http\ApiDocs;
 use Dedoc\Scramble\Contracts\DocumentTransformer;
 use Dedoc\Scramble\OpenApiContext;
 use Dedoc\Scramble\Support\Generator\OpenApi;
+use Dedoc\Scramble\Support\Generator\Types\ArrayType;
 use Dedoc\Scramble\Support\Generator\Types\BooleanType;
 use Dedoc\Scramble\Support\Generator\Types\MixedType;
+use Dedoc\Scramble\Support\Generator\Types\NumberType;
 use Dedoc\Scramble\Support\Generator\Types\ObjectType;
 use ReflectionClass;
 use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
 /**
- * Un champ `array` qui porte un objet JSON (2026-12) : l'extension laravel-data le documente en
- * liste de chaînes. Le type TypeScript de la propriété (`#[LiteralTypeScriptType('Record<…>')]`)
- * dit ce qu'il est vraiment ; le schéma suit, pour que doc et types générés disent la même chose.
+ * Un champ `array` qui porte un objet JSON (2026-12) ou des nombres : l'extension laravel-data le
+ * documente en liste de chaînes. Le type TypeScript de la propriété
+ * (`#[LiteralTypeScriptType('Record<…>')]`, `'number[]'`) dit ce qu'il est vraiment ; le schéma
+ * suit, pour que doc et types générés disent la même chose.
  */
 final class DocumentRecordTypes implements DocumentTransformer
 {
@@ -28,10 +31,11 @@ final class DocumentRecordTypes implements DocumentTransformer
                 $literal = $parameter->getAttributes(LiteralTypeScriptType::class)[0] ?? null;
                 $type = $literal?->getArguments()[0] ?? '';
                 $property = $this->snake($parameter->getName());
-                if (! str_starts_with($type, 'Record<') || ! $schema->type->hasProperty($property)) {
+                $documented = str_starts_with($type, 'Record<') ? $this->recordType($type) : $this->numbersType($type);
+                if (! $documented || ! $schema->type->hasProperty($property)) {
                     continue;
                 }
-                $schema->type->addProperty($property, $this->recordType($type));
+                $schema->type->addProperty($property, $documented);
             }
         }
     }
@@ -47,6 +51,19 @@ final class DocumentRecordTypes implements DocumentTransformer
         $object->nullable(str_ends_with(trim($literal), '| null'));
 
         return $object;
+    }
+
+    /** Une liste de nombres, ou de paires de nombres (les points d'un tracé). */
+    private function numbersType(string $literal): ?ArrayType
+    {
+        $list = match (preg_replace('/\s*\|\s*null$/', '', $literal)) {
+            'number[]' => (new ArrayType)->setItems(new NumberType),
+            'Array<[number, number]>' => (new ArrayType)->setItems((new ArrayType)->setItems(new NumberType)->setMin(2)->setMax(2)),
+            default => null,
+        };
+        $list?->nullable(str_ends_with($literal, '| null'));
+
+        return $list;
     }
 
     /** @return class-string|null la classe `Data` d'un domaine qui porte ce nom de schéma */
