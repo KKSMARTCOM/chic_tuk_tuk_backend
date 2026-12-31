@@ -1055,6 +1055,101 @@
                 }
             }
         },
+        "/admin/dashboard/trips": {
+            "get": {
+                "operationId": "v1.admin.dashboard.trips",
+                "description": "Les courses termin\u00e9es de la p\u00e9riode, rattach\u00e9es au plus proche des quartiers d'une liste fixe de\nCotonou, d'Abomey-Calavi et des environs, \u00e0 2 km au plus. Une course dont un bout n'a pas de\nposition, ou est loin de tous, compte dans `off_map` : `total` est la somme des trajets et de\n`off_map`. Un trajet a un sens : l'aller et le retour font deux lignes.\n\n`422` : jour mal \u00e9crit, p\u00e9riode \u00e0 l'envers ou de plus de dix ans.\n\n**Permission :** `view-dashboard` ou `view-bookings`",
+                "summary": "Les trajets par quartier",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "Premier jour, `Y-m-d`. Sans lui, depuis le d\u00e9but.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-01"
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "description": "Dernier jour, `Y-m-d`. Par d\u00e9faut aujourd'hui, et jamais apr\u00e8s.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-28"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminTripsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminTripsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/dashboard/trips/path": {
+            "get": {
+                "operationId": "v1.admin.dashboard.trips.path",
+                "description": "Le chemin le long des rues entre deux quartiers, point par point, latitude puis longitude.\n`coordinates` vaut `null` quand le service de cartes ne r\u00e9pond pas, ou pour un trajet dans un\nm\u00eame quartier.\n\n`422` : quartier hors de la liste.\n\n**Permission :** `view-dashboard` ou `view-bookings`",
+                "summary": "Le trac\u00e9 d'un trajet",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "required": true,
+                        "description": "Quartier de d\u00e9part.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Agla"
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "required": true,
+                        "description": "Quartier d'arriv\u00e9e.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "Ganhi"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`TripPathData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/TripPathData"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "$ref": "#/components/responses/ValidationException"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/settings/pricing": {
             "get": {
                 "operationId": "v1.admin.settings.pricing.show",
@@ -13718,6 +13813,44 @@
                 ],
                 "title": "AdminRoleUserData"
             },
+            "AdminTripsData": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "total": {
+                        "type": "integer"
+                    },
+                    "off_map": {
+                        "type": "integer"
+                    },
+                    "places": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TripPlaceData"
+                        }
+                    },
+                    "routes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/TripRouteData"
+                        }
+                    }
+                },
+                "required": [
+                    "from",
+                    "to",
+                    "total",
+                    "off_map",
+                    "places",
+                    "routes"
+                ],
+                "title": "AdminTripsData"
+            },
             "AdminUserFormData": {
                 "type": "object",
                 "properties": {
@@ -19231,6 +19364,69 @@
                     "driver_id"
                 ],
                 "title": "TransferSubscriptionData"
+            },
+            "TripPathData": {
+                "type": "object",
+                "properties": {
+                    "coordinates": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "title": "TripPathData"
+            },
+            "TripPlaceData": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "type": "string"
+                    },
+                    "lat": {
+                        "type": "number"
+                    },
+                    "lng": {
+                        "type": "number"
+                    },
+                    "departures": {
+                        "type": "integer"
+                    },
+                    "arrivals": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "name",
+                    "lat",
+                    "lng",
+                    "departures",
+                    "arrivals"
+                ],
+                "title": "TripPlaceData"
+            },
+            "TripRouteData": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "from",
+                    "to",
+                    "count"
+                ],
+                "title": "TripRouteData"
             },
             "UnreadAnnouncementsData": {
                 "type": "object",

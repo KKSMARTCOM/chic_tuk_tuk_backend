@@ -3,17 +3,25 @@
 namespace App\Domains\Booking\Presentation\Api\V1\Admin;
 
 use App\Domains\Booking\Application\Actions\BuildDashboardTodo;
+use App\Domains\Booking\Application\Actions\BuildTrips;
+use App\Domains\Booking\Application\Actions\FindTripPath;
 use App\Domains\Booking\Application\Actions\ListDayBookings;
 use App\Domains\Booking\Application\Actions\ListRenewableSubscriptions;
 use App\Domains\Booking\Application\Data\AdminDayBookingData;
 use App\Domains\Booking\Application\Data\AdminRenewableSubscriptionData;
+use App\Domains\Booking\Application\Data\AdminTripsData;
+use App\Domains\Booking\Application\Data\TripPathData;
+use App\Domains\Booking\Domain\Rules\Neighborhoods;
+use App\Domains\Finance\Application\Actions\FindFirstActivityDay;
 use App\Shared\Data\DashboardTodoData;
 use App\Shared\Http\GuardsInternalFailures;
+use App\Shared\Http\RequestedPeriod;
 use App\Shared\Support\BeninDate;
 use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 
 /**
  * Les réservations et les dossiers à traiter du tableau de bord de l'administration.
@@ -87,5 +95,43 @@ final class BookingDashboardController
     {
         return $this->guard($request, 'la lecture des abonnements à renouveler', 'Les abonnements à renouveler n\'ont pas pu être chargés. Réessayez.', 'ADMIN_DASHBOARD_SUBSCRIPTIONS_FAILED',
             fn () => $list($request->user()));
+    }
+
+    /**
+     * Les trajets par quartier.
+     *
+     * Les courses terminées de la période, rattachées au plus proche des quartiers d'une liste fixe de
+     * Cotonou, d'Abomey-Calavi et des environs, à 2 km au plus. Une course dont un bout n'a pas de
+     * position, ou est loin de tous, compte dans `off_map` : `total` est la somme des trajets et de
+     * `off_map`. Un trajet a un sens : l'aller et le retour font deux lignes.
+     *
+     * `422` : jour mal écrit, période à l'envers ou de plus de dix ans.
+     */
+    #[QueryParameter('from', 'Premier jour, `Y-m-d`. Sans lui, depuis le début.', type: 'string', example: '2026-12-01')]
+    #[QueryParameter('to', 'Dernier jour, `Y-m-d`. Par défaut aujourd\'hui, et jamais après.', type: 'string', example: '2026-12-28')]
+    public function trips(Request $request, BuildTrips $build, FindFirstActivityDay $findFirstDay): AdminTripsData
+    {
+        return $this->guard($request, 'la lecture des trajets', 'Les trajets n\'ont pas pu être chargés. Réessayez.', 'ADMIN_DASHBOARD_TRIPS_FAILED',
+            fn () => $build(RequestedPeriod::from($request, fn () => $findFirstDay())));
+    }
+
+    /**
+     * Le tracé d'un trajet.
+     *
+     * Le chemin le long des rues entre deux quartiers, point par point, latitude puis longitude.
+     * `coordinates` vaut `null` quand le service de cartes ne répond pas, ou pour un trajet dans un
+     * même quartier.
+     *
+     * `422` : quartier hors de la liste.
+     */
+    #[QueryParameter('from', 'Quartier de départ.', type: 'string', required: true, example: 'Agla')]
+    #[QueryParameter('to', 'Quartier d\'arrivée.', type: 'string', required: true, example: 'Ganhi')]
+    public function tripPath(Request $request, FindTripPath $find): TripPathData
+    {
+        $rule = ['required', 'string', Rule::in(Neighborhoods::names())];
+        $trip = Validator::make($request->query(), ['from' => $rule, 'to' => $rule], ['from.*' => 'Choisissez un quartier de départ de la liste.', 'to.*' => 'Choisissez un quartier d\'arrivée de la liste.'])->validate();
+
+        return $this->guard($request, 'la lecture du tracé d\'un trajet', 'Le tracé n\'a pas pu être chargé. Réessayez.', 'ADMIN_DASHBOARD_TRIP_PATH_FAILED',
+            fn () => new TripPathData($find($trip['from'], $trip['to'])));
     }
 }

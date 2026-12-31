@@ -1,0 +1,54 @@
+{
+    "status": 200,
+    "body": {
+        "from": "2026-12-01",
+        "to": "2026-12-31",
+        "total": 8,
+        "off_map": 2,
+        "places": [
+            {
+                "name": "Ganhi",
+                "lat": 6.35476,
+                "lng": 2.4381,
+                "departures": 1,
+                "arrivals": 4
+            },
+            {
+                "name": "Agla",
+                "lat": 6.37547,
+                "lng": 2.36923,
+                "departures": 3,
+                "arrivals": 1
+            },
+            {
+                "name": "Akpakpa",
+                "lat": 6.35886,
+                "lng": 2.45563,
+                "departures": 2,
+                "arrivals": 1
+            }
+        ],
+        "routes": [
+            {
+                "from": "Agla",
+                "to": "Ganhi",
+                "count": 3
+            },
+            {
+                "from": "Akpakpa",
+                "to": "Akpakpa",
+                "count": 1
+            },
+            {
+                "from": "Akpakpa",
+                "to": "Ganhi",
+                "count": 1
+            },
+            {
+                "from": "Ganhi",
+                "to": "Agla",
+                "count": 1
+            }
+        ]
+    }
+}

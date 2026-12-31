@@ -16,7 +16,7 @@ journée), inscription d'un abonnement, recherche de lieux. Rangé et documenté
 Règles sans effet de bord (`Domain/Rules`) : `BookingLifecycle`, `PriceCalculator`,
 `SubscriptionCalendar` (fin d'abonnement, prochain jour permis — ex-`utils.php`),
 `BookingEnd` (fin d'une réservation, pour les purges), `QuoteLines` (lignes du devis), `QuoteCalendar` (son calendrier de passage),
-`EnrollmentAccess`, `OsmPlaceFilter`, `PlaceText`, `Terms`. Enums : `BookingStatus`,
+`EnrollmentAccess`, `Neighborhoods` (les quartiers du tableau de bord), `CompletionDate` (jour de fin, au Bénin), `OsmPlaceFilter`, `PlaceText`, `Terms`. Enums : `BookingStatus`,
 `BookingKind`, `TripType`, `WeekDays`.
 
 ## Routes
@@ -29,6 +29,8 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | GET | `/admin/dashboard/todo` | `view-dashboard` (puis celles de chaque dossier) | `BuildDashboardTodo` |
 | GET | `/admin/dashboard/bookings` | `view-dashboard` et `view-bookings` | `ListDayBookings` |
 | GET | `/admin/dashboard/subscriptions` | `view-dashboard` et `view-bookings` | `ListRenewableSubscriptions` |
+| GET | `/admin/dashboard/trips` | `view-dashboard` et `view-bookings` | `BuildTrips` |
+| GET | `/admin/dashboard/trips/path` | `view-dashboard` et `view-bookings` | `FindTripPath` |
 | GET | `/admin/bookings` | `view-bookings` | `ListAdminBookings` |
 | GET | `/admin/bookings/assignable-drivers` | `view-bookings` | `ListAssignableDrivers` |
 | GET | `/admin/bookings/{booking}` | `view-bookings` | (dossier, `AdminBookingDetailData`) |

@@ -349,6 +349,14 @@ remaining_days: number;
 ended_on: string | null;
 can_renew: boolean;
 };
+export type AdminTripsData = {
+from: string;
+to: string;
+total: number;
+off_map: number;
+places: Array<App.Domains.Booking.Application.Data.TripPlaceData>;
+routes: Array<App.Domains.Booking.Application.Data.TripRouteData>;
+};
 export type AssignDriverData = {
 driver_id: string;
 };
@@ -630,6 +638,21 @@ cancellation_reason: string | null;
 };
 export type TransferSubscriptionData = {
 driver_id: string;
+};
+export type TripPathData = {
+coordinates: Array<[number, number]> | null;
+};
+export type TripPlaceData = {
+name: string;
+lat: number;
+lng: number;
+departures: number;
+arrivals: number;
+};
+export type TripRouteData = {
+from: string;
+to: string;
+count: number;
 };
 export type UpcomingSubscriptionDayData = {
 date: string;

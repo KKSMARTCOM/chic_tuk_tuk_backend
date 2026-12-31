@@ -13,13 +13,13 @@ use Illuminate\Support\Facades\Http;
  */
 final class MeasureRouteDistance
 {
-    private const SNAP_RADIUS_METERS = 2000;
+    public const SNAP_RADIUS_METERS = 2000;
 
     /**
      * HeiGIT a retiré api.openrouteservice.org le 2026-11-24 (410) au profit de
      * api.heigit.org ; la clé reste la même.
      */
-    private const DIRECTIONS_URL = 'https://api.heigit.org/openrouteservice/v2/directions/driving-car';
+    public const DIRECTIONS_URL = 'https://api.heigit.org/openrouteservice/v2/directions/driving-car';
 
     public function __invoke(float $from_lng, float $from_lat, float $to_lng, float $to_lat): float
     {

@@ -149,7 +149,7 @@ class ApiDocsSchemaTest extends TestCase
     {
         $operations = $this->bookingOperations($this->openApiDocument());
 
-        $this->assertCount(44, $operations, implode(', ', array_keys($operations)));
+        $this->assertCount(46, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
             $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
         }
@@ -476,6 +476,8 @@ class ApiDocsSchemaTest extends TestCase
             'todo' => ['get', '/admin/dashboard/todo'],
             'bookings' => ['get', '/admin/dashboard/bookings'],
             'subscriptions' => ['get', '/admin/dashboard/subscriptions'],
+            'trips' => ['get', '/admin/dashboard/trips'],
+            'trip-path' => ['get', '/admin/dashboard/trips/path'],
         ]);
     }
 
