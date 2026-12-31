@@ -1233,6 +1233,35 @@ vehicle_type: 'moto' | 'tricycle' | 'car';
 owner_id: string | null;
 owner_name: string | null;
 };
+export type AdminDashboardPreparationData = {
+done: number;
+total: number;
+};
+export type AdminDashboardVehicleContractData = {
+id: string | null;
+months: number;
+worked_months: number;
+settled: boolean;
+};
+export type AdminDashboardVehicleData = {
+id: string;
+vehicle_number: string;
+state: string;
+driver: App.Shared.Data.NamedLinkData | null;
+driver_since: string | null;
+driver_planned: boolean;
+internal: boolean;
+owner: App.Shared.Data.NamedLinkData | null;
+days: Array<App.Domains.Fleet.Application.Data.AdminDashboardVehicleDayData> | null;
+pending_amount: number | null;
+stopped_days: number | null;
+contract: App.Domains.Fleet.Application.Data.AdminDashboardVehicleContractData | null;
+preparation: App.Domains.Fleet.Application.Data.AdminDashboardPreparationData | null;
+};
+export type AdminDashboardVehicleDayData = {
+date: string;
+state: string;
+};
 export type AdminInternalAssignmentData = {
 id: string;
 driver_id: string;
@@ -2300,6 +2329,10 @@ export type BaseData = {
 };
 export type MessageData = {
 message: string;
+};
+export type NamedLinkData = {
+id: string | null;
+name: string;
 };
 export type PaginationData = {
 current_page: number;

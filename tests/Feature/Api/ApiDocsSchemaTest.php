@@ -39,7 +39,7 @@ class ApiDocsSchemaTest extends TestCase
 
     /** Les chemins de Fleet ; les routes de Finance qui s'y logent sont écartées par `fleetOperations()`. */
     private const FLEET_PREFIXES = [
-        '/admin/owners', '/admin/vehicles', '/admin/vehicle-contracts', '/admin/internal-assignments',
+        '/admin/dashboard/vehicles', '/admin/owners', '/admin/vehicles', '/admin/vehicle-contracts', '/admin/internal-assignments',
         '/admin/settings/vehicle-contracts', '/admin/settings/preparation-steps', '/owner/vehicles',
     ];
 
@@ -472,6 +472,7 @@ class ApiDocsSchemaTest extends TestCase
         $this->assertDocumentedKeysMatchSnapshots('dashboard-responses', [
             'finance' => ['get', '/admin/dashboard/finance'],
             'finance-detail' => ['get', '/admin/dashboard/finance/{measure}'],
+            'vehicles' => ['get', '/admin/dashboard/vehicles'],
         ]);
     }
 
@@ -590,7 +591,7 @@ class ApiDocsSchemaTest extends TestCase
     {
         $operations = $this->fleetOperations($this->openApiDocument());
 
-        $this->assertCount(41, $operations, implode(', ', array_keys($operations)));
+        $this->assertCount(42, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
             $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
             $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");

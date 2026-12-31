@@ -44,13 +44,13 @@
             "name": "Booking \u2014 Admin"
         },
         {
+            "name": "Fleet \u2014 Admin"
+        },
+        {
             "name": "Finance \u2014 Admin"
         },
         {
             "name": "Workforce \u2014 Admin"
-        },
-        {
-            "name": "Fleet \u2014 Admin"
         },
         {
             "name": "Announcement \u2014 Admin"
@@ -4912,6 +4912,34 @@
                             "application/json": {
                                 "schema": {
                                     "$ref": "#/components/schemas/OwnerEarningsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/dashboard/vehicles": {
+            "get": {
+                "operationId": "v1.admin.dashboard.vehicles",
+                "description": "Tous les v\u00e9hicules en service ou sous contrat, par num\u00e9ro, avec leur \u00e9tat pr\u00e9sent. `days` porte\nles dix derniers jours ouvr\u00e9s ; aujourd'hui n'y entre qu'une fois son paiement n\u00e9, \u00e0 23 h 30, ou\nsi le v\u00e9hicule est \u00e0 l'arr\u00eat. Un contrat sold\u00e9 dont l'agent roule encore reste affich\u00e9, avec\n`settled`.\n\nLes paiements demandent aussi `view-payments` ; sans elle, `days` et `pending_amount` valent\n`null`.\n\n**Permission :** `view-dashboard` ou `view-vehicles`",
+                "summary": "Les v\u00e9hicules du tableau de bord",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AdminDashboardVehicleData"
+                                    }
                                 }
                             }
                         }
@@ -10114,6 +10142,159 @@
                     "top_drivers"
                 ],
                 "title": "AdminDashboardData"
+            },
+            "AdminDashboardPreparationData": {
+                "type": "object",
+                "properties": {
+                    "done": {
+                        "type": "integer"
+                    },
+                    "total": {
+                        "type": "integer"
+                    }
+                },
+                "required": [
+                    "done",
+                    "total"
+                ],
+                "title": "AdminDashboardPreparationData"
+            },
+            "AdminDashboardVehicleContractData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "months": {
+                        "type": "integer"
+                    },
+                    "worked_months": {
+                        "type": "integer"
+                    },
+                    "settled": {
+                        "type": "boolean"
+                    }
+                },
+                "required": [
+                    "months",
+                    "worked_months",
+                    "settled"
+                ],
+                "title": "AdminDashboardVehicleContractData"
+            },
+            "AdminDashboardVehicleData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "vehicle_number": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    },
+                    "driver": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/NamedLinkData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "driver_since": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "driver_planned": {
+                        "type": "boolean"
+                    },
+                    "internal": {
+                        "type": "boolean"
+                    },
+                    "owner": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/NamedLinkData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "days": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "$ref": "#/components/schemas/AdminDashboardVehicleDayData"
+                        }
+                    },
+                    "pending_amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "stopped_days": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "contract": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminDashboardVehicleContractData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "preparation": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/AdminDashboardPreparationData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "vehicle_number",
+                    "state",
+                    "driver_planned",
+                    "internal"
+                ],
+                "title": "AdminDashboardVehicleData"
+            },
+            "AdminDashboardVehicleDayData": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string"
+                    },
+                    "state": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "date",
+                    "state"
+                ],
+                "title": "AdminDashboardVehicleDayData"
             },
             "AdminDisbursementData": {
                 "type": "object",
@@ -16806,6 +16987,24 @@
                     "pagination"
                 ],
                 "title": "MyAnnouncementPageData"
+            },
+            "NamedLinkData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "name": {
+                        "type": "string"
+                    }
+                },
+                "required": [
+                    "name"
+                ],
+                "title": "NamedLinkData"
             },
             "NotificationData": {
                 "type": "object",

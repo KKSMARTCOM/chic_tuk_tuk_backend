@@ -2,8 +2,10 @@
 
 namespace App\Domains\Finance\Domain\Rules;
 
+use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Workforce\Domain\Models\LeaveRequest;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
+use App\Domains\Fleet\Domain\Models\VehiclePause;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 
@@ -52,6 +54,39 @@ final class ContractMonthCalculator
             $contract->pauses()->get()->concat($agentPauses),
             $contract->payments()->get(),
         );
+    }
+
+    /**
+     * Les mois travaillés de plusieurs contrats, en trois requêtes quel que soit leur nombre. Même
+     * calcul que `for()`, qui charge tout le détail d'un seul : des paiements, un mois travaillé ne
+     * regarde que ceux d'aujourd'hui.
+     *
+     * @param  Collection<int, VehicleContract>  $contracts  tous commencés
+     * @return array<string, int> par identifiant de contrat
+     */
+    public static function workedMonthsFor(Collection $contracts, ?Carbon $today = null): array
+    {
+        $today = ($today ?? Carbon::today())->copy()->startOfDay();
+        $ids = $contracts->pluck('id');
+
+        $pauses = VehiclePause::query()->whereIn('vehicle_contract_id', $ids)->get(['vehicle_contract_id', 'start_date', 'end_date', 'reason_type'])
+            ->groupBy('vehicle_contract_id');
+        $leaves = LeaveRequest::query()
+            ->join('driver_contracts', 'driver_contracts.id', '=', 'leave_requests.driver_contract_id')
+            ->whereIn('driver_contracts.vehicle_contract_id', $ids)
+            ->whereIn('leave_requests.status', ['ongoing', 'completed'])
+            ->get(['driver_contracts.vehicle_contract_id', 'leave_requests.start_date', 'leave_requests.end_date'])
+            ->each(fn (LeaveRequest $leave) => $leave->setAttribute('reason_type', 'agent_leave'))
+            ->groupBy('vehicle_contract_id');
+        $payments = Payment::query()->whereIn('vehicle_contract_id', $ids)->whereDate('payment_date', $today)->get()
+            ->groupBy('vehicle_contract_id');
+
+        return $contracts->mapWithKeys(fn (VehicleContract $contract) => [$contract->id => (new self(
+            $contract,
+            $today,
+            collect($pauses->get($contract->id))->concat($leaves->get($contract->id, [])),
+            collect($payments->get($contract->id)),
+        ))->workedMonths()])->all();
     }
 
     /** @return list<string> */

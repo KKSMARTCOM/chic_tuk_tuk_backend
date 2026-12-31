@@ -1,0 +1,72 @@
+{
+    "status": 200,
+    "body": [
+        {
+            "id": "<uuid>",
+            "vehicle_number": "T-0001",
+            "state": "active",
+            "driver": {
+                "id": "<uuid>",
+                "name": "Agent T-0001"
+            },
+            "driver_since": "2026-08-03",
+            "driver_planned": false,
+            "internal": false,
+            "owner": {
+                "id": "<uuid>",
+                "name": "Propriétaire T-0001"
+            },
+            "days": [
+                {
+                    "date": "2026-12-17",
+                    "state": "paid"
+                },
+                {
+                    "date": "2026-12-18",
+                    "state": "paid"
+                },
+                {
+                    "date": "2026-12-21",
+                    "state": "paid"
+                },
+                {
+                    "date": "2026-12-22",
+                    "state": "paid"
+                },
+                {
+                    "date": "2026-12-23",
+                    "state": "paid"
+                },
+                {
+                    "date": "2026-12-24",
+                    "state": "paid"
+                },
+                {
+                    "date": "2026-12-25",
+                    "state": "paid"
+                },
+                {
+                    "date": "2026-12-28",
+                    "state": "paid"
+                },
+                {
+                    "date": "2026-12-29",
+                    "state": "paid"
+                },
+                {
+                    "date": "2026-12-30",
+                    "state": "paid"
+                }
+            ],
+            "pending_amount": 6500,
+            "stopped_days": null,
+            "contract": {
+                "id": "<uuid>",
+                "months": 24,
+                "worked_months": 5,
+                "settled": false
+            },
+            "preparation": null
+        }
+    ]
+}

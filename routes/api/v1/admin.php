@@ -16,6 +16,7 @@ use App\Domains\Finance\Presentation\Api\V1\Admin\PaymentController;
 use App\Domains\Finance\Presentation\Api\V1\Admin\RemunerationStatementController;
 use App\Domains\Fleet\Presentation\Api\V1\Admin\OwnerController;
 use App\Domains\Fleet\Presentation\Api\V1\Admin\VehicleController;
+use App\Domains\Fleet\Presentation\Api\V1\Admin\VehicleDashboardController;
 use App\Domains\Fleet\Presentation\Api\V1\Admin\InternalAssignmentController;
 use App\Domains\Fleet\Presentation\Api\V1\Admin\VehicleContractController;
 use App\Domains\Fleet\Presentation\Api\V1\Admin\PreparationStepController;
@@ -72,6 +73,7 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
          * l'administrateur peut voir.
          */
         Route::middleware('permission:view-dashboard')->prefix('dashboard')->name('dashboard.')->group(function () {
+            Route::get('/vehicles', VehicleDashboardController::class)->middleware('permission:view-vehicles')->name('vehicles');
             Route::get('/finance', [FinanceDashboardController::class, 'index'])->name('finance');
             Route::get('/finance/{measure}', [FinanceDashboardController::class, 'show'])->name('finance.show');
         });

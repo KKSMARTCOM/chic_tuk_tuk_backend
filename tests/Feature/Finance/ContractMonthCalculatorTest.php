@@ -231,4 +231,30 @@ class ContractMonthCalculatorTest extends TestCase
         $this->assertSame([], ContractMonthCalculator::for($contract)->monthKeys());
         $this->assertSame(0, ContractMonthCalculator::for($contract)->workedMonths());
     }
+
+    /** Le compte groupé du tableau de bord ne doit jamais dire autre chose que la fiche. */
+    public function test_worked_months_read_in_bulk_match_the_sheet(): void
+    {
+        Carbon::setTestNow('2026-08-03 10:00:00');
+        $contracts = collect([
+            $this->assogba(),
+            VehicleContract::factory()->create(['start_date' => '2026-05-04']),
+            VehicleContract::factory()->create(['start_date' => '2026-03-02', 'end_date' => '2026-06-30', 'status' => 'completed']),
+            // Commencé ce matin : il ne compte qu'une fois son paiement né.
+            VehicleContract::factory()->create(['start_date' => '2026-08-03']),
+            $paidToday = VehicleContract::factory()->create(['start_date' => '2026-08-03']),
+            VehicleContract::factory()->create(['start_date' => '2026-09-01']),
+        ]);
+        $this->paidOn($paidToday, ['2026-08-03'], 5462);
+        // Tout juillet en pause d'agent, saisie après coup : aucune pause véhicule.
+        $leave = DriverContract::factory()->forVehicleContract($contracts[1])->create();
+        LeaveRequest::factory()->create(['driver_id' => $leave->driver_id, 'driver_contract_id' => $leave->id, 'start_date' => '2026-07-01', 'end_date' => '2026-07-31']);
+
+        $bulk = ContractMonthCalculator::workedMonthsFor($contracts);
+
+        foreach ($contracts as $contract) {
+            $this->assertSame(ContractMonthCalculator::for($contract)->workedMonths(), $bulk[$contract->id]);
+        }
+        $this->assertSame([2, 2, 4, 0, 1, 0], $contracts->map(fn ($contract) => $bulk[$contract->id])->all());
+    }
 }

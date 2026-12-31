@@ -17,7 +17,7 @@ et ce qu'en voit le propriétaire. Rangé et documenté le 2026-12-08.
 - `InternalAssignment` — un agent de l'agence au volant, sans contrat agent.
 
 Règles sans effet de bord (`Domain/Rules`) : `ContractTerms`, `InternalAssignmentRules`,
-`PreparationSteps`, `VehicleContractRules`, `VehicleOwnerState`. Enums : `VehicleContractStatus`,
+`PreparationSteps`, `RecentVehicleDays`, `VehicleContractRules`, `VehicleOwnerState`. Enums : `VehicleContractStatus`,
 `VehiclePauseReason`.
 
 ## Routes
@@ -56,6 +56,7 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | POST | `/admin/vehicle-contracts/{contract}/preparation-steps/{step}/proof` | `edit-contracts` | `AttachPreparationProof` (multipart) |
 | DELETE | `/admin/vehicle-contracts/{contract}/preparation-steps/{step}/proof` | `edit-contracts` | `RemovePreparationProof` |
 | POST | `/admin/vehicle-contracts/{contract}/settle` | `edit-contracts` | `SettleVehicleContract` |
+| GET | `/admin/dashboard/vehicles` | `view-dashboard` et `view-vehicles` | `ListDashboardVehicles` |
 | GET | `/admin/vehicles` | `view-vehicles` | `ListVehicles` |
 | POST | `/admin/vehicles` | `create-vehicles` | `CreateVehicle` (201) |
 | GET | `/admin/vehicles/{vehicle}` | `view-vehicles` | `ShowVehicleDetail` |
@@ -87,6 +88,9 @@ CLAUDE.md :
 
 ### Le modèle Vehicle
 
+- Tableau de bord : un contrat soldé dont l'agent roule encore reste montré comme en route (`settled`),
+  puisqu'il génère toujours des paiements. Un jour ouvré sans paiement ni arrêt est `missing`, jamais
+  « validé » : c'est une génération manquée.
 - Relations : owner(), vehicleContracts(), activeVehicleContract(),
   driverContracts(), activeDriverContract(), pauses(), activePause()
 - Méthode : isOnPause(), total_pause_days (accessor)
