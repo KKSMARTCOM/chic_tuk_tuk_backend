@@ -109,6 +109,15 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
                 ->name('drivers.owners-for-renewal');
         });
 
+        /*
+         * Les menus « Agent » et « Propriétaire » des listes, chargés à leur première ouverture. Chaque
+         * page qui les montre suffit à les lire : un nom et un repère, ni téléphone ni e-mail.
+         */
+        Route::get('/filter-options/drivers', [DriverController::class, 'filterOptions'])
+            ->middleware('permission:view-drivers,view-bookings,view-payments,view-commissions')->name('filter-options.drivers');
+        Route::get('/filter-options/owners', [OwnerController::class, 'filterOptions'])
+            ->middleware('permission:view-owners,view-vehicles')->name('filter-options.owners');
+
         Route::middleware('permission:view-drivers')->group(function () {
             Route::get('/drivers', [DriverController::class, 'index'])->name('drivers.index');
             Route::get('/drivers/{driver}', [DriverController::class, 'show'])->name('drivers.show');

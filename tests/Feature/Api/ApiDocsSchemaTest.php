@@ -39,13 +39,13 @@ class ApiDocsSchemaTest extends TestCase
 
     /** Les chemins de Fleet ; les routes de Finance qui s'y logent sont écartées par `fleetOperations()`. */
     private const FLEET_PREFIXES = [
-        '/admin/dashboard/vehicles', '/admin/owners', '/admin/vehicles', '/admin/vehicle-contracts', '/admin/internal-assignments',
+        '/admin/dashboard/vehicles', '/admin/filter-options/owners', '/admin/owners', '/admin/vehicles', '/admin/vehicle-contracts', '/admin/internal-assignments',
         '/admin/settings/vehicle-contracts', '/admin/settings/preparation-steps', '/owner/vehicles',
     ];
 
     /** Les chemins de Workforce ; la génération des paiements d'un contrat agent, à Finance, est écartée par `workforceOperations()`. */
     private const WORKFORCE_PREFIXES = [
-        '/admin/dashboard/drivers', '/admin/drivers', '/admin/driver-contracts', '/admin/leaves', '/admin/leave-requests', '/driver/leaves',
+        '/admin/dashboard/drivers', '/admin/filter-options/drivers', '/admin/drivers', '/admin/driver-contracts', '/admin/leaves', '/admin/leave-requests', '/driver/leaves',
     ];
 
     /** Les chemins des communiqués : l'administration et les communiqués reçus. */
@@ -609,7 +609,7 @@ class ApiDocsSchemaTest extends TestCase
     {
         $operations = $this->fleetOperations($this->openApiDocument());
 
-        $this->assertCount(42, $operations, implode(', ', array_keys($operations)));
+        $this->assertCount(43, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
             $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
             $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");
@@ -733,7 +733,7 @@ class ApiDocsSchemaTest extends TestCase
     {
         $operations = $this->workforceOperations($this->openApiDocument());
 
-        $this->assertCount(33, $operations, implode(', ', array_keys($operations)));
+        $this->assertCount(34, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
             $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
             $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");

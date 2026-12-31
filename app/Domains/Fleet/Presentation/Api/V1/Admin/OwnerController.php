@@ -6,6 +6,7 @@ use App\Domains\Fleet\Application\Actions\CreateOwner;
 use App\Domains\Fleet\Application\Actions\DeleteOwner;
 use App\Domains\Fleet\Application\Actions\FindOwner;
 use App\Domains\Fleet\Application\Actions\ListAvailableVehicles;
+use App\Domains\Fleet\Application\Actions\ListOwnerFilterOptions;
 use App\Domains\Fleet\Application\Actions\ListOwners;
 use App\Domains\Fleet\Application\Actions\SetOwnerStatus;
 use App\Domains\Fleet\Application\Actions\ShowOwnerDetail;
@@ -21,6 +22,7 @@ use App\Domains\Fleet\Application\Data\SetOwnerStatusData;
 use App\Domains\Fleet\Application\Data\UpdateOwnerData;
 use App\Domains\Fleet\Application\Data\UpdateOwnerPasswordData;
 use App\Domains\Identity\Application\Journal\IdentityJournal;
+use App\Shared\Data\FilterOptionsData;
 use App\Shared\Data\MessageData;
 use App\Shared\Http\ApiDocs\Created;
 use App\Shared\Http\ApiDocs\NoContent;
@@ -59,6 +61,19 @@ final class OwnerController
         return $this->guard($request, 'la liste des propriétaires',
             'La liste des propriétaires n\'a pas pu être chargée. Réessayez.', 'ADMIN_OWNERS_FAILED',
             fn () => $list($request->query()));
+    }
+
+    /**
+     * Les propriétaires, pour le menu « Propriétaire » d'une liste.
+     *
+     * Tous les propriétaires par nom, comptes désactivés compris. `hint` porte leurs véhicules, ou
+     * « Compte inactif ». Une seule des permissions suffit.
+     */
+    public function filterOptions(Request $request, ListOwnerFilterOptions $list): FilterOptionsData
+    {
+        return $this->guard($request, 'le menu des propriétaires',
+            'Les propriétaires n\'ont pas pu être chargés. Réessayez.', 'OWNER_FILTER_OPTIONS_FAILED',
+            fn () => $list());
     }
 
     /**

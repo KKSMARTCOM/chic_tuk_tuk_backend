@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\Exceptions\InvalidQuery;
 use Spatie\QueryBuilder\QueryBuilder;
+use Throwable;
 
 /**
  * Le socle des listes paginées de l'administration (2026-09-28).
@@ -43,13 +44,14 @@ final class ListQuery
         try {
             return $configure(QueryBuilder::for($subject, new Request($params)));
         } catch (InvalidQuery $e) {
-            throw new ApiException(
-                400,
-                'INVALID_LIST_QUERY',
-                'Ce tri ou ce filtre n\'est pas proposé par cette liste.',
-                previous: $e,
-            );
+            throw self::refused($e);
         }
+    }
+
+    /** Le refus de tout ce qu'une liste ne propose pas : filtre, valeur de filtre ou tri. */
+    public static function refused(?Throwable $previous = null): ApiException
+    {
+        return new ApiException(400, 'INVALID_LIST_QUERY', 'Ce tri ou ce filtre n\'est pas proposé par cette liste.', previous: $previous);
     }
 
     /**

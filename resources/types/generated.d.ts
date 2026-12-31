@@ -2400,6 +2400,21 @@ count: number | null;
 amount: number | null;
 month: string | null;
 };
+export type FilterOptionData = {
+id: string;
+label: string;
+hint: string | null;
+};
+export type FilterOptionsData = {
+options: Array<App.Shared.Data.FilterOptionData>;
+};
+export type ListDayData = {
+date: string;
+count: number;
+amount: number | null;
+unassigned: number | null;
+pending: number | null;
+};
 export type MessageData = {
 message: string;
 };

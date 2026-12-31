@@ -28,6 +28,7 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | --- | --- | --- | --- |
 | GET | `/admin/internal-assignments/available-drivers` | `edit-contracts` | `ListInternalAssignmentCandidates` |
 | POST | `/admin/internal-assignments/{assignment}/end` | `edit-contracts` | `EndInternalAssignment` |
+| GET | `/admin/filter-options/owners` | `view-owners` ou `view-vehicles` | `ListOwnerFilterOptions` |
 | GET | `/admin/owners` | `view-owners` | `ListOwners` |
 | POST | `/admin/owners` | `create-owners` | `CreateOwner` (201) |
 | GET | `/admin/owners/available-vehicles` | `create-owners` ou `edit-owners` | `ListAvailableVehicles` |

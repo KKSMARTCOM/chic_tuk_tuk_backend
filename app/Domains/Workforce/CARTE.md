@@ -22,6 +22,7 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | Méthode | Chemin | Permission | Action |
 | --- | --- | --- | --- |
 | GET | `/admin/dashboard/drivers` | `view-dashboard` et `view-drivers` | `ListDashboardDrivers` |
+| GET | `/admin/filter-options/drivers` | `view-drivers`, `view-bookings`, `view-payments` ou `view-commissions` | `ListDriverFilterOptions` |
 | GET | `/admin/drivers` | `view-drivers` | `ListDrivers` |
 | GET | `/admin/drivers/{driver}` | `view-drivers` | `ShowDriverDetail` |
 | GET | `/admin/drivers/owners-for-new-contract` | `create-drivers` ou `edit-drivers` | `ListOwnersForNewContract` |

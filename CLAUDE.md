@@ -269,6 +269,10 @@ l'ensemble, pas sur la page. Les réservations gardent leur enveloppe (`data` + 
   le paquet compare sans rigueur (`false == ''`).
 - Les colonnes calculées se trient par `AllowedSort::callback` et une sous-requête (le
   véhicule actuel d'un agent, le client d'une réservation).
+- **Une liste courte dont l'état vient d'une règle PHP** (véhicules, agents, contrats, propriétaires,
+  pauses) se lit entière en un nombre fixe de requêtes, puis passe par `App\Shared\Http\CollectionList` :
+  recherche sans accents, états et leurs nombres, tri, page, et le même refus 400. Les listes qui
+  grossissent sans fin (réservations, paiements, commissions, journal) restent en SQL.
 - **La liste des pauses** trie des soldes CALCULÉS en PHP : `ListDriverLeaveSummaries`
   suit la même convention à la main, trie toute la liste filtrée puis découpe, et rend les
   durées de contrat du filtre et le total des demandes en attente, calculés sur tous les

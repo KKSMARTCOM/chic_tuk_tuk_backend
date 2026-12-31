@@ -5143,6 +5143,31 @@
                 }
             }
         },
+        "/admin/filter-options/owners": {
+            "get": {
+                "operationId": "v1.admin.filter-options.owners",
+                "description": "Tous les propri\u00e9taires par nom, comptes d\u00e9sactiv\u00e9s compris. `hint` porte leurs v\u00e9hicules, ou\n\u00ab Compte inactif \u00bb. Une seule des permissions suffit.\n\n**Permission :** `view-owners` ou `view-vehicles`",
+                "summary": "Les propri\u00e9taires, pour le menu \u00ab Propri\u00e9taire \u00bb d'une liste",
+                "tags": [
+                    "Fleet \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`FilterOptionsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FilterOptionsData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/owners/available-vehicles": {
             "get": {
                 "operationId": "v1.admin.owners.available-vehicles",
@@ -7996,6 +8021,31 @@
                                     "items": {
                                         "$ref": "#/components/schemas/AdminOwnerRenewalOptionData"
                                     }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
+        "/admin/filter-options/drivers": {
+            "get": {
+                "operationId": "v1.admin.filter-options.drivers",
+                "description": "Tous les agents par nom, comptes d\u00e9sactiv\u00e9s compris. `hint` porte le v\u00e9hicule du contrat en\ncours, ou \u00ab Compte inactif \u00bb. Une seule des permissions suffit.\n\n**Permission :** `view-drivers` ou `view-bookings` ou `view-payments` ou `view-commissions`",
+                "summary": "Les agents, pour le menu \u00ab Agent \u00bb d'une liste",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`FilterOptionsData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/FilterOptionsData"
                                 }
                             }
                         }
@@ -17075,6 +17125,43 @@
                     "full_name"
                 ],
                 "title": "EnrollmentPersonData"
+            },
+            "FilterOptionData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "label": {
+                        "type": "string"
+                    },
+                    "hint": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "label"
+                ],
+                "title": "FilterOptionData"
+            },
+            "FilterOptionsData": {
+                "type": "object",
+                "properties": {
+                    "options": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/FilterOptionData"
+                        }
+                    }
+                },
+                "required": [
+                    "options"
+                ],
+                "title": "FilterOptionsData"
             },
             "FinanceMeasure": {
                 "type": "string",

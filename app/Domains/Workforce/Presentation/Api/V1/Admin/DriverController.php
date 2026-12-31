@@ -5,6 +5,7 @@ namespace App\Domains\Workforce\Presentation\Api\V1\Admin;
 use App\Domains\Identity\Application\Journal\IdentityJournal;
 use App\Domains\Workforce\Application\Actions\CreateDriver;
 use App\Domains\Workforce\Application\Actions\DeleteDriver;
+use App\Domains\Workforce\Application\Actions\ListDriverFilterOptions;
 use App\Domains\Workforce\Application\Actions\ListDrivers;
 use App\Domains\Workforce\Application\Actions\ListOwnersForNewContract;
 use App\Domains\Workforce\Application\Actions\ListOwnersForRenewal;
@@ -21,6 +22,7 @@ use App\Domains\Workforce\Application\Data\ToggleDriverStatusData;
 use App\Domains\Workforce\Application\Data\UpdateDriverData;
 use App\Domains\Workforce\Application\Data\UpdateDriverPasswordData;
 use App\Domains\Workforce\Domain\Models\Driver;
+use App\Shared\Data\FilterOptionsData;
 use App\Shared\Data\MessageData;
 use App\Shared\Http\ApiDocs\Created;
 use App\Shared\Http\ApiDocs\NoContent;
@@ -62,6 +64,19 @@ final class DriverController
         return $this->guard($request, 'la liste des agents',
             'La liste des agents n\'a pas pu être chargée. Réessayez.', 'ADMIN_DRIVERS_FAILED',
             fn () => $list($request->query()));
+    }
+
+    /**
+     * Les agents, pour le menu « Agent » d'une liste.
+     *
+     * Tous les agents par nom, comptes désactivés compris. `hint` porte le véhicule du contrat en
+     * cours, ou « Compte inactif ». Une seule des permissions suffit.
+     */
+    public function filterOptions(Request $request, ListDriverFilterOptions $list): FilterOptionsData
+    {
+        return $this->guard($request, 'le menu des agents',
+            'Les agents n\'ont pas pu être chargés. Réessayez.', 'DRIVER_FILTER_OPTIONS_FAILED',
+            fn () => $list());
     }
 
     /**
