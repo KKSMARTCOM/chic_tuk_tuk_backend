@@ -26,6 +26,7 @@ use App\Domains\Booking\Presentation\Api\V1\Admin\PopularPlaceController;
 use App\Domains\Fleet\Presentation\Api\V1\Admin\VehicleContractSettingsController;
 use App\Domains\Identity\Presentation\Api\V1\Admin\RoleController;
 use App\Domains\Identity\Presentation\Api\V1\Admin\UserController;
+use App\Domains\Workforce\Presentation\Api\V1\Admin\DriverDashboardController;
 use App\Domains\Workforce\Presentation\Api\V1\Admin\DriverContractController;
 use App\Domains\Workforce\Presentation\Api\V1\Admin\DriverController;
 use App\Domains\Workforce\Presentation\Api\V1\Admin\LeaveController;
@@ -75,6 +76,7 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
          */
         Route::middleware('permission:view-dashboard')->prefix('dashboard')->name('dashboard.')->group(function () {
             Route::get('/todo', [BookingDashboardController::class, 'todo'])->name('todo');
+            Route::get('/drivers', DriverDashboardController::class)->middleware('permission:view-drivers')->name('drivers');
             Route::get('/vehicles', VehicleDashboardController::class)->middleware('permission:view-vehicles')->name('vehicles');
             Route::middleware('permission:view-bookings')->controller(BookingDashboardController::class)->group(function () {
                 Route::get('/bookings', 'bookings')->name('bookings');

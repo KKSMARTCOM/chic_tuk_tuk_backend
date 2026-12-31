@@ -1,0 +1,25 @@
+{
+    "status": 200,
+    "body": {
+        "from": "2026-08-03",
+        "to": "2026-12-31",
+        "drivers": [
+            {
+                "id": "<uuid>",
+                "name": "Agent Un",
+                "vehicle": {
+                    "id": "<uuid>",
+                    "name": "T-0001"
+                },
+                "under_contract": true,
+                "internal": false,
+                "state": "available",
+                "rides": 2,
+                "rides_amount": 8000,
+                "commissions_paid": 500,
+                "commissions_due": 700,
+                "pending_payments": 13000
+            }
+        ]
+    }
+}

@@ -45,7 +45,7 @@ class ApiDocsSchemaTest extends TestCase
 
     /** Les chemins de Workforce ; la génération des paiements d'un contrat agent, à Finance, est écartée par `workforceOperations()`. */
     private const WORKFORCE_PREFIXES = [
-        '/admin/drivers', '/admin/driver-contracts', '/admin/leaves', '/admin/leave-requests', '/driver/leaves',
+        '/admin/dashboard/drivers', '/admin/drivers', '/admin/driver-contracts', '/admin/leaves', '/admin/leave-requests', '/driver/leaves',
     ];
 
     /** Les chemins des communiqués : l'administration et les communiqués reçus. */
@@ -412,6 +412,18 @@ class ApiDocsSchemaTest extends TestCase
         $this->assertSame(['type' => 'boolean'], $commitments['additionalProperties']);
     }
 
+    /** Une liste de nombres n'est pas une liste de chaînes : jours de circulation, points d'un tracé. */
+    public function test_une_liste_de_nombres_est_documentee_en_nombres(): void
+    {
+        $schemas = $this->openApiDocument()['components']['schemas'];
+
+        $this->assertSame(['type' => ['array', 'null'], 'items' => ['type' => 'number']], $schemas['AdminBookingDetailData']['properties']['circulation_days']);
+        $this->assertSame(
+            ['type' => ['array', 'null'], 'items' => ['type' => 'array', 'items' => ['type' => 'number'], 'minItems' => 2, 'maxItems' => 2]],
+            $schemas['TripPathData']['properties']['coordinates'],
+        );
+    }
+
     // ----- Finance ------------------------------------------------------------------------
 
     public function test_chaque_route_de_finance_est_documentee(): void
@@ -477,6 +489,7 @@ class ApiDocsSchemaTest extends TestCase
             'bookings' => ['get', '/admin/dashboard/bookings'],
             'subscriptions' => ['get', '/admin/dashboard/subscriptions'],
             'trips' => ['get', '/admin/dashboard/trips'],
+            'drivers' => ['get', '/admin/dashboard/drivers'],
             'trip-path' => ['get', '/admin/dashboard/trips/path'],
         ]);
     }
@@ -720,7 +733,7 @@ class ApiDocsSchemaTest extends TestCase
     {
         $operations = $this->workforceOperations($this->openApiDocument());
 
-        $this->assertCount(32, $operations, implode(', ', array_keys($operations)));
+        $this->assertCount(33, $operations, implode(', ', array_keys($operations)));
         foreach ($operations as $name => $operation) {
             $this->assertNotSame('', $operation['summary'] ?? '', "{$name} sans résumé");
             $this->assertNotSame([], $operation['security'] ?? null, "{$name} exige un jeton");

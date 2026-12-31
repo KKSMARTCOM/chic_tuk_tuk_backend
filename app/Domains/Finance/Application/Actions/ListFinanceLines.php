@@ -2,12 +2,8 @@
 
 namespace App\Domains\Finance\Application\Actions;
 
-use App\Domains\Booking\Domain\Models\Booking;
-use App\Domains\Booking\Domain\Rules\CompletionDate;
 use App\Domains\Finance\Application\Data\AdminFinanceLineData;
 use App\Domains\Finance\Domain\Enums\FinanceMeasure;
-use App\Domains\Finance\Domain\Models\Payment;
-use App\Domains\Finance\Domain\Rules\CollectionDate;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Domains\Identity\Domain\Models\User;
 use App\Domains\Workforce\Domain\Models\Driver;
@@ -22,6 +18,7 @@ final class ListFinanceLines
 {
     public function __construct(
         private readonly ListDriverBalances $balances,
+        private readonly SumDriverPeriod $sums,
         private readonly BuildDisbursementSummary $summary,
     ) {}
 
@@ -47,9 +44,7 @@ final class ListFinanceLines
     /** @return list<AdminFinanceLineData> */
     private function commissions(User $viewer, Period $period): array
     {
-        $paid = Payment::query()->where('payment_type', 'commission')->where('status', 'completed')
-            ->whereRaw(CollectionDate::sql().' BETWEEN ? AND ?', [$period->from, $period->to])
-            ->groupBy('driver_id')->selectRaw('driver_id, sum(amount) as total')->pluck('total', 'driver_id');
+        $paid = $this->sums->paidCommissions($period);
         $balances = collect(($this->balances)());
         $ids = $balances->filter(fn ($balance) => $balance->commissionsDue > 0)->keys()->merge($paid->keys())->unique();
 
@@ -59,10 +54,7 @@ final class ListFinanceLines
     /** @return list<AdminFinanceLineData> */
     private function rides(User $viewer, Period $period): array
     {
-        $rides = Booking::query()->where('status', 'completed')->whereNotNull('driver_id')
-            ->whereRaw(CompletionDate::sql().' BETWEEN ? AND ?', [$period->from, $period->to])
-            ->groupBy('driver_id')->selectRaw('driver_id, count(*) as rides, sum(base_price) as total')
-            ->toBase()->get()->keyBy('driver_id');
+        $rides = $this->sums->rides($period);
 
         return $this->perDriver($viewer, $rides->keys(), fn (string $id) => [(int) $rides[$id]->rides, (float) $rides[$id]->total, null]);
     }

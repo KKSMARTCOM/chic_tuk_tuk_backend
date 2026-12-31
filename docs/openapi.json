@@ -44,13 +44,13 @@
             "name": "Booking \u2014 Admin"
         },
         {
+            "name": "Workforce \u2014 Admin"
+        },
+        {
             "name": "Fleet \u2014 Admin"
         },
         {
             "name": "Finance \u2014 Admin"
-        },
-        {
-            "name": "Workforce \u2014 Admin"
         },
         {
             "name": "Announcement \u2014 Admin"
@@ -7905,6 +7905,51 @@
                 }
             }
         },
+        "/admin/dashboard/drivers": {
+            "get": {
+                "operationId": "v1.admin.dashboard.drivers",
+                "description": "Les agents dont le compte est actif, par nom. `state` est leur \u00e9tat pr\u00e9sent : en course\n(`on_trip`, m\u00eame pendant une pause), en pause (`paused`), disponible (`available`), d\u00e9but pr\u00e9vu\net pas encore confirm\u00e9 (`planned`), sans v\u00e9hicule (`none`).\n\n`rides`, `rides_amount` et `commissions_paid` suivent la p\u00e9riode ; `commissions_due` et\n`pending_payments` sont \u00e0 ce jour. Un chiffre vaut `null` sans sa permission : `view-bookings`\npour les courses, avec l'une des permissions d'argent pour leur montant, `view-commissions` pour\nles commissions, `view-payments` pour les paiements en attente.\n\n`422` : jour mal \u00e9crit, p\u00e9riode \u00e0 l'envers ou de plus de dix ans.\n\n**Permission :** `view-dashboard` ou `view-drivers`",
+                "summary": "Les agents du tableau de bord",
+                "tags": [
+                    "Workforce \u2014 Admin"
+                ],
+                "parameters": [
+                    {
+                        "name": "from",
+                        "in": "query",
+                        "description": "Premier jour, `Y-m-d`. Sans lui, depuis le d\u00e9but.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-01"
+                    },
+                    {
+                        "name": "to",
+                        "in": "query",
+                        "description": "Dernier jour, `Y-m-d`. Par d\u00e9faut aujourd'hui, et jamais apr\u00e8s.",
+                        "schema": {
+                            "type": "string"
+                        },
+                        "example": "2026-12-28"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "`AdminDashboardDriversData`",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AdminDashboardDriversData"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/drivers/owners-for-new-contract": {
             "get": {
                 "operationId": "v1.admin.drivers.owners-for-new-contract",
@@ -9704,7 +9749,7 @@
                             "null"
                         ],
                         "items": {
-                            "type": "string"
+                            "type": "number"
                         }
                     },
                     "circulation_days_label": {
@@ -10335,6 +10380,104 @@
                     "top_drivers"
                 ],
                 "title": "AdminDashboardData"
+            },
+            "AdminDashboardDriverData": {
+                "type": "object",
+                "properties": {
+                    "id": {
+                        "type": "string"
+                    },
+                    "name": {
+                        "type": "string"
+                    },
+                    "vehicle": {
+                        "anyOf": [
+                            {
+                                "$ref": "#/components/schemas/NamedLinkData"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ]
+                    },
+                    "under_contract": {
+                        "type": "boolean"
+                    },
+                    "internal": {
+                        "type": "boolean"
+                    },
+                    "state": {
+                        "type": "string",
+                        "enum": [
+                            "on_trip",
+                            "paused",
+                            "available",
+                            "planned",
+                            "none"
+                        ]
+                    },
+                    "rides": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "rides_amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "commissions_paid": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "commissions_due": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "pending_payments": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "id",
+                    "name",
+                    "under_contract",
+                    "internal",
+                    "state"
+                ],
+                "title": "AdminDashboardDriverData"
+            },
+            "AdminDashboardDriversData": {
+                "type": "object",
+                "properties": {
+                    "from": {
+                        "type": "string"
+                    },
+                    "to": {
+                        "type": "string"
+                    },
+                    "drivers": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/AdminDashboardDriverData"
+                        }
+                    }
+                },
+                "required": [
+                    "from",
+                    "to",
+                    "drivers"
+                ],
+                "title": "AdminDashboardDriversData"
             },
             "AdminDashboardPreparationData": {
                 "type": "object",
@@ -15268,7 +15411,7 @@
                             "null"
                         ],
                         "items": {
-                            "type": "string"
+                            "type": "number"
                         }
                     },
                     "circulation_days_label": {
@@ -15418,7 +15561,7 @@
                             "null"
                         ],
                         "items": {
-                            "type": "string"
+                            "type": "number"
                         }
                     },
                     "circulation_days_label": {
@@ -15912,7 +16055,7 @@
                             "null"
                         ],
                         "items": {
-                            "type": "string"
+                            "type": "number"
                         }
                     },
                     "special_requests": {
@@ -16227,7 +16370,7 @@
                             "null"
                         ],
                         "items": {
-                            "type": "string"
+                            "type": "number"
                         }
                     },
                     "special_requests": {
@@ -18599,7 +18742,7 @@
                             "null"
                         ],
                         "items": {
-                            "type": "string"
+                            "type": "number"
                         }
                     },
                     "circulation_days_label": {
@@ -19374,7 +19517,12 @@
                             "null"
                         ],
                         "items": {
-                            "type": "string"
+                            "type": "array",
+                            "items": {
+                                "type": "number"
+                            },
+                            "minItems": 2,
+                            "maxItems": 2
                         }
                     }
                 },
@@ -19535,7 +19683,7 @@
                             "null"
                         ],
                         "items": {
-                            "type": "string"
+                            "type": "number"
                         }
                     },
                     "special_requests": {

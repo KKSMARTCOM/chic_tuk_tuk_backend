@@ -2038,6 +2038,24 @@ email_notifications?: boolean;
 };
 }
 declare namespace App.Domains.Workforce.Application.Data {
+export type AdminDashboardDriverData = {
+id: string;
+name: string;
+vehicle: App.Shared.Data.NamedLinkData | null;
+under_contract: boolean;
+internal: boolean;
+state: 'on_trip' | 'paused' | 'available' | 'planned' | 'none';
+rides: number | null;
+rides_amount: number | null;
+commissions_paid: number | null;
+commissions_due: number | null;
+pending_payments: number | null;
+};
+export type AdminDashboardDriversData = {
+from: string;
+to: string;
+drivers: Array<App.Domains.Workforce.Application.Data.AdminDashboardDriverData>;
+};
 export type AdminDriverActiveContractData = {
 id: string;
 vehicle_id: string;
