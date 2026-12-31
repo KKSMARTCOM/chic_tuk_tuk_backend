@@ -757,7 +757,7 @@ export type AdminFinanceMeasureData = {
 key: App.Domains.Finance.Domain.Enums.FinanceMeasure;
 total: number;
 previous: number | null;
-granularity: string;
+granularity: 'day' | 'week' | 'month';
 points: Array<App.Domains.Finance.Application.Data.FinancePointData>;
 };
 export type AdminFinanceOverviewData = {
@@ -767,7 +767,7 @@ first_day: string;
 measures: Array<App.Domains.Finance.Application.Data.AdminFinanceMeasureData>;
 };
 export type AdminFinanceViewData = {
-key: string;
+key: 'pending' | 'generated' | 'simple' | 'subscription' | 'net';
 total: number;
 points: Array<App.Domains.Finance.Application.Data.FinancePointData>;
 };
@@ -1246,7 +1246,7 @@ settled: boolean;
 export type AdminDashboardVehicleData = {
 id: string;
 vehicle_number: string;
-state: string;
+state: 'active' | 'paused' | 'immobilized' | 'pending' | 'none';
 driver: App.Shared.Data.NamedLinkData | null;
 driver_since: string | null;
 driver_planned: boolean;
@@ -1260,7 +1260,7 @@ preparation: App.Domains.Fleet.Application.Data.AdminDashboardPreparationData | 
 };
 export type AdminDashboardVehicleDayData = {
 date: string;
-state: string;
+state: 'paid' | 'pending' | 'cancelled' | 'paused' | 'immobilized' | 'not_started' | 'missing';
 };
 export type AdminInternalAssignmentData = {
 id: string;
@@ -2326,6 +2326,18 @@ export type LeaveStatus = 'pending' | 'ongoing' | 'completed' | 'rejected';
 }
 declare namespace App.Shared.Data {
 export type BaseData = {
+};
+export type DashboardTodoData = {
+type: 'booking_unassigned' | 'bookings_unassigned_more' | 'vehicle_immobilized' | 'payments_pending' | 'statements_draft' | 'quote_awaiting' | 'contract_to_settle' | 'leave_requests' | 'driver_start';
+urgency: 'high' | 'medium' | 'normal';
+target_id: string | null;
+label: string | null;
+at: string | null;
+from: string | null;
+to: string | null;
+count: number | null;
+amount: number | null;
+month: string | null;
 };
 export type MessageData = {
 message: string;

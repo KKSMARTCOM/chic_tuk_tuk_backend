@@ -4,6 +4,7 @@ namespace App\Domains\Fleet\Application\Data;
 
 use App\Shared\Data\BaseData;
 use App\Shared\Data\NamedLinkData;
+use Spatie\TypeScriptTransformer\Attributes\LiteralTypeScriptType;
 
 /** Un véhicule sur le tableau de bord de l'administration. */
 final class AdminDashboardVehicleData extends BaseData
@@ -11,7 +12,8 @@ final class AdminDashboardVehicleData extends BaseData
     public function __construct(
         public string $id,
         public string $vehicleNumber,
-        /** @var 'active'|'paused'|'immobilized'|'pending'|'none' en route, en pause, sans agent, en préparation, sans contrat */
+        /** En route, en pause, sans agent, en préparation, sans contrat. */
+        #[LiteralTypeScriptType("'active' | 'paused' | 'immobilized' | 'pending' | 'none'")]
         public string $state,
         public ?NamedLinkData $driver,
         /** Début du contrat de l'agent (`Y-m-d`), ou date prévue si `driver_planned`. */

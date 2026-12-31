@@ -5,6 +5,7 @@ use App\Domains\Booking\Presentation\Api\V1\Admin\EnrollmentController as Bookin
 use App\Domains\Announcement\Presentation\Api\V1\Admin\AnnouncementController;
 use App\Domains\Audit\Presentation\Api\V1\Admin\ActivityLogController;
 use App\Domains\Booking\Presentation\Api\V1\Admin\BookingController;
+use App\Domains\Booking\Presentation\Api\V1\Admin\BookingDashboardController;
 use App\Domains\Booking\Presentation\Api\V1\Admin\BookingQuoteController;
 use App\Domains\Booking\Presentation\Api\V1\Admin\DashboardController;
 use App\Domains\Booking\Presentation\Api\V1\Admin\PricingSettingsController;
@@ -73,6 +74,7 @@ Route::middleware(['token.fresh', 'auth:sanctum', 'abilities:admin'])
          * l'administrateur peut voir.
          */
         Route::middleware('permission:view-dashboard')->prefix('dashboard')->name('dashboard.')->group(function () {
+            Route::get('/todo', [BookingDashboardController::class, 'todo'])->name('todo');
             Route::get('/vehicles', VehicleDashboardController::class)->middleware('permission:view-vehicles')->name('vehicles');
             Route::get('/finance', [FinanceDashboardController::class, 'index'])->name('finance');
             Route::get('/finance/{measure}', [FinanceDashboardController::class, 'show'])->name('finance.show');

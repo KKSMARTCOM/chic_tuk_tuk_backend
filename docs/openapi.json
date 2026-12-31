@@ -957,6 +957,34 @@
                 }
             }
         },
+        "/admin/dashboard/todo": {
+            "get": {
+                "operationId": "v1.admin.dashboard.todo",
+                "description": "Les plus urgents d'abord. Un dossier n'y figure que si l'administrateur a les permissions de le\nvoir et de le traiter ; sans aucune, la liste est vide. Les champs qui ne servent pas \u00e0 un\ndossier valent `null`.\n\n| `type` | `target_id` | Autres champs |\n| --- | --- | --- |\n| `booking_unassigned` | r\u00e9servation | `label` (client), `at`, `from`, `to` ; cinq au plus, d\u00e9part demain au plus tard |\n| `bookings_unassigned_more` | \u2014 | `count` (les suivantes) |\n| `vehicle_immobilized` | v\u00e9hicule | `label` (num\u00e9ro), `count` (jours ouvr\u00e9s d'arr\u00eat) |\n| `payments_pending` | \u2014 | `count`, `amount`, `label` (l'agent qui en a le plus) |\n| `statements_draft` | \u2014 | `month` (`2026-11`), `count` |\n| `quote_awaiting` | r\u00e9servation | `label` (client), `at`, `from`, `to` |\n| `contract_to_settle` | contrat propri\u00e9taire | `label` (num\u00e9ro du v\u00e9hicule) |\n| `leave_requests` | \u2014 | `count`, `label` (les agents) |\n| `driver_start` | contrat agent | `label` (l'agent), `at` (date pr\u00e9vue) |\n\n`urgency` vaut `high` pour un d\u00e9part pass\u00e9 ou dans moins de quatre heures, `medium` pour un\nv\u00e9hicule immobilis\u00e9. `at` est l'heure murale du B\u00e9nin, sans d\u00e9calage.\n\n**Permission :** `view-dashboard`",
+                "summary": "Les dossiers \u00e0 traiter",
+                "tags": [
+                    "Booking \u2014 Admin"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/DashboardTodoData"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/AuthenticationException"
+                    }
+                }
+            }
+        },
         "/admin/settings/pricing": {
             "get": {
                 "operationId": "v1.admin.settings.pricing.show",
@@ -10195,7 +10223,14 @@
                         "type": "string"
                     },
                     "state": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "active",
+                            "paused",
+                            "immobilized",
+                            "pending",
+                            "none"
+                        ]
                     },
                     "driver": {
                         "anyOf": [
@@ -10287,7 +10322,16 @@
                         "type": "string"
                     },
                     "state": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "paid",
+                            "pending",
+                            "cancelled",
+                            "paused",
+                            "immobilized",
+                            "not_started",
+                            "missing"
+                        ]
                     }
                 },
                 "required": [
@@ -11666,7 +11710,12 @@
                         ]
                     },
                     "granularity": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "day",
+                            "week",
+                            "month"
+                        ]
                     },
                     "points": {
                         "type": "array",
@@ -11714,7 +11763,14 @@
                 "type": "object",
                 "properties": {
                     "key": {
-                        "type": "string"
+                        "type": "string",
+                        "enum": [
+                            "pending",
+                            "generated",
+                            "simple",
+                            "subscription",
+                            "net"
+                        ]
                     },
                     "total": {
                         "type": "number"
@@ -15965,6 +16021,69 @@
                     "total_amount"
                 ],
                 "title": "CreateVehicleContractData"
+            },
+            "DashboardTodoData": {
+                "type": "object",
+                "properties": {
+                    "type": {
+                        "type": "string"
+                    },
+                    "urgency": {
+                        "type": "string"
+                    },
+                    "target_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "label": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "at": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "from": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "to": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "count": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "month": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "type"
+                ],
+                "title": "DashboardTodoData"
             },
             "DeletedNotificationsData": {
                 "type": "object",

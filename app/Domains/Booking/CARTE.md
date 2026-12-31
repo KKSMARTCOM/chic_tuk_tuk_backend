@@ -26,6 +26,7 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | Méthode | Chemin | Permission | Action |
 | --- | --- | --- | --- |
 | GET | `/admin/dashboard` | `view-dashboard` | `BuildAdminDashboard` |
+| GET | `/admin/dashboard/todo` | `view-dashboard` (puis celles de chaque dossier) | `BuildDashboardTodo` |
 | GET | `/admin/bookings` | `view-bookings` | `ListAdminBookings` |
 | GET | `/admin/bookings/assignable-drivers` | `view-bookings` | `ListAssignableDrivers` |
 | GET | `/admin/bookings/{booking}` | `view-bookings` | (dossier, `AdminBookingDetailData`) |

@@ -3,6 +3,7 @@
 namespace App\Domains\Booking\Domain\Rules;
 
 use App\Domains\Booking\Domain\Models\Booking;
+use Illuminate\Database\Eloquent\Builder;
 
 /**
  * Ce qu'une réservation permet de faire d'elle, selon où elle en est.
@@ -86,6 +87,19 @@ final class BookingLifecycle
         return ! $booking->driver_id
             && $booking->status === 'pending'
             && ! $booking->is_subscription_child;
+    }
+
+    /**
+     * Les courses auxquelles un agent peut être affecté : `canAssignDriver()`, en requête.
+     *
+     * @param  Builder<Booking>  $query
+     * @return Builder<Booking>
+     */
+    public static function assignable(Builder $query): Builder
+    {
+        return $query->whereNull('driver_id')->where('status', 'pending')
+            ->where(fn (Builder $q) => $q->whereNull('parent_booking_id')->orWhere('is_recurring', true)
+                ->orWhereDoesntHave('parentBooking', fn (Builder $parent) => $parent->where('is_recurring', true)));
     }
 
     /**

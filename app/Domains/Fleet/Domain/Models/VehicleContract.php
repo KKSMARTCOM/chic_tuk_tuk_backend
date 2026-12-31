@@ -207,6 +207,12 @@ class VehicleContract extends Model
             && $this->charges_reached_month !== null;
     }
 
+    /** `isReadyToSettle()`, en requête. */
+    public function scopeReadyToSettle($query)
+    {
+        return $query->where('status', 'active')->whereNotNull('revenue_reached_month')->whereNotNull('charges_reached_month');
+    }
+
     // ── Mois écoulés / restants sur le contrat véhicule ──
     public function getMonthsElapsedAttribute(): int
     {
