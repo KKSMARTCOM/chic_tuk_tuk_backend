@@ -11,8 +11,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * La période demandée par `from` et `to`, telle qu'elle sera réellement lue.
  *
- * Sans `from`, elle part du premier jour d'activité ; sans `to`, elle finit aujourd'hui. Une fin
- * dans le futur est ramenée à aujourd'hui plutôt que refusée : l'horloge d'un téléphone en avance
+ * Sans `from`, elle part du premier jour d'activité ; sans `to`, elle finit aujourd'hui. Une date
+ * dans le futur est ramenée à aujourd'hui plutôt que refusée : l'horloge d'un appareil en avance
  * ne doit pas vider l'écran.
  */
 final class RequestedPeriod
@@ -31,12 +31,12 @@ final class RequestedPeriod
             'to.*' => 'Choisissez le dernier jour.',
         ])->validate();
 
-        $to = min($data['to'] ?? BeninDate::today(), BeninDate::today());
-        $period = new Period($data['from'] ?? min($firstDay(), $to), $to);
-
-        if ($period->from > $period->to) {
+        if (isset($data['from'], $data['to']) && $data['from'] > $data['to']) {
             throw ValidationException::withMessages(['to' => 'Le dernier jour doit suivre le premier.']);
         }
+        $to = min($data['to'] ?? BeninDate::today(), BeninDate::today());
+        $period = new Period(min($data['from'] ?? $firstDay(), $to), $to);
+
         if ($period->length() > self::MAX_DAYS) {
             throw ValidationException::withMessages(['from' => 'Choisissez une période de dix ans au plus.']);
         }

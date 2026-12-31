@@ -108,12 +108,20 @@ class DashboardDatesTest extends TestCase
         $this->assertSame(['2026-12-01', '2026-12-28'], [$period->from, $period->to]);
     }
 
+    public function test_un_appareil_en_avance_d_un_jour_lit_aujourd_hui(): void
+    {
+        Carbon::setTestNow('2026-12-31 10:00:00');
+        $period = $this->requested('from=2027-01-01&to=2027-01-01');
+
+        $this->assertSame(['2026-12-31', '2026-12-31'], [$period->from, $period->to]);
+    }
+
     /** @return array<string, array{string}> */
     public static function periodesRefusees(): array
     {
         return [
             'à l\'envers' => ['from=2026-12-10&to=2026-12-01'],
-            'début dans le futur' => ['from=2027-01-05'],
+            'à l\'envers dans le futur' => ['from=2027-01-05&to=2027-01-03'],
             'date mal écrite' => ['from=10/12/2026'],
             'liste au lieu d\'une date' => ['from[]=2026-12-10'],
             'plus de dix ans' => ['from=2010-01-01'],
