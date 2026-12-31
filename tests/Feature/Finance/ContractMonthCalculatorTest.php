@@ -253,7 +253,11 @@ class ContractMonthCalculatorTest extends TestCase
         $bulk = ContractMonthCalculator::workedMonthsFor($contracts);
 
         foreach ($contracts as $contract) {
-            $this->assertSame(ContractMonthCalculator::for($contract)->workedMonths(), $bulk[$contract->id]);
+            // Le détail de chaque mois, jour par jour, donne le même compte.
+            $detail = ContractMonthCalculator::for($contract);
+            $worked = collect($detail->monthKeys())->filter(fn ($key) => $detail->month($key)->isWorked)->count();
+            $this->assertSame($worked, $bulk[$contract->id]);
+            $this->assertSame($worked, ContractMonthCalculator::for($contract)->workedMonths());
         }
         $this->assertSame([2, 2, 4, 0, 1, 0], $contracts->map(fn ($contract) => $bulk[$contract->id])->all());
     }
