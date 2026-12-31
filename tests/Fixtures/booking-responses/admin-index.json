@@ -23,7 +23,9 @@
                 "created_at": "9999-99-99T99:99:99+99:99",
                 "can_assign_driver": true,
                 "can_remove_driver": false,
-                "can_edit": true
+                "can_edit": true,
+                "subscription_day": 1,
+                "subscription_total": 5
             },
             {
                 "id": "<uuid>",
@@ -46,13 +48,24 @@
                 "created_at": "9999-99-99T99:99:99+99:99",
                 "can_assign_driver": true,
                 "can_remove_driver": false,
-                "can_edit": true
+                "can_edit": true,
+                "subscription_day": null,
+                "subscription_total": null
             }
         ],
         "current_page": 1,
         "last_page": 1,
         "per_page": 25,
         "total": 2,
+        "counts": {
+            "all": 2,
+            "upcoming": 2,
+            "unassigned": 2,
+            "awaiting_client": 0,
+            "completed": 0,
+            "not_done": 0
+        },
+        "days": [],
         "drivers": [
             {
                 "id": "<uuid>",

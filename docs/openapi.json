@@ -1429,12 +1429,36 @@
         "/admin/bookings": {
             "get": {
                 "operationId": "v1.admin.bookings.index",
-                "description": "La r\u00e9ponse garde son enveloppe : `data` (la page) et les compteurs \u00e0 plat, calcul\u00e9s sur\ntout l'ensemble filtr\u00e9.\n\n`400 INVALID_LIST_QUERY` : un filtre, une valeur de filtre ou un tri hors liste.\n\n**Permission :** `view-bookings`",
+                "description": "La r\u00e9ponse garde son enveloppe : `data` (la page) et les compteurs \u00e0 plat, calcul\u00e9s sur\ntout l'ensemble filtr\u00e9. `counts` donne le nombre de r\u00e9servations de chaque \u00e9tat ; il suit la\nrecherche et les autres filtres, jamais l'\u00e9tat choisi. `days` donne les totaux des jours de la\npage, sur le jour entier ; il est vide quand la liste n'est pas tri\u00e9e par d\u00e9part.\n\n`subscription_day` et `subscription_total` disent \u00ab jour 17 sur 20 \u00bb.\n\n`400 INVALID_LIST_QUERY` : un filtre, une valeur de filtre ou un tri hors liste.\n\n**Permission :** `view-bookings`",
                 "summary": "Les r\u00e9servations, filtr\u00e9es, tri\u00e9es et pagin\u00e9es",
                 "tags": [
                     "Booking \u2014 Admin"
                 ],
                 "parameters": [
+                    {
+                        "name": "filter[state]",
+                        "in": "query",
+                        "description": "Un \u00e9tat : `upcoming` (\u00e0 venir, d\u00e9part pass\u00e9 compris), `unassigned` (un agent peut y \u00eatre affect\u00e9), `awaiting_client`, `completed`, `not_done` (annul\u00e9es, expir\u00e9es, non trait\u00e9es), `all`.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[date_from]",
+                        "in": "query",
+                        "description": "D\u00e9parts de ce jour ou apr\u00e8s (`AAAA-MM-JJ`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "filter[date_to]",
+                        "in": "query",
+                        "description": "D\u00e9parts de ce jour ou avant (`AAAA-MM-JJ`).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
                     {
                         "name": "filter[status]",
                         "in": "query",
@@ -1470,7 +1494,7 @@
                     {
                         "name": "filter[search]",
                         "in": "query",
-                        "description": "Contenu dans le num\u00e9ro, le t\u00e9l\u00e9phone, le d\u00e9part ou l'arriv\u00e9e.",
+                        "description": "Contenu dans le num\u00e9ro, le client, le t\u00e9l\u00e9phone, le d\u00e9part ou l'arriv\u00e9e, sans casse.",
                         "schema": {
                             "type": "string"
                         }
@@ -1478,7 +1502,7 @@
                     {
                         "name": "sort",
                         "in": "query",
-                        "description": "Un de `created_at`, `booking_number`, `base_price`, `pickup_at`, `client_name`, `driver_name` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-created_at`.",
+                        "description": "Un de `created_at`, `booking_number`, `base_price`, `pickup_at`, `client_name`, `driver_name` ; `-` devant pour l'ordre d\u00e9croissant. Par d\u00e9faut `-created_at` ; avec un \u00e9tat, `pickup_at` pour ce qui reste \u00e0 faire et `-pickup_at` pour le reste.",
                         "schema": {
                             "type": "string",
                             "default": "-created_at"
@@ -1500,6 +1524,14 @@
                         "schema": {
                             "type": "integer",
                             "default": 25
+                        }
+                    },
+                    {
+                        "name": "compact",
+                        "in": "query",
+                        "description": "`1` : sans la liste des agents (`drivers` vide), que donne `/admin/filter-options/drivers`.",
+                        "schema": {
+                            "type": "string"
                         }
                     }
                 ],
@@ -10196,6 +10228,18 @@
                     },
                     "can_edit": {
                         "type": "boolean"
+                    },
+                    "subscription_day": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "subscription_total": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
                     }
                 },
                 "required": [
@@ -10240,6 +10284,18 @@
                     "total": {
                         "type": "integer"
                     },
+                    "counts": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    },
+                    "days": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/ListDayData"
+                        }
+                    },
                     "drivers": {
                         "type": "array",
                         "items": {
@@ -10252,7 +10308,9 @@
                     "current_page",
                     "last_page",
                     "per_page",
-                    "total"
+                    "total",
+                    "counts",
+                    "days"
                 ],
                 "title": "AdminBookingPageData"
             },
@@ -17351,6 +17409,40 @@
                     "requested_at"
                 ],
                 "title": "LeaveRequestData"
+            },
+            "ListDayData": {
+                "type": "object",
+                "properties": {
+                    "date": {
+                        "type": "string"
+                    },
+                    "count": {
+                        "type": "integer"
+                    },
+                    "amount": {
+                        "type": [
+                            "number",
+                            "null"
+                        ]
+                    },
+                    "unassigned": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    },
+                    "pending": {
+                        "type": [
+                            "integer",
+                            "null"
+                        ]
+                    }
+                },
+                "required": [
+                    "date",
+                    "count"
+                ],
+                "title": "ListDayData"
             },
             "LoginData": {
                 "type": "object",

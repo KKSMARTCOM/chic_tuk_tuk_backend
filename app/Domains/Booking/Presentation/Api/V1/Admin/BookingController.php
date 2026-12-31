@@ -56,22 +56,30 @@ final class BookingController
      * Les réservations, filtrées, triées et paginées.
      *
      * La réponse garde son enveloppe : `data` (la page) et les compteurs à plat, calculés sur
-     * tout l'ensemble filtré.
+     * tout l'ensemble filtré. `counts` donne le nombre de réservations de chaque état ; il suit la
+     * recherche et les autres filtres, jamais l'état choisi. `days` donne les totaux des jours de la
+     * page, sur le jour entier ; il est vide quand la liste n'est pas triée par départ.
+     *
+     * `subscription_day` et `subscription_total` disent « jour 17 sur 20 ».
      *
      * `400 INVALID_LIST_QUERY` : un filtre, une valeur de filtre ou un tri hors liste.
      */
+    #[QueryParameter('filter[state]', 'Un état : `upcoming` (à venir, départ passé compris), `unassigned` (un agent peut y être affecté), `awaiting_client`, `completed`, `not_done` (annulées, expirées, non traitées), `all`.', type: 'string')]
+    #[QueryParameter('filter[date_from]', 'Départs de ce jour ou après (`AAAA-MM-JJ`).', type: 'string')]
+    #[QueryParameter('filter[date_to]', 'Départs de ce jour ou avant (`AAAA-MM-JJ`).', type: 'string')]
     #[QueryParameter('filter[status]', 'Un statut : `pending`, `confirmed`, `in_progress`, `completed`, `cancelled`, `expired`, `missed`, `awaiting_client`.', type: 'string')]
     #[QueryParameter('filter[driver_id]', 'L\'agent qui a PRIS la course (une journée d\'abonnement seulement réservée n\'est pas la sienne).', type: 'string')]
     #[QueryParameter('filter[kind]', '`subscription` (parents et journées d\'abonnement) ou `single` (tout le reste, retours compris).', type: 'string')]
     #[QueryParameter('filter[enrollment]', 'Inscription d\'abonnement : `submitted` ou `missing`.', type: 'string')]
-    #[QueryParameter('filter[search]', 'Contenu dans le numéro, le téléphone, le départ ou l\'arrivée.', type: 'string')]
-    #[QueryParameter('sort', 'Un de `created_at`, `booking_number`, `base_price`, `pickup_at`, `client_name`, `driver_name` ; `-` devant pour l\'ordre décroissant. Par défaut `-created_at`.', type: 'string', default: '-created_at')]
+    #[QueryParameter('filter[search]', 'Contenu dans le numéro, le client, le téléphone, le départ ou l\'arrivée, sans casse.', type: 'string')]
+    #[QueryParameter('sort', 'Un de `created_at`, `booking_number`, `base_price`, `pickup_at`, `client_name`, `driver_name` ; `-` devant pour l\'ordre décroissant. Par défaut `-created_at` ; avec un état, `pickup_at` pour ce qui reste à faire et `-pickup_at` pour le reste.', type: 'string', default: '-created_at')]
     #[QueryParameter('page', 'Numéro de page.', type: 'int', default: 1)]
     #[QueryParameter('per_page', 'Réservations par page, au plus 100.', type: 'int', default: 25)]
+    #[QueryParameter('compact', '`1` : sans la liste des agents (`drivers` vide), que donne `/admin/filter-options/drivers`.', type: 'string')]
     public function index(Request $request, ListAdminBookings $list): AdminBookingPageData
     {
         return $this->guard($request, 'la liste des réservations', 'La liste des réservations n\'a pas pu être chargée. Réessayez.', 'ADMIN_BOOKINGS_FAILED',
-            fn () => AdminBookingPageData::fromPaginator($list($request->query())));
+            fn () => $list($request->query()));
     }
 
     /**

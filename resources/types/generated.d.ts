@@ -257,6 +257,8 @@ created_at: string;
 can_assign_driver: boolean;
 can_remove_driver: boolean;
 can_edit: boolean;
+subscription_day: number | null;
+subscription_total: number | null;
 };
 export type AdminBookingPageData = {
 data: Array<App.Domains.Booking.Application.Data.AdminBookingListItemData>;
@@ -264,6 +266,8 @@ current_page: number;
 last_page: number;
 per_page: number;
 total: number;
+counts: { [key: string]: number };
+days: Array<App.Shared.Data.ListDayData>;
 drivers: Array<App.Domains.Booking.Application.Data.AdminBookingDriverOptionData>;
 };
 export type AdminDashboardData = {

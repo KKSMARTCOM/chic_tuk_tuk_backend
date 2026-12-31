@@ -2,78 +2,111 @@
 
 namespace App\Domains\Booking\Application\Actions;
 
+use App\Domains\Booking\Application\Data\AdminBookingDriverOptionData;
+use App\Domains\Booking\Application\Data\AdminBookingListItemData;
+use App\Domains\Booking\Application\Data\AdminBookingPageData;
 use App\Domains\Booking\Domain\Models\Booking;
+use App\Domains\Booking\Domain\Rules\BookingLifecycle;
+use App\Domains\Booking\Domain\Rules\BookingListState;
 use App\Domains\Identity\Domain\Models\User;
+use App\Domains\Workforce\Domain\Models\Driver;
+use App\Shared\Data\ListDayData;
+use App\Shared\Http\ListCounts;
 use App\Shared\Http\ListQuery;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
-use App\Shared\Http\ApiException;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\AllowedSort;
 use Spatie\QueryBuilder\QueryBuilder;
 
 /**
- * Les réservations, vues de l'administration — ex-Admin\BookingController::index().
+ * Les réservations, vues de l'administration.
  *
- * Les trois filtres du Blade : le statut, une recherche libre, et le sens du tri par date
- * de création — sous la convention commune des listes depuis le 2026-09-28. Depuis le
- * 2026-10-05, le TYPE (`filter[kind]=subscription|single`) et l'AGENT
- * (`filter[driver_id]`, les courses qu'il a prises).
- *
- * ⚠️ La liste est PAGINÉE depuis le 2026-09-22. Elle ne l'était pas, contrairement à
- * celle des pauses : une flotte se compte en dizaines d'agents, mais les réservations
- * s'accumulent sans fin — chaque course de chaque jour y reste. Tout renvoyer aurait fini
- * par charger des milliers de lignes dans un seul appel.
- *
- * ⚠️ La recherche porte sur QUATRE colonnes — numéro, téléphone, départ, arrivée — et pas
- * sur le nom du client. C'est ce que fait le contrôleur Blade, et ce n'est pas un oubli à
- * corriger ici : `client_name` n'est renseigné que sur les courses créées depuis
- * l'administration, si bien qu'une recherche par nom ne trouverait qu'une partie des
- * courses et laisserait croire que les autres n'existent pas. Un demi-résultat est pire
- * qu'un résultat absent.
+ * Elles s'accumulent sans fin, chaque course de chaque jour : états, nombres et totaux se calculent
+ * en base, et la page seule est lue.
  */
 final class ListAdminBookings
 {
-    /** Les colonnes que la recherche libre traverse. */
-    private const SEARCHABLE = ['booking_number', 'phone', 'from_location', 'to_location'];
+    /** Les tris qui rangent par jour de départ : les seuls où un total par jour a un sens. */
+    private const BY_DAY = ['pickup_at', '-pickup_at'];
 
     /**
-     * @param  array<string, mixed>  $params  `filter[status|search|kind|driver_id]`, `sort` (created_at — `-created_at`
-     *                                         par défaut —, booking_number, base_price, pickup_at,
-     *                                         client_name, driver_name), `page`, `per_page`
-     * @return LengthAwarePaginator<Booking>
+     * @param  array<string, mixed>  $params  `filter[state|status|search|kind|driver_id|enrollment|date_from|date_to]`,
+     *                                         `sort` (created_at, booking_number, base_price, pickup_at,
+     *                                         client_name, driver_name), `page`, `per_page`, `compact`
      */
-    public function __invoke(array $params = []): LengthAwarePaginator
+    public function __invoke(array $params = []): AdminBookingPageData
     {
-        // `parentBooking` est chargé pour le libellé des courses filles et des retours :
-        // sans lui, chaque ligne de la liste déclencherait sa propre requête, et une liste
-        // de cent courses en ferait cent.
-        $bookings = Booking::query()->with(['user', 'driver.user', 'parentBooking.user']);
+        $params['sort'] = ($params['sort'] ?? '') ?: self::defaultSort($params);
+        // `parentBooking` est chargé pour le libellé des courses filles et des retours : sans lui,
+        // chaque ligne déclencherait sa propre requête.
+        $query = $this->query(Booking::query()->with(['user', 'driver.user', 'parentBooking.user']), $params);
+        $page = ListQuery::paginate(clone $query, $params);
+        $bookings = collect($page->items());
+        $ranks = $this->ranks($bookings);
 
-        // La convention commune des listes depuis le 2026-09-28 (`ListQuery`) : le filtre
-        // `status`, la recherche, et le tri par date de création dans les deux sens — les
-        // plus récentes d'abord, comme le Blade. Le socle départage les dates identiques
-        // par l'identifiant : le cron crée toutes les courses filles d'un abonnement dans
-        // la même seconde.
-        return ListQuery::paginate(ListQuery::build($bookings, $params, fn (QueryBuilder $query) => $query
+        return new AdminBookingPageData(
+            data: $bookings->map(function (Booking $booking) use ($ranks) {
+                $rank = $ranks->get($booking->id);
+                $booking->setAttribute('subscription_index', $rank?->position);
+
+                return AdminBookingListItemData::fromModel($booking, $rank?->day);
+            })->all(),
+            currentPage: $page->currentPage(),
+            lastPage: $page->lastPage(),
+            perPage: $page->perPage(),
+            total: $page->total(),
+            counts: ListCounts::of(
+                $this->query(Booking::query(), Arr::except($params, ['sort', 'filter.state'])),
+                ['all' => fn (Builder $q) => $q, ...BookingListState::all()],
+            ),
+            days: in_array($params['sort'], self::BY_DAY, true) ? $this->days($query, $bookings) : [],
+            drivers: filter_var($params['compact'] ?? false, FILTER_VALIDATE_BOOLEAN) ? [] : Driver::with('user')->get()
+                ->sortBy(fn (Driver $driver) => $driver->user?->name)
+                ->map(fn (Driver $driver) => AdminBookingDriverOptionData::fromModel($driver))
+                ->values()->all(),
+        );
+    }
+
+    /** Le départ le plus proche en haut de ce qui reste à faire, le plus récent en haut du reste. */
+    private static function defaultSort(array $params): string
+    {
+        $state = $params['filter']['state'] ?? '';
+
+        return match (true) {
+            $state === '' => '-created_at',
+            in_array($state, BookingListState::AHEAD, true) => 'pickup_at',
+            default => '-pickup_at',
+        };
+    }
+
+    private function query(Builder $bookings, array $params): QueryBuilder
+    {
+        return ListQuery::build($bookings, $params, fn (QueryBuilder $query) => $query
             ->allowedFilters([
+                ListQuery::state(BookingListState::all()),
                 ListQuery::exact('status'),
                 // L'agent qui a PRIS la course : une journée d'abonnement qui lui est
                 // réservée (`subscription_driver_id`) sans être acceptée n'est pas la sienne.
-                ListQuery::exact('driver_id'),
+                ListQuery::uuid('driver_id'),
+                ListQuery::date('date_from', 'pickup_date', '>='),
+                ListQuery::date('date_to', 'pickup_date', '<='),
                 AllowedFilter::callback('kind', fn (Builder $q, $value) => self::filterKind($q, self::single($value))),
                 // L'inscription d'un abonnement (2026-10-14) : sur les parents seulement.
                 AllowedFilter::callback('enrollment', fn (Builder $q, $value) => match (self::single($value)) {
                     '' => null,
                     'submitted' => $q->whereHas('enrollment', fn (Builder $e) => $e->whereNotNull('submitted_at')),
                     'missing' => $q->whereHas('enrollment', fn (Builder $e) => $e->whereNull('submitted_at')),
-                    default => throw new ApiException(400, 'INVALID_LIST_QUERY', 'Ce tri ou ce filtre n\'est pas proposé par cette liste.'),
+                    default => throw ListQuery::refused(),
                 }),
-                ListQuery::search(fn (Builder $q, string $search) => $q->where(function (Builder $inner) use ($search) {
-                    foreach (self::SEARCHABLE as $column) {
-                        $inner->orWhere($column, 'LIKE', "%{$search}%");
-                    }
-                })),
+                // Le client porte son nom sur la course quand elle est saisie par l'administration, et sur
+                // son compte sinon : chercher les deux, pour ne pas en cacher la moitié.
+                ListQuery::search(fn (Builder $q, string $search) => $q->where(fn (Builder $inner) => $inner
+                    ->whereAny(['booking_number', 'phone', 'client_name', 'from_location', 'to_location'], 'ilike', "%{$search}%")
+                    ->orWhereHas('user', fn (Builder $user) => $user->whereAny(['name', 'phone'], 'ilike', "%{$search}%")))),
             ])
             ->allowedSorts([
                 'created_at', 'booking_number', 'base_price',
@@ -93,7 +126,59 @@ final class ListAdminBookings
                     $descending ? 'desc' : 'asc',
                 )),
             ])
-            ->defaultSort('-created_at')), $params);
+            ->defaultSort('-created_at'));
+    }
+
+    /**
+     * Les totaux des jours de la page, sur toute la liste filtrée.
+     *
+     * @param  Collection<int, Booking>  $bookings
+     * @return list<ListDayData>
+     */
+    private function days(QueryBuilder $query, Collection $bookings): array
+    {
+        $dates = $bookings->map(fn (Booking $booking) => Carbon::parse($booking->pickup_date)->toDateString())->unique()->values();
+        if ($dates->isEmpty()) {
+            return [];
+        }
+
+        $totals = ListCounts::plain($query);
+        [$sql, $bindings] = ListCounts::countWhere($totals, fn (Builder $q) => BookingLifecycle::assignable($q));
+        $byDate = $totals->whereIn('bookings.pickup_date', $dates)
+            ->selectRaw("pickup_date::date as day, count(*) as total, {$sql} as unassigned", $bindings)
+            ->groupBy('pickup_date')->toBase()->get()->keyBy('day');
+
+        return $dates->map(fn (string $date) => new ListDayData($date, (int) $byDate[$date]->total, unassigned: (int) $byDate[$date]->unassigned))->all();
+    }
+
+    /**
+     * Où se place chaque course d'abonnement de la page : `day`, le rang de sa journée, et
+     * `position`, son numéro parmi les courses créées, que porte son libellé.
+     *
+     * Une journée non traitée se rattrape plus tard : elle ne compte que pour elle-même, sans quoi un
+     * abonnement de vingt jours en afficherait vingt et un. L'aller et le retour se comptent à part.
+     *
+     * @param  Collection<int, Booking>  $bookings
+     * @return Collection<string, object{id: string, day: int, position: int}>
+     */
+    private function ranks(Collection $bookings): Collection
+    {
+        $children = $bookings->filter(fn (Booking $booking) => $booking->is_subscription_child)->pluck('id');
+        if ($children->isEmpty()) {
+            return collect();
+        }
+
+        return DB::table('bookings as child')
+            ->join('bookings as other', fn ($join) => $join
+                ->on('other.parent_booking_id', '=', 'child.parent_booking_id')
+                ->orOn('other.id', '=', 'child.parent_booking_id'))
+            ->whereIn('child.id', $children)
+            ->groupBy('child.id')
+            ->selectRaw("child.id,
+                count(distinct other.pickup_date) filter (where other.trip_type = child.trip_type and other.pickup_date <= child.pickup_date
+                    and (other.status <> 'missed' or other.id = child.id))::int as day,
+                count(*) filter (where other.parent_booking_id is not null and other.created_at <= child.created_at)::int as position")
+            ->get()->keyBy('id');
     }
 
     /**
@@ -103,7 +188,7 @@ final class ListAdminBookings
     private static function single(mixed $value): string
     {
         if (is_array($value)) {
-            throw new ApiException(400, 'INVALID_LIST_QUERY', 'Ce tri ou ce filtre n\'est pas proposé par cette liste.');
+            throw ListQuery::refused();
         }
 
         return (string) $value;
@@ -124,7 +209,7 @@ final class ListAdminBookings
             '' => null,
             'subscription' => $query->where($subscription),
             'single' => $query->whereNot($subscription),
-            default => throw new ApiException(400, 'INVALID_LIST_QUERY', 'Ce tri ou ce filtre n\'est pas proposé par cette liste.'),
+            default => throw ListQuery::refused(),
         };
     }
 }

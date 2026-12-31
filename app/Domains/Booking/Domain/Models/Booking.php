@@ -316,6 +316,11 @@ class Booking extends Model
             return null;
         }
 
+        // Une liste le calcule pour toute sa page d'un coup, et le pose sur chaque course.
+        if (isset($this->attributes['subscription_index'])) {
+            return (int) $this->attributes['subscription_index'];
+        }
+
         // Compte les courses créées avant celle-ci dans le même abonnement
         return Booking::where('parent_booking_id', $this->parent_booking_id)
             ->where('created_at', '<=', $this->created_at)

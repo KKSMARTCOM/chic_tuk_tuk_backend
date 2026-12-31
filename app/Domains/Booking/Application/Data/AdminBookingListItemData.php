@@ -66,9 +66,14 @@ final class AdminBookingListItemData extends BaseData
         public bool $canRemoveDriver,
         /** Le lien « Modifier » du tableau Blade — uniquement une réservation EN ATTENTE. */
         public bool $canEdit,
+        /** Le rang de cette journée dans l'abonnement ; `null` pour une course unique. */
+        public ?int $subscriptionDay = null,
+        /** Le nombre de jours de l'abonnement ; `null` pour une course unique. */
+        public ?int $subscriptionTotal = null,
     ) {}
 
-    public static function fromModel(Booking $booking): self
+    /** @param  int|null  $subscriptionDay  le rang de la journée, calculé pour toute la page */
+    public static function fromModel(Booking $booking, ?int $subscriptionDay = null): self
     {
         return new self(
             id: $booking->id,
@@ -97,6 +102,12 @@ final class AdminBookingListItemData extends BaseData
             canAssignDriver: BookingLifecycle::canAssignDriver($booking),
             canRemoveDriver: BookingLifecycle::canRemoveDriver($booking),
             canEdit: BookingLifecycle::canEdit($booking),
+            subscriptionDay: $booking->is_subscription_parent ? 1 : $subscriptionDay,
+            subscriptionTotal: match (true) {
+                $booking->is_subscription_parent => (int) $booking->days,
+                $booking->is_subscription_child => (int) $booking->parentBooking->days,
+                default => null,
+            },
         );
     }
 }

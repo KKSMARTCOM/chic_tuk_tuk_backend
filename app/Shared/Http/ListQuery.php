@@ -2,10 +2,12 @@
 
 namespace App\Shared\Http;
 
+use Carbon\Carbon;
 use Closure;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 use Spatie\QueryBuilder\AllowedFilter;
 use Spatie\QueryBuilder\Exceptions\InvalidQuery;
 use Spatie\QueryBuilder\QueryBuilder;
@@ -63,6 +65,55 @@ final class ListQuery
     public static function exact(string $name, ?string $column = null): AllowedFilter
     {
         return AllowedFilter::exact($name, $column)->ignore('');
+    }
+
+    /** Un filtre sur un identifiant. PostgreSQL refuse de comparer un `uuid` à autre chose : 400, pas 500. */
+    public static function uuid(string $name, ?string $column = null): AllowedFilter
+    {
+        return AllowedFilter::callback($name, function (Builder $query, $value) use ($name, $column) {
+            if ($value === '' || $value === null) {
+                return;
+            }
+            if (! Str::isUuid($value)) {
+                throw self::refused();
+            }
+
+            $query->where($column ?? $query->qualifyColumn($name), $value);
+        });
+    }
+
+    /** Une borne de date (`AAAA-MM-JJ`) sur une colonne ; une date impossible est refusée. */
+    public static function date(string $name, string $column, string $operator): AllowedFilter
+    {
+        return AllowedFilter::callback($name, function (Builder $query, $value) use ($column, $operator) {
+            if ($value === '' || $value === null) {
+                return;
+            }
+            if (! is_string($value) || ! Carbon::hasFormat($value, 'Y-m-d') || Carbon::createFromFormat('!Y-m-d', $value)->format('Y-m-d') !== $value) {
+                throw self::refused();
+            }
+
+            $query->whereDate($column, $operator, $value);
+        });
+    }
+
+    /**
+     * L'état choisi, `filter[state]`. `all`, ou rien, ne retient pas de lignes en particulier.
+     *
+     * @param  array<string, Closure(Builder): mixed>  $states
+     */
+    public static function state(array $states): AllowedFilter
+    {
+        return AllowedFilter::callback('state', function (Builder $query, $value) use ($states) {
+            if ($value === '' || $value === null || $value === 'all') {
+                return;
+            }
+            if (! is_string($value) || ! isset($states[$value])) {
+                throw self::refused();
+            }
+
+            $query->where(fn (Builder $inner) => $states[$value]($inner));
+        });
     }
 
     /**
