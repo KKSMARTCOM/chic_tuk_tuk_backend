@@ -58,6 +58,11 @@ Administration (`routes/api/v1/admin.php`, `abilities:admin`) :
 | PUT | `/admin/settings/popular-places/{place}` | `manage-business-settings` | (contrôleur) |
 | DELETE | `/admin/settings/popular-places/{place}` | `manage-business-settings` | (contrôleur) |
 
+**La liste** (`ListAdminBookings`) lit les états `filter[state]` dans `BookingListState` (à venir, sans agent,
+en attente du client, terminées, non effectuées) et rend leurs nombres, ainsi que les totaux de chaque jour de la
+page, **du jour entier** (`counts`, `days`). « Sans agent » est la règle d'affectation (`BookingLifecycle::assignable`) :
+ne pas la réécrire. Avec `compact=1`, la liste des agents n'est plus jointe.
+
 Agent (`routes/api/v1/driver.php`, `abilities:driver`) :
 
 | Méthode | Chemin | Permission | Action |

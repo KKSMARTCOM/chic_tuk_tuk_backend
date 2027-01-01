@@ -124,6 +124,9 @@ attente, en retard —, et revenu d'abonnement ; le dossier agent porte la même
 remplace, et les commissions se filtrent par agent et par statut (`active` = due). ⚠️ Le Blade n'exigeait **aucune** permission
 sur la ressource, la validation ni l'annulation : `view-`, `create-`, `edit-` (qui couvre
 validation et annulation) et `delete-payments`, la dernière réservée à l'administrateur.
+La liste rend aussi le nombre de chaque état, le total filtré et les totaux de chaque jour de la
+page, **du jour entier** (`counts`, `total`, `days`, 2027-01-01) ; avec `compact=1`, sans les sept
+compteurs ni la liste des agents, que donne `/admin/filter-options/drivers`.
 Décidé le 2026-09-26 :
 
 - ⚠️ **On ne modifie, ne valide et ne supprime qu'un paiement EN ATTENTE**
