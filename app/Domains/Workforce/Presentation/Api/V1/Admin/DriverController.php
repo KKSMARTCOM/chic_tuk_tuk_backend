@@ -70,13 +70,14 @@ final class DriverController
      * Les agents, pour le menu « Agent » d'une liste.
      *
      * Tous les agents par nom, comptes désactivés compris. `hint` porte le véhicule du contrat en
-     * cours, ou « Compte inactif ». Une seule des permissions suffit.
+     * cours, ou « Compte inactif », avec `view-drivers` ou `view-payments` ; sinon il est vide. Une seule
+     * des permissions suffit.
      */
     public function filterOptions(Request $request, ListDriverFilterOptions $list): FilterOptionsData
     {
         return $this->guard($request, 'le menu des agents',
             'Les agents n\'ont pas pu être chargés. Réessayez.', 'DRIVER_FILTER_OPTIONS_FAILED',
-            fn () => $list());
+            fn () => $list($request->user()));
     }
 
     /**

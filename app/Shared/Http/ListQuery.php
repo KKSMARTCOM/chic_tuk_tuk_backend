@@ -89,7 +89,7 @@ final class ListQuery
             if ($value === '' || $value === null) {
                 return;
             }
-            if (! is_string($value) || ! Carbon::hasFormat($value, 'Y-m-d') || Carbon::createFromFormat('!Y-m-d', $value)->format('Y-m-d') !== $value) {
+            if (! is_string($value) || ! Carbon::hasFormat($value, 'Y-m-d') || (int) $value < 1 || Carbon::createFromFormat('!Y-m-d', $value)->format('Y-m-d') !== $value) {
                 throw self::refused();
             }
 

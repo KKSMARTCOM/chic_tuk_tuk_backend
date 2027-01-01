@@ -36,6 +36,16 @@ class FilterOptionsApiTest extends TestCase
         $this->assertSame(['id', 'label', 'hint'], array_keys($options[0]));
     }
 
+    /** Qui ne lit que les réservations ou les commissions n'y voit ni les véhicules ni les comptes. */
+    public function test_le_repere_d_un_agent_demande_de_voir_les_agents_ou_les_paiements(): void
+    {
+        $this->driver('Ancien Agent', false);
+        $hint = fn (string $permission) => $this->getAs($this->adminToken([$permission]), self::DRIVERS)->assertOk()->json('options.0.hint');
+
+        $this->assertSame(['Compte inactif', 'Compte inactif'], [$hint('view-drivers'), $hint('view-payments')]);
+        $this->assertSame([null, null], [$hint('view-bookings'), $hint('view-commissions')]);
+    }
+
     public function test_les_proprietaires_par_nom(): void
     {
         $owner = User::factory()->profil(Profil::Owner)->create(['name' => 'Bruno', 'is_active' => true]);

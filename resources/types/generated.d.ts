@@ -914,6 +914,7 @@ export type CancelPaymentsBatchData = {
 payment_ids: Array<string>;
 reason: string;
 notify_drivers: boolean;
+pending_ids: Array<string>;
 };
 export type CancelRemunerationStatementData = {
 reason: string;

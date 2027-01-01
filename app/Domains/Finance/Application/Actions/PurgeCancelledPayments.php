@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
  * reconstitutions. Les commissions annulées ont leur propre écran et restent.
  *
  * Tous, ou une sélection de la liste (2026-11-03) : la sélection est tout ou rien, et ne
- * prend que des paiements de contrat annulés.
+ * prend que des paiements de contrat annulés ; un refus nomme ceux en cause (`payment_ids`).
  *
  * Un paiement annulé n'est compté par aucune fiche validée : l'annulation le refuse, et
  * l'annulation d'une fiche détache ses paiements.
@@ -30,11 +30,13 @@ final class PurgeCancelledPayments
             if ($paymentIds !== null) {
                 $ids = array_values(array_unique($paymentIds));
                 $found = Payment::query()->whereIn('id', $ids)->lockForUpdate()->get();
-                if ($found->count() !== count($ids)) {
-                    throw new ApiException(409, 'PAYMENT_NOT_FOUND', 'Des paiements de la sélection n\'existent plus. Rechargez la liste.');
+                $gone = array_values(array_diff($ids, $found->modelKeys()));
+                if ($gone !== []) {
+                    throw new ApiException(409, 'PAYMENT_NOT_FOUND', 'Des paiements de la sélection n\'existent plus.', ['payment_ids' => $gone]);
                 }
-                if ($found->contains(fn (Payment $p) => $p->payment_type !== 'contract' || $p->status !== 'cancelled')) {
-                    throw new ApiException(409, 'PAYMENT_NOT_CANCELLED', 'Seuls des paiements de contrat annulés se suppriment : retirez les autres de la sélection.');
+                $kept = $found->filter(fn (Payment $p) => $p->payment_type !== 'contract' || $p->status !== 'cancelled')->modelKeys();
+                if ($kept !== []) {
+                    throw new ApiException(409, 'PAYMENT_NOT_CANCELLED', 'Seuls des paiements de contrat annulés se suppriment.', ['payment_ids' => $kept]);
                 }
                 $query->whereIn('id', $ids);
             }

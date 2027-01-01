@@ -103,12 +103,14 @@ final class ListPayments
                 ListQuery::date('date_to', 'payment_date', '<='),
                 // Depuis le dossier d'un propriétaire (2026-11-04) : ses paiements de contrat, sans
                 // ceux qui reviennent à l'agence — la règle de `total_paid`.
-                AllowedFilter::callback('owner_id', fn (Builder $q, $ownerId) => Str::isUuid((string) $ownerId)
+                AllowedFilter::callback('owner_id', fn (Builder $q, $ownerId) => Str::isUuid($ownerId)
                     ? $q->forOwner()->where('payment_type', 'contract')
                         ->whereHas('vehicleContract', fn (Builder $c) => $c->where('owner_id', $ownerId))
-                    : $q->whereRaw('false'))->ignore(''),
+                    : throw ListQuery::refused())->ignore(''),
                 // Les anomalies de l'audit, retrouvées à l'écran (2026-10-01).
-                AllowedFilter::callback('anomaly', fn (Builder $q, $kind) => ContractPaymentAnomalies::apply($q, (string) $kind))->ignore(''),
+                AllowedFilter::callback('anomaly', fn (Builder $q, $kind) => is_string($kind)
+                    ? ContractPaymentAnomalies::apply($q, $kind, $this->stoppedDayIds(...))
+                    : throw ListQuery::refused())->ignore(''),
             ])
             ->allowedSorts([
                 'amount', 'created_at',
@@ -124,6 +126,12 @@ final class ListPayments
                     $descending ? 'desc' : 'asc',
                 )),
             ]));
+    }
+
+    /** @return list<string> lus une seule fois pour la liste et ses nombres : tous les contrats y passent */
+    private function stoppedDayIds(): array
+    {
+        return once(fn () => ContractPaymentAnomalies::stoppedDayIds());
     }
 
     /**

@@ -13,31 +13,31 @@ use Illuminate\Support\Facades\DB;
  * reconstitution : montants globaux remplacés par des paiements journaliers, doublons.
  *
  * Tout ou rien, et les mêmes refus qu'une annulation à l'unité. SILENCIEUSE par défaut,
- * comme la validation groupée. Verrous dans l'ordre du projet : contrats véhicule, puis
+ * comme la validation groupée. Un refus nomme les paiements en cause (`payment_ids`). Verrous dans l'ordre du projet : contrats véhicule, puis
  * paiements.
  */
 final class CancelPaymentsBatch
 {
     public function __construct(private readonly FinanceNotifications $notifier) {}
 
-    /** @param  list<string>  $paymentIds */
-    public function __invoke(array $paymentIds, string $reason, bool $notifyDrivers): int
+    /**
+     * @param  list<string>  $paymentIds
+     * @param  list<string>  $pendingIds  ceux que l'écran montrait en attente : validés depuis, ils ne s'annulent pas
+     */
+    public function __invoke(array $paymentIds, string $reason, bool $notifyDrivers, array $pendingIds = []): int
     {
-        $payments = DB::transaction(function () use ($paymentIds, $reason) {
+        $payments = DB::transaction(function () use ($paymentIds, $reason, $pendingIds) {
             $vehicleContractIds = Payment::query()->whereIn('id', $paymentIds)->whereNotNull('vehicle_contract_id')
                 ->distinct()->orderBy('vehicle_contract_id')->pluck('vehicle_contract_id');
             VehicleContract::query()->whereIn('id', $vehicleContractIds)->orderBy('id')->lockForUpdate()->get();
             $payments = Payment::query()->with('remunerationStatement')->whereIn('id', $paymentIds)->lockForUpdate()->get();
 
-            if ($payments->count() !== count(array_unique($paymentIds))) {
-                throw new ApiException(409, 'PAYMENT_NOT_FOUND', 'Des paiements de la sélection n\'existent plus. Rechargez la liste.');
-            }
-            if ($payments->contains(fn (Payment $p) => $p->remunerationStatement?->status === 'validated')) {
-                throw new ApiException(409, 'PAYMENT_IN_VALIDATED_STATEMENT', 'Un paiement de la sélection est compté dans une fiche de rémunération validée : annulez d\'abord la fiche.');
-            }
-            if ($payments->contains('status', 'cancelled')) {
-                throw new ApiException(409, 'PAYMENT_ALREADY_CANCELLED', 'Un paiement de la sélection est déjà annulé.');
-            }
+            self::refuse('PAYMENT_NOT_FOUND', 'Des paiements de la sélection n\'existent plus.', array_diff(array_unique($paymentIds), $payments->modelKeys()));
+            self::refuse('PAYMENT_IN_VALIDATED_STATEMENT', 'Un paiement de la sélection est compté dans une fiche de rémunération validée : annulez d\'abord la fiche.',
+                $payments->filter(fn (Payment $p) => $p->remunerationStatement?->status === 'validated')->modelKeys());
+            self::refuse('PAYMENT_ALREADY_CANCELLED', 'Un paiement de la sélection est déjà annulé.', $payments->where('status', 'cancelled')->modelKeys());
+            self::refuse('PAYMENT_STATUS_CHANGED', 'Un paiement de la sélection a été validé entre-temps.',
+                $payments->where('status', 'completed')->whereIn('id', $pendingIds)->modelKeys());
 
             foreach ($payments as $payment) {
                 $payment->update([
@@ -54,5 +54,13 @@ final class CancelPaymentsBatch
         }
 
         return $payments->count();
+    }
+
+    /** @param  array<int, string>  $paymentIds  les paiements en cause ; aucun : rien à refuser */
+    private static function refuse(string $code, string $message, array $paymentIds): void
+    {
+        if ($paymentIds !== []) {
+            throw new ApiException(409, $code, $message, ['payment_ids' => array_values($paymentIds)]);
+        }
     }
 }

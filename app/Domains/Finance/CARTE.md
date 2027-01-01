@@ -346,7 +346,10 @@ contrat. Spec : `docs/specs/2026-10-01-reconstitution-des-fiches-design.md`, pro
   d'arrêt, doublon du même jour, en attente d'un mois passé) se définissent dans
   `ContractPaymentAnomalies`, que l'audit compte ET que la liste filtre
   (`filter[anomaly]=…`). Annulation groupée avec motif `POST /admin/payments/cancel-batch`
-  (`edit-payments`, silencieuse par défaut). ⚠️ **La liste masque les paiements annulés
+  (`edit-payments`, silencieuse par défaut). Un lot refusé nomme les paiements en cause
+  (`payment_ids`), que l'écran retire de la sélection ; avec `pending_ids` (ceux qu'il montrait en
+  attente), l'annulation refuse celui qu'un collègue vient de valider : `PAYMENT_STATUS_CHANGED`.
+  ⚠️ **La liste masque les paiements annulés
   par défaut** ; `filter[status]=cancelled` les montre, et
   `DELETE /admin/payments/cancelled` (`purge-payments`, l'administrateur seul) vide les
   paiements de CONTRAT annulés — rejouer le seeder après déploiement. Avec `payment_ids`

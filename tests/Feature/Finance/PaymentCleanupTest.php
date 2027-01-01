@@ -100,6 +100,40 @@ class PaymentCleanupTest extends TestCase
         $this->assertSame('completed', $free->refresh()->status);
     }
 
+    /** L'écran peut alors retirer ces paiements de la sélection, au lieu de buter sans fin sur le même refus. */
+    public function test_a_refused_batch_names_the_payments_at_fault(): void
+    {
+        $pending = $this->pay('2026-03-02', 'pending');
+        $paid = $this->pay('2026-03-03');
+        $cancelled = $this->pay('2026-03-04', 'cancelled');
+        $gone = (string) Str::uuid();
+        $api = $this->api(['view-payments', 'edit-payments', 'purge-payments']);
+        $refusal = fn (string $method, string $path, array $ids, array $more = []) => collect($api->json($method, "/api/v1/admin/payments/{$path}", ['payment_ids' => $ids] + $more)
+            ->assertStatus(409)->json('payment_ids'))->sort()->values()->all();
+        $sorted = fn (string ...$ids) => collect($ids)->sort()->values()->all();
+
+        $this->assertSame($sorted($paid->id, $gone), $refusal('POST', 'validate-batch', [$pending->id, $paid->id, $gone], ['collected_on' => '2026-10-01']));
+        $this->assertSame([$gone], $refusal('POST', 'cancel-batch', [$pending->id, $gone], ['reason' => 'Doublon']));
+        $this->assertSame([$cancelled->id], $refusal('POST', 'cancel-batch', [$pending->id, $cancelled->id], ['reason' => 'Doublon']));
+        $this->assertSame([$gone], $refusal('DELETE', 'cancelled', [$cancelled->id, $gone]));
+        $this->assertSame([$pending->id], $refusal('DELETE', 'cancelled', [$cancelled->id, $pending->id]));
+    }
+
+    /** Un collègue a encaissé entre-temps : l'écran croyait annuler un paiement en attente. */
+    public function test_batch_cancellation_refuses_a_payment_validated_since_it_was_shown(): void
+    {
+        $a = $this->pay('2026-03-02', 'pending');
+        $b = $this->pay('2026-03-03');
+        $body = ['payment_ids' => [$a->id, $b->id], 'reason' => 'Doublon'];
+
+        $this->api()->postJson('/api/v1/admin/payments/cancel-batch', $body + ['pending_ids' => [$a->id, $b->id]])
+            ->assertStatus(409)->assertJsonPath('code', 'PAYMENT_STATUS_CHANGED')->assertJsonPath('payment_ids', [$b->id]);
+        $this->assertSame(['pending', 'completed'], [$a->fresh()->status, $b->fresh()->status]);
+
+        $this->api()->postJson('/api/v1/admin/payments/cancel-batch', $body + ['pending_ids' => [$a->id]])->assertOk();
+        $this->assertSame(['cancelled', 'cancelled'], [$a->fresh()->status, $b->fresh()->status]);
+    }
+
     public function test_batch_cancellation_needs_a_reason_and_the_permission(): void
     {
         $a = $this->pay('2026-03-02', 'pending');

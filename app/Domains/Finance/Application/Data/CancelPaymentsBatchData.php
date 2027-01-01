@@ -12,6 +12,8 @@ final class CancelPaymentsBatchData extends BaseData
         public array $paymentIds,
         public string $reason,
         public bool $notifyDrivers = false,
+        /** @var string[] Ceux que l'écran montrait en attente : validés depuis, ils sont refusés. */
+        public array $pendingIds = [],
     ) {}
 
     /** @return array<string, mixed> */
@@ -22,6 +24,8 @@ final class CancelPaymentsBatchData extends BaseData
             'payment_ids.*' => ['uuid'],
             'reason' => ['required', 'string', 'max:255'],
             'notify_drivers' => ['sometimes', 'boolean'],
+            'pending_ids' => ['sometimes', 'array', 'max:500'],
+            'pending_ids.*' => ['uuid'],
         ];
     }
 

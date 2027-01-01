@@ -11,6 +11,7 @@ use App\Domains\Workforce\Domain\Models\Driver;
 use App\Domains\Workforce\Domain\Models\DriverContract;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Concerns\SignsInAdmins;
@@ -104,6 +105,30 @@ class AdminPaymentsListTotalsTest extends TestCase
         $this->assertSame([$found->id], array_column($this->page('filter[search]=2fj81')['payments'], 'id'));
     }
 
+    public function test_la_recherche_trouve_un_agent_le_vehicule_de_son_contrat_et_une_reference(): void
+    {
+        $driver = Driver::factory()->create(['user_id' => User::factory()->profil(Profil::Driver)->create(['name' => 'Koffi Agossou'])->id]);
+        $contract = DriverContract::factory()->create(['vehicle_id' => Vehicle::factory()->create(['vehicle_number' => '2GC4662RB'])->id]);
+        $named = $this->some(2, 'pending', ['driver_id' => $driver->id]);
+        [$driven] = $this->some(1, 'completed', ['driver_contract_id' => $contract->id]);
+        [$referenced] = $this->some(1, 'pending', ['reference_number' => 'MM-48521']);
+        $ids = fn (string $query) => collect($this->page($query)['payments'])->pluck('id')->sort()->values()->all();
+
+        $this->assertSame(collect($named)->pluck('id')->sort()->values()->all(), $ids('filter[search]=agossou'));
+        $this->assertSame([$driven->id], $ids('filter[search]=2gc4662'));
+        $this->assertSame([$referenced->id], $ids('filter[search]=mm-485'));
+        $this->assertSame([], $ids('filter[search]=2gc4662&filter[status]=pending'));
+        $this->assertSame([], $ids('filter[search]=personne'));
+    }
+
+    public function test_les_jours_d_arret_ne_se_calculent_qu_une_fois(): void
+    {
+        VehicleContract::factory()->create();
+
+        $this->assertCount(1, $this->queriesOf('compact=1&filter[anomaly]=stopped_day')
+            ->filter(fn (string $sql) => str_contains($sql, 'from "vehicle_contracts"') && str_contains($sql, '"status" !=')));
+    }
+
     public function test_un_meme_jour_met_le_dernier_enregistre_en_haut(): void
     {
         $old = $this->some(1, 'pending', ['payment_date' => '2027-01-02', 'created_at' => '2027-01-02 08:00:00'])[0];
@@ -138,13 +163,17 @@ class AdminPaymentsListTotalsTest extends TestCase
     /** @return array<string, array{0: string}> */
     public static function refused(): array
     {
-        return ['date' => ['filter[date_from]=hier'], 'agent' => ['filter[driver_id]=nope'], 'tri' => ['sort=nope']];
+        return [
+            'date' => ['filter[date_from]=hier'], 'an zéro' => ['filter[date_from]=0000-01-01'],
+            'agent' => ['filter[driver_id]=nope'], 'propriétaire' => ['filter[owner_id]=nope'], 'deux propriétaires' => ['filter[owner_id]=a,b'],
+            'deux anomalies' => ['filter[anomaly]=a,b'], 'tri' => ['sort=nope'],
+        ];
     }
 
     #[DataProvider('refused')]
     public function test_une_valeur_inconnue_est_refusee(string $query): void
     {
-        $this->getAs($this->token, self::PATH.'?'.$query)->assertStatus(400)->assertJsonPath('code', 'INVALID_LIST_QUERY');
+        $this->getAs($this->adminToken(['view-payments', 'view-owners']), self::PATH.'?'.$query)->assertStatus(400)->assertJsonPath('code', 'INVALID_LIST_QUERY');
     }
 
     // ----- L'ancien écran, et le poids ------------------------------------------
@@ -197,6 +226,17 @@ class AdminPaymentsListTotalsTest extends TestCase
     private function some(int $count, string $status, array $attributes = []): array
     {
         return Payment::factory()->count($count)->status($status)->create($attributes)->all();
+    }
+
+    /** @return Collection<int, string> les requêtes SQL d'une lecture */
+    private function queriesOf(string $query): Collection
+    {
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        $this->page($query);
+        DB::disableQueryLog();
+
+        return collect(DB::getQueryLog())->pluck('query');
     }
 
     private function page(string $query = ''): array

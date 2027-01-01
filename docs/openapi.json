@@ -4198,7 +4198,7 @@
         "/admin/payments/validate-batch": {
             "post": {
                 "operationId": "v1.admin.payments.validate-batch",
-                "description": "Silencieux, sauf `notify_drivers` : chaque agent est alors pr\u00e9venu une fois par paiement.\nTout ou rien.\n\n`409 PAYMENT_NOT_PENDING` : l'un des paiements n'est pas en attente.\n\n**Permission :** `edit-payments`",
+                "description": "Silencieux, sauf `notify_drivers` : chaque agent est alors pr\u00e9venu une fois par paiement.\nTout ou rien.\n\n`409 PAYMENT_NOT_PENDING` : l'un des paiements n'est pas en attente. `payment_ids` nomme ceux en cause.\n\n**Permission :** `edit-payments`",
                 "summary": "Valider des paiements en groupe, \u00e0 une m\u00eame date d'encaissement",
                 "tags": [
                     "Finance \u2014 Admin"
@@ -4233,7 +4233,7 @@
         "/admin/payments/cancel-batch": {
             "post": {
                 "operationId": "v1.admin.payments.cancel-batch",
-                "description": "Silencieux, sauf `notify_drivers`. Tout ou rien.\n\n`409 PAYMENT_NOT_FOUND` : l'un des paiements n'existe pas.\n`409 PAYMENT_ALREADY_CANCELLED` : l'un d'eux est d\u00e9j\u00e0 annul\u00e9.\n`409 PAYMENT_IN_VALIDATED_STATEMENT` : l'un d'eux est compt\u00e9 dans une fiche de r\u00e9mun\u00e9ration valid\u00e9e.\n\n**Permission :** `edit-payments`",
+                "description": "Silencieux, sauf `notify_drivers`. Tout ou rien. `pending_ids` : ceux que l'\u00e9cran montrait en\nattente ; l'un d'eux valid\u00e9 entre-temps est refus\u00e9. Chaque refus nomme les siens dans `payment_ids`.\n\n`409 PAYMENT_NOT_FOUND` : l'un des paiements n'existe pas.\n`409 PAYMENT_ALREADY_CANCELLED` : l'un d'eux est d\u00e9j\u00e0 annul\u00e9.\n`409 PAYMENT_IN_VALIDATED_STATEMENT` : l'un d'eux est compt\u00e9 dans une fiche de r\u00e9mun\u00e9ration valid\u00e9e.\n`409 PAYMENT_STATUS_CHANGED` : l'un de `pending_ids` vient d'\u00eatre valid\u00e9.\n\n**Permission :** `edit-payments`",
                 "summary": "Annuler des paiements en groupe, avec un motif",
                 "tags": [
                     "Finance \u2014 Admin"
@@ -4392,7 +4392,7 @@
         "/admin/payments/cancelled": {
             "delete": {
                 "operationId": "v1.admin.payments.purge-cancelled",
-                "description": "Tous, ou seulement `payment_ids`, tout ou rien. R\u00e9serv\u00e9 \u00e0 l'administrateur.\n\n`409 PAYMENT_NOT_FOUND` : un paiement de la s\u00e9lection n'existe pas.\n`409 PAYMENT_NOT_CANCELLED` : un paiement de la s\u00e9lection n'est pas annul\u00e9, ou est une commission.\n\n**Permission :** `purge-payments`",
+                "description": "Tous, ou seulement `payment_ids`, tout ou rien. R\u00e9serv\u00e9 \u00e0 l'administrateur.\n\n`409 PAYMENT_NOT_FOUND` : un paiement de la s\u00e9lection n'existe pas.\n`409 PAYMENT_NOT_CANCELLED` : un paiement de la s\u00e9lection n'est pas annul\u00e9, ou est une commission.\nLes deux nomment ceux en cause dans `payment_ids`.\n\n**Permission :** `purge-payments`",
                 "summary": "Vider les paiements de contrat annul\u00e9s",
                 "tags": [
                     "Finance \u2014 Admin"
@@ -8074,7 +8074,7 @@
         "/admin/filter-options/drivers": {
             "get": {
                 "operationId": "v1.admin.filter-options.drivers",
-                "description": "Tous les agents par nom, comptes d\u00e9sactiv\u00e9s compris. `hint` porte le v\u00e9hicule du contrat en\ncours, ou \u00ab Compte inactif \u00bb. Une seule des permissions suffit.\n\n**Permission :** `view-drivers` ou `view-bookings` ou `view-payments` ou `view-commissions`",
+                "description": "Tous les agents par nom, comptes d\u00e9sactiv\u00e9s compris. `hint` porte le v\u00e9hicule du contrat en\ncours, ou \u00ab Compte inactif \u00bb, avec `view-drivers` ou `view-payments` ; sinon il est vide. Une seule\ndes permissions suffit.\n\n**Permission :** `view-drivers` ou `view-bookings` ou `view-payments` ou `view-commissions`",
                 "summary": "Les agents, pour le menu \u00ab Agent \u00bb d'une liste",
                 "tags": [
                     "Workforce \u2014 Admin"
@@ -15948,6 +15948,12 @@
                     },
                     "notify_drivers": {
                         "type": "boolean"
+                    },
+                    "pending_ids": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
                     }
                 },
                 "required": [

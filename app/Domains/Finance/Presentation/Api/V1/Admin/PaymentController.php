@@ -198,7 +198,7 @@ final class PaymentController
      * Silencieux, sauf `notify_drivers` : chaque agent est alors prévenu une fois par paiement.
      * Tout ou rien.
      *
-     * `409 PAYMENT_NOT_PENDING` : l'un des paiements n'est pas en attente.
+     * `409 PAYMENT_NOT_PENDING` : l'un des paiements n'est pas en attente. `payment_ids` nomme ceux en cause.
      */
     public function validateBatch(Request $request, ValidatePaymentsBatchData $data, ValidatePaymentsBatch $validate): PaymentsValidatedData
     {
@@ -214,17 +214,19 @@ final class PaymentController
     /**
      * Annuler des paiements en groupe, avec un motif.
      *
-     * Silencieux, sauf `notify_drivers`. Tout ou rien.
+     * Silencieux, sauf `notify_drivers`. Tout ou rien. `pending_ids` : ceux que l'écran montrait en
+     * attente ; l'un d'eux validé entre-temps est refusé. Chaque refus nomme les siens dans `payment_ids`.
      *
      * `409 PAYMENT_NOT_FOUND` : l'un des paiements n'existe pas.
      * `409 PAYMENT_ALREADY_CANCELLED` : l'un d'eux est déjà annulé.
      * `409 PAYMENT_IN_VALIDATED_STATEMENT` : l'un d'eux est compté dans une fiche de rémunération validée.
+     * `409 PAYMENT_STATUS_CHANGED` : l'un de `pending_ids` vient d'être validé.
      */
     public function cancelBatch(Request $request, CancelPaymentsBatchData $data, CancelPaymentsBatch $cancel): PaymentsCancelledData
     {
         return $this->guard($request, 'l\'annulation groupée des paiements', 'Les paiements n\'ont pas pu être annulés.', 'PAYMENTS_BATCH_CANCEL_FAILED',
             function () use ($data, $cancel) {
-                $count = $cancel($data->paymentIds, $data->reason, $data->notifyDrivers);
+                $count = $cancel($data->paymentIds, $data->reason, $data->notifyDrivers, $data->pendingIds);
                 $this->journal->paymentsCancelledInBatch($this->forJournal($data->paymentIds), $data->reason);
 
                 return new PaymentsCancelledData($count);
@@ -238,6 +240,7 @@ final class PaymentController
      *
      * `409 PAYMENT_NOT_FOUND` : un paiement de la sélection n'existe pas.
      * `409 PAYMENT_NOT_CANCELLED` : un paiement de la sélection n'est pas annulé, ou est une commission.
+     * Les deux nomment ceux en cause dans `payment_ids`.
      */
     public function purgeCancelled(Request $request, PurgeCancelledPaymentsData $data, PurgeCancelledPayments $purge): PurgedData
     {

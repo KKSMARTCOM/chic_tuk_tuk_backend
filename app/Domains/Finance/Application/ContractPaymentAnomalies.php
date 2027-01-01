@@ -6,6 +6,7 @@ use App\Domains\Finance\Domain\Rules\ContractMonthCalculator;
 use App\Domains\Finance\Domain\Models\Payment;
 use App\Domains\Fleet\Domain\Models\VehicleContract;
 use App\Shared\Http\ApiException;
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
@@ -25,8 +26,12 @@ final class ContractPaymentAnomalies
         'pending_past' => 'En attente d\'un mois passé',
     ];
 
-    /** Restreint `$query` (sur `payments`) aux paiements de l'anomalie `$kind`. */
-    public static function apply(Builder $query, string $kind): void
+    /**
+     * Restreint `$query` (sur `payments`) aux paiements de l'anomalie `$kind`.
+     *
+     * @param  (Closure(): list<string>)|null  $stoppedDayIds  les paiements des jours d'arrêt, si l'appelant les retient
+     */
+    public static function apply(Builder $query, string $kind, ?Closure $stoppedDayIds = null): void
     {
         if (! array_key_exists($kind, self::KINDS)) {
             throw new ApiException(400, 'INVALID_LIST_QUERY', "Anomalie inconnue : {$kind}.");
@@ -38,7 +43,7 @@ final class ContractPaymentAnomalies
             'no_month' => $query->where('payments.status', '!=', 'cancelled')->whereNull('payments.payment_month'),
             'no_contract' => $query->where('payments.status', '!=', 'cancelled')
                 ->where(fn ($q) => $q->whereNull('payments.vehicle_contract_id')->orWhereNull('payments.driver_contract_id')),
-            'stopped_day' => $query->whereIn('payments.id', self::stoppedDayIds()),
+            'stopped_day' => $query->whereIn('payments.id', $stoppedDayIds ? $stoppedDayIds() : self::stoppedDayIds()),
             'duplicate' => self::duplicates($query),
             'pending_past' => $query->where('payments.status', 'pending')
                 ->where('payments.payment_month', '<', now()->startOfMonth()->toDateString()),
@@ -78,7 +83,7 @@ final class ContractPaymentAnomalies
     }
 
     /** @return list<string> les paiements vivants tombés un jour de pause ou d'immobilisation */
-    private static function stoppedDayIds(): array
+    public static function stoppedDayIds(): array
     {
         $ids = [];
         VehicleContract::query()->where('status', '!=', 'cancelled')->each(function (VehicleContract $contract) use (&$ids) {

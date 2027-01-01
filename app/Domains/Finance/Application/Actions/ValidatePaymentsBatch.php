@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
  *
  * Tout ou rien, dans une transaction. SILENCIEUSE par défaut : reconstituer un mois ne doit
  * pas envoyer vingt notifications à un agent parti depuis. Les notifications demandées
- * partent APRÈS la transaction.
+ * partent APRÈS la transaction. Un refus nomme les paiements en cause (`payment_ids`).
  */
 final class ValidatePaymentsBatch
 {
@@ -33,9 +33,9 @@ final class ValidatePaymentsBatch
                 ->distinct()->orderBy('vehicle_contract_id')->pluck('vehicle_contract_id');
             VehicleContract::query()->whereIn('id', $vehicleContractIds)->orderBy('id')->lockForUpdate()->get();
             $payments = Payment::query()->whereIn('id', $paymentIds)->lockForUpdate()->get();
-            $notPending = $payments->where('status', '!=', 'pending')->count() + count(array_unique($paymentIds)) - $payments->count();
-            if ($notPending > 0) {
-                throw new ApiException(409, 'PAYMENT_NOT_PENDING', "Seuls des paiements en attente se valident : {$notPending} paiement(s) de la sélection ne le sont pas ou plus. Rechargez la liste.");
+            $refused = [...array_diff(array_unique($paymentIds), $payments->modelKeys()), ...$payments->where('status', '!=', 'pending')->modelKeys()];
+            if ($refused !== []) {
+                throw new ApiException(409, 'PAYMENT_NOT_PENDING', 'Seuls des paiements en attente se valident : '.count($refused).' paiement(s) de la sélection ne le sont pas ou plus.', ['payment_ids' => $refused]);
             }
 
             return $payments->each(fn (Payment $p) => ($this->validate)($p, $collectedOn, notify: false));
