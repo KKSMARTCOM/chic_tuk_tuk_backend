@@ -601,6 +601,8 @@ Voir `app/Domains/Notification/CARTE.md` (jetons FCM, seul un jeton mort se supp
   clauses `orWhere` qui auraient trouvé. Tester la forme avant (`Str::isUuid()`) plutôt
   que de laisser le moteur trancher. Même origine que le piège du `CONCAT` sur les dates :
   ce qui marcherait en MySQL casse ici.
+- ⚠️ **Le JIT de PostgreSQL est coupé à la connexion** (`App\Shared\Database\PostgresConnector`, 2027-01-01) : au-delà
+  d'un certain volume, il compilait les requêtes des listes, et la recherche des paiements passait de 50 à 830 ms.
 - UUID partout (`App\Shared\Domain\HasUuid`), keyType=string, incrementing=false
 - PostgreSQL : pas de CONCAT pour dates → (pickup_date::date + pickup_time::time).
   ⚠️ `Driver::hasBlockingPreviousBookings()` violait cette règle et en a payé le prix :

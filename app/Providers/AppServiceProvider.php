@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use App\Shared\Database\PostgresConnector;
 use App\Shared\Http\ApiDocs\ApiDocs;
 use App\Shared\Http\ApiDocs\DocumentBodyFromRules;
 use App\Shared\Http\ApiDocs\DocumentConfirmation;
@@ -71,7 +72,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind('db.connector.pgsql', PostgresConnector::class);
     }
 
     /**
